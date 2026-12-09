@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TREND_CASES} from '../site/studio/trends.js';
+import {MODEL_INSIGHTS} from '../site/studio/insights.js';
+import {DEEP_GUIDES,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -74,4 +76,21 @@ test('independent engineering recomputation validates all 15 trend composite cas
  // sf-t3: uplift FS & infinite slope with seepage
  const fsUp=19*5/(9.81*8),fsSlope=((20-9.81)/20)*(Math.tan(34*Math.PI/180)/Math.tan(20*Math.PI/180));
  near(byId['sf-t3'][0],fsUp);near(byId['sf-t3'][1],fsSlope);
+});
+
+test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have complete deep guides',()=>{
+ for(const [model,info] of Object.entries(MODEL_INSIGHTS)){
+  if(info.freq>=7||info.diff>=4){
+   const g=deepGuideForModel(model);
+   assert.ok(g,`missing deep guide for core/boss model ${model}`);
+   assert.ok(g.concept.length>=15&&g.workflow.length>=3&&g.checkpoints.length>=3&&g.extensions.length>=12,model);
+  }
+ }
+ for(const list of Object.values(TREND_CASES)){
+  for(const tc of list){
+   const g=deepGuideForTrend(tc.id);
+   assert.ok(g,`missing deep guide for trend ${tc.id}`);
+  }
+ }
+ assert.ok(Object.keys(DEEP_GUIDES).length>=48);
 });
