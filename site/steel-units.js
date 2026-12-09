@@ -1,6 +1,6 @@
 // Steel sources and mechanics stay SI. Drafts marked tf-cm2-v1 show tf, tf/cm² and tf·m with mm geometry (steelText);
 // current lessons and studio cases follow the exam papers: tf, tf/cm², tf·m with section properties and member lengths in cm.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.17.1';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.17.2';
 export const STEEL_STRESS=STRESS*1000;// 1 tf/cm² = 98.0665 MPa
 const TF_CM2=1/STEEL_STRESS,TF=1/GRAVITY;
 const steel=createGravityUnits({

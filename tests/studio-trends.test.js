@@ -111,7 +111,7 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
  let total=0;
  for(const topic of Object.keys(TOPICS)){
   const cards=FORMULA_CARDS[topic];
-  assert.ok(Array.isArray(cards)&&cards.length>=8,topic);
+  assert.ok(Array.isArray(cards)&&cards.length>=20,topic);
   for(const c of cards){
    total++;
    assert.ok(['公式','常數','門檻'].includes(c.cat)&&c.name&&c.formula&&c.note);
@@ -123,8 +123,8 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
    }
   }
  }
- assert.ok(total>=43);
- assert.ok(Array.isArray(RC_CODE_DIFFS)&&RC_CODE_DIFFS.length>=10);
+ assert.ok(total>=100);
+ assert.ok(Array.isArray(RC_CODE_DIFFS)&&RC_CODE_DIFFS.length>=24);
  for(const row of RC_CODE_DIFFS){
   assert.ok(row.item&&row.oldVal&&row.newVal&&row.tip);
   assert.doesNotMatch(JSON.stringify(row),/\bMPa\b|\bkN\b/,'RC code diffs must stay in Taiwan gravity units');
