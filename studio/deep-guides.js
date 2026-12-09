@@ -1,5 +1,35 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
 export const DEEP_GUIDES={
+ 'p-delta':{
+  concept:'建築受水平側力產生側移 Δ 時，垂直載重 P 透過偏心產生附加傾倒力矩 P·Δ，等效削弱水平勁度，由穩定係數 θ＝P/(KH) 量化放大倍率。',
+  workflow:['1. 先算一階彈性層間位移 Δ1＝V/K。','2. 計算樓層穩定係數 θ＝P/(K·H)（確保 P、K、H 單位統一為 kN 與 m）。','3. 當 θ＞0.10 不得忽略二階效應，放大係數 AF＝1/(1−θ)。','4. 計算二階總位移 Δ2＝Δ1·AF 與二階放大彎矩。'],
+  checkpoints:['分母為 1−θ（減號），θ 越大位移放大越劇烈','θ≤0.10 可忽略二階效應；θ 過大須加大柱斷面避免不穩定','等效側向力法與直接幾何勁度矩陣法結果一致'],
+  extensions:'多層樓剛架須逐層檢核 θi＝Pi·Δi/(Vi·hi)，取各層最大穩定係數作為二階控制依據。'
+ },
+ 'influence':{
+  concept:'影響線描述「單位移動載重行經各位置時，某特定斷面內力的變化曲線」，與固定載重彎矩圖完全不同。',
+  workflow:['1. 用 Müller-Breslau 原理於目標斷面釋放對應束制（剪力切開、彎矩設鉸），給單位位移得影響線形狀。','2. 簡支梁距左端 a 處之彎矩影響線尖峰為 ab/L。','3. 移動輪軸組通過時，依序將各重軸置於尖峰處計算 Σ(Pi·yi) 取包絡最大值。'],
+  checkpoints:['影響線橫軸是「移動載重位置 x」，不是斷面位置','均佈活載重求極值時僅佈滿同號區段，乘上該區面積','雙軸載重須比較前軸與後軸分別置於尖峰兩種工況'],
+  extensions:'靜不定梁影響線為曲線而非折線，可藉助柔度法或傾角變位法求各控制點縱距。'
+ },
+ 'base-shear':{
+  concept:'台灣建築耐震設計規範以工址設計譜加速度 SaD 為起點，依用途係數 I、起始降伏放大 αy 與韌性折減 Fu 算出設計水平總橫力 V，再按樓高權重豎向分配。',
+  workflow:['1. 依工址與基本週期 T 決定設計譜加速度 SaD。','2. 計算設計水平總橫力 V＝(I / (1.4·αy))·(SaD / Fu)·W，並檢核規範上下限。','3. 判斷 T 是否大於 0.7 s：若大於則先提撥頂層集中力 Ft＝0.07TV（上限 0.25V）。','4. 剩餘 (V−Ft) 依各層 Wi·hi 比例分配至各樓層。'],
+  checkpoints:['分母 1.4·αy 不可漏掉 1.4（韌性超強係數）','頂層分配比例最高，等重等高四層樓頂層佔 40%','所有樓層水平力總和 ΣFi 必嚴格等於總橫力 V'],
+  extensions:'規則建物適用靜力分析法；高度不規則或高層建物須改採振態反應譜動力分析，且動力基底剪力不得低於靜力規定下限。'
+ },
+ 'isolation':{
+  concept:'隔震系統於建物底部置入柔性隔震墊與消能裝置，將系統自然週期大幅拉長至反應譜低加速度區，同時藉由高阻尼係數 BD 進一步壓低地震力。',
+  workflow:['1. 由總重 W 與隔震層有效勁度 Keff 計算有效週期 Teff＝2π√(W/(g·Keff))。','2. 依 Teff 查設計反應譜加速度 SaD(Teff) 與有效阻尼對應之阻尼修正係數 BD。','3. 計算設計水平位移 DD＝(SaD / BD)·(W / Keff)（或 Sa,eff / ωeff²）。','4. 確認隔震縫寬度與隔震墊最大變形容量足以容納 DD。'],
+  checkpoints:['有效阻尼越高，BD 越大（如 β＝15% 時 BD≈1.35～1.40），位移與剪力同步折減','設計位移可直接以 (SaD/BD)·W/Keff 快速驗算單位與數值','上部結構勁度遠大於隔震層時，位移幾乎集中於隔震層'],
+  extensions:'實務鉛心橡膠墊（LRB）有效勁度隨位移改變，須採雙線性遲滯迴圈疊代收斂至假設位移與計算位移一致。'
+ },
+ 'uplift':{
+  concept:'深開挖底部若存在不透水黏土層與下方承壓含水層，開挖卸除覆土重後，下方承壓水頭上舉力若大於剩餘黏土總重，將引發開挖面隆起湧水破壞。',
+  workflow:['1. 計算開挖面以下至承壓含水層頂面之不透水層總覆土重壓力 σv＝Σ(γsat·ti)。','2. 計算承壓含水層水頭作用於不透水層底面之上舉水壓 u＝γw·Hw（Hw 由不透水層底面起算）。','3. 檢核抗上舉安全係數 FS,uplift＝σv / u ≥ 1.20。'],
+  checkpoints:['水頭 Hw 必從「不透水層底面」起算（t＋hw），不可漏加黏土厚度 t','覆土壓力採總單位重 γsat，非浸水單位重 γ\'','若 FS＜1.20 須採深井抽水降壓或加深連續壁阻水'],
+  extensions:'開挖周邊同時須檢核砂土抗砂湧（管湧）安全係數與軟弱黏土抗底部隆起（Terzaghi／Bjerrum-Eide 法）。'
+ },
  // ── 結構學 ──
  'udl':{
   concept:'均佈載重使剪力呈線性遞減、彎矩呈二次拋物線；剪力通過零點處必對應彎矩極值（dM/dx＝V）。',
@@ -300,11 +330,11 @@ export const DEEP_GUIDES={
 };
 
 export const TREND_GUIDE_MAP={
- 'sa-t1':'propped','sa-t2':'settlement','sa-t3':'frame',
+ 'sa-t1':'p-delta','sa-t2':'settlement','sa-t3':'influence',
  'rc-t1':'magnify','rc-t2':'rc-capacity','rc-t3':'prestress',
  'st-t1':'steel-interaction','st-t2':'eccentric','st-t3':'plastic',
- 'sd-t1':'two-dof','sd-t2':'modal','sd-t3':'harmonic',
- 'sf-t1':'oc-consolidation','sf-t2':'wall','sf-t3':'slope'
+ 'sd-t1':'two-dof','sd-t2':'base-shear','sd-t3':'isolation',
+ 'sf-t1':'oc-consolidation','sf-t2':'wall','sf-t3':'uplift'
 };
 
 export function deepGuideForModel(model){return DEEP_GUIDES[model]??null;}
