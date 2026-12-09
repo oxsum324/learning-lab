@@ -1,5 +1,6 @@
-import {dayStatus,needsReview} from '../learning-flow.js?v=0.16.4';
-import {hasDrawing} from '../drawing-model.js?v=0.16.4';
+import {dayStatus,needsReview} from '../learning-flow.js?v=0.16.5';
+import {hasDrawing} from '../drawing-model.js?v=0.16.5';
+import {lessonInsight} from './insights.js?v=0.16.5';
 
 const hasWorkContent=w=>!!w&&!w.submittedId&&(w.activeMs>0||w.hint>0||w.answerViewed||w.warmups.length>0||w.reasoning.trim()||w.explanation.trim()||w.diagnostic.trim()||Object.values(w.values).some(v=>String(v).trim())||hasDrawing(w.drawing));
 
@@ -28,6 +29,7 @@ export function dayVariantStats(state,day){
 export function filterLesson(state,lesson,query,filter='all'){
  const q=(query||'').trim().toLowerCase();
  if(q&&!('d'+String(lesson.day).padStart(2,'0')+' '+lesson.focus).toLowerCase().includes(q))return false;
+ if(filter==='core')return lessonInsight(lesson).tier==='core';
  const info=dayStatus(state,lesson.day);
  if(filter==='draft')return info.draft;
  if(filter==='review')return info.review;

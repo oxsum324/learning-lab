@@ -32,4 +32,14 @@
 .status-pill.is-due{background:#f8dfd2;color:#8c3214}
 .rotation-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin:0 0 16px;background:#eef3eb;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--ink)}
 .rotation-bar button{min-height:36px;padding:5px 12px;font-size:12px}
+.insight-bar{margin:8px 0 12px;padding:10px 12px;background:#f4f6f0;border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.6}
+.insight-bar .insight-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}
+.insight-bar .insight-pitfall{margin:0;color:var(--ink)}
+.tier-pill,.diff-pill{display:inline-block;padding:2px 8px;border-radius:16px;font-size:11px;font-weight:600;vertical-align:middle}
+.tier-pill.is-core{background:#f7dfd3;color:#8c3214}
+.tier-pill.is-high{background:#e3efe7;color:#1e6248}
+.tier-pill.is-adv{background:#ebeef0;color:#4a5e66}
+.diff-pill{background:#efeae0;color:#624c24;margin-left:6px}
+.exam-radar{margin:12px 0;padding:14px 18px}
+.exam-radar ul{margin:10px 0 6px;padding-left:20px;font-size:13px;line-height:1.8}
 .muted{font-size:13px;color:var(--muted)}

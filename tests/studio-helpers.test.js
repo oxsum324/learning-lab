@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from '../site/studio/helpers.js';
+import {MODEL_INSIGHTS,SUBJECT_EXAM_SUMMARY,lessonInsight,caseDifficulty,sortLessons} from '../site/studio/insights.js';
+import {TOPICS} from '../site/topics.js';
 import {emptyState} from '../site/core.js';
 import {emptyWorkspace} from '../site/drawing-model.js';
 
@@ -75,4 +78,26 @@ test('reviewDueState and initialStageForLesson follow closed-book default and re
  assert.equal(initialStageForLesson(false,'advanced'),'solve');
  assert.equal(initialStageForLesson(false,'progressive'),'warmup');
  assert.equal(initialStageForLesson(true,'progressive'),'solve');
+});
+
+test('all 150 studio lessons map to explicit MODEL_INSIGHTS and sortLessons ranks accurately',()=>{
+ for(const topic of Object.keys(TOPICS)){
+  assert.ok(Array.isArray(SUBJECT_EXAM_SUMMARY[topic])&&SUBJECT_EXAM_SUMMARY[topic].length>=4,topic);
+  const course=JSON.parse(fs.readFileSync(new URL('../site/studio/content/'+topic+'.json',import.meta.url),'utf8'));
+  for(const l of course.lessons){
+   const model=l.cases[0].model;
+   assert.ok(Object.hasOwn(MODEL_INSIGHTS,model),`missing insight for ${topic} D${l.day} model ${model}`);
+   const ins=lessonInsight(l);
+   assert.ok(ins.freq>=1&&ins.freq<=10);
+   assert.ok(ins.diff>=1&&ins.diff<=5);
+   assert.ok(ins.pitfall.length>=8);
+   assert.ok(caseDifficulty(l,3).level>=ins.diff&&caseDifficulty(l,3).level<=5);
+  }
+  const byFreq=sortLessons(course.lessons,'freq-desc');
+  assert.ok(lessonInsight(byFreq[0]).freq>=lessonInsight(byFreq.at(-1)).freq);
+  const byDiffDesc=sortLessons(course.lessons,'diff-desc');
+  assert.ok(lessonInsight(byDiffDesc[0]).diff>=lessonInsight(byDiffDesc.at(-1)).diff);
+  const byDiffAsc=sortLessons(course.lessons,'diff-asc');
+  assert.ok(lessonInsight(byDiffAsc[0]).diff<=lessonInsight(byDiffAsc.at(-1)).diff);
+ }
 });
