@@ -4,7 +4,7 @@ import {TREND_CASES} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
 import {DEEP_GUIDES,TREND_GUIDE_MAP,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
 import {VISUAL_GROUPS,MODEL_VISUAL_MAP,visualForModel} from '../site/studio/guide-visuals.js';
-import {FORMULA_CARDS,RC_CODE_DIFFS} from '../site/studio/formulas.js';
+import {allFormulaCards,RC_CODE_DIFFS} from '../site/studio/formulas.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -110,11 +110,12 @@ test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have
 test('all five subjects provide unit-compliant formula and memory flashcards',()=>{
  let total=0;
  for(const topic of Object.keys(TOPICS)){
-  const cards=FORMULA_CARDS[topic];
-  assert.ok(Array.isArray(cards)&&cards.length>=20,topic);
+  const cards=allFormulaCards(topic);
+  assert.ok(Array.isArray(cards)&&cards.length>=40,`${topic} expected >=40 cards, got ${cards.length}`);
   for(const c of cards){
    total++;
-   assert.ok(['公式','常數','門檻'].includes(c.cat)&&c.name&&c.formula&&c.note);
+   assert.ok(['公式','常數','門檻'].includes(c.cat)&&c.name&&c.formula&&c.note&&c.plain&&c.mnemonic);
+   assert.ok(Object.hasOwn(VISUAL_GROUPS,c.vis),`missing visual ${c.vis} for ${topic} ${c.name}`);
    const txt=JSON.stringify(c);
    if(['reinforced-concrete','steel-structures'].includes(topic)){
     assert.doesNotMatch(txt,/\bMPa\b|\bkN\b/,`${topic} formula ${c.name} must use gravity units`);
@@ -123,7 +124,7 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
    }
   }
  }
- assert.ok(total>=100);
+ assert.ok(total>=200);
  assert.ok(Array.isArray(RC_CODE_DIFFS)&&RC_CODE_DIFFS.length>=24);
  for(const row of RC_CODE_DIFFS){
   assert.ok(row.item&&row.oldVal&&row.newVal&&row.tip);

@@ -1,4 +1,5 @@
-// 五科高頻必背公式、考場常數與主動回憶抽考卡片（每科 20 張，共 100 張；單位依各科原卷規範）
+import {FORMULA_CARDS_EXTRA} from './formulas-extra.js?v=0.17.3';
+// 五科高頻必背公式、考場常數與主動回憶抽考卡片（每科 40 張，共 200 張；單位依各科原卷規範）
 export const FORMULA_CARDS={
  'structural-analysis':[
   {cat:'公式',name:'懸臂梁端彎矩 M0（轉角／撓度）',formula:'θB = M0·L / (EI)；ΔB = M0·L² / (2EI)',note:'量綱檢查：轉角 [F][L²]/EI、撓度 [F][L³]/EI。'},
@@ -139,3 +140,44 @@ export const RC_CODE_DIFFS=[
  {item:'23. 地震載重組合垂直地震項',oldVal:'1.2D + 1.0E + 1.0L；0.9D + 1.0E',newVal:'明確併入垂直地震 ±0.2·SDS·D → (1.2+0.2SDS)D 與 (0.9−0.2SDS)D',tip:'檢核柱軸壓上限與基礎抗傾倒拉拔時，須留意垂直地震對靜載重 D 之加減效應。'},
  {item:'24. 耐久性暴露類別與最小 fc\' 門檻',oldVal:'依傳統環境分級規定最小保護層與水膠比',newVal:'改採 F（凍融）／S（硫酸鹽）／W（滲水）／C（腐蝕）系統化暴露類別對應最小 fc\' 與最大水膠比',tip:'海濱與地下室構件須依暴露類別直接查最小設計強度 fc\'（常見 350 kgf/cm² 以上）。'}
 ];
+
+function inferVisual(topic,text){
+ if(topic==='structural-analysis'){
+  if(/P-Δ|穩定係數|二階/.test(text))return 'p-delta';
+  if(/影響線/.test(text))return 'influence-line';
+  if(/固端|傾角|彎矩分配|力法|沉陷|桁架|靜不定/.test(text))return 'indeterminate';
+  return 'beam-vm';
+ }
+ if(topic==='reinforced-concrete'){
+  if(/預力/.test(text))return 'prestress';
+  if(/耐震|Mpr|強柱弱梁|接頭|圍束/.test(text))return 'rc-capacity';
+  if(/柱|長細|δns|平衡破壞/.test(text))return 'rc-pm';
+  return 'rc-strain';
+ }
+ if(topic==='steel-structures'){
+  if(/塑性|崩塌/.test(text))return 'steel-plastic';
+  if(/銲|螺栓|偏心|塊狀/.test(text))return 'steel-conn';
+  return 'steel-ltb';
+ }
+ if(topic==='structural-dynamics'){
+  if(/隔震|土構互制|SSI/.test(text))return 'base-isolation';
+  if(/總橫力|豎向|反應譜轉角|規範|變位角/.test(text))return 'seismic-base-shear';
+  if(/多自由度|二自由度|振態|正交|SRSS|Newmark/.test(text))return 'mdof-modes';
+  return 'sdof-resonance';
+ }
+ if(/上舉|邊坡|滲流|砂湧|液化/.test(text))return 'soil-uplift-slope';
+ if(/擋土牆|土壓|庫倫|朗金/.test(text))return 'soil-wall';
+ if(/基礎|偏心|群樁|單樁/.test(text))return 'soil-foundation';
+ return 'soil-consol';
+}
+
+export function allFormulaCards(topic){
+ const base=(FORMULA_CARDS[topic]??[]).map(c=>({
+  ...c,
+  vis:c.vis??inferVisual(topic,c.name+' '+c.formula),
+  plain:c.plain??('核心觀念：'+c.note),
+  mnemonic:c.mnemonic??('速記焦點：先記符號量綱與關鍵門檻，再默寫「'+c.formula.split('；')[0]+'」。')
+ }));
+ const extra=FORMULA_CARDS_EXTRA[topic]??[];
+ return [...base,...extra];
+}

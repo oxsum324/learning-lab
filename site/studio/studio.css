@@ -68,4 +68,9 @@
 .formula-box.is-masked{background:#eceee6;color:transparent;user-select:none;cursor:pointer;position:relative;text-align:center}
 .formula-box.is-masked::after{content:'點一下翻牌核對公式';color:var(--ink);font-size:13px;font-weight:600;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .formula-note{margin:0;font-size:12px;color:var(--muted)}
+.formula-detail{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
+.formula-detail summary{font-size:12px;color:var(--teal);min-height:26px}
+.formula-detail-body{margin-top:8px;font-size:13px;line-height:1.65}
+.formula-plain{margin:6px 0;color:var(--ink)}
+.mnemonic-box{margin:6px 0 0;padding:8px 10px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:12px;font-weight:600;color:#624c24}
 .muted{font-size:13px;color:var(--muted)}
