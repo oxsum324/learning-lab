@@ -4,7 +4,7 @@ import {TREND_CASES} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
 import {DEEP_GUIDES,TREND_GUIDE_MAP,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
 import {VISUAL_GROUPS,MODEL_VISUAL_MAP,visualForModel} from '../site/studio/guide-visuals.js';
-import {FORMULA_CARDS} from '../site/studio/formulas.js';
+import {FORMULA_CARDS,RC_CODE_DIFFS} from '../site/studio/formulas.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -124,4 +124,9 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
   }
  }
  assert.ok(total>=43);
+ assert.ok(Array.isArray(RC_CODE_DIFFS)&&RC_CODE_DIFFS.length>=10);
+ for(const row of RC_CODE_DIFFS){
+  assert.ok(row.item&&row.oldVal&&row.newVal&&row.tip);
+  assert.doesNotMatch(JSON.stringify(row),/\bMPa\b|\bkN\b/,'RC code diffs must stay in Taiwan gravity units');
+ }
 });
