@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {TREND_CASES} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
 import {DEEP_GUIDES,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
+import {VISUAL_GROUPS,visualForModel} from '../site/studio/guide-visuals.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -93,4 +94,9 @@ test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have
   }
  }
  assert.ok(Object.keys(DEEP_GUIDES).length>=48);
+ for(const model of Object.keys(DEEP_GUIDES)){
+  const vis=visualForModel(model);
+  assert.ok(vis&&vis.coeffs.length>=3&&typeof vis.draw==='function',`missing visual for ${model}`);
+ }
+ assert.equal(Object.keys(VISUAL_GROUPS).length,10);
 });
