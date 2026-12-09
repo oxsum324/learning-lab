@@ -4,6 +4,7 @@ import {TREND_CASES} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
 import {DEEP_GUIDES,TREND_GUIDE_MAP,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
 import {VISUAL_GROUPS,MODEL_VISUAL_MAP,visualForModel} from '../site/studio/guide-visuals.js';
+import {FORMULA_CARDS} from '../site/studio/formulas.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -104,4 +105,23 @@ test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have
   assert.ok(vis&&vis.coeffs.length>=3&&typeof vis.draw==='function',`missing visual for ${model}`);
  }
  assert.ok(Object.keys(VISUAL_GROUPS).length>=19);
+});
+
+test('all five subjects provide unit-compliant formula and memory flashcards',()=>{
+ let total=0;
+ for(const topic of Object.keys(TOPICS)){
+  const cards=FORMULA_CARDS[topic];
+  assert.ok(Array.isArray(cards)&&cards.length>=8,topic);
+  for(const c of cards){
+   total++;
+   assert.ok(['公式','常數','門檻'].includes(c.cat)&&c.name&&c.formula&&c.note);
+   const txt=JSON.stringify(c);
+   if(['reinforced-concrete','steel-structures'].includes(topic)){
+    assert.doesNotMatch(txt,/\bMPa\b|\bkN\b/,`${topic} formula ${c.name} must use gravity units`);
+   }else{
+    assert.doesNotMatch(txt,/\bkgf\b|\btf\b/,`${topic} formula ${c.name} must use SI units`);
+   }
+  }
+ }
+ assert.ok(total>=43);
 });
