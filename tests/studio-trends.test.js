@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TREND_CASES} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
-import {DEEP_GUIDES,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
-import {VISUAL_GROUPS,visualForModel} from '../site/studio/guide-visuals.js';
+import {DEEP_GUIDES,TREND_GUIDE_MAP,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
+import {VISUAL_GROUPS,MODEL_VISUAL_MAP,visualForModel} from '../site/studio/guide-visuals.js';
 import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
@@ -87,16 +87,21 @@ test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have
    assert.ok(g.concept.length>=15&&g.workflow.length>=3&&g.checkpoints.length>=3&&g.extensions.length>=12,model);
   }
  }
- for(const list of Object.values(TREND_CASES)){
+ for(const [topic,list] of Object.entries(TREND_CASES)){
+  const guides=new Set(),visuals=new Set();
   for(const tc of list){
    const g=deepGuideForTrend(tc.id);
    assert.ok(g,`missing deep guide for trend ${tc.id}`);
+   guides.add(TREND_GUIDE_MAP[tc.id]);
+   visuals.add(MODEL_VISUAL_MAP[TREND_GUIDE_MAP[tc.id]]);
   }
+  assert.equal(guides.size,3,`${topic} trend guides must be distinct`);
+  assert.equal(visuals.size,3,`${topic} trend SVG visuals must be distinct`);
  }
- assert.ok(Object.keys(DEEP_GUIDES).length>=48);
+ assert.ok(Object.keys(DEEP_GUIDES).length>=53);
  for(const model of Object.keys(DEEP_GUIDES)){
   const vis=visualForModel(model);
   assert.ok(vis&&vis.coeffs.length>=3&&typeof vis.draw==='function',`missing visual for ${model}`);
  }
- assert.equal(Object.keys(VISUAL_GROUPS).length,10);
+ assert.ok(Object.keys(VISUAL_GROUPS).length>=19);
 });

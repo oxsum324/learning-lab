@@ -8,6 +8,331 @@ const el=(tag,attrs={},text)=>{
 };
 
 export const VISUAL_GROUPS={
+ 'p-delta':{
+  title:'剛架二階 P-Δ 效應：垂直軸力透過側移產生附加傾倒力矩',
+  coeffs:[
+   ['Δ1 = V / K','未考慮垂直載重時的純彈性水平側移','先把水平力除以層勁度算一階基準側移'],
+   ['θ = P / (K·H)','樓層穩定係數（軸力軟化水平勁度的比例）','θ ＞ 0.10 時規範強制計入二階放大'],
+   ['AF = 1/(1−θ)','二階幾何放大倍率（位移與彎矩同步放大）','分母是 1 − θ；θ 越接近 1 剛架越易失穩']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'二階 P-Δ 機制：水平力推歪柱子，屋頂重量順勢加碼推倒'),
+    // Original frame
+    el('line',{x1:56,y1:170,x2:56,y2:68,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+    el('line',{x1:166,y1:170,x2:166,y2:68,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+    el('line',{x1:56,y1:68,x2:166,y2:68,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+    // Displaced frame
+    el('path',{d:'M56,170 C56,126 96,112 96,68',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('path',{d:'M166,170 C166,126 206,112 206,68',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('line',{x1:96,y1:68,x2:206,y2:68,stroke:'#a14c22','stroke-width':3}),
+    // V arrow
+    el('line',{x1:42,y1:68,x2:88,y2:68,stroke:'#256d62','stroke-width':2.5}),
+    el('polygon',{points:'94,68 85,63 85,73',fill:'#256d62'}),
+    el('text',{x:36,y:60,fill:'#256d62','font-size':11,'font-weight':700},'水平力 V'),
+    // P arrow
+    el('line',{x1:151,y1:38,x2:151,y2:62,stroke:'#a14c22','stroke-width':2.5}),
+    el('polygon',{points:'151,67 146,58 156,58',fill:'#a14c22'}),
+    el('text',{x:160,y:50,fill:'#a14c22','font-size':11,'font-weight':700},'垂直載重 P'),
+    // Delta annotation
+    el('line',{x1:56,y1:52,x2:96,y2:52,stroke:'#ba8942','stroke-width':1.5}),
+    el('text',{x:68,y:48,fill:'#ba8942','font-size':11,'font-weight':700},'Δ'),
+    // Right summary box
+    el('rect',{x:248,y:50,width:244,height:126,rx:8,fill:'#eef3eb'}),
+    el('text',{x:262,y:76,fill:'#203a4a','font-size':12,'font-weight':700},'等效勁度折減：'),
+    el('text',{x:262,y:98,fill:'#256d62','font-size':12,'font-weight':700},'Keff = K − P / H = K(1 − θ)'),
+    el('text',{x:262,y:124,fill:'#a14c22','font-size':12,'font-weight':700},'Δ2 = Δ1 / (1 − θ)'),
+    el('text',{x:262,y:152,fill:'#61726f','font-size':11},'附加剪力 ΔV = P·Δ / H')
+   );
+  }
+ },
+ 'influence-line':{
+  title:'彎矩影響線（三角形）與雙軸移動載重包絡定位',
+  coeffs:[
+   ['yC = a·b / L','斷面 C 處彎矩影響線最高尖峰值','a、b 為 C 點距左右支承距離，單位為 m'],
+   ['MC = Σ(Pi·yi)','各輪軸載重乘以輪下影響線高度再相加','重軸放尖峰、次軸放較平緩長跨側通常最大'],
+   ['包絡檢核','移動載重須比較「前軸在 C」與「後軸在 C」','取所有工況最大值，不可只試單一車位']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'雙軸移動載重影響線：重輪踩尖峰、次輪踩長跨高坡'),
+    // Beam
+    el('line',{x1:44,y1:76,x2:444,y2:76,stroke:'#203a4a','stroke-width':3}),
+    el('polygon',{points:'44,76 36,88 52,88',fill:'#203a4a'}),
+    el('circle',{cx:444,cy:82,r:5.5,fill:'none',stroke:'#203a4a','stroke-width':2}),
+    // Axles
+    el('line',{x1:177,y1:44,x2:177,y2:70,stroke:'#a14c22','stroke-width':3}),
+    el('polygon',{points:'177,75 172,66 182,66',fill:'#a14c22'}),
+    el('text',{x:150,y:40,fill:'#a14c22','font-size':11,'font-weight':700},'重軸 P2'),
+    el('line',{x1:244,y1:50,x2:244,y2:70,stroke:'#256d62','stroke-width':2.5}),
+    el('polygon',{points:'244,75 239,66 249,66',fill:'#256d62'}),
+    el('text',{x:232,y:46,fill:'#256d62','font-size':11,'font-weight':700},'軸 P1'),
+    el('line',{x1:177,y1:56,x2:244,y2:56,stroke:'#ba8942'}),
+    el('text',{x:204,y:53,fill:'#ba8942','font-size':10},'軸距 d'),
+    // Influence triangle
+    el('line',{x1:44,y1:168,x2:444,y2:168,stroke:'#8a9a95'}),
+    el('polygon',{points:'44,168 177,104 444,168',fill:'#e4f0ec',stroke:'#256d62','stroke-width':2}),
+    el('line',{x1:177,y1:76,x2:177,y2:168,stroke:'#a14c22','stroke-dasharray':'3 3'}),
+    el('line',{x1:244,y1:76,x2:244,y2:168,stroke:'#256d62','stroke-dasharray':'3 3'}),
+    el('circle',{cx:177,cy:104,r:4,fill:'#a14c22'}),
+    el('circle',{cx:244,cy:120,r:4,fill:'#256d62'}),
+    el('text',{x:184,y:106,fill:'#a14c22','font-size':11,'font-weight':700},'yC = ab/L'),
+    el('text',{x:252,y:126,fill:'#256d62','font-size':11},'y2（線性內插）'),
+    el('text',{x:96,y:186,fill:'#61726f','font-size':11},'a'),
+    el('text',{x:300,y:186,fill:'#61726f','font-size':11},'b = L − a')
+   );
+  }
+ },
+ 'rc-capacity':{
+  title:'耐震特殊抗彎矩構架：梁端雙向塑鉸 Mpr 與容量剪力 Ve',
+  coeffs:[
+   ['1.25 fy','鋼筋實際降伏強度加上應變硬化的超強倍率','算可能彎矩 Mpr 必乘 1.25，且強度折減 φ = 1.0'],
+   ['Vsway','兩端同時形成塑鉸時迫使梁承受的地震剪力','(Mpr1 + Mpr2) / ln（ln 為柱面淨跨）'],
+   ['Ve = Vsway+Vg','地震塑鉸剪力加上重力剪力之最大容量需求','Vsway ≥ Ve/2 且低軸力時，規範規定取 Vc = 0']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'強剪弱彎容量設計：假設梁端已達 1.25fy 塑鉸，反推箍筋需求'),
+    // Columns
+    el('rect',{x:42,y:48,width:38,height:124,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
+    el('rect',{x:340,y:48,width:38,height:124,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
+    // Beam
+    el('rect',{x:80,y:88,width:260,height:40,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
+    // Plastic hinges
+    el('circle',{cx:92,cy:108,r:13,fill:'#fae4d8',stroke:'#a14c22','stroke-width':2}),
+    el('circle',{cx:328,cy:108,r:13,fill:'#fae4d8',stroke:'#a14c22','stroke-width':2}),
+    el('text',{x:84,y:146,fill:'#a14c22','font-size':11,'font-weight':700},'Mpr1'),
+    el('text',{x:308,y:146,fill:'#a14c22','font-size':11,'font-weight':700},'Mpr2'),
+    // Gravity load
+    el('line',{x1:80,y1:64,x2:340,y2:64,stroke:'#256d62','stroke-width':1.5}),
+    el('text',{x:178,y:58,fill:'#256d62','font-size':11,'font-weight':700},'重力載重 wu'),
+    el('line',{x1:80,y1:168,x2:340,y2:168,stroke:'#61726f'}),
+    el('text',{x:190,y:184,fill:'#61726f','font-size':11},'淨跨 ln'),
+    // Formula box
+    el('rect',{x:392,y:54,width:108,height:112,rx:6,fill:'#eef3eb'}),
+    el('text',{x:400,y:78,fill:'#203a4a','font-size':11,'font-weight':700},'容量剪力：'),
+    el('text',{x:400,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'Vsway ='),
+    el('text',{x:400,y:116,fill:'#a14c22','font-size':10},'(Mpr1+Mpr2)/ln'),
+    el('text',{x:400,y:142,fill:'#256d62','font-size':11,'font-weight':700},'Ve = Vsway+Vg')
+   );
+  }
+ },
+ 'steel-plastic':{
+  title:'連續鋼梁塑性崩塌機構：簡支端 2 鉸（3Mp）vs 固定端 3 鉸（4Mp）',
+  coeffs:[
+   ['Mp = Fy·Z','全斷面全部進入降伏時的塑性彎矩上限','斷面塑性模數 Z 必大於彈性模數 S（約 1.12 倍）'],
+   ['3Mp vs 4Mp','外支承簡支跨內功係數 3Mp；兩端連續／固定跨 4Mp','簡支端無法形成塑性鉸，最常少減一個 Mp'],
+   ['上限定理','逐一測試每一跨可能崩塌機構，取「最小」載重控制','最先形成機構的那一跨決定全梁極限載重 Pu']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'上限定理：比較各跨崩塌機構虛功（外功 ΣP·δ ＝ 內功 ΣMp·θ）'),
+    // Span 1: 2 hinges (3Mp)
+    el('line',{x1:36,y1:86,x2:230,y2:86,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
+    el('polyline',{points:'36,86 133,128 230,86',fill:'none',stroke:'#256d62','stroke-width':2.5}),
+    el('circle',{cx:133,cy:128,r:5,fill:'#a14c22'}),
+    el('circle',{cx:230,cy:86,r:5,fill:'#a14c22'}),
+    el('text',{x:44,y:152,fill:'#256d62','font-size':11,'font-weight':700},'外跨（簡支—連續）：2 個塑鉸'),
+    el('text',{x:44,y:170,fill:'#61726f','font-size':11},'內功 = Mp(2θ + θ) = 3Mp·θ'),
+    // Span 2: 3 hinges (4Mp)
+    el('line',{x1:276,y1:86,x2:482,y2:86,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
+    el('polyline',{points:'276,86 379,128 482,86',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('circle',{cx:276,cy:86,r:5,fill:'#a14c22'}),
+    el('circle',{cx:379,cy:128,r:5,fill:'#a14c22'}),
+    el('circle',{cx:482,cy:86,r:5,fill:'#a14c22'}),
+    el('text',{x:284,y:152,fill:'#a14c22','font-size':11,'font-weight':700},'內跨（連續—固定）：3 個塑鉸'),
+    el('text',{x:284,y:170,fill:'#61726f','font-size':11},'內功 = Mp(θ + 2θ + θ) = 4Mp·θ')
+   );
+  }
+ },
+ 'sdof-resonance':{
+  title:'單自由度系統：阻尼自由衰減與簡諧共振放大曲線',
+  coeffs:[
+   ['Tn = 2π√(m/k)','結構天生的自然振動週期（秒）','質量用 kg、勁度用 N/m（kN/m 記得 ×1000）'],
+   ['r = ω / ωn','外力頻率與結構自然頻率之比值','r = 1 發生共振，位移放大達極值 Rd = 1/(2ζ)'],
+   ['ζ（阻尼比）','每週期消耗振動能量的比例（無因次）','對數衰減率 δ = (1/n)·ln(u0/un) ≈ 2πζ']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'單自由度 SDOF：左圖看共振尖峰｜右圖看自由阻尼衰減'),
+    // Resonance
+    el('line',{x1:42,y1:168,x2:234,y2:168,stroke:'#203a4a','stroke-width':1.5}),
+    el('line',{x1:42,y1:48,x2:42,y2:168,stroke:'#203a4a','stroke-width':1.5}),
+    el('path',{d:'M42,140 Q106,136 124,56 Q142,138 228,162',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('line',{x1:124,y1:56,x2:124,y2:168,stroke:'#ba8942','stroke-dasharray':'3 3'}),
+    el('text',{x:114,y:184,fill:'#a14c22','font-size':11,'font-weight':700},'r = 1'),
+    el('text',{x:134,y:66,fill:'#a14c22','font-size':11},'Rd = 1/(2ζ)'),
+    // Damped free decay
+    el('line',{x1:274,y1:114,x2:492,y2:114,stroke:'#8a9a95'}),
+    el('path',{d:'M274,60 Q296,60 306,114 Q316,158 336,158 Q356,158 366,114 Q376,82 396,82 Q416,82 426,114 Q436,134 456,134 Q476,134 486,114',fill:'none',stroke:'#256d62','stroke-width':2}),
+    el('path',{d:'M274,60 Q360,72 486,102',fill:'none',stroke:'#ba8942','stroke-dasharray':'4 3'}),
+    el('text',{x:346,y:64,fill:'#ba8942','font-size':11},'包絡線 e^(-ζωnt)'),
+    el('text',{x:320,y:184,fill:'#256d62','font-size':11},'對數衰減率 δ = ln(u1/u2)')
+   );
+  }
+ },
+ 'mdof-modes':{
+  title:'多自由度剪力屋架：第 1／第 2 正交振態與有效振態質量',
+  coeffs:[
+   ['det(K−ω²M)=0','解出各階自然頻率 ω1 ＜ ω2 的特徵方程式','N 個自由度必有 N 個正實數特徵值與獨立振形'],
+   ['{φ1}ᵀ[M]{φ2}=0','不同振態之間的質量正交性（檢算鐵律）','算完振形直接做點積，等於 0 就代表沒算錯'],
+   ['M*n（有效質量）','每階振態實際貢獻到基底剪力的等效質量','全部振態加總 ΣM*n 必嚴格等於總質量 Mtot']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'二自由度 2-DOF：第 1 振態同向搖擺（主導剪力）｜第 2 振態反向扭擺'),
+    // Mode 1
+    el('line',{x1:88,y1:170,x2:88,y2:56,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
+    el('polyline',{points:'88,170 124,114 148,56',fill:'none',stroke:'#256d62','stroke-width':3}),
+    el('circle',{cx:124,cy:114,r:6,fill:'#256d62'}),
+    el('circle',{cx:148,cy:56,r:6,fill:'#256d62'}),
+    el('text',{x:158,y:60,fill:'#256d62','font-size':11,'font-weight':700},'φ21 = +1.618'),
+    el('text',{x:134,y:118,fill:'#256d62','font-size':11},'φ11 = +1.0'),
+    el('text',{x:62,y:188,fill:'#256d62','font-size':11,'font-weight':700},'第 1 振態（低頻 T1）'),
+    // Mode 2
+    el('line',{x1:310,y1:170,x2:310,y2:56,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
+    el('polyline',{points:'310,170 350,114 285,56',fill:'none',stroke:'#a14c22','stroke-width':3}),
+    el('circle',{cx:350,cy:114,r:6,fill:'#a14c22'}),
+    el('circle',{cx:285,cy:56,r:6,fill:'#a14c22'}),
+    el('text',{x:360,y:118,fill:'#a14c22','font-size':11},'φ12 = +1.0'),
+    el('text',{x:320,y:60,fill:'#a14c22','font-size':11,'font-weight':700},'φ22 = −0.618'),
+    el('text',{x:278,y:188,fill:'#a14c22','font-size':11,'font-weight':700},'第 2 振態（高頻 T2）')
+   );
+  }
+ },
+ 'seismic-base-shear':{
+  title:'台灣建築耐震規範：設計水平總橫力 V 與倒三角形豎向分配',
+  coeffs:[
+   ['SaD','工址設計譜加速度係數（依震區與週期 T 查定）','代表工址可能遭遇的標準化地表震度'],
+   ['1.4·αy','結構從起始降伏到完全形成塑鉸的超強折減分母','1.4 為規範韌性超強係數，考場最常漏寫！'],
+   ['Fu','結構系統地震力折減係數（依韌性容量 R 換算）','韌性越好的系統 Fu 越大，設計地震力可越低'],
+   ['Wi·hi / ΣWh','各樓層依「重量×高度」比例分攤總橫力 V','越高樓層分攤越大，T ＞ 0.7 s 須另加頂層 Ft']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'建築耐震靜力法：總橫力 V 按樓高倒三角形向上放大分配'),
+    // 4-story building
+    el('rect',{x:164,y:50,width:96,height:126,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
+    el('line',{x1:164,y1:82,x2:260,y2:82,stroke:'#203a4a'}),
+    el('line',{x1:164,y1:114,x2:260,y2:114,stroke:'#203a4a'}),
+    el('line',{x1:164,y1:146,x2:260,y2:146,stroke:'#203a4a'}),
+    // Inverted triangle arrows
+    el('line',{x1:54,y1:54,x2:156,y2:54,stroke:'#a14c22','stroke-width':3}),
+    el('polygon',{points:'162,54 153,49 153,59',fill:'#a14c22'}),
+    el('text',{x:24,y:58,fill:'#a14c22','font-size':11,'font-weight':700},'F4 (40%)'),
+    el('line',{x1:80,y1:84,x2:156,y2:84,stroke:'#a14c22','stroke-width':2.4}),
+    el('polygon',{points:'162,84 153,79 153,89',fill:'#a14c22'}),
+    el('text',{x:48,y:88,fill:'#a14c22','font-size':10},'F3'),
+    el('line',{x1:106,y1:114,x2:156,y2:114,stroke:'#a14c22','stroke-width':2}),
+    el('polygon',{points:'162,114 153,109 153,119',fill:'#a14c22'}),
+    el('text',{x:76,y:118,fill:'#a14c22','font-size':10},'F2'),
+    el('line',{x1:132,y1:146,x2:156,y2:146,stroke:'#a14c22','stroke-width':1.5}),
+    el('polygon',{points:'162,146 153,141 153,151',fill:'#a14c22'}),
+    el('text',{x:102,y:150,fill:'#a14c22','font-size':10},'F1'),
+    // Base shear box
+    el('rect',{x:282,y:52,width:214,height:122,rx:8,fill:'#eef3eb'}),
+    el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'設計水平總橫力：'),
+    el('text',{x:294,y:98,fill:'#256d62','font-size':12,'font-weight':700},'V = (I / 1.4αy)·(SaD / Fu)·W'),
+    el('text',{x:294,y:126,fill:'#203a4a','font-size':11,'font-weight':700},'樓層豎向分配（Ft=0）：'),
+    el('text',{x:294,y:148,fill:'#a14c22','font-size':11,'font-weight':700},'Fx = V · (Wx·hx) / Σ(Wi·hi)')
+   );
+  }
+ },
+ 'base-isolation':{
+  title:'隔震設計雙重機制：拉長週期 Teff 避尖峰 ＋ 阻尼 BD 壓譜加速度',
+  coeffs:[
+   ['Keff','隔震墊在設計位移處的等效割線水平勁度','越軟（Keff 越小）週期拉得越長，地震力越小'],
+   ['Teff','隔震後系統拉長的有效自然週期（常見 2～3 秒）','把建物從高加速度高原區移到長週期低加速度區'],
+   ['BD','高阻尼隔震層對應之譜加速度折減係數','β＝15%～20% 時 BD 約 1.35～1.50，直接壓低位移 DD']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'隔震原理：週期拉長避開尖峰 ＋ 阻尼折減 BD，位移集中於隔震層'),
+    // Spectrum curve
+    el('line',{x1:44,y1:168,x2:278,y2:168,stroke:'#203a4a','stroke-width':1.5}),
+    el('line',{x1:44,y1:48,x2:44,y2:168,stroke:'#203a4a','stroke-width':1.5}),
+    el('path',{d:'M44,104 L68,62 L134,62 Q178,108 268,144',fill:'none',stroke:'#a14c22','stroke-width':2}),
+    el('path',{d:'M134,88 Q182,126 268,156',fill:'none',stroke:'#256d62','stroke-width':2.5}),
+    el('circle',{cx:92,cy:62,r:4.5,fill:'#a14c22'}),
+    el('circle',{cx:224,cy:142,r:5,fill:'#256d62'}),
+    el('path',{d:'M98,64 Q168,78 218,136',fill:'none',stroke:'#ba8942','stroke-dasharray':'4 3','stroke-width':1.8}),
+    el('text',{x:72,y:54,fill:'#a14c22','font-size':10,'font-weight':700},'固定基礎 T0'),
+    el('text',{x:184,y:132,fill:'#256d62','font-size':10,'font-weight':700},'隔震 Teff（÷BD）'),
+    el('text',{x:256,y:184,fill:'#203a4a','font-size':10},'週期 T'),
+    // Isolated building schematic
+    el('rect',{x:336,y:54,width:118,height:74,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
+    el('text',{x:356,y:96,fill:'#203a4a','font-size':11,'font-weight':700},'上部剛體平移'),
+    el('rect',{x:346,y:128,width:24,height:18,fill:'#256d62'}),
+    el('rect',{x:420,y:128,width:24,height:18,fill:'#256d62'}),
+    el('line',{x1:320,y1:146,x2:470,y2:146,stroke:'#203a4a','stroke-width':2}),
+    el('text',{x:334,y:168,fill:'#256d62','font-size':11,'font-weight':700},'隔震墊位移 DD = (SaD/BD)·W/Keff')
+   );
+  }
+ },
+ 'soil-uplift-slope':{
+  title:'左：深開挖承壓水頭抗上舉（σv/u）｜右：無限邊坡平行滲流折減',
+  coeffs:[
+   ['Hw = t + hw','承壓水頭須從「不透水黏土底面」起算總水頭','最常漏加黏土層厚度 t 而高估抗上舉安全係數'],
+   ['FS,uplift','黏土覆土總重壓力 γsat·t 除以承壓水壓 γw·Hw','規範常要求 ≥ 1.20，不足須抽水降壓'],
+   ['γ\' / γsat','無限砂坡滿水位平行滲流之有效應力折減比','約 0.50，滿水滲流會讓砂坡安全係數直接砍半！']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'左：深開挖抗上舉（總重壓 vs 底面水壓）｜右：無限邊坡平行滲流'),
+    // Left: Excavation uplift
+    el('rect',{x:34,y:76,width:180,height:48,fill:'#e3ece7',stroke:'#256d62','stroke-width':1.5}),
+    el('text',{x:62,y:104,fill:'#203a4a','font-size':11,'font-weight':700},'黏土層 t（γsat·t ↓）'),
+    el('rect',{x:34,y:124,width:180,height:44,fill:'#d5eaf5',stroke:'#2b7399','stroke-width':1.5}),
+    el('text',{x:52,y:150,fill:'#2b7399','font-size':11,'font-weight':700},'承壓含水層 u = γw(t+hw) ↑'),
+    el('line',{x1:22,y1:52,x2:222,y2:52,stroke:'#2b7399','stroke-dasharray':'4 3'}),
+    el('text',{x:64,y:48,fill:'#2b7399','font-size':10},'▼ 承壓水頭高出開挖面 hw'),
+    el('text',{x:48,y:186,fill:'#256d62','font-size':11,'font-weight':700},'FS = (γsat·t) / [γw(t+hw)]'),
+    // Right: Infinite slope with seepage
+    el('polygon',{points:'284,168 486,168 486,74',fill:'#efe6cf',stroke:'#ba8942','stroke-width':2}),
+    el('line',{x1:284,y1:168,x2:486,y2:74,stroke:'#2b7399','stroke-width':2.5,'stroke-dasharray':'5 3'}),
+    el('text',{x:344,y:104,fill:'#2b7399','font-size':11,'font-weight':700},'平行滿水位滲流'),
+    el('text',{x:310,y:160,fill:'#624c24','font-size':11},'傾角 β'),
+    el('text',{x:288,y:186,fill:'#a14c22','font-size':11,'font-weight':700},'FS = (γ\'/γsat)·(tanφ\'/tanβ)')
+   );
+  }
+ },
+ 'soil-foundation':{
+  title:'偏心基礎有效寬度（B\'=B−2e）與群樁塊體破壞比較',
+  coeffs:[
+   ['e ≤ B / 6','基礎基底維持全壓縮（不產生拉離）的核內門檻','偏心距 e = M / P 超過 B/6 時改採三角形接觸應力'],
+   ['B\' = B − 2e','Meyerhof 偏心基礎承載力折減後的有效寬度','極限承載力必用折減面積 B\'·L 計算'],
+   ['min(ηnQs, Qg)','群樁控制強度取「單樁×效率」與「塊體破壞」較小值','黏土中群樁常由外圍大塊體破壞控制']
+  ],
+  draw(svg){
+   svg.append(
+    el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'左：偏心基礎核內壓力與 B\' 折減｜右：群樁塊體破壞面'),
+    // Eccentric footing
+    el('rect',{x:42,y:76,width:166,height:26,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
+    el('line',{x1:142,y1:44,x2:142,y2:72,stroke:'#a14c22','stroke-width':2.5}),
+    el('polygon',{points:'142,76 137,67 147,67',fill:'#a14c22'}),
+    el('text',{x:148,y:58,fill:'#a14c22','font-size':11,'font-weight':700},'P (偏心 e)'),
+    el('polygon',{points:'42,106 208,106 208,158 42,126',fill:'#e4f0ec',stroke:'#256d62','stroke-width':1.5}),
+    el('text',{x:54,y:178,fill:'#256d62','font-size':11,'font-weight':700},'核內 e≤B/6；B\' = B − 2e'),
+    // Pile group block
+    el('rect',{x:294,y:60,width:164,height:20,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
+    el('rect',{x:312,y:80,width:14,height:76,fill:'#61726f'}),
+    el('rect',{x:368,y:80,width:14,height:76,fill:'#61726f'}),
+    el('rect',{x:424,y:80,width:14,height:76,fill:'#61726f'}),
+    el('rect',{x:306,y:80,width:138,height:80,fill:'none',stroke:'#a14c22','stroke-width':2,'stroke-dasharray':'5 3'}),
+    el('text',{x:302,y:180,fill:'#a14c22','font-size':11,'font-weight':700},'塊體外周 Bg × Lg 整體破壞')
+   );
+  }
+ },
  'beam-vm':{
   title:'梁載重 → 剪力圖 V → 彎矩圖 M 關係圖',
   coeffs:[
@@ -354,15 +679,24 @@ export const VISUAL_GROUPS={
 
 export const MODEL_VISUAL_MAP={
  'udl':'beam-vm','point':'beam-vm','cantilever':'beam-vm','frame':'beam-vm','beam-deflection':'beam-vm','point-deflection':'beam-vm',
+ 'p-delta':'p-delta','stability':'p-delta',
+ 'influence':'influence-line','two-loads':'influence-line',
  'truss':'indeterminate','truss-displacement':'indeterminate','propped':'indeterminate','force-flexibility':'indeterminate','settlement':'indeterminate','joint':'indeterminate',
- 'rc-flexure':'rc-strain','tbeam':'rc-strain','rc-shear':'rc-strain','torsion':'rc-strain','rc-capacity':'rc-strain',
+ 'rc-flexure':'rc-strain','tbeam':'rc-strain','rc-shear':'rc-strain','torsion':'rc-strain',
+ 'rc-capacity':'rc-capacity',
  'rc-column':'rc-pm','magnify':'rc-pm',
  'prestress':'prestress','loss':'prestress','prestress-range':'prestress',
  'ltb':'steel-ltb','torsional':'steel-ltb','steel-interaction':'steel-ltb','steel-capacity':'steel-ltb',
- 'weld':'steel-conn','eccentric':'steel-conn','plastic':'steel-conn',
- 'period':'dynamics-mode','free':'dynamics-mode','damping':'dynamics-mode','harmonic':'dynamics-mode','two-dof':'dynamics-mode','modal':'dynamics-mode','newmark':'dynamics-mode','capacity':'dynamics-mode','interaction':'dynamics-mode',
+ 'weld':'steel-conn','eccentric':'steel-conn',
+ 'plastic':'steel-plastic',
+ 'period':'sdof-resonance','free':'sdof-resonance','damping':'sdof-resonance','harmonic':'sdof-resonance',
+ 'two-dof':'mdof-modes','modal':'mdof-modes','newmark':'mdof-modes',
+ 'base-shear':'seismic-base-shear','capacity':'seismic-base-shear','drift':'seismic-base-shear',
+ 'isolation':'base-isolation','interaction':'base-isolation','bridge':'base-isolation',
  'phase':'soil-consol','compaction':'soil-consol','oc-consolidation':'soil-consol','consolidation-time':'soil-consol','consolidation':'soil-consol',
- 'footing-eccentric':'soil-wall','pile-group':'soil-wall','earth':'soil-wall','wall':'soil-wall','slope':'soil-wall'
+ 'earth':'soil-wall','wall':'soil-wall',
+ 'uplift':'soil-uplift-slope','slope':'soil-uplift-slope',
+ 'footing-eccentric':'soil-foundation','pile-group':'soil-foundation','bearing':'soil-foundation'
 };
 
 export function visualForModel(model){return VISUAL_GROUPS[MODEL_VISUAL_MAP[model]]??null;}
