@@ -117,6 +117,9 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
   for(const c of cards){
    total++;
    assert.ok(['公式','常數','門檻'].includes(c.cat)&&c.name&&c.formula&&c.note&&c.plain&&c.mnemonic);
+   assert.doesNotMatch(c.plain,/^核心觀念：/,`boilerplate plain text in ${topic} ${c.name}`);
+   assert.doesNotMatch(c.mnemonic,/^速記焦點：/,`boilerplate mnemonic in ${topic} ${c.name}`);
+   assert.notEqual(c.plain.trim(),c.note.trim(),`plain duplicates note in ${topic} ${c.name}`);
    const dk=pickFormulaDiagram(topic,c);
    assert.ok(Object.hasOwn(FORMULA_DRAWERS,dk),`missing formula diagram ${dk} for ${topic} ${c.name}`);
    usedDiagrams.add(dk);
@@ -127,10 +130,10 @@ test('all five subjects provide unit-compliant formula and memory flashcards',()
     assert.doesNotMatch(txt,/\bkgf\b|\btf\b/,`${topic} formula ${c.name} must use SI units`);
    }
   }
-  assert.ok(usedDiagrams.size>=8,`${topic} expected >=8 distinct formula diagrams, got ${usedDiagrams.size}`);
+  assert.ok(usedDiagrams.size>=9,`${topic} expected >=9 distinct formula diagrams, got ${usedDiagrams.size}`);
  }
  assert.ok(total>=200);
- assert.ok(Object.keys(FORMULA_DRAWERS).length>=60);
+ assert.ok(Object.keys(FORMULA_DRAWERS).length>=70);
  assert.ok(Array.isArray(RC_CODE_DIFFS)&&RC_CODE_DIFFS.length>=24);
  for(const row of RC_CODE_DIFFS){
   assert.ok(row.item&&row.oldVal&&row.newVal&&row.tip);
