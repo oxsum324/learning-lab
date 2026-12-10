@@ -229,6 +229,116 @@ export const FORMULA_DRAWERS={
    el('text',{x:280,y:104,fill:'#a14c22','font-size':11,'font-weight':700},'Ec 下修 20%（19.2.2.1）'),
    el('text',{x:280,y:128,fill:'#256d62','font-size':11},'0.11·wc^1.5√fc\'（原 0.138）'));
  },
+ 'rc-fr-beta1'(svg){
+  svg.append(el('line',{x1:52,y1:150,x2:270,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:52,y1:44,x2:52,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('polyline',{points:'52,66 132,66 218,122 262,122',fill:'none',stroke:'#256d62','stroke-width':2.8}),
+   el('line',{x1:132,y1:66,x2:132,y2:150,stroke:'#ba8942','stroke-dasharray':'3 3'}),
+   el('line',{x1:218,y1:122,x2:218,y2:150,stroke:'#a14c22','stroke-dasharray':'3 3'}),
+   el('text',{x:58,y:60,fill:'#256d62','font-size':10,'font-weight':700},'β1 = 0.85'),
+   el('text',{x:224,y:116,fill:'#a14c22','font-size':10,'font-weight':700},'下限 0.65'),
+   el('text',{x:120,y:164,fill:'#ba8942','font-size':10},'280'),
+   el('text',{x:206,y:164,fill:'#a14c22','font-size':10},'560 kgf/cm²'),
+   el('text',{x:288,y:72,fill:'#203a4a','font-size':11,'font-weight':700},'抗裂模數 fr = 2λ√fc\''),
+   el('text',{x:288,y:98,fill:'#256d62','font-size':11,'font-weight':700},'壓碎極限應變 εcu = 0.003'),
+   el('text',{x:288,y:124,fill:'#61726f','font-size':11},'每增 70 kgf/cm²，β1 減 0.05'));
+ },
+ 'rc-size-effect'(svg){
+  svg.append(el('line',{x1:52,y1:150,x2:274,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:52,y1:44,x2:52,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('path',{d:'M52,64 L104,64 Q168,94 264,126',fill:'none',stroke:'#a14c22','stroke-width':2.8}),
+   el('circle',{cx:104,cy:64,r:4,fill:'#256d62'}),el('circle',{cx:232,cy:116,r:4,fill:'#a14c22'}),
+   el('text',{x:58,y:58,fill:'#256d62','font-size':10,'font-weight':700},'λs = 1.0 (d≤250mm)'),
+   el('text',{x:184,y:106,fill:'#a14c22','font-size':10,'font-weight':700},'d=1000 → 0.63'),
+   el('text',{x:290,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'112 新版無箍筋折減：'),
+   el('text',{x:290,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'λs = √[2 / (1 + 0.004d)]'),
+   el('text',{x:290,y:126,fill:'#61726f','font-size':11},'構件越厚無箍筋越脆，折減越大'));
+ },
+ 'rc-stirrup-ladder'(svg){
+  svg.append(
+   el('rect',{x:42,y:122,width:84,height:28,fill:'#e3ece7',stroke:'#256d62'}),
+   el('text',{x:52,y:140,fill:'#256d62','font-size':10,'font-weight':700},'0.265 免配'),
+   el('rect',{x:126,y:100,width:92,height:50,fill:'#d8ece4',stroke:'#256d62'}),
+   el('text',{x:140,y:128,fill:'#256d62','font-size':10,'font-weight':700},'0.53 Vc'),
+   el('rect',{x:218,y:76,width:118,height:74,fill:'#fff0d6',stroke:'#ba8942'}),
+   el('text',{x:230,y:116,fill:'#8c5412','font-size':10,'font-weight':700},'1.06 間距減半'),
+   el('rect',{x:336,y:50,width:136,height:100,fill:'#fae4d8',stroke:'#a14c22'}),
+   el('text',{x:352,y:104,fill:'#a14c22','font-size':11,'font-weight':700},'2.12 Vs 上限！'),
+   el('text',{x:42,y:44,fill:'#203a4a','font-size':11,'font-weight':700},'四階倍數階梯（皆乘 √fc\'·bw·d）：每次剛好 ×2'));
+ },
+ 'rc-ie-bischoff'(svg){
+  svg.append(el('line',{x1:52,y1:150,x2:270,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:52,y1:44,x2:52,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('path',{d:'M52,60 L108,60 Q158,108 262,130',fill:'none',stroke:'#a14c22','stroke-width':2.6}),
+   el('path',{d:'M52,60 L132,60 Q176,92 262,126',fill:'none',stroke:'#8a9a95','stroke-dasharray':'4 3','stroke-width':2}),
+   el('text',{x:86,y:164,fill:'#a14c22','font-size':10,'font-weight':700},'2/3 Mcr'),
+   el('text',{x:164,y:74,fill:'#61726f','font-size':10},'舊 Branson'),
+   el('text',{x:152,y:126,fill:'#a14c22','font-size':10,'font-weight':700},'新 Bischoff'),
+   el('text',{x:286,y:76,fill:'#a14c22','font-size':11,'font-weight':700},'112 新版開裂剛度 Ie：'),
+   el('text',{x:286,y:102,fill:'#256d62','font-size':11},'門檻由 Mcr 提前至 (2/3)Mcr'),
+   el('text',{x:286,y:126,fill:'#61726f','font-size':11},'低配筋梁不再低估撓度'));
+ },
+ 'rc-wall-shear'(svg){
+  svg.append(el('rect',{x:54,y:50,width:124,height:102,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
+   el('line',{x1:54,y1:152,x2:178,y2:50,stroke:'#a14c22','stroke-width':2.5,'stroke-dasharray':'5 3'}));
+  arrowRight(svg,22,58,50,'#a14c22');
+  svg.append(el('text',{x:96,y:108,fill:'#203a4a','font-size':11,'font-weight':700},'hw / lw'),
+   el('text',{x:200,y:72,fill:'#256d62','font-size':11,'font-weight':700},'矮胖牆（hw/lw≤1.5）：αc = 0.80'),
+   el('text',{x:200,y:98,fill:'#203a4a','font-size':11},'細高牆（hw/lw≥2.0）：αc = 0.53'),
+   el('text',{x:200,y:124,fill:'#a14c22','font-size':11,'font-weight':700},'112 新版上限降為 2.12√fc\'·Acv'));
+ },
+ 'st-material-phi'(svg){
+  const bars=[['拉彎剪',0.90,'#256d62',54],['柱受壓',0.85,'#ba8942',134],['拉裂/銲/栓',0.75,'#a14c22',214]];
+  for(const [lbl,val,col,x]of bars){
+   const h=Math.round(val*100);
+   svg.append(el('rect',{x,y:146-h,width:56,height:h,rx:4,fill:col}),
+    el('text',{x:x+10,y:140-h,fill:col,'font-size':11,'font-weight':700},val.toFixed(2)),
+    el('text',{x:x+2,y:160,fill:'#203a4a','font-size':10},lbl));
+  }
+  svg.append(el('text',{x:300,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'原卷鋼材三寶（tf/cm²）：'),
+   el('text',{x:300,y:98,fill:'#256d62','font-size':11,'font-weight':700},'Fy=2.5、Fu=4.1、E=2040'),
+   el('text',{x:300,y:124,fill:'#a14c22','font-size':11},'ASD 速算：Ω ≈ 1.5 / φ'));
+ },
+ 'st-bolt-layout'(svg){
+  svg.append(el('rect',{x:46,y:66,width:140,height:26,fill:'#dce0d6',stroke:'#203a4a'}),
+   el('rect',{x:106,y:92,width:140,height:26,fill:'#e3ece7',stroke:'#256d62'}),
+   el('rect',{x:46,y:118,width:140,height:26,fill:'#dce0d6',stroke:'#203a4a'}),
+   el('rect',{x:138,y:54,width:14,height:102,fill:'#a14c22'}),
+   el('text',{x:264,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'雙剪有 2 個剪斷面（m = 2）'),
+   el('text',{x:264,y:100,fill:'#256d62','font-size':11},'承壓 Rn = 1.2LctFu ≤ 2.4dtFu'),
+   el('text',{x:264,y:126,fill:'#61726f','font-size':11},'排距：孔距 ≥ 3d、邊距 ≥ 1.5d'));
+ },
+ 'dyn-newmark'(svg){
+  svg.append(el('line',{x1:48,y1:146,x2:278,y2:146,stroke:'#203a4a','stroke-width':1.5}),
+   el('path',{d:'M48,116 Q106,54 162,108 Q216,154 270,82',fill:'none',stroke:'#256d62','stroke-width':2.5}));
+  for(const x of [90,132,174,216])svg.append(el('line',{x1:x,y1:60,x2:x,y2:146,stroke:'#ba8942','stroke-dasharray':'3 3'}));
+  svg.append(el('text',{x:100,y:160,fill:'#ba8942','font-size':10,'font-weight':700},'步長 Δt'),
+   el('text',{x:294,y:74,fill:'#256d62','font-size':11,'font-weight':700},'平均加速度法（無條件穩定）：'),
+   el('text',{x:294,y:98,fill:'#a14c22','font-size':12,'font-weight':700},'γ = 1/2，β = 1/4'),
+   el('text',{x:294,y:124,fill:'#61726f','font-size':11},'線性加速度 β=1/6（Δt/T≤0.551）'));
+ },
+ 'soil-uscs-aline'(svg){
+  svg.append(el('line',{x1:52,y1:150,x2:266,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:52,y1:44,x2:52,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:94,y1:150,x2:256,y2:52,stroke:'#a14c22','stroke-width':2.5}),
+   el('line',{x1:156,y1:44,x2:156,y2:150,stroke:'#256d62','stroke-dasharray':'4 3'}),
+   el('text',{x:108,y:86,fill:'#a14c22','font-size':11,'font-weight':700},'黏土 CL / CH'),
+   el('text',{x:176,y:134,fill:'#256d62','font-size':11,'font-weight':700},'粉土 ML / MH'),
+   el('text',{x:144,y:164,fill:'#256d62','font-size':10},'LL = 50'),
+   el('text',{x:282,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'A-Line：PI = 0.73(LL − 20)'),
+   el('text',{x:282,y:100,fill:'#203a4a','font-size':11},'塑性指數 PI = LL − PL'),
+   el('text',{x:282,y:126,fill:'#61726f','font-size':11},'級配：砂 Cu≥6、礫 Cu≥4，1≤Cc≤3'));
+ },
+ 'soil-flownet'(svg){
+  svg.append(el('rect',{x:148,y:46,width:10,height:74,fill:'#203a4a'}),
+   el('line',{x1:44,y1:72,x2:148,y2:72,stroke:'#2b7399','stroke-width':2}),
+   el('line',{x1:158,y1:102,x2:262,y2:102,stroke:'#2b7399','stroke-width':2}),
+   el('path',{d:'M80,72 Q122,136 153,136 Q184,136 206,102',fill:'none',stroke:'#2b7399','stroke-width':2}),
+   el('path',{d:'M112,72 Q134,124 153,124 Q172,124 184,102',fill:'none',stroke:'#2b7399','stroke-width':2}),
+   el('text',{x:280,y:74,fill:'#2b7399','font-size':11,'font-weight':700},'流網滲流 q = k·ΔH·(Nf / Nd)'),
+   el('text',{x:280,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'臨界梯度 ic = (Gs−1)/(1+e) ≈ 1'),
+   el('text',{x:280,y:126,fill:'#61726f','font-size':11},'抗砂湧安全係數 FS = ic / iexit'));
+ },
  'rc-phi-trans'(svg){
   svg.append(el('line',{x1:54,y1:150,x2:300,y2:150,stroke:'#203a4a','stroke-width':1.5}),
    el('line',{x1:54,y1:44,x2:54,y2:150,stroke:'#203a4a','stroke-width':1.5}),
