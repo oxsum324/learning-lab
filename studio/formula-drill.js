@@ -1,5 +1,5 @@
 // 公式抽背畫面：一次一張、先回想再翻牌、翻牌後自評，由 formula-memory.js 排下次複習日。
-import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.9';
+import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.10';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -12,7 +12,7 @@ const DIRECTION={
 // 忘了的卡隔幾張再出現一次，同一輪最多重抽三次。
 const RETRY_GAP=3,RETRY_MAX=3;
 
-export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards,onChange,notify}){
+export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards,onChange,notify}){
  const key=memoryKey(topicId,sandbox),home=$('drill-home'),panel=$('drill-panel'),browse=$('formula-browse');
  let memory=read(),session=null;
 
@@ -40,7 +40,7 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards
   if(!queue.length){renderHome();return;}
   session={queue:queue.map(r=>({...r,dir:pickDirection(mode,r.entry,r.card)})),index:0,counts:{again:0,hard:0,good:0},rated:new Set(),retries:new Map(),missed:[],startedAt:Date.now(),flipped:false,hints:0,done:false};
   home.hidden=true;browse.hidden=true;panel.hidden=false;
-  show();panel.scrollIntoView({block:'start',behavior:'instant'});
+  show();
  }
 
  function hintsFor(item){
@@ -54,7 +54,9 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards
   const item=session.queue[session.index],{card,dir}=item,cfg=DIRECTION[dir],hints=hintsFor(item);
   session.flipped=false;session.hints=0;panel.replaceChildren();
   const head=node('div',undefined,'section-title'),title=node('div'),tags=node('div',undefined,'badge-group');
-  title.append(node('p',`第 ${session.index+1}／${session.queue.length} 張${item.retry?' · 本輪重抽':''}`,'eyebrow'),node('h2',dir==='reverse'?'這是哪一條公式或門檻？':card.name));
+  const question=node('h2',dir==='reverse'?'這是哪一條公式或門檻？':card.name);
+  question.tabIndex=-1;
+  title.append(node('p',`第 ${session.index+1}／${session.queue.length} 張${item.retry?' · 本輪重抽':''}`,'eyebrow'),question);
   tags.append(node('span',card.cat,'soft-badge'),node('span',cfg.label,'soft-badge'),node('span',statusLabel(memory.cards[item.id]),'soft-badge'));
   head.append(title,tags);panel.append(head);
   if(dir==='cloze')panel.append(node('div',clozeFormula(card.formula).text,'formula-box'));
@@ -76,7 +78,8 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards
   const foot=node('div',undefined,'drill-foot'),quit=node('button','結束本輪','secondary');quit.type='button';quit.onclick=()=>session.rated.size?finish():exit();
   foot.append(quit,node('small','快捷鍵：空白鍵翻牌；翻牌後按 1 忘了、2 模糊、3 記得。'));
   panel.append(hintBox,actions,back,foot);
-  flipBtn.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start',behavior:'instant'});
+  question.focus({preventScroll:true});
  }
 
  function flip(){
@@ -87,20 +90,21 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards
   back.append(node('p',dir==='reverse'?'答案':'正確公式','eyebrow'));
   if(dir==='reverse')back.append(node('h3',card.name,'drill-answer-name'));else back.append(node('div',card.formula,'formula-box'));
   back.append(node('p',card.note,'formula-note'));
-  // 自評緊跟在答案後面，手機上不必捲過圖解才按得到。
+  back.append(renderDetails(card));
   back.append(node('p',first?'對照自己寫的，誠實自評：':'這張本輪已記錄，重抽只確認有沒有記起來，不改排程：','drill-rate-title'));
   const rateRow=node('div',undefined,'drill-rate');
   for(const [i,grade] of ['again','hard','good'].entries()){
-   const btn=node('button',`${i+1} ${GRADE_LABELS[grade]}`,'is-'+grade);btn.type='button';btn.dataset.grade=grade;
+   const btn=node('button',undefined,'is-'+grade);btn.type='button';btn.dataset.grade=grade;
    let detail=grade==='again'?'沒想起來或係數錯':grade==='hard'?'想很久或漏了條件':'流暢寫對';
    if(grade==='good'&&assisted){btn.disabled=true;detail='看過提示，這次不能選';}
    else if(first){const next=rateCard(structuredClone(memory),item.id,grade,new Date(),assisted).entry;detail+=grade==='again'?' · 明天再考，本輪重抽':` · 第 ${next.box} 盒，${shortDay(next.due)} 再考`;}
-   btn.append(node('small',detail));
+   btn.append(node('span',`${i+1} ${GRADE_LABELS[grade]}`),node('small',detail));
    btn.onclick=()=>rate(grade);rateRow.append(btn);
   }
-  const fig=node('figure',undefined,'guide-figure');fig.append(renderDiagram(card));
-  back.append(rateRow,fig,node('p','白話理解：'+card.plain,'formula-plain'),node('p','記憶口訣：'+card.mnemonic,'mnemonic-box'));
-  back.hidden=false;back.focus({preventScroll:true});rateRow.scrollIntoView({block:'nearest',behavior:'instant'});
+  back.append(rateRow);
+  back.hidden=false;
+  back.scrollIntoView({block:'start',behavior:'instant'});
+  back.focus({preventScroll:true});
  }
 
  function rate(grade){
@@ -136,13 +140,20 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDiagram,listCards
   }
   const actions=node('div',undefined,'drill-actions'),close=node('button','回到公式清單');close.type='button';close.onclick=exit;actions.append(close);
   if(s.weak){const again=node('button',`再練弱卡（${s.weak} 張）`,'secondary');again.type='button';again.onclick=()=>start('weak');actions.append(again);}
-  panel.append(actions);close.focus({preventScroll:true});
+  panel.append(actions);
+  panel.scrollIntoView({block:'start',behavior:'instant'});
+  close.focus({preventScroll:true});
  }
 
- function exit(){session=null;panel.hidden=true;panel.replaceChildren();home.hidden=false;browse.hidden=false;renderHome();onChange();}
+ function exit(){
+  session=null;panel.hidden=true;panel.replaceChildren();home.hidden=false;browse.hidden=false;renderHome();onChange();
+  home.scrollIntoView({block:'start',behavior:'instant'});
+  const startButton=$('drill-start');
+  (startButton.disabled?$('drill-scope'):startButton).focus({preventScroll:true});
+ }
 
  document.addEventListener('keydown',ev=>{
-  if(!session||session.done||panel.hidden||$('formulas').hidden||ev.metaKey||ev.altKey)return;
+  if(!session||session.done||panel.hidden||$('formulas').hidden||ev.defaultPrevented||ev.metaKey||ev.altKey||ev.target.closest?.('dialog[open]'))return;
   const tag=ev.target?.tagName??'',typing=/^(TEXTAREA|INPUT|SELECT)$/.test(tag);
   if(!session.flipped){
    if(typing?ev.ctrlKey&&ev.key==='Enter':!ev.ctrlKey&&tag!=='BUTTON'&&tag!=='SUMMARY'&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();flip();}
