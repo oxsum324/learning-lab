@@ -94,7 +94,7 @@
 .formula-plain{margin:6px 0;color:var(--ink)}
 .mnemonic-box{margin:8px 0 0;padding:10px 12px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:var(--formula-copy);font-weight:600;color:#624c24}
 .formula-figure{margin:12px 0 0}
-.formula-figure button{margin-bottom:8px}
+.formula-figure>button{margin-bottom:8px}
 .formula-figure .guide-svg{max-width:none;max-height:none;border:1px solid var(--line);box-shadow:none}
 .formula-diagram-dialog{
  width:min(60rem,calc(100% - 1rem));
@@ -126,7 +126,57 @@ body:has(.formula-diagram-dialog[open]){overflow:hidden}
 .formula-diagram-viewport .guide-svg{width:100%;max-width:none;max-height:none;box-shadow:none}
 .formula-diagram-viewport[data-diagram-layout=compact]{border:0;background:transparent}
 .formula-compact{max-width:30rem;margin:0 auto}
-.formula-compact .guide-svg{border:1px solid var(--line)}
+.formula-diagram-tap-hint{margin:0 0 6px;font-size:.875rem;color:var(--muted)}
+.formula-diagram-surface{position:relative;border:1px solid var(--line);border-radius:10px}
+.formula-diagram-surface .guide-svg{border:0;border-radius:inherit}
+.formula-diagram-pin{
+ position:absolute;
+ transform:translate(-50%,-50%);
+ width:44px;
+ height:44px;
+ min-height:44px;
+ display:grid;
+ place-items:center;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:50%;
+ background:transparent;
+ clip-path:circle(50%);
+ -webkit-tap-highlight-color:transparent;
+ touch-action:manipulation;
+}
+.formula-diagram-pin span{
+ width:26px;
+ height:26px;
+ display:grid;
+ place-items:center;
+ border:1px solid #fff;
+ border-radius:50%;
+ background:var(--ink);
+ color:#fff;
+ font-size:1rem;
+ font-weight:700;
+ line-height:1;
+}
+.formula-diagram-pin[aria-expanded=true] span{background:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.formula-diagram-pin:focus-visible{outline:none}
+.formula-diagram-pin:focus-visible span{outline:3px solid #ba8942;outline-offset:2px}
+.formula-diagram-annotation{
+ position:fixed;
+ z-index:20;
+ overflow:auto;
+ overscroll-behavior:contain;
+ padding:10px 14px;
+ border:1px solid var(--teal);
+ border-radius:10px;
+ background:var(--paper);
+ color:var(--ink);
+ box-shadow:0 4px 14px #203a4a30;
+ font-size:var(--formula-copy);
+ line-height:1.55;
+ overflow-wrap:anywhere;
+}
 .formula-compact figcaption{font-size:var(--formula-copy);line-height:1.65;overflow-wrap:anywhere}
 .formula-diagram-labels,.formula-diagram-notes{margin:8px 0;padding:0}
 .formula-diagram-labels{list-style:none}

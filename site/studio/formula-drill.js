@@ -1,5 +1,5 @@
 // 公式抽背畫面：一次一張、先回想再翻牌、翻牌後自評，由 formula-memory.js 排下次複習日。
-import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.11';
+import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.12';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -153,7 +153,7 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
  }
 
  document.addEventListener('keydown',ev=>{
-  if(!session||session.done||panel.hidden||$('formulas').hidden||ev.defaultPrevented||ev.metaKey||ev.altKey||ev.target.closest?.('dialog[open]'))return;
+  if(!session||session.done||panel.hidden||$('formulas').hidden||ev.defaultPrevented||ev.metaKey||ev.altKey||ev.target.closest?.('dialog[open], .formula-diagram-pin'))return;
   const tag=ev.target?.tagName??'',typing=/^(TEXTAREA|INPUT|SELECT)$/.test(tag);
   if(!session.flipped){
    if(typing?ev.ctrlKey&&ev.key==='Enter':!ev.ctrlKey&&tag!=='BUTTON'&&tag!=='SUMMARY'&&(ev.key===' '||ev.key==='Enter')){ev.preventDefault();flip();}
