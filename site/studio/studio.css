@@ -110,23 +110,40 @@
 .formula-diagram-dialog[open]{display:flex;flex-direction:column;gap:10px}
 .formula-diagram-dialog::backdrop{background:#172e3bcc}
 body:has(.formula-diagram-dialog[open]){overflow:hidden}
-.formula-diagram-header,.formula-diagram-tools{display:flex;align-items:center;gap:8px 14px}
-.formula-diagram-header{justify-content:space-between}
+.formula-diagram-header{display:flex;align-items:center;justify-content:space-between;gap:8px 14px}
 .formula-diagram-header h2{margin:0;font-size:var(--formula-title);line-height:1.4}
 .formula-diagram-header form{border:0;margin:0;padding:0}
 .formula-diagram-header button{white-space:nowrap}
-.formula-diagram-tools{flex-wrap:wrap}
-.formula-diagram-tools p{margin:0;font-size:.9375rem;color:var(--ink)}
 .formula-diagram-viewport{
  min-height:0;
- overflow:auto;
+ overflow-x:hidden;
+ overflow-y:auto;
  overscroll-behavior:contain;
  border:1px solid var(--line);
  border-radius:9px;
  background:#fff;
 }
-.formula-diagram-viewport .guide-svg{width:100%;min-width:52rem;max-width:none;max-height:none;box-shadow:none}
-.formula-diagram-viewport.is-fit .guide-svg{min-width:0}
+.formula-diagram-viewport .guide-svg{width:100%;max-width:none;max-height:none;box-shadow:none}
+.formula-diagram-viewport[data-diagram-layout=compact]{border:0;background:transparent}
+.formula-compact{max-width:30rem;margin:0 auto}
+.formula-compact .guide-svg{border:1px solid var(--line)}
+.formula-compact figcaption{font-size:var(--formula-copy);line-height:1.65;overflow-wrap:anywhere}
+.formula-diagram-labels,.formula-diagram-notes{margin:8px 0;padding:0}
+.formula-diagram-labels{list-style:none}
+.formula-diagram-labels li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;padding:5px 0}
+.formula-diagram-number{
+ display:grid;
+ place-items:center;
+ width:1.5em;
+ height:1.5em;
+ background:var(--ink);
+ color:#fff;
+ border-radius:50%;
+ font-weight:700;
+ font-variant-numeric:tabular-nums;
+}
+.formula-diagram-notes{padding:6px 0 0 1.25em;border-top:1px solid var(--line)}
+.formula-diagram-notes li{padding:3px 0}
 .formula-diagram-viewport:focus-visible{outline:3px solid #ba8942;outline-offset:2px}
 #formulas .soft-badge,#formulas .eyebrow{font-size:.8125rem}
 #formulas .filter-bar button{min-height:44px;font-size:.875rem}
@@ -177,7 +194,6 @@ body:has(.formula-diagram-dialog[open]){overflow:hidden}
  .drill-rate{display:grid}
  .drill-rate button{flex-direction:row;text-align:left;column-gap:10px}
 }
-@media(min-width:56rem){.formula-diagram-tools{display:none}}
 @media(max-width:600px){
  .formula-diagram-dialog{
   width:100%;

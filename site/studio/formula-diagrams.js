@@ -35,8 +35,14 @@ function frame(svg,title,mnemonic,topic){
   el('text',{x:66,y:220,fill:'#5e451b','font-size':11,'font-weight':700},tip.length>42?tip.slice(0,41)+'…':tip)
  );
 }
+function diagramAside(svg,...children){
+ const group=el('g',{'data-diagram-aside':''});
+ group.append(...children);
+ svg.append(group);
+ return group;
+}
 function badge(svg,x,y,w,text,bg='#eef3eb',fg='#203a4a',border='#c8d4c8'){
- svg.append(el('rect',{x,y,width:w,height:22,rx:11,fill:bg,stroke:border}),
+ diagramAside(svg,el('rect',{x,y,width:w,height:22,rx:11,fill:bg,stroke:border}),
   el('text',{x:x+w/2,y:y+15,fill:fg,'font-size':10.5,'font-weight':700,'text-anchor':'middle'},text));
 }
 function dimLine(svg,x1,y,x2,label){
@@ -47,10 +53,10 @@ function dimLine(svg,x1,y,x2,label){
 }
 function cantLadder(svg,activeIdx){
  const steps=[['M0','1 / 2'],['P0','2 / 3'],['w0','6 / 8'],['q0','24 / 30']];
- svg.append(el('text',{x:334,y:54,fill:'#1e6f78','font-size':10.5,'font-weight':700},'懸臂分母口訣階梯（θ / Δ）'));
+ const ladder=diagramAside(svg,el('text',{x:334,y:54,fill:'#1e6f78','font-size':10.5,'font-weight':700},'懸臂分母口訣階梯（θ / Δ）'));
  steps.forEach(([k,v],i)=>{
   const y=62+i*32,act=i===activeIdx;
-  svg.append(el('rect',{x:334,y,width:164,height:26,rx:6,fill:act?'#1e6f78':'#eef5f6',stroke:act?'#1e6f78':'#c5dce0'}),
+  ladder.append(el('rect',{x:334,y,width:164,height:26,rx:6,fill:act?'#1e6f78':'#eef5f6',stroke:act?'#1e6f78':'#c5dce0'}),
    el('text',{x:346,y:y+17,fill:act?'#ffffff':'#203a4a','font-size':11,'font-weight':700},`${k} → ${v}${act?' ◀ 本題':''}`));
  });
 }
@@ -74,7 +80,7 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M264,58 A18,18 0 1,1 290,84',fill:'none',stroke:'#d15a2e','stroke-width':2.4}),
    el('polygon',{points:'290,88 284,78 294,80',fill:'#d15a2e'}),
    el('circle',{cx:278,cy:74,r:4.5,fill:'#d15a2e',class:'svg-pulse'}),
-   el('text',{x:194,y:58,fill:'#d15a2e','font-size':11,'font-weight':700},'右手向上扳轉 M0'));
+   el('text',{x:194,y:58,'data-callout-x':258,fill:'#d15a2e','font-size':11,'font-weight':700},'右手向上扳轉 M0'));
   dimLine(svg,64,168,278,'跨長 L（純圓弧上翹）');
   cantLadder(svg,0);
  },
@@ -85,7 +91,7 @@ export const FORMULA_DRAWERS={
   arrowDown(svg,278,50,92,'#d15a2e');
   svg.append(el('line',{x1:278,y1:96,x2:278,y2:144,stroke:'#ba8942','stroke-width':2,'stroke-dasharray':'3 2'}),
    el('circle',{cx:278,cy:144,r:4.5,fill:'#d15a2e',class:'svg-pulse'}),
-   el('text',{x:184,y:68,fill:'#d15a2e','font-size':11,'font-weight':700},'跳水板尾端站人 P0'),
+   el('text',{x:184,y:68,'data-callout-x':254,fill:'#d15a2e','font-size':11,'font-weight':700},'跳水板尾端站人 P0'),
    el('text',{x:284,y:126,fill:'#ba8942','font-size':11,'font-weight':700},'ΔB'));
   dimLine(svg,64,176,278,'L 越長，下垂以 L³ 暴增');
   cantLadder(svg,1);
@@ -97,7 +103,7 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M64,102 Q182,106 278,150',fill:'none',stroke:'#1e6f78','stroke-width':3.2}),
    el('line',{x1:64,y1:66,x2:278,y2:66,stroke:'#d15a2e','stroke-width':2}));
   for(const x of [84,128,172,216,260])arrowDown(svg,x,66,98,'#d15a2e');
-  svg.append(el('text',{x:114,y:58,fill:'#d15a2e','font-size':11,'font-weight':700},'陽台鋪滿均勻積雪 w0'));
+  svg.append(el('text',{x:114,y:58,'data-callout-x':171,fill:'#d15a2e','font-size':11,'font-weight':700},'陽台鋪滿均勻積雪 w0'));
   dimLine(svg,64,178,278,'下垂以 L⁴ 放大');
   cantLadder(svg,2);
  },
@@ -253,7 +259,7 @@ export const FORMULA_DRAWERS={
  'graphic-mult'(svg){
   svg.append(el('polygon',{points:'44,142 154,62 234,142',fill:'#fae4d8',stroke:'#a14c22','stroke-width':2}),
    el('text',{x:114,y:124,fill:'#a14c22','font-size':11,'font-weight':700},'面積 A'),
-   el('text',{x:246,y:104,fill:'#203a4a','font-size':16,'font-weight':700},'×'),
+   el('path',{d:'M246,96 l9,9 m0,-9 l-9,9',fill:'none',stroke:'#203a4a','stroke-width':2}),
    el('polygon',{points:'272,142 462,68 462,142',fill:'#e4f0ec',stroke:'#256d62','stroke-width':2}),
    el('line',{x1:372,y1:103,x2:372,y2:142,stroke:'#ba8942','stroke-width':2.5}),
    el('text',{x:380,y:126,fill:'#ba8942','font-size':11,'font-weight':700},'形心對應值 yc'));
@@ -640,8 +646,8 @@ export const FORMULA_DRAWERS={
    el('circle',{cx:136,cy:52,r:5,fill:'#c24136',class:'svg-pulse'}),
    el('line',{x1:114,y1:84,x2:158,y2:84,stroke:'#256d62','stroke-width':2.2}),
    el('text',{x:114,y:42,fill:'#c24136','font-size':10,'font-weight':700},'共振危險區'),
-   el('text',{x:126,y:164,fill:'#c24136','font-size':10,'font-weight':700},'r = 1'),
-   el('rect',{x:280,y:48,width:222,height:102,rx:8,fill:'#fffdf9',stroke:'#f0d5d1'}),
+   el('text',{x:126,y:164,fill:'#c24136','font-size':10,'font-weight':700},'r = 1'));
+  diagramAside(svg,el('rect',{x:280,y:48,width:222,height:102,rx:8,fill:'#fffdf9',stroke:'#f0d5d1'}),
    el('text',{x:292,y:72,fill:'#c24136','font-size':11,'font-weight':700},'尖峰倍率 Rd = 1 / (2ζ)'),
    el('text',{x:292,y:96,fill:'#256d62','font-size':11},'5% 阻尼 → 共振放大整整 10 倍'),
    el('text',{x:292,y:120,fill:'#203a4a','font-size':11},'半功率點 0.707：ζ = (f2−f1)/(2fn)'));
@@ -937,4 +943,131 @@ export function renderFormulaDiagramSvg(topic,card){
  frame(svg,card.name,card.mnemonic||card.formula,topic);
  FORMULA_DRAWERS[key](svg);
  return svg;
+}
+
+
+const COMPACT_WIDTH=320;
+const CALLOUT_RADIUS=12;
+const CALLOUT_SPACING=28;
+
+function calloutPosition(anchor,height,used){
+ const inset=CALLOUT_RADIUS+3;
+ const clamp=(value,max)=>Math.min(max-inset,Math.max(inset,value));
+ const desired={x:clamp(anchor.x,COMPACT_WIDTH),y:clamp(anchor.y,height)};
+ const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const fits=point=>used.every(other=>distance(point,other)>=CALLOUT_SPACING);
+ if(fits(desired))return desired;
+
+ // Keep the number close to its anchor and reserve room around earlier numbers.
+ let nearest,shortest=Infinity;
+ for(let y=inset;y<=height-inset;y+=CALLOUT_RADIUS){
+  for(let x=inset;x<=COMPACT_WIDTH-inset;x+=CALLOUT_RADIUS){
+   const candidate={x,y},offset=distance(candidate,desired);
+   if(offset>=shortest||!fits(candidate))continue;
+   nearest=candidate;
+   shortest=offset;
+  }
+ }
+ return nearest??desired;
+}
+
+function addCallout(leaders,markers,anchor,position,number){
+ const color='#203a4a';
+ const {x,y}=position;
+ if(Math.hypot(x-anchor.x,y-anchor.y)>CALLOUT_RADIUS){
+  leaders.append(
+   el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:'#fff','stroke-width':4}),
+   el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:color,'stroke-width':1.4}),
+   el('circle',{cx:anchor.x,cy:anchor.y,r:2.5,fill:color,stroke:'#fff','stroke-width':1})
+  );
+ }
+ const marker=el('g',{'data-callout':number});
+ marker.append(
+  el('circle',{cx:x,cy:y,r:CALLOUT_RADIUS,fill:color,stroke:'#fff','stroke-width':1.5}),
+  el('text',{x,y:y+6,fill:'#fff','font-size':18,'font-weight':700,'text-anchor':'middle'},number)
+ );
+ markers.append(marker);
+}
+
+function insetLabel({x,y,aside},bounds){
+ // Labels in the drawing's margin can sit above arrows or below axes.
+ const extraX=14,extraY=22;
+ return !aside&&x>=bounds.x-extraX&&x<=bounds.x+bounds.width+extraX&&y>=bounds.y-extraY&&y<=bounds.y+bounds.height+extraY;
+}
+
+function diagramList(tag,kind,label){
+ const list=document.createElement(tag);
+ list.className='formula-diagram-'+kind;
+ list.setAttribute('aria-label',label);
+ list.setAttribute('role','list');
+ return list;
+}
+
+function addDiagramCaption(list,text,number){
+ const item=document.createElement('li');
+ if(number!==undefined){
+  const pin=document.createElement('span');
+  pin.className='formula-diagram-number';
+  pin.textContent=String(number);
+  item.append(pin);
+ }
+ const caption=document.createElement('span');
+ caption.textContent=text;
+ item.append(caption);
+ list.append(item);
+}
+
+// The container must be visible so the drawing bounds include the rendered geometry.
+export function mountCompactFormulaDiagram(container,topic,card){
+ const figure=document.createElement('figure');
+ figure.className='formula-compact';
+ const canvas=el('svg',{viewBox:'0 0 320 180',role:'img','aria-label':card.name,class:'guide-svg'});
+ const artwork=el('g');
+ FORMULA_DRAWERS[pickFormulaDiagram(topic,card)](artwork);
+ const texts=[...artwork.querySelectorAll('text')].map(label=>({
+  value:label.textContent,
+  x:Number(label.getAttribute('data-callout-x')??label.getAttribute('x')),
+  y:Number(label.getAttribute('y')),
+  aside:!!label.closest('[data-diagram-aside]'),
+  label
+ }));
+ for(const {label} of texts)label.remove();
+ for(const aside of artwork.querySelectorAll('[data-diagram-aside]'))aside.remove();
+
+ canvas.append(artwork);
+ figure.append(canvas);
+ container.replaceChildren(figure);
+
+ const bounds=artwork.getBBox();
+ const scale=Math.min(248/Math.max(1,bounds.width),144/Math.max(1,bounds.height));
+ const height=Math.max(124,Math.ceil(bounds.height*scale+54));
+ const dx=(COMPACT_WIDTH-bounds.width*scale)/2-bounds.x*scale;
+ const dy=(height-bounds.height*scale)/2-bounds.y*scale;
+ const theme=THEMES[topic]??THEMES['structural-analysis'];
+ canvas.setAttribute('viewBox',`0 0 ${COMPACT_WIDTH} ${height}`);
+ canvas.style.backgroundColor=theme.bg;
+ artwork.setAttribute('transform',`translate(${dx} ${dy}) scale(${scale})`);
+
+ const labels=diagramList('ol','labels','圖中編號標註'),notes=diagramList('ul','notes','圖解補充');
+ const leaders=el('g',{'data-callout-leaders':''}),markers=el('g'),positions=[];
+ canvas.append(leaders,markers);
+ for(const entry of texts){
+  const {value,x,y}=entry;
+  if(!insetLabel(entry,bounds)){
+   addDiagramCaption(notes,value);
+   continue;
+  }
+  const anchor={
+   x:Math.min(COMPACT_WIDTH-3,Math.max(3,dx+x*scale)),
+   y:Math.min(height-3,Math.max(3,dy+(y-5)*scale))
+  };
+  const position=calloutPosition(anchor,height,positions);
+  positions.push(position);
+  addCallout(leaders,markers,anchor,position,positions.length);
+  addDiagramCaption(labels,value,positions.length);
+ }
+ const caption=document.createElement('figcaption');
+ if(labels.childElementCount)caption.append(labels);
+ if(notes.childElementCount)caption.append(notes);
+ figure.append(caption);
 }
