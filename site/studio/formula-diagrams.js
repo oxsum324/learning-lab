@@ -15,22 +15,44 @@ const THEMES={
  'soil-foundations':{accent:'#8f6224',soft:'#f8efe0',warm:'#247399',bg:'#fffdf8',grid:'#ede3d0'}
 };
 
-function frame(svg,title,formula,topic){
+function frame(svg,title,mnemonic,topic){
  const th=THEMES[topic]??THEMES['structural-analysis'];
  const defs=el('defs'),patId='g-'+topic+'-'+Math.random().toString(36).slice(2,7);
- const pat=el('pattern',{id:patId,width:20,height:20,patternUnits:'userSpaceOnUse'});
- pat.append(el('path',{d:'M 20 0 L 0 0 0 20',fill:'none',stroke:th.grid,'stroke-width':0.7}));
+ const pat=el('pattern',{id:patId,width:18,height:18,patternUnits:'userSpaceOnUse'});
+ pat.append(el('path',{d:'M 18 0 L 0 0 0 18',fill:'none',stroke:th.grid,'stroke-width':0.65}));
  defs.append(pat);
+ const tip=String(mnemonic||'').replace(/^口訣：|^.*?口訣：/,'').trim();
  svg.append(defs,
-  el('rect',{x:6,y:6,width:508,height:198,rx:10,fill:th.bg,stroke:th.grid,'stroke-width':1.5}),
-  el('rect',{x:6,y:6,width:508,height:198,rx:10,fill:`url(#${patId})`,opacity:0.75}),
+  el('rect',{x:6,y:6,width:508,height:232,rx:10,fill:th.bg,stroke:th.grid,'stroke-width':1.5}),
+  el('rect',{x:6,y:6,width:508,height:232,rx:10,fill:`url(#${patId})`,opacity:0.7}),
   el('rect',{x:6,y:6,width:508,height:28,rx:10,fill:th.soft}),
   el('rect',{x:6,y:22,width:508,height:12,fill:th.soft}),
   el('rect',{x:14,y:13,width:5,height:14,rx:2,fill:th.accent}),
   el('text',{x:25,y:24,fill:th.accent,'font-size':12,'font-weight':700},title),
-  el('rect',{x:16,y:168,width:488,height:26,rx:6,fill:th.soft,stroke:th.grid}),
-  el('text',{x:26,y:185,fill:'#1c313f','font-size':11,'font-weight':700},formula.length>62?formula.slice(0,61)+'…':formula)
+  el('rect',{x:14,y:202,width:492,height:28,rx:6,fill:'#fff5e1',stroke:'#e0c286'}),
+  el('rect',{x:14,y:202,width:44,height:28,rx:6,fill:'#ba8942'}),
+  el('text',{x:24,y:220,fill:'#ffffff','font-size':11,'font-weight':700},'口訣'),
+  el('text',{x:66,y:220,fill:'#5e451b','font-size':11,'font-weight':700},tip.length>42?tip.slice(0,41)+'…':tip)
  );
+}
+function badge(svg,x,y,w,text,bg='#eef3eb',fg='#203a4a',border='#c8d4c8'){
+ svg.append(el('rect',{x,y,width:w,height:22,rx:11,fill:bg,stroke:border}),
+  el('text',{x:x+w/2,y:y+15,fill:fg,'font-size':10.5,'font-weight':700,'text-anchor':'middle'},text));
+}
+function dimLine(svg,x1,y,x2,label){
+ svg.append(el('line',{x1,y1:y,x2,y2:y,stroke:'#61726f','stroke-width':1.2}),
+  el('line',{x1,y1:y-4,x2:x1,y2:y+4,stroke:'#61726f','stroke-width':1.2}),
+  el('line',{x1:x2,y1:y-4,x2:x2,y2:y+4,stroke:'#61726f','stroke-width':1.2}),
+  el('text',{x:(x1+x2)/2,y:y-4,fill:'#61726f','font-size':10,'text-anchor':'middle'},label));
+}
+function cantLadder(svg,activeIdx){
+ const steps=[['M0','1 / 2'],['P0','2 / 3'],['w0','6 / 8'],['q0','24 / 30']];
+ svg.append(el('text',{x:334,y:54,fill:'#1e6f78','font-size':10.5,'font-weight':700},'懸臂分母口訣階梯（θ / Δ）'));
+ steps.forEach(([k,v],i)=>{
+  const y=62+i*32,act=i===activeIdx;
+  svg.append(el('rect',{x:334,y,width:164,height:26,rx:6,fill:act?'#1e6f78':'#eef5f6',stroke:act?'#1e6f78':'#c5dce0'}),
+   el('text',{x:346,y:y+17,fill:act?'#ffffff':'#203a4a','font-size':11,'font-weight':700},`${k} → ${v}${act?' ◀ 本題':''}`));
+ });
 }
 
 function pin(svg,x,y){svg.append(el('polygon',{points:`${x},${y} ${x-8},${y+12} ${x+8},${y+12}`,fill:'#203a4a'}));}
@@ -46,43 +68,47 @@ function arrowRight(svg,x1,y,x2,color='#256d62'){
 export const FORMULA_DRAWERS={
  // ── 結構學（18 種精準圖解）──
  'cant-m0'(svg){
-  wall(svg,70,96);
-  svg.append(el('line',{x1:70,y1:96,x2:300,y2:96,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
-   el('path',{d:'M70,96 Q190,94 300,66',fill:'none',stroke:'#256d62','stroke-width':3}),
-   el('path',{d:'M286,52 A18,18 0 1,1 312,78',fill:'none',stroke:'#a14c22','stroke-width':2.2}),
-   el('polygon',{points:'312,82 306,72 316,74',fill:'#a14c22'}),
-   el('text',{x:322,y:64,fill:'#a14c22','font-size':12,'font-weight':700},'端彎矩 M0'),
-   el('text',{x:322,y:96,fill:'#256d62','font-size':11},'自由端轉角 θB、上翹 ΔB'),
-   el('text',{x:165,y:126,fill:'#61726f','font-size':11},'跨長 L（EI 為常數）'));
+  wall(svg,64,116);
+  svg.append(el('line',{x1:64,y1:116,x2:278,y2:116,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('path',{d:'M64,116 Q178,112 278,74',fill:'none',stroke:'#1e6f78','stroke-width':3.2}),
+   el('path',{d:'M264,58 A18,18 0 1,1 290,84',fill:'none',stroke:'#d15a2e','stroke-width':2.4}),
+   el('polygon',{points:'290,88 284,78 294,80',fill:'#d15a2e'}),
+   el('circle',{cx:278,cy:74,r:4.5,fill:'#d15a2e',class:'svg-pulse'}),
+   el('text',{x:194,y:58,fill:'#d15a2e','font-size':11,'font-weight':700},'右手向上扳轉 M0'));
+  dimLine(svg,64,168,278,'跨長 L（純圓弧上翹）');
+  cantLadder(svg,0);
  },
  'cant-p0'(svg){
-  wall(svg,70,86);
-  svg.append(el('line',{x1:70,y1:86,x2:300,y2:86,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
-   el('path',{d:'M70,86 Q195,88 300,126',fill:'none',stroke:'#256d62','stroke-width':3}));
-  arrowDown(svg,300,44,82);
-  svg.append(el('line',{x1:300,y1:86,x2:300,y2:126,stroke:'#ba8942','stroke-width':1.6}),
-   el('text',{x:312,y:62,fill:'#a14c22','font-size':12,'font-weight':700},'自由端集中力 P0'),
-   el('text',{x:312,y:112,fill:'#256d62','font-size':11,'font-weight':700},'ΔB = P0·L³ / (3EI)'),
-   el('text',{x:312,y:132,fill:'#61726f','font-size':11},'θB = P0·L² / (2EI)'));
+  wall(svg,64,96);
+  svg.append(el('line',{x1:64,y1:96,x2:278,y2:96,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('path',{d:'M64,96 Q180,98 278,144',fill:'none',stroke:'#1e6f78','stroke-width':3.2}));
+  arrowDown(svg,278,50,92,'#d15a2e');
+  svg.append(el('line',{x1:278,y1:96,x2:278,y2:144,stroke:'#ba8942','stroke-width':2,'stroke-dasharray':'3 2'}),
+   el('circle',{cx:278,cy:144,r:4.5,fill:'#d15a2e',class:'svg-pulse'}),
+   el('text',{x:184,y:68,fill:'#d15a2e','font-size':11,'font-weight':700},'跳水板尾端站人 P0'),
+   el('text',{x:284,y:126,fill:'#ba8942','font-size':11,'font-weight':700},'ΔB'));
+  dimLine(svg,64,176,278,'L 越長，下垂以 L³ 暴增');
+  cantLadder(svg,1);
  },
  'cant-w0'(svg){
-  wall(svg,70,92);
-  svg.append(el('line',{x1:70,y1:92,x2:300,y2:92,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
-   el('path',{d:'M70,92 Q200,96 300,132',fill:'none',stroke:'#256d62','stroke-width':3}),
-   el('line',{x1:70,y1:58,x2:300,y2:58,stroke:'#a14c22','stroke-width':1.8}));
-  for(const x of [90,140,190,240,290])arrowDown(svg,x,58,88);
-  svg.append(el('text',{x:150,y:50,fill:'#a14c22','font-size':11,'font-weight':700},'全跨均佈載重 w0'),
-   el('text',{x:316,y:106,fill:'#256d62','font-size':11,'font-weight':700},'ΔB = w0·L⁴ / (8EI)'),
-   el('text',{x:316,y:126,fill:'#61726f','font-size':11},'θB = w0·L³ / (6EI)'));
+  wall(svg,64,102);
+  svg.append(el('line',{x1:64,y1:102,x2:278,y2:102,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('rect',{x:64,y:66,width:214,height:32,fill:'#fcece4',opacity:0.65}),
+   el('path',{d:'M64,102 Q182,106 278,150',fill:'none',stroke:'#1e6f78','stroke-width':3.2}),
+   el('line',{x1:64,y1:66,x2:278,y2:66,stroke:'#d15a2e','stroke-width':2}));
+  for(const x of [84,128,172,216,260])arrowDown(svg,x,66,98,'#d15a2e');
+  svg.append(el('text',{x:114,y:58,fill:'#d15a2e','font-size':11,'font-weight':700},'陽台鋪滿均勻積雪 w0'));
+  dimLine(svg,64,178,278,'下垂以 L⁴ 放大');
+  cantLadder(svg,2);
  },
  'cant-tri'(svg){
-  wall(svg,70,94);
-  svg.append(el('line',{x1:70,y1:94,x2:300,y2:94,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
-   el('polygon',{points:'70,52 70,90 300,90',fill:'#fae4d8',stroke:'#a14c22','stroke-width':1.6}),
-   el('path',{d:'M70,94 Q205,98 300,134',fill:'none',stroke:'#256d62','stroke-width':3}),
-   el('text',{x:78,y:48,fill:'#a14c22','font-size':11,'font-weight':700},'q0（固定端最大）'),
-   el('text',{x:314,y:104,fill:'#256d62','font-size':11,'font-weight':700},'ΔB = q0·L⁴ / (30EI)'),
-   el('text',{x:314,y:124,fill:'#61726f','font-size':11},'θB = q0·L³ / (24EI)'));
+  wall(svg,64,104);
+  svg.append(el('line',{x1:64,y1:104,x2:278,y2:104,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('polygon',{points:'64,54 64,100 278,100',fill:'#fcece4',stroke:'#d15a2e','stroke-width':1.8}),
+   el('path',{d:'M64,104 Q188,108 278,148',fill:'none',stroke:'#1e6f78','stroke-width':3.2}),
+   el('text',{x:72,y:50,fill:'#d15a2e','font-size':11,'font-weight':700},'重物貼牆堆放 q0（較不易下垂）'));
+  dimLine(svg,64,178,278,'重心靠牆，分母達 24 / 30');
+  cantLadder(svg,3);
  },
  'cant-part'(svg){
   wall(svg,64,92);
@@ -273,15 +299,21 @@ export const FORMULA_DRAWERS={
  },
  'rc-stirrup-ladder'(svg){
   svg.append(
-   el('rect',{x:42,y:122,width:84,height:28,fill:'#e3ece7',stroke:'#256d62'}),
-   el('text',{x:52,y:140,fill:'#256d62','font-size':10,'font-weight':700},'0.265 免配'),
-   el('rect',{x:126,y:100,width:92,height:50,fill:'#d8ece4',stroke:'#256d62'}),
-   el('text',{x:140,y:128,fill:'#256d62','font-size':10,'font-weight':700},'0.53 Vc'),
-   el('rect',{x:218,y:76,width:118,height:74,fill:'#fff0d6',stroke:'#ba8942'}),
-   el('text',{x:230,y:116,fill:'#8c5412','font-size':10,'font-weight':700},'1.06 間距減半'),
-   el('rect',{x:336,y:50,width:136,height:100,fill:'#fae4d8',stroke:'#a14c22'}),
-   el('text',{x:352,y:104,fill:'#a14c22','font-size':11,'font-weight':700},'2.12 Vs 上限！'),
-   el('text',{x:42,y:44,fill:'#203a4a','font-size':11,'font-weight':700},'四階倍數階梯（皆乘 √fc\'·bw·d）：每次剛好 ×2'));
+   el('rect',{x:36,y:134,width:92,height:36,rx:4,fill:'#e3ece7',stroke:'#256d62','stroke-width':1.6}),
+   el('text',{x:82,y:156,fill:'#256d62','font-size':11,'font-weight':700,'text-anchor':'middle'},'0.265 免配'),
+   el('rect',{x:138,y:110,width:100,height:60,rx:4,fill:'#d0eae0',stroke:'#256d62','stroke-width':1.6}),
+   el('text',{x:188,y:144,fill:'#1e6248','font-size':11,'font-weight':700,'text-anchor':'middle'},'0.53 Vc'),
+   el('rect',{x:248,y:84,width:112,height:86,rx:4,fill:'#fff0d6',stroke:'#ba8942','stroke-width':1.8}),
+   el('text',{x:304,y:130,fill:'#8c5412','font-size':11,'font-weight':700,'text-anchor':'middle'},'1.06 密一倍'),
+   el('rect',{x:370,y:56,width:118,height:114,rx:4,fill:'#fde4e1',stroke:'#c24136','stroke-width':2}),
+   el('text',{x:429,y:116,fill:'#c24136','font-size':11.5,'font-weight':700,'text-anchor':'middle'},'2.12 上限！'),
+   el('path',{d:'M82,128 Q135,94 184,104',fill:'none',stroke:'#ba8942','stroke-width':1.8}),
+   el('path',{d:'M192,104 Q246,70 296,78',fill:'none',stroke:'#ba8942','stroke-width':1.8}),
+   el('path',{d:'M306,78 Q364,44 416,52',fill:'none',stroke:'#c24136','stroke-width':1.8}),
+   el('text',{x:132,y:96,fill:'#ba8942','font-size':10.5,'font-weight':700},'×2'),
+   el('text',{x:242,y:72,fill:'#ba8942','font-size':10.5,'font-weight':700},'×2'),
+   el('text',{x:356,y:48,fill:'#c24136','font-size':10.5,'font-weight':700},'×2'));
+  badge(svg,36,46,204,'全乘 √fc\'·bw·d，每上一階剛好 ×2','#fffdf8','#203a4a','#d7dbd0');
  },
  'rc-ie-bischoff'(svg){
   svg.append(el('line',{x1:52,y1:150,x2:270,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -709,15 +741,15 @@ export const FORMULA_DRAWERS={
 
  // ── 土壤與大地工程（11 種精準圖解）──
  'soil-phase'(svg){
-  svg.append(el('rect',{x:62,y:46,width:84,height:26,fill:'#fffdf8',stroke:'#203a4a'}),
-   el('text',{x:88,y:63,fill:'#61726f','font-size':10},'空氣 Va'),
-   el('rect',{x:62,y:72,width:84,height:34,fill:'#d5eaf5',stroke:'#2b7399'}),
-   el('text',{x:86,y:93,fill:'#2b7399','font-size':10,'font-weight':700},'水 Vw'),
-   el('rect',{x:62,y:106,width:84,height:46,fill:'#efe6cf',stroke:'#ba8942'}),
-   el('text',{x:80,y:133,fill:'#624c24','font-size':10,'font-weight':700},'固體 Vs = 1'),
-   el('text',{x:172,y:74,fill:'#256d62','font-size':12,'font-weight':700},'核心恆等式：S·e = w·Gs'),
-   el('text',{x:172,y:100,fill:'#203a4a','font-size':11},'孔隙率 n = e/(1+e)；e = n/(1−n)'),
-   el('text',{x:172,y:126,fill:'#a14c22','font-size':11},'恆有 γsat ＞ γ ＞ γd ＞ γ\''));
+  svg.append(el('rect',{x:54,y:48,width:104,height:32,rx:3,fill:'#ffffff',stroke:'#203a4a','stroke-width':1.6}),
+   el('text',{x:106,y:68,fill:'#61726f','font-size':11,'text-anchor':'middle'},'空氣 Va（重 0）'),
+   el('rect',{x:54,y:80,width:104,height:42,fill:'#cce7f5',stroke:'#247399','stroke-width':1.6}),
+   el('text',{x:106,y:105,fill:'#1c5978','font-size':11,'font-weight':700,'text-anchor':'middle'},'孔隙水 Vw = S·e'),
+   el('rect',{x:54,y:122,width:104,height:52,rx:3,fill:'#e8d5b2',stroke:'#8f6224','stroke-width':1.8}),
+   el('text',{x:106,y:152,fill:'#5e4014','font-size':11.5,'font-weight':700,'text-anchor':'middle'},'土粒固體 Vs = 1'));
+  badge(svg,186,54,296,'萬用口訣：S · e = w · Gs（蛇 ＝ 烏龜）','#fcece4','#b85226','#ecc4b2');
+  badge(svg,186,90,296,'把固體體積令為 1 → 孔隙 Vv = e、總體積 = 1+e','#eef5f6','#1e6f78','#c5dce0');
+  badge(svg,186,126,296,'重量大小鐵律：γsat ＞ γ ＞ γd ＞ γ\'','#f8efe0','#624c24','#e0cfa8');
  },
  'soil-compact'(svg){
   svg.append(el('line',{x1:50,y1:150,x2:268,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -761,15 +793,18 @@ export const FORMULA_DRAWERS={
    el('text',{x:284,y:126,fill:'#61726f','font-size':11},'次壓密 Ss = [CαH/(1+ep)]log(t2/t1)'));
  },
  'soil-drainage'(svg){
-  svg.append(el('rect',{x:52,y:50,width:164,height:18,fill:'#efe6cf',stroke:'#ba8942'}),
-   el('rect',{x:52,y:68,width:164,height:64,fill:'#e3ece7',stroke:'#256d62'}),
-   el('rect',{x:52,y:132,width:164,height:18,fill:'#efe6cf',stroke:'#ba8942'}),
-   el('line',{x1:52,y1:100,x2:216,y2:100,stroke:'#256d62','stroke-dasharray':'4 3'}),
-   el('line',{x1:134,y1:96,x2:134,y2:72,stroke:'#a14c22','stroke-width':2.4}),
-   el('line',{x1:134,y1:104,x2:134,y2:128,stroke:'#a14c22','stroke-width':2.4}),
-   el('text',{x:236,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'雙向排水 Hdr = H/2（快 4 倍！）'),
-   el('text',{x:236,y:100,fill:'#256d62','font-size':11,'font-weight':700},'t = Tv·Hdr² / Cv'),
-   el('text',{x:236,y:126,fill:'#61726f','font-size':11},'T50 = 0.197；T90 = 0.848'));
+  svg.append(el('rect',{x:42,y:48,width:176,height:24,rx:3,fill:'#f2e2c2',stroke:'#ba8942','stroke-width':1.5}),
+   el('text',{x:130,y:64,fill:'#624c24','font-size':10.5,'font-weight':700,'text-anchor':'middle'},'▲ 上方透水砂層（前門逃生）'),
+   el('rect',{x:42,y:72,width:176,height:76,fill:'#ddebe6',stroke:'#256d62','stroke-width':1.8}),
+   el('rect',{x:42,y:148,width:176,height:24,rx:3,fill:'#f2e2c2',stroke:'#ba8942','stroke-width':1.5}),
+   el('text',{x:130,y:164,fill:'#624c24','font-size':10.5,'font-weight':700,'text-anchor':'middle'},'▼ 下方透水砂層（後門逃生）'),
+   el('line',{x1:42,y1:110,x2:218,y2:110,stroke:'#256d62','stroke-dasharray':'5 3','stroke-width':1.6}),
+   el('line',{x1:130,y1:106,x2:130,y2:76,stroke:'#c24136','stroke-width':2.8,class:'svg-pulse'}),
+   el('line',{x1:130,y1:114,x2:130,y2:144,stroke:'#c24136','stroke-width':2.8,class:'svg-pulse'}),
+   el('text',{x:138,y:96,fill:'#c24136','font-size':11,'font-weight':700},'Hdr = H/2'));
+  badge(svg,236,54,258,'雙門同時排水 → 路徑減半、時間快 4 倍！','#fdeae8','#c24136','#f0c4bf');
+  badge(svg,236,92,258,'公式：t = Tv · Hdr² / Cv（平方效應）','#eef5f6','#1e6f78','#c5dce0');
+  badge(svg,236,130,258,'必背時間因數：T50 = 0.197 ｜ T90 = 0.848','#f8efe0','#624c24','#e0cfa8');
  },
  'soil-mohr'(svg){
   svg.append(el('line',{x1:50,y1:148,x2:266,y2:148,stroke:'#203a4a','stroke-width':1.5}),
@@ -898,8 +933,8 @@ export function pickFormulaDiagram(topic,card){
 
 export function renderFormulaDiagramSvg(topic,card){
  const key=pickFormulaDiagram(topic,card);
- const svg=el('svg',{viewBox:'0 0 520 210',role:'img','aria-label':card.name,class:'guide-svg'});
- frame(svg,card.name,card.formula,topic);
+ const svg=el('svg',{viewBox:'0 0 520 245',role:'img','aria-label':card.name,class:'guide-svg'});
+ frame(svg,card.name,card.mnemonic||card.formula,topic);
  FORMULA_DRAWERS[key](svg);
  return svg;
 }
