@@ -1,4 +1,4 @@
-import {FORMULA_CARDS_EXTRA} from './formulas-extra.js?v=0.17.3';
+import {FORMULA_CARDS_EXTRA} from './formulas-extra.js?v=0.17.4';
 // 五科高頻必背公式、考場常數與主動回憶抽考卡片（每科 40 張，共 200 張；單位依各科原卷規範）
 export const FORMULA_CARDS={
  'structural-analysis':[
