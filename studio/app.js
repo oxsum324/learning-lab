@@ -1,25 +1,25 @@
-import {TOPICS,storageKey} from '../topics.js?v=0.17.10';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,mergeStates,safeSave,assess} from '../core.js?v=0.17.10';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.17.10';
-import {emptyWorkspace} from '../drawing-model.js?v=0.17.10';
-import {lessonLayout} from '../drawing-layouts.js?v=0.17.10';
-import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.17.10';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.17.10';
-import {normalizePrefs,meaningfulDraft,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.17.10';
-import {sessionKind} from '../session-phases.js?v=0.17.10';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,sameDraftContent,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.17.10';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.17.10';
-import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.17.10';
-import {TREND_CASES} from './trends.js?v=0.17.10';
-import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.17.10';
-import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.17.10';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.17.10';
-import {renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.17.10';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory} from './formula-memory.js?v=0.17.10';
-import {mountFormulaDrill} from './formula-drill.js?v=0.17.10';
-import {problemDiagram} from './diagram.js?v=0.17.10';
-import {rcLegacyDay} from '../rc-units.js?v=0.17.10';
-import {steelLegacyDay} from '../steel-units.js?v=0.17.10';
+import {TOPICS,storageKey} from '../topics.js?v=0.17.11';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,mergeStates,safeSave,assess} from '../core.js?v=0.17.11';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.17.11';
+import {emptyWorkspace} from '../drawing-model.js?v=0.17.11';
+import {lessonLayout} from '../drawing-layouts.js?v=0.17.11';
+import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.17.11';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.17.11';
+import {normalizePrefs,meaningfulDraft,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.17.11';
+import {sessionKind} from '../session-phases.js?v=0.17.11';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,sameDraftContent,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.17.11';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.17.11';
+import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.17.11';
+import {TREND_CASES} from './trends.js?v=0.17.11';
+import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.17.11';
+import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.17.11';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.17.11';
+import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.17.11';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory} from './formula-memory.js?v=0.17.11';
+import {mountFormulaDrill} from './formula-drill.js?v=0.17.11';
+import {problemDiagram} from './diagram.js?v=0.17.11';
+import {rcLegacyDay} from '../rc-units.js?v=0.17.11';
+import {steelLegacyDay} from '../steel-units.js?v=0.17.11';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -85,19 +85,29 @@ function renderCodeDiff(){const sec=$('code-diff-section'),wrap=$('code-diff-tab
 function filteredFormulaCards(){const q=$('formula-search').value.trim().toLowerCase(),mem=drill.memory(),today=localDay();return allFormulaCards(TOPIC_ID).filter(c=>(formulaFilter==='all'||c.cat===formulaFilter)&&matchesMemoryFilter(mem.cards[cardId(c)],formulaMemoryFilter,today)&&(!q||(c.name+' '+c.formula+' '+c.note+' '+c.plain+' '+c.mnemonic).toLowerCase().includes(q)));}
 const diagramDialog=$('formula-diagram-dialog');
 const diagramViewport=$('formula-diagram-viewport');
-const diagramFit=$('formula-diagram-fit');
-const diagramHint=$('formula-diagram-hint');
+const wideDiagram=matchMedia('(min-width:56rem)');
+const diagramCards=new WeakMap();
 let diagramTrigger=null;
 
-function setDiagramFit(fit){
- diagramViewport.classList.toggle('is-fit',fit);
- diagramFit.textContent=fit?'放回大圖':'符合畫面';
- diagramHint.hidden=fit;
- diagramViewport.scrollTo(0,0);
+function showFormulaDiagram(container,card){
+ const layout=wideDiagram.matches?'wide':'compact';
+ if(diagramCards.get(container)===card&&container.dataset.diagramLayout===layout)return;
+ diagramCards.set(container,card);
+ container.dataset.diagramLayout=layout;
+ if(layout==='compact')mountCompactFormulaDiagram(container,TOPIC_ID,card);
+ else container.replaceChildren(renderFormulaDiagramSvg(TOPIC_ID,card));
 }
 
-diagramFit.onclick=()=>setDiagramFit(!diagramViewport.classList.contains('is-fit'));
+function refreshFormulaDiagrams(){
+ for(const container of document.querySelectorAll('.formula-artwork')){
+  const card=diagramCards.get(container);
+  if(card&&container.getClientRects().length)showFormulaDiagram(container,card);
+ }
+}
+
+wideDiagram.addEventListener('change',refreshFormulaDiagrams);
 diagramDialog.addEventListener('close',()=>{
+ diagramCards.delete(diagramViewport);
  diagramViewport.replaceChildren();
  diagramTrigger?.focus({preventScroll:true});
  diagramTrigger=null;
@@ -106,28 +116,35 @@ diagramDialog.addEventListener('close',()=>{
 function formulaDetails(card){
  const details=node('details',undefined,'formula-detail');
  details.append(node('summary','圖解與記憶口訣'));
+ let artwork;
  details.addEventListener('toggle',()=>{
-  if(!details.open||details.childElementCount>1)return;
-  const figure=node('figure',undefined,'formula-figure'),enlarge=node('button','放大圖解','secondary');
-  enlarge.type='button';
-  enlarge.setAttribute('aria-haspopup','dialog');
-  enlarge.onclick=()=>{
-   $('formula-diagram-title').textContent=card.name;
-   diagramViewport.replaceChildren(renderFormulaDiagramSvg(TOPIC_ID,card));
-   diagramTrigger=enlarge;
-   diagramDialog.showModal();
-   setDiagramFit(false);
-  };
-  figure.append(enlarge,renderFormulaDiagramSvg(TOPIC_ID,card));
-  const body=node('div',undefined,'formula-detail-body');
-  body.append(node('p','白話理解：'+card.plain,'formula-plain'),node('p','記憶口訣：'+card.mnemonic,'mnemonic-box'),figure);
-  details.append(body);
+  if(!details.open)return;
+  if(!artwork){
+   const figure=node('div',undefined,'formula-figure'),open=node('button','開啟圖解','secondary');
+   artwork=node('div',undefined,'formula-artwork');
+   diagramCards.set(artwork,card);
+   open.type='button';
+   open.setAttribute('aria-haspopup','dialog');
+   open.onclick=()=>{
+    $('formula-diagram-title').textContent=card.name;
+    diagramTrigger=open;
+    diagramDialog.showModal();
+    showFormulaDiagram(diagramViewport,card);
+    diagramViewport.scrollTop=0;
+   };
+   figure.append(open,artwork);
+   const body=node('div',undefined,'formula-detail-body');
+   body.append(figure,node('p','白話理解：'+card.plain,'formula-plain'),node('p','記憶口訣：'+card.mnemonic,'mnemonic-box'));
+   details.append(body);
+  }
+  if(artwork.getClientRects().length)showFormulaDiagram(artwork,card);
  });
  return details;
 }
 
 function renderFormulas(){
  renderCodeDiff();
+ refreshFormulaDiagrams();
  drill.refresh();
  const root=$('formula-list'),all=allFormulaCards(TOPIC_ID),mem=drill.memory(),today=localDay(),shown=filteredFormulaCards();
  root.replaceChildren();
@@ -205,7 +222,7 @@ setInterval(()=>{if(course&&tick!==null)clock();},500);
 setInterval(()=>{if(course&&tick!==null){capture();persist();}},5000);
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;if(!pauseForChange()){$('topic').value=TOPIC_ID;return;}location.href='?topic='+target+(SANDBOX?'&sandbox=1':'');};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const r=await fetch('content/'+TOPIC_ID+'.json?v=0.17.10');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const r=await fetch('content/'+TOPIC_ID+'.json?v=0.17.11');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  for(const l of course.lessons){const o=node('option','D'+String(l.day).padStart(2,'0')+' · '+l.focus);o.value=String(l.day);$('lesson').append(o);}editor=new DrawingEditor($('drawing-editor'),queue);
  let initial=1;try{const d=Number(new URLSearchParams(location.search).get('day')||sessionStorage.getItem('studio-day:'+TOPIC_ID));if(Number.isInteger(d)&&d>=1&&d<=30)initial=d;}catch{}loadDay(initial);
  cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,getState:()=>{if(!flush())throw Error('本機儲存尚未完成，請先匯出紀錄。');return state;},onMerge:remote=>{if(!pauseForChange())throw Error('本機尚未保存，未合併。');const merged=mergeCloudRecords(state,remote);state=merged;if(!persist())throw Error('合併結果未保存，請匯出。');loadDay(day);},download});
