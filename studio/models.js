@@ -1,6 +1,6 @@
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.17.8';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.17.8';
+import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.17.9';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.17.9';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
