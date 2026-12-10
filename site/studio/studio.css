@@ -78,3 +78,37 @@
 .formula-plain{margin:6px 0;color:var(--ink)}
 .mnemonic-box{margin:6px 0 0;padding:8px 10px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:12px;font-weight:600;color:#624c24}
 .muted{font-size:13px;color:var(--muted)}
+.formula-card .soft-badge,.drill-home .soft-badge,.drill-panel .soft-badge{white-space:nowrap}
+.memory-badge.is-due{background:#f8dfd2;color:#8c3214}
+.memory-badge.is-learning{background:#fff0d6;color:#8c5412}
+.memory-badge.is-mastered{background:#e1f0e6;color:#1e6248}
+.nav-count{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:12px;background:#8c3214;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center}
+.drill-home{border-left:4px solid var(--teal)}
+.drill-home h2{margin-bottom:6px}
+.drill-options{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:10px 0 6px}
+.drill-options label{flex:1 1 180px;min-width:0}
+.drill-options select{margin-top:6px}
+.drill-options button{flex:0 0 auto;min-width:180px}
+.drill-panel{max-width:780px;border-top:4px solid var(--teal)}
+.drill-panel h2{font-size:22px;line-height:1.5}
+.drill-panel .formula-box{font-size:16px;line-height:1.9;padding:12px 14px}
+.drill-ask{margin:10px 0 4px;font-size:14px;color:var(--ink)}
+.drill-panel textarea{margin:6px 0 10px}
+.drill-hints p{margin:6px 0}
+.drill-actions,.drill-rate{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.drill-actions button{flex:1 1 180px}
+.drill-back{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.drill-back:focus{outline:none}
+.drill-answer-name{margin:4px 0 8px;font-size:18px;color:var(--teal)}
+.drill-rate-title{margin:14px 0 2px;font-weight:700}
+.drill-rate button{flex:1 1 150px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;font-weight:700;border:1px solid transparent}
+.drill-rate button small{font-size:11px;font-weight:400}
+.drill-rate .is-again{background:#fbe9de;color:#8c3214;border-color:#eccbb8}
+.drill-rate .is-hard{background:#fff0d6;color:#7a4a10;border-color:#ead3a4}
+.drill-rate .is-good{background:#e1f0e6;color:#1e6248;border-color:#bcd9c6}
+.drill-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
+.drill-foot button{min-height:36px;padding:5px 12px;font-size:12px}
+.drill-missed{margin:6px 0 12px;padding-left:20px}
+.drill-missed li{margin:8px 0}
+.drill-missed .formula-box{display:block;margin-top:4px;font-size:14px}
+@media(max-width:760px){.drill-options button{flex:1 1 100%}.drill-panel h2{font-size:19px}.drill-foot small{display:none}}
