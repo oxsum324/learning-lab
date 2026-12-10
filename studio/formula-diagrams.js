@@ -947,11 +947,14 @@ export function renderFormulaDiagramSvg(topic,card){
 
 
 const COMPACT_WIDTH=320;
-const CALLOUT_RADIUS=12;
-const CALLOUT_SPACING=28;
+const CALLOUT_INSET=28;
+// Separate the 44 px touch targets on a narrow card.
+const CALLOUT_SPACING=56;
+let nextAnnotationId=0;
+let dismissOpenAnnotation=null;
 
 function calloutPosition(anchor,height,used){
- const inset=CALLOUT_RADIUS+3;
+ const inset=CALLOUT_INSET;
  const clamp=(value,max)=>Math.min(max-inset,Math.max(inset,value));
  const desired={x:clamp(anchor.x,COMPACT_WIDTH),y:clamp(anchor.y,height)};
  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -960,8 +963,8 @@ function calloutPosition(anchor,height,used){
 
  // Keep the number close to its anchor and reserve room around earlier numbers.
  let nearest,shortest=Infinity;
- for(let y=inset;y<=height-inset;y+=CALLOUT_RADIUS){
-  for(let x=inset;x<=COMPACT_WIDTH-inset;x+=CALLOUT_RADIUS){
+ for(let y=inset;y<=height-inset;y+=14){
+  for(let x=inset;x<=COMPACT_WIDTH-inset;x+=14){
    const candidate={x,y},offset=distance(candidate,desired);
    if(offset>=shortest||!fits(candidate))continue;
    nearest=candidate;
@@ -971,22 +974,87 @@ function calloutPosition(anchor,height,used){
  return nearest??desired;
 }
 
-function addCallout(leaders,markers,anchor,position,number){
+function addCalloutLeader(leaders,anchor,position){
  const color='#203a4a';
  const {x,y}=position;
- if(Math.hypot(x-anchor.x,y-anchor.y)>CALLOUT_RADIUS){
-  leaders.append(
-   el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:'#fff','stroke-width':4}),
-   el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:color,'stroke-width':1.4}),
-   el('circle',{cx:anchor.x,cy:anchor.y,r:2.5,fill:color,stroke:'#fff','stroke-width':1})
-  );
- }
- const marker=el('g',{'data-callout':number});
- marker.append(
-  el('circle',{cx:x,cy:y,r:CALLOUT_RADIUS,fill:color,stroke:'#fff','stroke-width':1.5}),
-  el('text',{x,y:y+6,fill:'#fff','font-size':18,'font-weight':700,'text-anchor':'middle'},number)
+ if(Math.hypot(x-anchor.x,y-anchor.y)<=12)return;
+ leaders.append(
+  el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:'#fff','stroke-width':4}),
+  el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke:color,'stroke-width':1.4}),
+  el('circle',{cx:anchor.x,cy:anchor.y,r:2.5,fill:color,stroke:'#fff','stroke-width':1})
  );
- markers.append(marker);
+}
+
+function positionAnnotation(popup,surface,button){
+ const viewport=window.visualViewport;
+ const margin=10,gap=8;
+ const top=(viewport?.offsetTop??0)+margin,left=(viewport?.offsetLeft??0)+margin;
+ const bottom=top+(viewport?.height??window.innerHeight)-2*margin;
+ const right=left+(viewport?.width??window.innerWidth)-2*margin;
+ const drawing=surface.getBoundingClientRect(),pin=button.getBoundingClientRect();
+ const width=Math.min(352,drawing.width,right-left);
+ popup.style.width=`${width}px`;
+ popup.style.maxHeight=`${bottom-top}px`;
+ const height=popup.offsetHeight;
+ // Use space outside the drawing first, so the active note leaves its geometry visible.
+ const below=drawing.bottom+gap,above=drawing.top-gap-height;
+ const byPin=pin.bottom+gap<=bottom-height?pin.bottom+gap:pin.top-gap-height;
+ const y=below<=bottom-height?below:above>=top?above:byPin;
+ popup.style.top=`${Math.max(top,Math.min(y,bottom-height))}px`;
+ popup.style.left=`${Math.max(left,Math.min(drawing.left+(drawing.width-width)/2,right-width))}px`;
+}
+
+function addCalloutButton(surface,popup,position,height,number,caption){
+ const button=document.createElement('button'),badge=document.createElement('span');
+ button.type='button';
+ button.className='formula-diagram-pin';
+ button.dataset.callout=String(number);
+ button.setAttribute('aria-label',`標註 ${number}`);
+ button.setAttribute('aria-expanded','false');
+ button.setAttribute('aria-controls',popup.id);
+ button.setAttribute('aria-describedby',caption.id);
+ button.style.left=`${100*position.x/COMPACT_WIDTH}%`;
+ button.style.top=`${100*position.y/height}%`;
+ badge.textContent=String(number);
+ button.append(badge);
+ button.onclick=()=>{
+  const wasOpen=button.getAttribute('aria-expanded')==='true';
+  dismissOpenAnnotation?.();
+  if(wasOpen)return;
+
+  const controller=new AbortController(),{signal}=controller;
+  const close=()=>{
+   controller.abort();
+   button.setAttribute('aria-expanded','false');
+   popup.hidden=true;
+   dismissOpenAnnotation=null;
+  };
+  dismissOpenAnnotation=close;
+  button.setAttribute('aria-expanded','true');
+  popup.textContent=`${number}　${caption.textContent}`;
+  popup.hidden=false;
+  positionAnnotation(popup,surface,button);
+
+  const dismissOutside=event=>{
+   if(!button.contains(event.target)&&!popup.contains(event.target))close();
+  };
+  document.addEventListener('pointerdown',dismissOutside,{signal});
+  document.addEventListener('focusin',dismissOutside,{signal});
+  document.addEventListener('keydown',event=>{
+   if(event.key!=='Escape')return;
+   event.preventDefault();
+   event.stopPropagation();
+   close();
+  },{signal,capture:true});
+  window.addEventListener('scroll',event=>{
+   if(event.target!==popup)close();
+  },{signal,capture:true,passive:true});
+  window.addEventListener('resize',close,{signal});
+  button.closest('dialog')?.addEventListener('close',close,{signal});
+  const details=button.closest('details');
+  details?.addEventListener('toggle',()=>{if(!details.open)close();},{signal});
+ };
+ surface.append(button);
 }
 
 function insetLabel({x,y,aside},bounds){
@@ -1015,12 +1083,15 @@ function addDiagramCaption(list,text,number){
  caption.textContent=text;
  item.append(caption);
  list.append(item);
+ return caption;
 }
 
 // The container must be visible so the drawing bounds include the rendered geometry.
 export function mountCompactFormulaDiagram(container,topic,card){
  const figure=document.createElement('figure');
  figure.className='formula-compact';
+ const surface=document.createElement('div');
+ surface.className='formula-diagram-surface';
  const canvas=el('svg',{viewBox:'0 0 320 180',role:'img','aria-label':card.name,class:'guide-svg'});
  const artwork=el('g');
  FORMULA_DRAWERS[pickFormulaDiagram(topic,card)](artwork);
@@ -1035,12 +1106,15 @@ export function mountCompactFormulaDiagram(container,topic,card){
  for(const aside of artwork.querySelectorAll('[data-diagram-aside]'))aside.remove();
 
  canvas.append(artwork);
- figure.append(canvas);
+ surface.append(canvas);
+ figure.append(surface);
  container.replaceChildren(figure);
 
  const bounds=artwork.getBBox();
  const scale=Math.min(248/Math.max(1,bounds.width),144/Math.max(1,bounds.height));
- const height=Math.max(124,Math.ceil(bounds.height*scale+54));
+ const labelCount=texts.filter(entry=>insetLabel(entry,bounds)).length;
+ const touchSpace=2*CALLOUT_INSET+Math.ceil(labelCount/4)*CALLOUT_SPACING;
+ const height=Math.max(124,Math.ceil(bounds.height*scale+54),touchSpace);
  const dx=(COMPACT_WIDTH-bounds.width*scale)/2-bounds.x*scale;
  const dy=(height-bounds.height*scale)/2-bounds.y*scale;
  const theme=THEMES[topic]??THEMES['structural-analysis'];
@@ -1049,8 +1123,14 @@ export function mountCompactFormulaDiagram(container,topic,card){
  artwork.setAttribute('transform',`translate(${dx} ${dy}) scale(${scale})`);
 
  const labels=diagramList('ol','labels','圖中編號標註'),notes=diagramList('ul','notes','圖解補充');
- const leaders=el('g',{'data-callout-leaders':''}),markers=el('g'),positions=[];
- canvas.append(leaders,markers);
+ const leaders=el('g',{'data-callout-leaders':''}),positions=[];
+ const popup=document.createElement('div');
+ popup.id=`formula-annotation-${++nextAnnotationId}`;
+ popup.className='formula-diagram-annotation';
+ popup.setAttribute('role','status');
+ popup.hidden=true;
+ canvas.append(leaders);
+ surface.append(popup);
  for(const entry of texts){
   const {value,x,y}=entry;
   if(!insetLabel(entry,bounds)){
@@ -1063,8 +1143,16 @@ export function mountCompactFormulaDiagram(container,topic,card){
   };
   const position=calloutPosition(anchor,height,positions);
   positions.push(position);
-  addCallout(leaders,markers,anchor,position,positions.length);
-  addDiagramCaption(labels,value,positions.length);
+  addCalloutLeader(leaders,anchor,position);
+  const caption=addDiagramCaption(labels,value,positions.length);
+  caption.id=`${popup.id}-${positions.length}`;
+  addCalloutButton(surface,popup,position,height,positions.length,caption);
+ }
+ if(positions.length){
+  const hint=document.createElement('p');
+  hint.className='formula-diagram-tap-hint';
+  hint.textContent='點圖上的編號看標註。';
+  surface.before(hint);
  }
  const caption=document.createElement('figcaption');
  if(labels.childElementCount)caption.append(labels);
