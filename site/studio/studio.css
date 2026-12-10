@@ -65,18 +65,73 @@
 .coeff-table th,.coeff-table td{padding:7px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}
 .coeff-table th{background:#e9efe7;color:var(--ink);font-weight:700}
 .coeff-sym{font-weight:700;color:var(--teal);white-space:nowrap}
-.formula-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
-.formula-card{padding:18px 20px;display:flex;flex-direction:column;gap:8px}
-.formula-card h3{margin:0;font-size:15px;color:var(--ink)}
-.formula-box{margin:4px 0;padding:10px 12px;background:#f3f6f1;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:700;color:var(--teal);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.formula-box.is-masked{background:#eceee6;color:transparent;user-select:none;cursor:pointer;position:relative;text-align:center}
-.formula-box.is-masked::after{content:'點一下翻牌核對公式';color:var(--ink);font-size:13px;font-weight:600;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.formula-note{margin:0;font-size:12px;color:var(--muted)}
-.formula-detail{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}
-.formula-detail summary{font-size:12px;color:var(--teal);min-height:26px}
-.formula-detail-body{margin-top:8px;font-size:13px;line-height:1.65}
+#formulas{
+ --formula-text:1.375rem;
+ --formula-drill-text:1.5rem;
+ --formula-copy:1rem;
+ --formula-title:1.25rem;
+ max-width:74rem;
+ margin-inline:auto;
+}
+.large-reading #formulas{
+ --formula-text:1.625rem;
+ --formula-drill-text:1.75rem;
+ --formula-copy:1.125rem;
+ --formula-title:1.5rem;
+}
+.formula-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:8px}
+.formula-heading h1{margin:0}
+#formula-font-size[aria-pressed=true]{background:var(--teal);color:#fff}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,32rem),1fr));gap:16px;margin-top:12px}
+.formula-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:clamp(12px,2.5vw,24px)}
+.formula-card h3{margin:0;font-size:var(--formula-title);line-height:1.45}
+.formula-answer,.formula-reveal{width:100%}
+.formula-box{margin:0 0 8px;padding:10px 12px;background:#f0f5ef;border:1px solid #c8d9cf;border-radius:9px;font-size:var(--formula-text);font-weight:700;line-height:1.6;color:#1d594f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.formula-note{margin:0;font-size:var(--formula-copy);color:var(--ink)}
+.formula-detail{margin:12px 0 0;padding:0;border-top:1px dashed var(--line)}
+.formula-detail summary{min-height:44px;padding:8px 4px;font-size:var(--formula-copy);color:var(--teal)}
+.formula-detail-body{padding:0 0 6px;font-size:var(--formula-copy);line-height:1.7}
 .formula-plain{margin:6px 0;color:var(--ink)}
-.mnemonic-box{margin:6px 0 0;padding:8px 10px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:12px;font-weight:600;color:#624c24}
+.mnemonic-box{margin:8px 0 0;padding:10px 12px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:var(--formula-copy);font-weight:600;color:#624c24}
+.formula-figure{margin:12px 0 0}
+.formula-figure button{margin-bottom:8px}
+.formula-figure .guide-svg{max-width:none;max-height:none;border:1px solid var(--line);box-shadow:none}
+.formula-diagram-dialog{
+ width:min(60rem,calc(100% - 1rem));
+ max-width:none;
+ max-height:calc(100% - 1rem);
+ max-height:calc(100dvh - 1rem);
+ padding:clamp(12px,2vw,24px);
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:var(--paper);
+ color:var(--ink);
+}
+.formula-diagram-dialog[open]{display:flex;flex-direction:column;gap:10px}
+.formula-diagram-dialog::backdrop{background:#172e3bcc}
+body:has(.formula-diagram-dialog[open]){overflow:hidden}
+.formula-diagram-header,.formula-diagram-tools{display:flex;align-items:center;gap:8px 14px}
+.formula-diagram-header{justify-content:space-between}
+.formula-diagram-header h2{margin:0;font-size:var(--formula-title);line-height:1.4}
+.formula-diagram-header form{border:0;margin:0;padding:0}
+.formula-diagram-header button{white-space:nowrap}
+.formula-diagram-tools{flex-wrap:wrap}
+.formula-diagram-tools p{margin:0;font-size:.9375rem;color:var(--ink)}
+.formula-diagram-viewport{
+ min-height:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:#fff;
+}
+.formula-diagram-viewport .guide-svg{width:100%;min-width:52rem;max-width:none;max-height:none;box-shadow:none}
+.formula-diagram-viewport.is-fit .guide-svg{min-width:0}
+.formula-diagram-viewport:focus-visible{outline:3px solid #ba8942;outline-offset:2px}
+#formulas .soft-badge,#formulas .eyebrow{font-size:.8125rem}
+#formulas .filter-bar button{min-height:44px;font-size:.875rem}
+#formulas .muted{font-size:.9375rem}
+
 .muted{font-size:13px;color:var(--muted)}
 .formula-card .soft-badge,.drill-home .soft-badge,.drill-panel .soft-badge{white-space:nowrap}
 .memory-badge.is-due{background:#f8dfd2;color:#8c3214}
@@ -89,26 +144,48 @@
 .drill-options label{flex:1 1 180px;min-width:0}
 .drill-options select{margin-top:6px}
 .drill-options button{flex:0 0 auto;min-width:180px}
-.drill-panel{max-width:780px;border-top:4px solid var(--teal)}
-.drill-panel h2{font-size:22px;line-height:1.5}
-.drill-panel .formula-box{font-size:16px;line-height:1.9;padding:12px 14px}
-.drill-ask{margin:10px 0 4px;font-size:14px;color:var(--ink)}
+#formulas .drill-panel{width:100%;max-width:54rem;margin-inline:auto;border-top:4px solid var(--teal)}
+.drill-panel h2{font-size:calc(var(--formula-title) + .25rem);line-height:1.45}
+.drill-panel .formula-box{font-size:var(--formula-drill-text);padding:12px 14px}
+.drill-ask{margin:10px 0 12px;font-size:var(--formula-copy);color:var(--ink)}
+#formulas input,#formulas select,#formulas textarea{font-size:var(--formula-copy)}
 .drill-panel textarea{margin:6px 0 10px}
 .drill-hints p{margin:6px 0}
 .drill-actions,.drill-rate{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .drill-actions button{flex:1 1 180px}
 .drill-back{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .drill-back:focus{outline:none}
-.drill-answer-name{margin:4px 0 8px;font-size:18px;color:var(--teal)}
+.drill-answer-name{margin:4px 0 8px;font-size:var(--formula-drill-text);line-height:1.45;color:var(--teal)}
 .drill-rate-title{margin:14px 0 2px;font-weight:700}
-.drill-rate button{flex:1 1 150px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;font-weight:700;border:1px solid transparent}
-.drill-rate button small{font-size:11px;font-weight:400}
+.drill-rate button{flex:1 1 10rem;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--formula-copy);font-weight:700;border:1px solid transparent}
+.drill-rate button span{white-space:nowrap}
+.drill-rate button small{font-size:.875rem;line-height:1.5;font-weight:400}
 .drill-rate .is-again{background:#fbe9de;color:#8c3214;border-color:#eccbb8}
 .drill-rate .is-hard{background:#fff0d6;color:#7a4a10;border-color:#ead3a4}
 .drill-rate .is-good{background:#e1f0e6;color:#1e6248;border-color:#bcd9c6}
 .drill-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)}
-.drill-foot button{min-height:36px;padding:5px 12px;font-size:12px}
+.drill-foot button{padding:5px 12px}
 .drill-missed{margin:6px 0 12px;padding-left:20px}
 .drill-missed li{margin:8px 0}
-.drill-missed .formula-box{display:block;margin-top:4px;font-size:14px}
-@media(max-width:760px){.drill-options button{flex:1 1 100%}.drill-panel h2{font-size:19px}.drill-foot small{display:none}}
+.drill-missed .formula-box{display:block;margin-top:4px}
+@media(max-width:760px){
+ #formulas{--formula-text:1.25rem;--formula-drill-text:1.375rem}
+ .large-reading #formulas{--formula-text:1.5rem;--formula-drill-text:1.625rem}
+ .formula-heading h1{font-size:1.625rem}
+ .drill-options label,.drill-options button{flex:1 1 100%}
+ .drill-foot small{display:none}
+ .drill-rate{display:grid}
+ .drill-rate button{flex-direction:row;text-align:left;column-gap:10px}
+}
+@media(min-width:56rem){.formula-diagram-tools{display:none}}
+@media(max-width:600px){
+ .formula-diagram-dialog{
+  width:100%;
+  height:100%;
+  height:100dvh;
+  max-height:none;
+  margin:0;
+  border:0;
+  border-radius:0;
+ }
+}

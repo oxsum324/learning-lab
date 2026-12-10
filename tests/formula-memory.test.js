@@ -204,9 +204,9 @@ test('studio page wires the drill, the memory filters and the backup of formula 
  assert.match(app,/mountFormulaDrill\(/);
  assert.match(app,/localFormulaMemory:clone\(formulaMemory\)/,'export carries formula memory');
  assert.match(app,/drill\.merge\(importedMemory\)/,'import merges formula memory');
- // 遮蔽公式時補充說明也要一起遮住，否則係數直接寫在公式下方。
- assert.match(app,/if\(formulaMasked\)\{note\.hidden=true;/);
- assert.match(app,/note\.hidden=box\.classList\.toggle\('is-masked'\)/);
+ // 公式、補充說明與圖解均在同一個翻牌區域，避免遮蔽時提前看到答案。
+ assert.match(app,/answer\.append\(node\('div',c\.formula,'formula-box'\),node\('p',c\.note,'formula-note'\),formulaDetails\(c\)\)/);
+ assert.match(app,/if\(formulaMasked\)[\s\S]*?answer\.hidden=true;[\s\S]*?answer\.hidden=!answer\.hidden;/);
  for(const name of ['formula-memory.js','formula-drill.js'])assert.match(app,new RegExp(name.replace('.','\\.')+'\\?v=\\d+\\.\\d+\\.\\d+'));
  assert.match(drill,/formula-memory\.js\?v=\d+\.\d+\.\d+/);
  assert.doesNotMatch(drill,/innerHTML/,'card text is rendered as text, never as markup');

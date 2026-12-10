@@ -1,25 +1,25 @@
-import {TOPICS,storageKey} from '../topics.js?v=0.17.9';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,mergeStates,safeSave,assess} from '../core.js?v=0.17.9';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.17.9';
-import {emptyWorkspace} from '../drawing-model.js?v=0.17.9';
-import {lessonLayout} from '../drawing-layouts.js?v=0.17.9';
-import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.17.9';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.17.9';
-import {normalizePrefs,meaningfulDraft,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.17.9';
-import {sessionKind} from '../session-phases.js?v=0.17.9';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,sameDraftContent,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.17.9';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.17.9';
-import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.17.9';
-import {TREND_CASES} from './trends.js?v=0.17.9';
-import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.17.9';
-import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.17.9';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.17.9';
-import {renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.17.9';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory} from './formula-memory.js?v=0.17.9';
-import {mountFormulaDrill} from './formula-drill.js?v=0.17.9';
-import {problemDiagram} from './diagram.js?v=0.17.9';
-import {rcLegacyDay} from '../rc-units.js?v=0.17.9';
-import {steelLegacyDay} from '../steel-units.js?v=0.17.9';
+import {TOPICS,storageKey} from '../topics.js?v=0.17.10';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,mergeStates,safeSave,assess} from '../core.js?v=0.17.10';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.17.10';
+import {emptyWorkspace} from '../drawing-model.js?v=0.17.10';
+import {lessonLayout} from '../drawing-layouts.js?v=0.17.10';
+import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.17.10';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.17.10';
+import {normalizePrefs,meaningfulDraft,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.17.10';
+import {sessionKind} from '../session-phases.js?v=0.17.10';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,sameDraftContent,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.17.10';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.17.10';
+import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.17.10';
+import {TREND_CASES} from './trends.js?v=0.17.10';
+import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.17.10';
+import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.17.10';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.17.10';
+import {renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.17.10';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory} from './formula-memory.js?v=0.17.10';
+import {mountFormulaDrill} from './formula-drill.js?v=0.17.10';
+import {problemDiagram} from './diagram.js?v=0.17.10';
+import {rcLegacyDay} from '../rc-units.js?v=0.17.10';
+import {steelLegacyDay} from '../steel-units.js?v=0.17.10';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -31,7 +31,8 @@ function loadNotes(){try{return normalizeNotes(JSON.parse(localStorage.getItem(n
 function saveNotes(n){try{localStorage.setItem(notesKey,JSON.stringify(normalizeNotes(n)));return true;}catch{status('重練排程尚未存入瀏覽器，請稍後再試或先匯出備份。',true);return false;}}
 function updateReviewButton(){const btn=$('schedule-review');if(!btn)return;const p=pendingReview(loadNotes(),state,day);btn.textContent=p?`已排重練（${p.due}）`:'排入 +2 日重練';btn.disabled=!!p;}
 function renderRotationBar(){const rot=todayRotation(),pName=TOPICS[rot.primary].name,sName=TOPICS[rot.secondary].name;$('rotation-text').textContent=`${rot.weekday}建議輪讀（模式 B）：${pName} 30 分 ＋ ${sName} 30 分（忙碌日最低保底 15 分）`;const other=TOPIC_ID===rot.primary?rot.secondary:rot.primary;$('rotation-switch').textContent=`切換至 ${TOPICS[other].name} →`;$('rotation-switch').onclick=()=>{if(!pauseForChange())return;location.href='?topic='+other+(SANDBOX?'&sandbox=1':'');};}
-function applyPrefs(){document.body.classList.toggle('large-reading',prefs.largeText);$('font-size').setAttribute('aria-pressed',String(prefs.largeText));const closed=prefs.reviewMode==='advanced';$('start-closed-book').setAttribute('aria-pressed',String(closed));$('start-closed-book').textContent=closed?'預設閉卷起手（已開啟）':'預設暖身起手（點擊改閉卷）';$('duration').value=String(prefs.minutes);const b={30:[5,20,5],45:[5,30,10],60:[10,40,10]}[prefs.minutes];$('budget-note').textContent=course&&sessionKind(day,TOPIC_ID)!=='ordinary'?'本課保留原週測／整合演練節奏：'+practiceBudget(prefs.minutes,day,TOPIC_ID).text+'。暖身可於核對後補練。':`本次建議：暖身 ${b[0]} 分鐘 → 完整作答 ${b[1]} 分鐘 → 錯因或變式 ${b[2]} 分鐘。${closed?'目前採閉卷優先，暖身可按需切換。':'可隨時切換直接閉卷。'}`;}
+const readingButtons=document.querySelectorAll('#font-size, #formula-font-size');
+function applyPrefs(){document.body.classList.toggle('large-reading',prefs.largeText);for(const button of readingButtons)button.setAttribute('aria-pressed',String(prefs.largeText));const closed=prefs.reviewMode==='advanced';$('start-closed-book').setAttribute('aria-pressed',String(closed));$('start-closed-book').textContent=closed?'預設閉卷起手（已開啟）':'預設暖身起手（點擊改閉卷）';$('duration').value=String(prefs.minutes);const b={30:[5,20,5],45:[5,30,10],60:[10,40,10]}[prefs.minutes];$('budget-note').textContent=course&&sessionKind(day,TOPIC_ID)!=='ordinary'?'本課保留原週測／整合演練節奏：'+practiceBudget(prefs.minutes,day,TOPIC_ID).text+'。暖身可於核對後補練。':`本次建議：暖身 ${b[0]} 分鐘 → 完整作答 ${b[1]} 分鐘 → 錯因或變式 ${b[2]} 分鐘。${closed?'目前採閉卷優先，暖身可按需切換。':'可隨時切換直接閉卷。'}`;}
 function storePrefs(){try{const latest=normalizePrefs(JSON.parse(localStorage.getItem(prefsKey)||'null'));localStorage.setItem(prefsKey,JSON.stringify({...latest,minutes:prefs.minutes,largeText:prefs.largeText,reviewMode:prefs.reviewMode}));}catch{status('閱讀設定本次仍適用，尚未存入瀏覽器。',true);}}
 const blank=()=>({activeMs:0,reasoning:'',explanation:'',mistake:'',values:{},hint:0,errorType:'未判定',startedAt:'',updatedAt:now()});
 function status(text,bad=false){$('save-status').textContent=text;$('save-status').classList.toggle('warning',bad);}
@@ -82,11 +83,84 @@ function renderRoute(){const q=$('route-search').value;const root=$('route-list'
 function renderTrends(){const root=$('trends-list');root.replaceChildren();const items=TREND_CASES[TOPIC_ID]??[];for(const [idx,tc]of items.entries()){const card=node('article',undefined,'paper trend-card'),head=node('div',undefined,'section-title'),tags=node('div',undefined,'badge-group');tags.append(node('span',tc.trendTag,'tier-pill is-core'),node('span',tc.diff,'diff-pill'));head.append(node('div'),tags);head.firstChild.append(node('p',`趨勢複合題 ${idx+1} / ${items.length}`,'eyebrow'),node('h2',tc.title));card.append(head,node('p',tc.prompt,'preserve-lines'));const pit=node('div',undefined,'insight-bar');pit.append(node('p','常見失分提醒：'+tc.pitfall,'insight-pitfall'));card.append(pit);const form=node('form'),grid=node('div',undefined,'trend-fields'),inputs=[];for(const f of tc.fields){const label=node('label',f.label),input=node('input');input.type='text';input.inputMode='decimal';input.maxLength=100;input.dataset.tfield=f.id;input.setAttribute('aria-label',f.label+'（'+(f.unit||'無因次')+'）');label.append(node('small',f.unit||'無因次'),input);grid.append(label);inputs.push(input);}for(const [i,inp]of inputs.entries()){inp.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(inputs[i+1])inputs[i+1].focus();else form.requestSubmit();}});}const actions=node('div',undefined,'trend-actions'),submitBtn=node('button','核對數值');submitBtn.type='submit';actions.append(submitBtn);for(const d of tc.relatedDays){const jump=node('button',`前往關聯課次 D${String(d).padStart(2,'0')} →`,'secondary');jump.type='button';jump.onclick=()=>{switchDay(d);view('practice');};actions.append(jump);}const result=node('p',undefined,'trend-result');result.setAttribute('role','status');form.onsubmit=ev=>{ev.preventDefault();const vals=Object.fromEntries(inputs.map(i=>[i.dataset.tfield,i.value]));if(tc.fields.some(f=>!vals[f.id]?.trim()||!Number.isFinite(Number(vals[f.id])))){result.textContent='請先填齊本題數值；零請明確輸入 0。';return;}const res=assess(tc.fields,vals,0);for(const [i,inp]of inputs.entries()){const lbl=inp.closest('label');lbl.querySelector('.field-check')?.remove();const chk=res.checks[i];lbl.append(node('span',chk.ok?'符合':'需訂正','field-check '+(chk.ok?'is-ok':'is-bad')));}result.textContent=res.text;};form.append(grid,actions,result);card.append(form);const det=node('details');det.append(node('summary','逐步詳解與深度教學補強（建議先閉卷作答）'));const ol=node('ol');for(const s of tc.steps)ol.append(node('li',stripNum(s)));det.append(ol,node('p','白話核心：'+tc.plain));const dg=deepGuideForTrend(tc.id);if(dg){const box=node('div',undefined,'deep-guide');renderDeepGuideBlock(box,dg,TREND_GUIDE_MAP[tc.id]);det.append(box);}card.append(det);root.append(card);}}
 function renderCodeDiff(){const sec=$('code-diff-section'),wrap=$('code-diff-table');if(!sec||!wrap)return;if(TOPIC_ID!=='reinforced-concrete'){sec.hidden=true;return;}sec.hidden=false;wrap.replaceChildren();const tbl=node('table',undefined,'coeff-table'),thead=node('thead'),hr=node('tr');for(const h of ['關鍵項目','舊規範（100 年）','新規範（112 年 / ACI 318-19）','考場影響與提醒'])hr.append(node('th',h));thead.append(hr);const tbody=node('tbody');for(const row of RC_CODE_DIFFS){const tr=node('tr');tr.append(node('td',row.item,'coeff-sym'),node('td',row.oldVal),node('td',row.newVal),node('td',row.tip));tbody.append(tr);}tbl.append(thead,tbody);wrap.append(tbl);}
 function filteredFormulaCards(){const q=$('formula-search').value.trim().toLowerCase(),mem=drill.memory(),today=localDay();return allFormulaCards(TOPIC_ID).filter(c=>(formulaFilter==='all'||c.cat===formulaFilter)&&matchesMemoryFilter(mem.cards[cardId(c)],formulaMemoryFilter,today)&&(!q||(c.name+' '+c.formula+' '+c.note+' '+c.plain+' '+c.mnemonic).toLowerCase().includes(q)));}
-function renderFormulas(){renderCodeDiff();drill.refresh();const root=$('formula-list'),all=allFormulaCards(TOPIC_ID),mem=drill.memory(),today=localDay(),shown=filteredFormulaCards();root.replaceChildren();$('formula-summary').textContent=`本科共 ${all.length} 張記憶卡，目前顯示 ${shown.length} 張（各卡右上角為記憶進度；點卡片下方可展開圖文白話解說與記憶口訣）。`;if(!shown.length){root.append(node('p','目前篩選條件下無對應公式卡。','muted'));return;}
- for(const c of shown){const entry=mem.cards[cardId(c)],card=node('article',undefined,'paper formula-card'),tags=node('div',undefined,'badge-group');tags.append(node('span',c.cat,'soft-badge'),node('span',statusLabel(entry,today),'soft-badge memory-badge is-'+cardStatus(entry,today)));const box=node('div',c.formula,'formula-box'+(formulaMasked?' is-masked':'')),note=node('p',c.note,'formula-note');
-  // The note usually repeats the coefficients, so it stays hidden until the card is flipped.
-  if(formulaMasked){note.hidden=true;box.tabIndex=0;box.setAttribute('role','button');box.setAttribute('aria-label','翻牌檢視公式：'+c.name);const toggle=()=>{note.hidden=box.classList.toggle('is-masked');};box.onclick=toggle;box.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}};}
-  const det=node('details',undefined,'formula-detail');det.append(node('summary','展開圖文解說與記憶口訣'));const body=node('div',undefined,'formula-detail-body');det.addEventListener('toggle',()=>{if(!det.open||body.childElementCount)return;const fig=node('figure',undefined,'guide-figure');fig.append(renderFormulaDiagramSvg(TOPIC_ID,c));body.append(fig,node('p','白話理解：'+c.plain,'formula-plain'),node('p','記憶口訣：'+c.mnemonic,'mnemonic-box'));});det.append(body);card.append(node('h3',c.name),tags,box,note,det);root.append(card);}}
+const diagramDialog=$('formula-diagram-dialog');
+const diagramViewport=$('formula-diagram-viewport');
+const diagramFit=$('formula-diagram-fit');
+const diagramHint=$('formula-diagram-hint');
+let diagramTrigger=null;
+
+function setDiagramFit(fit){
+ diagramViewport.classList.toggle('is-fit',fit);
+ diagramFit.textContent=fit?'放回大圖':'符合畫面';
+ diagramHint.hidden=fit;
+ diagramViewport.scrollTo(0,0);
+}
+
+diagramFit.onclick=()=>setDiagramFit(!diagramViewport.classList.contains('is-fit'));
+diagramDialog.addEventListener('close',()=>{
+ diagramViewport.replaceChildren();
+ diagramTrigger?.focus({preventScroll:true});
+ diagramTrigger=null;
+});
+
+function formulaDetails(card){
+ const details=node('details',undefined,'formula-detail');
+ details.append(node('summary','圖解與記憶口訣'));
+ details.addEventListener('toggle',()=>{
+  if(!details.open||details.childElementCount>1)return;
+  const figure=node('figure',undefined,'formula-figure'),enlarge=node('button','放大圖解','secondary');
+  enlarge.type='button';
+  enlarge.setAttribute('aria-haspopup','dialog');
+  enlarge.onclick=()=>{
+   $('formula-diagram-title').textContent=card.name;
+   diagramViewport.replaceChildren(renderFormulaDiagramSvg(TOPIC_ID,card));
+   diagramTrigger=enlarge;
+   diagramDialog.showModal();
+   setDiagramFit(false);
+  };
+  figure.append(enlarge,renderFormulaDiagramSvg(TOPIC_ID,card));
+  const body=node('div',undefined,'formula-detail-body');
+  body.append(node('p','白話理解：'+card.plain,'formula-plain'),node('p','記憶口訣：'+card.mnemonic,'mnemonic-box'),figure);
+  details.append(body);
+ });
+ return details;
+}
+
+function renderFormulas(){
+ renderCodeDiff();
+ drill.refresh();
+ const root=$('formula-list'),all=allFormulaCards(TOPIC_ID),mem=drill.memory(),today=localDay(),shown=filteredFormulaCards();
+ root.replaceChildren();
+ $('formula-summary').textContent=`本科共 ${all.length} 張記憶卡，目前顯示 ${shown.length} 張。`;
+ if(!shown.length){
+  root.append(node('p','目前篩選條件下無對應公式卡。','muted'));
+  return;
+ }
+ for(const c of shown){
+  const entry=mem.cards[cardId(c)],card=node('article',undefined,'paper formula-card'),tags=node('div',undefined,'badge-group');
+  tags.append(node('span',c.cat,'soft-badge'),node('span',statusLabel(entry,today),'soft-badge memory-badge is-'+cardStatus(entry,today)));
+  const answer=node('div',undefined,'formula-answer');
+  answer.id='formula-answer-'+cardId(c);
+  answer.append(node('div',c.formula,'formula-box'),node('p',c.note,'formula-note'),formulaDetails(c));
+  card.append(node('h3',c.name),tags);
+  if(formulaMasked){
+   const toggle=node('button','翻牌核對公式','secondary formula-reveal');
+   toggle.type='button';
+   toggle.setAttribute('aria-controls',answer.id);
+   toggle.setAttribute('aria-expanded','false');
+   answer.hidden=true;
+   toggle.onclick=()=>{
+    answer.hidden=!answer.hidden;
+    toggle.setAttribute('aria-expanded',String(!answer.hidden));
+    toggle.textContent=answer.hidden?'翻牌核對公式':'再遮住公式';
+   };
+   card.append(toggle);
+  }
+  card.append(answer);
+  root.append(card);
+ }
+}
+
 function renderHistory(){const root=$('history-list');root.replaceChildren();const all=[...state.records].sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));const shown=all.filter(r=>filterRecord(r,historyFilter,day));$('history-summary').textContent=`共 ${all.length} 筆紀錄，目前顯示 ${shown.length} 筆（本課為 D${String(day).padStart(2,'0')}）。`;if(!shown.length){root.append(node('p',all.length?'目前篩選條件下無作答紀錄。':'尚未提交作答；草稿仍在今日練習。'));return;}for(const r of shown){const d=node('details',undefined,'paper history-card'),c=r.studio?.workspaces[r.studio.selected]?.snapshot,sum=node('summary','D'+String(r.day).padStart(2,'0')+' · '+(c?c.type+'｜'+c.title:'原版作答')+' · '+new Date(r.submittedAt).toLocaleString('zh-TW'));if(needsReview(r))sum.append(node('span','待重練','status-pill is-review'));d.append(sum);d.append(node('p',r.assessment.text));if(c)d.append(node('p',c.prompt));const w=r.studio?.workspaces[r.studio.selected];d.append(node('p','首次數值：'+formatValues(c?.fields,w?.firstValues??r.values)),node('p','本次提交數值：'+formatValues(c?.fields,r.values)),node('p','方程與推導：\n'+(r.reasoning||'未填')),node('p','白話說明：\n'+(r.explanation||'未填')));if(w)d.append(node('p','暖身歷程：\n'+(w.warmups.length?w.warmups.map(a=>a.prompt+' → '+a.choice+'（'+(a.correct?'符合':'需訂正')+'）').join('\n'):'未使用暖身')),node('p','錯因與訂正：\n'+(w.diagnostic||'未填')));if(r.drawing){const figure=node('div',undefined,'history-drawing');figure.append(renderAnswerDrawing(r.drawing));d.append(figure);}const button=node('button','保留原稿，回到這一課重練','secondary');button.onclick=()=>{switchDay(r.day);view('practice');stage('solve');};d.append(button);root.append(d);}}
 function download(text,name,type='application/json'){const url=URL.createObjectURL(new Blob([text],{type})),a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function exportMarkdown(){try{pause();capture();let md=coachSummary(state,TOPICS[TOPIC_ID].name);const n=localStorage.getItem(notesKey);if(n){try{md+=notesMarkdown(normalizeNotes(JSON.parse(n)),state.records);}catch{}}md+=memoryMarkdown(allFormulaCards(TOPIC_ID),drill.memory());download(md,'learning-lab-'+TOPIC_ID+'-summary-'+now().slice(0,10)+'.md','text/markdown;charset=utf-8');status('教練回顧摘要 (.md) 已交給瀏覽器下載；完整圖解請另附 JSON。');if($('backup-status'))$('backup-status').textContent='教練回顧摘要 (.md) 已交給瀏覽器下載；完整圖解與可還原資料請另附 JSON。';}catch(e){status(e.message,true);}}
@@ -116,14 +190,14 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.cla
 for(const id of ['reasoning','explanation','diagnostic'])$(id).oninput=queue;
 $('route-search').oninput=renderRoute;
 $('route-sort').onchange=()=>{routeSort=$('route-sort').value;renderRoute();};
-const drill=mountFormulaDrill({topicId:TOPIC_ID,sandbox:SANDBOX,cards:allFormulaCards(TOPIC_ID),renderDiagram:c=>renderFormulaDiagramSvg(TOPIC_ID,c),listCards:filteredFormulaCards,onChange:()=>{if(currentView==='formulas')renderFormulas();},notify:status});drill.refresh();
+const drill=mountFormulaDrill({topicId:TOPIC_ID,sandbox:SANDBOX,cards:allFormulaCards(TOPIC_ID),renderDetails:formulaDetails,listCards:filteredFormulaCards,onChange:()=>{if(currentView==='formulas')renderFormulas();},notify:status});drill.refresh();
 $('formula-search').oninput=renderFormulas;
 $('formula-mask').onclick=()=>{formulaMasked=!formulaMasked;$('formula-mask').setAttribute('aria-pressed',String(formulaMasked));$('formula-mask').textContent=formulaMasked?'顯示全部公式（結束遮蔽）':'清單遮蔽公式（快速自測）';renderFormulas();};
 for(const b of document.querySelectorAll('[data-formula-memory]'))b.onclick=()=>{formulaMemoryFilter=b.dataset.formulaMemory;for(const x of document.querySelectorAll('[data-formula-memory]'))x.setAttribute('aria-pressed',String(x===b));renderFormulas();};
 for(const b of document.querySelectorAll('[data-formula-filter]'))b.onclick=()=>{formulaFilter=b.dataset.formulaFilter;for(const x of document.querySelectorAll('[data-formula-filter]'))x.setAttribute('aria-pressed',String(x===b));renderFormulas();};
 $('question-toggle').onclick=()=>{const closed=document.querySelector('.problem-paper').classList.toggle('is-collapsed');$('question-toggle').textContent=closed?'展開題目':'收合題目';$('question-toggle').setAttribute('aria-expanded',String(!closed));};
 $('focus').onclick=()=>{document.body.classList.toggle('focus-canvas');const focused=document.body.classList.contains('focus-canvas');$('focus').textContent=focused?'還原配置':'放大圖解';if(focused){if(innerWidth<=760&&!document.querySelector('.problem-paper').classList.contains('is-collapsed'))$('question-toggle').click();document.querySelector('.drawing-paper').scrollIntoView({block:'start',behavior:'instant'});}};
-$('font-size').onclick=()=>{prefs.largeText=!prefs.largeText;applyPrefs();storePrefs();};
+for(const button of readingButtons)button.onclick=()=>{prefs.largeText=!prefs.largeText;applyPrefs();storePrefs();};
 $('duration').onchange=()=>{prefs.minutes=Number($('duration').value);applyPrefs();if(course)clock();storePrefs();document.querySelector('.preferences').open=false;};
 window.addEventListener('storage',e=>{if(e.key===key){pause();writable=false;status('另一個分頁有新紀錄，已停止覆寫；請匯出目前草稿後再重新整理。',true);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&course)pause();});window.addEventListener('beforeunload',()=>{if(course){pause();flush();}});
@@ -131,7 +205,7 @@ setInterval(()=>{if(course&&tick!==null)clock();},500);
 setInterval(()=>{if(course&&tick!==null){capture();persist();}},5000);
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;if(!pauseForChange()){$('topic').value=TOPIC_ID;return;}location.href='?topic='+target+(SANDBOX?'&sandbox=1':'');};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const r=await fetch('content/'+TOPIC_ID+'.json?v=0.17.9');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const r=await fetch('content/'+TOPIC_ID+'.json?v=0.17.10');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  for(const l of course.lessons){const o=node('option','D'+String(l.day).padStart(2,'0')+' · '+l.focus);o.value=String(l.day);$('lesson').append(o);}editor=new DrawingEditor($('drawing-editor'),queue);
  let initial=1;try{const d=Number(new URLSearchParams(location.search).get('day')||sessionStorage.getItem('studio-day:'+TOPIC_ID));if(Number.isInteger(d)&&d>=1&&d<=30)initial=d;}catch{}loadDay(initial);
  cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,getState:()=>{if(!flush())throw Error('本機儲存尚未完成，請先匯出紀錄。');return state;},onMerge:remote=>{if(!pauseForChange())throw Error('本機尚未保存，未合併。');const merged=mergeCloudRecords(state,remote);state=merged;if(!persist())throw Error('合併結果未保存，請匯出。');loadDay(day);},download});
