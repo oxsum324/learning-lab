@@ -7,12 +7,29 @@ const el=(tag,attrs={},text)=>{
  return e;
 };
 
-function frame(svg,title,formula){
- svg.append(
-  el('rect',{x:6,y:6,width:508,height:198,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
-  el('text',{x:18,y:25,fill:'#256d62','font-size':12,'font-weight':700},title),
-  el('rect',{x:16,y:168,width:488,height:26,rx:5,fill:'#eef3eb'}),
-  el('text',{x:26,y:185,fill:'#203a4a','font-size':11,'font-weight':700},formula.length>62?formula.slice(0,61)+'…':formula)
+const THEMES={
+ 'structural-analysis':{accent:'#1e6f78',soft:'#e2f2f3',warm:'#d15a2e',bg:'#fafdff',grid:'#d8eaec'},
+ 'reinforced-concrete':{accent:'#b85226',soft:'#fcece4',warm:'#256d62',bg:'#fffcf9',grid:'#f0dfd5'},
+ 'steel-structures':{accent:'#2c4c7c',soft:'#e6eef8',warm:'#c75a26',bg:'#fafcff',grid:'#dce5f2'},
+ 'structural-dynamics':{accent:'#c24136',soft:'#fdeae8',warm:'#256d62',bg:'#fffbfb',grid:'#f3dedc'},
+ 'soil-foundations':{accent:'#8f6224',soft:'#f8efe0',warm:'#247399',bg:'#fffdf8',grid:'#ede3d0'}
+};
+
+function frame(svg,title,formula,topic){
+ const th=THEMES[topic]??THEMES['structural-analysis'];
+ const defs=el('defs'),patId='g-'+topic+'-'+Math.random().toString(36).slice(2,7);
+ const pat=el('pattern',{id:patId,width:20,height:20,patternUnits:'userSpaceOnUse'});
+ pat.append(el('path',{d:'M 20 0 L 0 0 0 20',fill:'none',stroke:th.grid,'stroke-width':0.7}));
+ defs.append(pat);
+ svg.append(defs,
+  el('rect',{x:6,y:6,width:508,height:198,rx:10,fill:th.bg,stroke:th.grid,'stroke-width':1.5}),
+  el('rect',{x:6,y:6,width:508,height:198,rx:10,fill:`url(#${patId})`,opacity:0.75}),
+  el('rect',{x:6,y:6,width:508,height:28,rx:10,fill:th.soft}),
+  el('rect',{x:6,y:22,width:508,height:12,fill:th.soft}),
+  el('rect',{x:14,y:13,width:5,height:14,rx:2,fill:th.accent}),
+  el('text',{x:25,y:24,fill:th.accent,'font-size':12,'font-weight':700},title),
+  el('rect',{x:16,y:168,width:488,height:26,rx:6,fill:th.soft,stroke:th.grid}),
+  el('text',{x:26,y:185,fill:'#1c313f','font-size':11,'font-weight':700},formula.length>62?formula.slice(0,61)+'…':formula)
  );
 }
 
@@ -582,14 +599,61 @@ export const FORMULA_DRAWERS={
    el('text',{x:300,y:128,fill:'#61726f','font-size':11},'小阻尼近似 ζ ≈ δ / (2π)'));
  },
  'dyn-freq-resp'(svg){
-  svg.append(el('line',{x1:48,y1:150,x2:266,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+  svg.append(
+   el('rect',{x:112,y:44,width:48,height:106,fill:'#fde4e1',opacity:0.85}),
+   el('line',{x1:48,y1:150,x2:266,y2:150,stroke:'#203a4a','stroke-width':1.5}),
    el('line',{x1:48,y1:44,x2:48,y2:150,stroke:'#203a4a','stroke-width':1.5}),
-   el('path',{d:'M48,126 Q116,120 136,52 Q156,122 256,144',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
-   el('line',{x1:114,y1:84,x2:158,y2:84,stroke:'#256d62','stroke-width':2}),
-   el('text',{x:126,y:164,fill:'#a14c22','font-size':10,'font-weight':700},'r = 1'),
-   el('text',{x:284,y:72,fill:'#a14c22','font-size':11,'font-weight':700},'共振尖峰 Rd = 1 / (2ζ)'),
-   el('text',{x:284,y:98,fill:'#256d62','font-size':11},'半功率點 0.707 處：ζ = (f2−f1)/(2fn)'),
-   el('text',{x:284,y:124,fill:'#61726f','font-size':11},'隔振傳遞率須 r ＞ √2（TR ＜ 1）'));
+   el('path',{d:'M48,126 Q116,120 136,52 Q156,122 256,144 L256,150 L48,150 Z',fill:'#f9d4ce',opacity:0.45}),
+   el('path',{d:'M48,126 Q116,120 136,52 Q156,122 256,144',fill:'none',stroke:'#c24136','stroke-width':2.8}),
+   el('circle',{cx:136,cy:52,r:5,fill:'#c24136',class:'svg-pulse'}),
+   el('line',{x1:114,y1:84,x2:158,y2:84,stroke:'#256d62','stroke-width':2.2}),
+   el('text',{x:114,y:42,fill:'#c24136','font-size':10,'font-weight':700},'共振危險區'),
+   el('text',{x:126,y:164,fill:'#c24136','font-size':10,'font-weight':700},'r = 1'),
+   el('rect',{x:280,y:48,width:222,height:102,rx:8,fill:'#fffdf9',stroke:'#f0d5d1'}),
+   el('text',{x:292,y:72,fill:'#c24136','font-size':11,'font-weight':700},'尖峰倍率 Rd = 1 / (2ζ)'),
+   el('text',{x:292,y:96,fill:'#256d62','font-size':11},'5% 阻尼 → 共振放大整整 10 倍'),
+   el('text',{x:292,y:120,fill:'#203a4a','font-size':11},'半功率點 0.707：ζ = (f2−f1)/(2fn)'));
+ },
+ 'dyn-trans'(svg){
+  svg.append(
+   // Red amplify zone vs Green isolate zone
+   el('rect',{x:48,y:44,width:104,height:106,fill:'#fde4e1',opacity:0.75}),
+   el('rect',{x:152,y:44,width:124,height:106,fill:'#ddf2e7',opacity:0.85}),
+   el('line',{x1:48,y1:150,x2:276,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:48,y1:44,x2:48,y2:150,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:48,y1:114,x2:276,y2:114,stroke:'#61726f','stroke-dasharray':'4 3'}),
+   el('path',{d:'M48,114 Q102,102 118,52 Q134,92 152,114 Q192,138 268,144',fill:'none',stroke:'#203a4a','stroke-width':2.6}),
+   el('circle',{cx:152,cy:114,r:5,fill:'#1e7a56',class:'svg-pulse'}),
+   el('line',{x1:152,y1:44,x2:152,y2:150,stroke:'#1e7a56','stroke-dasharray':'3 3','stroke-width':1.8}),
+   el('text',{x:54,y:58,fill:'#c24136','font-size':10,'font-weight':700},'越裝越震 (TR＞1)'),
+   el('text',{x:164,y:58,fill:'#1e7a56','font-size':10,'font-weight':700},'有效隔振區 (TR＜1)'),
+   el('text',{x:130,y:164,fill:'#1e7a56','font-size':10,'font-weight':700},'r = √2 (1.414)'),
+   // Machine on springs icon
+   el('rect',{x:336,y:54,width:110,height:42,rx:6,fill:'#e6eef8',stroke:'#2c4c7c','stroke-width':2,class:'svg-float'}),
+   el('text',{x:356,y:80,fill:'#2c4c7c','font-size':11,'font-weight':700},'振動設備'),
+   el('polyline',{points:'356,96 348,105 364,114 348,123 356,132',fill:'none',stroke:'#1e7a56','stroke-width':2.2}),
+   el('polyline',{points:'426,96 418,105 434,114 418,123 426,132',fill:'none',stroke:'#1e7a56','stroke-width':2.2}),
+   el('rect',{x:316,y:132,width:150,height:14,rx:3,fill:'#dce0d6',stroke:'#203a4a'}),
+   el('text',{x:318,y:160,fill:'#1e7a56','font-size':11,'font-weight':700},'軟彈簧須滿足 r ＞ 1.414'));
+ },
+ 'dyn-pulse'(svg){
+  svg.append(
+   // Left: sharp impulse spike
+   el('line',{x1:40,y1:146,x2:190,y2:146,stroke:'#203a4a','stroke-width':1.5}),
+   el('line',{x1:40,y1:44,x2:40,y2:146,stroke:'#203a4a','stroke-width':1.5}),
+   el('rect',{x:56,y:56,width:38,height:90,rx:3,fill:'#f8d0c8',stroke:'#c24136','stroke-width':2.2,class:'svg-pulse'}),
+   el('text',{x:62,y:106,fill:'#c24136','font-size':12,'font-weight':700},'I'),
+   el('text',{x:52,y:50,fill:'#c24136','font-size':10,'font-weight':700},'極短重擊 F(t)'),
+   el('text',{x:52,y:161,fill:'#61726f','font-size':10},'面積＝衝量 I'),
+   // Arrow
+   el('line',{x1:198,y1:98,x2:236,y2:98,stroke:'#ba8942','stroke-width':2.8}),
+   el('polygon',{points:'244,98 234,92 234,104',fill:'#ba8942'}),
+   // Right: free response wave
+   el('line',{x1:256,y1:102,x2:484,y2:102,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
+   el('path',{d:'M256,102 Q284,48 312,102 Q340,152 368,102 Q396,54 424,102 Q452,148 480,102',fill:'none',stroke:'#256d62','stroke-width':2.6,class:'svg-flow'}),
+   el('line',{x1:284,y1:75,x2:284,y2:102,stroke:'#c24136','stroke-width':2}),
+   el('text',{x:294,y:66,fill:'#c24136','font-size':11,'font-weight':700},'umax = I / (m·ωn)'),
+   el('text',{x:274,y:160,fill:'#256d62','font-size':11,'font-weight':700},'瞬間初速 v0 = I/m → 自由震盪'));
  },
  'dyn-mdof'(svg){
   svg.append(el('line',{x1:88,y1:152,x2:88,y2:52,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
@@ -809,7 +873,9 @@ export function pickFormulaDiagram(topic,card){
  }
  if(topic==='structural-dynamics'){
   if(/對數衰減|自由振動/.test(t))return 'dyn-decay';
-  if(/簡諧|共振|傳遞率|半功率|不平衡力|脈衝|衝量/.test(t))return 'dyn-freq-resp';
+  if(/傳遞率|TR/.test(t))return 'dyn-trans';
+  if(/脈衝|衝量|杜哈梅/.test(t))return 'dyn-pulse';
+  if(/簡諧|共振|半功率|不平衡力/.test(t))return 'dyn-freq-resp';
   if(/二自由度|多自由度|正交|參與|有效振態|SRSS|CQC|Newmark|Rayleigh|勁度矩陣|靜力凝聚|解耦|樓層水平力/.test(t))return 'dyn-mdof';
   if(/反應譜|鐵三角|經驗基本週期|三水準|折減係數 Fu/.test(t))return 'dyn-spectrum';
   if(/總橫力|豎向分配|下限|層間變位|雙向地震|扭轉|附屬構件/.test(t))return 'dyn-base-shear';
@@ -833,7 +899,7 @@ export function pickFormulaDiagram(topic,card){
 export function renderFormulaDiagramSvg(topic,card){
  const key=pickFormulaDiagram(topic,card);
  const svg=el('svg',{viewBox:'0 0 520 210',role:'img','aria-label':card.name,class:'guide-svg'});
- frame(svg,card.name,card.formula);
+ frame(svg,card.name,card.formula,topic);
  FORMULA_DRAWERS[key](svg);
  return svg;
 }
