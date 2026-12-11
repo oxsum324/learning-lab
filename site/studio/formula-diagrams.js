@@ -370,9 +370,9 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M48,116 Q106,54 162,108 Q216,154 270,82',fill:'none',stroke:'#256d62','stroke-width':2.5}));
   for(const x of [90,132,174,216])svg.append(el('line',{x1:x,y1:60,x2:x,y2:146,stroke:'#ba8942','stroke-dasharray':'3 3'}));
   svg.append(el('text',{x:100,y:160,fill:'#ba8942','font-size':10,'font-weight':700},'步長 Δt'),
-   el('text',{x:294,y:74,fill:'#256d62','font-size':11,'font-weight':700},'平均加速度法（無條件穩定）：'),
+   el('text',{x:294,y:74,fill:'#256d62','font-size':11,'font-weight':700},'平均加速度法（線性穩定）'),
    el('text',{x:294,y:98,fill:'#a14c22','font-size':12,'font-weight':700},'γ = 1/2，β = 1/4'),
-   el('text',{x:294,y:124,fill:'#61726f','font-size':11},'線性加速度 β=1/6（Δt/T≤0.551）'));
+   el('text',{x:294,y:124,fill:'#61726f','font-size':11},'線性法 β=1/6，Δt/T_{n}＜√3/π'));
  },
  'soil-uscs-aline'(svg){
   svg.append(el('line',{x1:52,y1:150,x2:266,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -628,14 +628,14 @@ export const FORMULA_DRAWERS={
    el('line',{x1:100,y1:148,x2:236,y2:148,stroke:'#203a4a','stroke-width':2.5}),
    el('text',{x:256,y:74,fill:'#256d62','font-size':12,'font-weight':700},'ω_{n} = √(k / m)；T_{n} = 2π/ω_{n}'),
    el('text',{x:256,y:100,fill:'#a14c22','font-size':11},'c_{c} = 2mω_{n}；ζ = c / c_{c}'),
-   el('text',{x:256,y:126,fill:'#61726f','font-size':11},'質量用 kg、勁度用 N/m'));
+   el('text',{x:256,y:126,fill:'#61726f','font-size':11},'單位配對：kg 與 N/m'));
  },
  'dyn-decay'(svg){
   svg.append(el('line',{x1:46,y1:104,x2:286,y2:104,stroke:'#8a9a95'}),
    el('path',{d:'M46,52 Q68,52 78,104 Q88,148 108,148 Q128,148 138,104 Q148,74 168,74 Q188,74 198,104 Q208,124 228,124 Q248,124 258,104',fill:'none',stroke:'#256d62','stroke-width':2.2}),
    el('path',{d:'M46,52 Q150,64 268,94',fill:'none',stroke:'#a14c22','stroke-dasharray':'4 3','stroke-width':2}),
-   el('text',{x:300,y:76,fill:'#a14c22','font-size':11,'font-weight':700},'指數包絡 e^(-ζω_{n}t)'),
-   el('text',{x:300,y:102,fill:'#256d62','font-size':11,'font-weight':700},'對數衰減 δ = (1/n)ln(u_{0}/u_{n})'),
+   el('text',{x:300,y:76,fill:'#a14c22','font-size':11,'font-weight':700},'指數包絡 exp(−ζω_{n}t)'),
+   el('text',{x:300,y:102,fill:'#256d62','font-size':11,'font-weight':700},'同側峰值 δ=(1/n)ln(|u_{0}|/|u_{n}|)'),
    el('text',{x:300,y:128,fill:'#61726f','font-size':11},'小阻尼近似 ζ ≈ δ / (2π)'));
  },
  'dyn-freq-resp'(svg){
@@ -648,11 +648,11 @@ export const FORMULA_DRAWERS={
    el('circle',{cx:136,cy:52,r:5,fill:'#c24136',class:'svg-pulse'}),
    el('line',{x1:114,y1:84,x2:158,y2:84,stroke:'#256d62','stroke-width':2.2}),
    el('text',{x:114,y:42,fill:'#c24136','font-size':10,'font-weight':700},'共振危險區'),
-   el('text',{x:126,y:164,fill:'#c24136','font-size':10,'font-weight':700},'r = 1'));
+   el('text',{x:126,y:164,fill:'#c24136','font-size':10,'font-weight':700},'r ≈ 1（小阻尼）'));
   diagramAside(svg,el('rect',{x:280,y:48,width:222,height:102,rx:8,fill:'#fffdf9',stroke:'#f0d5d1'}),
-   el('text',{x:292,y:72,fill:'#c24136','font-size':11,'font-weight':700},'尖峰倍率 R_{d} = 1 / (2ζ)'),
-   el('text',{x:292,y:96,fill:'#256d62','font-size':11},'5% 阻尼 → 共振放大整整 10 倍'),
-   el('text',{x:292,y:120,fill:'#203a4a','font-size':11},'半功率點 0.707：ζ = (f_{2}−f_{1})/(2f_{n})'));
+   el('text',{x:292,y:72,fill:'#c24136','font-size':11,'font-weight':700},'r=1 時 R_{d}=1/(2ζ)'),
+   el('text',{x:292,y:96,fill:'#256d62','font-size':11},'位移峰值 r_{peak}=√(1−2ζ²)'),
+   el('text',{x:292,y:120,fill:'#203a4a','font-size':11},'半功率寬度：ζ ≈ (f_{2}−f_{1})/(2f_{n})'));
  },
  'dyn-trans'(svg){
   svg.append(
@@ -692,8 +692,8 @@ export const FORMULA_DRAWERS={
    el('line',{x1:256,y1:102,x2:484,y2:102,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
    el('path',{d:'M256,102 Q284,48 312,102 Q340,152 368,102 Q396,54 424,102 Q452,148 480,102',fill:'none',stroke:'#256d62','stroke-width':2.6,class:'svg-flow'}),
    el('line',{x1:284,y1:75,x2:284,y2:102,stroke:'#c24136','stroke-width':2}),
-   el('text',{x:294,y:66,fill:'#c24136','font-size':11,'font-weight':700},'u_{max} = I / (m·ω_{n})'),
-   el('text',{x:274,y:160,fill:'#256d62','font-size':11,'font-weight':700},'瞬間初速 v_{0} = I/m → 自由震盪'));
+   el('text',{x:294,y:66,fill:'#c24136','font-size':11,'font-weight':700},'無阻尼 |u|_{max}=|I|/(mω_{n})'),
+   el('text',{x:274,y:160,fill:'#256d62','font-size':11,'font-weight':700},'瞬時衝量造成速度跳量 I/m'));
  },
  'dyn-mdof'(svg){
   svg.append(el('line',{x1:88,y1:152,x2:88,y2:52,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
@@ -703,19 +703,19 @@ export const FORMULA_DRAWERS={
    el('polyline',{points:'226,152 260,102 204,52',fill:'none',stroke:'#a14c22','stroke-width':2.8}),
    el('circle',{cx:260,cy:102,r:5.5,fill:'#a14c22'}),el('circle',{cx:204,cy:52,r:5.5,fill:'#a14c22'}),
    el('text',{x:294,y:72,fill:'#256d62','font-size':11,'font-weight':700},'正交性：{φ_{1}}ᵀ[M]{φ_{2}} = 0'),
-   el('text',{x:294,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'有效質量總和 ΣM^{*}_{n} = M_{tot}'),
+   el('text',{x:294,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'完整振態 ΣM^{*}_{n}={ι}ᵀ[M]{ι}'),
    el('text',{x:294,y:124,fill:'#61726f','font-size':11},'組合：頻率分離 SRSS；相近 CQC'));
  },
  'dyn-spectrum'(svg){
   svg.append(el('line',{x1:48,y1:150,x2:278,y2:150,stroke:'#203a4a','stroke-width':1.5}),
    el('line',{x1:48,y1:44,x2:48,y2:150,stroke:'#203a4a','stroke-width':1.5}),
-   el('path',{d:'M48,108 L78,60 L154,60 Q196,106 270,136',fill:'none',stroke:'#256d62','stroke-width':2.8}),
-   el('line',{x1:154,y1:60,x2:154,y2:150,stroke:'#ba8942','stroke-dasharray':'3 3'}),
+   el('path',{d:'M48,114 L63.2,60 L124,60 Q153,93 200,105 Q222,111 238,114 L270,114',fill:'none',stroke:'#256d62','stroke-width':2.8}),
+   el('line',{x1:124,y1:60,x2:124,y2:150,stroke:'#ba8942','stroke-dasharray':'3 3'}),
    el('text',{x:96,y:54,fill:'#256d62','font-size':11,'font-weight':700},'高原段 S_{DS}'),
-   el('text',{x:144,y:164,fill:'#ba8942','font-size':10,'font-weight':700},'T_{0} = S_{D1}/S_{DS}'),
-   el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'反應譜換算鐵三角：'),
-   el('text',{x:294,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'S_{a} = ω·S_{v} = ω²·S_{d}'),
-   el('text',{x:294,y:124,fill:'#61726f','font-size':11},'中長週期段 S_{aD} = S_{D1} / T'));
+   el('text',{x:104,y:164,fill:'#ba8942','font-size':10,'font-weight':700},'T^{D}_{0}'),
+   el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'偽加速度與位移'),
+   el('text',{x:294,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'S_{a}=ω_{n}S_{v}=ω_{n}²S_{d}'),
+   el('text',{x:294,y:124,fill:'#61726f','font-size':11},'長週期平台 0.4S_{DS}（5% 阻尼）'));
  },
  'dyn-base-shear'(svg){
   svg.append(el('rect',{x:150,y:46,width:84,height:108,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -723,8 +723,8 @@ export const FORMULA_DRAWERS={
    el('line',{x1:150,y1:100,x2:234,y2:100,stroke:'#203a4a'}),
    el('line',{x1:150,y1:127,x2:234,y2:127,stroke:'#203a4a'}));
   arrowRight(svg,46,50,146,'#a14c22');arrowRight(svg,72,76,146,'#a14c22');arrowRight(svg,98,102,146,'#a14c22');arrowRight(svg,120,130,146,'#a14c22');
-  svg.append(el('text',{x:256,y:72,fill:'#256d62','font-size':11,'font-weight':700},'V = (I / 1.4α_{y})·(S_{aD} / F_{u})·W'),
-   el('text',{x:256,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'T ＞ 0.7s 加頂層 F_{t} = 0.07TV'),
+  svg.append(el('text',{x:256,y:72,fill:'#256d62','font-size':11,'font-weight':700},'V_{D}=[I/(1.4α_{y})](S_{aD}/F_{u})_{m}W'),
+   el('text',{x:256,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'頂層 F_{t} 取 0.07TV，上限 0.25V'),
    el('text',{x:256,y:124,fill:'#61726f','font-size':11},'其餘按 W_{i}·h_{i} / Σ(W_{i}·h_{i}) 分配'));
  },
  'dyn-isolation'(svg){
@@ -733,9 +733,9 @@ export const FORMULA_DRAWERS={
    el('rect',{x:88,y:114,width:24,height:18,fill:'#256d62'}),
    el('rect',{x:166,y:114,width:24,height:18,fill:'#256d62'}),
    el('line',{x1:56,y1:132,x2:220,y2:132,stroke:'#203a4a','stroke-width':2.5}),
-   el('text',{x:246,y:72,fill:'#256d62','font-size':11,'font-weight':700},'有效週期 T_{eff} = 2π√(W/gKeff)'),
-   el('text',{x:246,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'設計位移 D_{D} = (S_{aD}/B_{D})·W/K_{eff}'),
-   el('text',{x:246,y:124,fill:'#61726f','font-size':11},'週期拉長＋高阻尼 B_{D} 雙重減震'));
+   el('text',{x:246,y:72,fill:'#256d62','font-size':11,'font-weight':700},'T_{eD}=2π√[W/(gK_{eD})]'),
+   el('text',{x:246,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'D_{D}=[S_{aD}(T_{eD})/B]·W/K_{eD}'),
+   el('text',{x:246,y:124,fill:'#61726f','font-size':11},'按有效週期選 B_{S} 或 B_{1}'));
  },
  'dyn-ssi'(svg){
   svg.append(el('rect',{x:96,y:44,width:96,height:62,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -744,7 +744,52 @@ export const FORMULA_DRAWERS={
    el('polyline',{points:'192,120 186,130 198,140 186,150',fill:'none',stroke:'#256d62','stroke-width':2}),
    el('text',{x:236,y:74,fill:'#256d62','font-size':11,'font-weight':700},'基礎平動 k_{x} ＋ 搖擺 k_{θ} 柔度'),
    el('text',{x:236,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'T̃ = T·√[1 + k/k_{x} + kh²/k_{θ}]'),
-   el('text',{x:236,y:126,fill:'#61726f','font-size':11},'互制拉長週期，折減上限 30%'));
+   el('text',{x:236,y:126,fill:'#61726f','font-size':11},'土壤平動及搖擺柔度模型'));
+ },
+
+
+ 'dyn-pushover'(svg){
+  svg.append(el('path',{d:'M52,42 V150 H270 M52,150 L123,79 Q157,62 256,63',fill:'none',stroke:'#256d62','stroke-width':2.4}),
+   el('path',{d:'M77,47 Q142,56 162,80 Q198,115 256,127',fill:'none',stroke:'#a14c22','stroke-width':2,'stroke-dasharray':'5 3'}),
+   el('circle',{cx:151,cy:71,r:4.5,fill:'#c24136'}),
+   el('text',{x:56,y:53,fill:'#203a4a','font-size':11},'S_{a}/g'),
+   el('text',{x:243,y:164,fill:'#203a4a','font-size':11},'S_{d}'),
+   el('text',{x:175,y:58,fill:'#256d62','font-size':11},'容量譜'),
+   el('text',{x:176,y:115,fill:'#a14c22','font-size':11},'修正需求譜'));
+  diagramAside(svg,el('text',{x:286,y:84,fill:'#256d62','font-size':11},'S_{a}/g=V_{b}/(α_{1}W)'),
+   el('text',{x:286,y:111,fill:'#a14c22','font-size':11},'S_{d}=Δ_{roof}/(Γ_{1}φ_{1,roof})'));
+ },
+ 'dyn-tmd'(svg){
+  svg.append(el('rect',{x:98,y:93,width:132,height:36,rx:4,fill:'#e4eee9',stroke:'#256d62','stroke-width':2}),
+   el('rect',{x:128,y:43,width:66,height:25,rx:4,fill:'#fae4d2',stroke:'#a14c22','stroke-width':2}),
+   el('polyline',{points:'161,68 156,74 166,81 161,93',fill:'none',stroke:'#203a4a','stroke-width':1.8}),
+   el('polyline',{points:'161,129 154,136 168,142 161,152',fill:'none',stroke:'#203a4a','stroke-width':1.8}),
+   el('line',{x1:118,y1:152,x2:204,y2:152,stroke:'#203a4a','stroke-width':2}),
+   el('text',{x:149,y:60,fill:'#a14c22','font-size':11},'m_{d}'),
+   el('text',{x:149,y:115,fill:'#256d62','font-size':11},'m'));
+  arrowRight(svg,52,111,94,'#c24136');
+  svg.append(el('text',{x:53,y:103,fill:'#c24136','font-size':10},'簡諧外力'));
+  diagramAside(svg,el('text',{x:270,y:79,fill:'#256d62','font-size':11},'質量比 μ=m_{d}/m'),
+   el('text',{x:270,y:105,fill:'#a14c22','font-size':11},'等峰調諧 ω_{d}/ω_{n}=1/(1+μ)'));
+ },
+ 'dyn-bridge-hinge'(svg){
+  svg.append(el('line',{x1:66,y1:150,x2:242,y2:150,stroke:'#203a4a','stroke-width':2}),
+   el('line',{x1:140,y1:150,x2:140,y2:46,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('path',{d:'M140,150 Q141,125 154,109 L207,46',fill:'none',stroke:'#256d62','stroke-width':3}),
+   el('path',{d:'M140,150 Q141,125 154,109',fill:'none',stroke:'#a14c22','stroke-width':4}),
+   el('text',{x:109,y:126,fill:'#a14c22','font-size':11},'塑鉸長 L_{p}'),
+   el('text',{x:199,y:65,fill:'#256d62','font-size':11},'柱頂'));
+  diagramAside(svg,el('text',{x:264,y:75,fill:'#a14c22','font-size':11},'θ_{p}=(φ_{u}−φ_{y})L_{p}'),
+   el('text',{x:264,y:104,fill:'#256d62','font-size':11},'Δ_{p}=θ_{p}(L−L_{p}/2)'));
+ },
+ 'dyn-step-pulse'(svg){
+  svg.append(el('path',{d:'M48,42 V149 H272 M48,149 H72 V62 H145 V149',fill:'none',stroke:'#256d62','stroke-width':2.4}),
+   el('path',{d:'M48,149 H72 L166,62 H270',fill:'none',stroke:'#a14c22','stroke-width':2,'stroke-dasharray':'5 3'}),
+   el('text',{x:78,y:55,fill:'#256d62','font-size':11},'矩形脈衝'),
+   el('text',{x:182,y:55,fill:'#a14c22','font-size':11},'斜坡後維持'),
+   el('text',{x:249,y:164,fill:'#203a4a','font-size':11},'時間 t'));
+  diagramAside(svg,el('text',{x:286,y:81,fill:'#256d62','font-size':11},'矩形脈衝：以半週期為界'),
+   el('text',{x:286,y:108,fill:'#a14c22','font-size':11},'瞬間施加且維持：放大 2 倍'));
  },
 
  // ── 土壤與大地工程（11 種精準圖解）──

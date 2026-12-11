@@ -218,8 +218,8 @@ test('formula scripts retain authored indexes without turning them into cloze co
  assert.equal(cardId({name:'參與係數 Γ_{n} 與有效質量 M^{*}_{n}'}),cardId({name:'參與係數 Γn 與有效質量 M*n'}));
  const dynamics=allFormulaCards('structural-dynamics');
  assert.ok(dynamics[0].formula.includes('ω_{n} = √(k/m)'));
- assert.ok(dynamics[13].formula.includes('T_{0} = S_{D1} / S_{DS}'));
- assert.ok(dynamics[25].formula.includes('K_{i,i+1} = −k_{i+1}'));
+ assert.ok(dynamics[13].formula.includes('T^{D}_{0}=S_{D1}/S_{DS}'));
+ assert.ok(dynamics[25].formula.includes('K_{i,i+1}=K_{i+1,i}=−k_{i+1}'));
 });
 test('the reviewed card notation distinguishes indexes, factors and sign conventions',()=>{
  const structural=allFormulaCards('structural-analysis');
