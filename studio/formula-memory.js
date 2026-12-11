@@ -1,6 +1,6 @@
 // 公式記憶卡的間隔重複（Leitner 五盒）與抽背排程；純函式，不碰 DOM 與儲存。
 // 第 n 盒答對後隔 BOX_DAYS[n-1] 日再考；忘了退回第 1 盒。
-import {plainFormulaNotation} from './formula-notation.js?v=0.17.14';
+import {plainFormulaNotation} from './formula-notation.js?v=0.17.15';
 export const BOX_DAYS=[1,2,4,7,15];
 export const MAX_BOX=BOX_DAYS.length;
 export const GRADES=['again','hard','good'];
@@ -14,10 +14,10 @@ const NUM=/[_^]\{[^{}]+\}|(?<![A-Za-z\u0370-\u03FF_\d.'′#])\d+(?:\.\d+)?(?!\d|
 
 export const memoryKey=(topic,sandbox=false)=>'learning-lab:'+(sandbox?'sandbox:':'')+topic+':formula-memory:v1';
 
-// 卡片沒有獨立代碼，以名稱雜湊作為穩定識別；名稱改寫等同新卡。
+// 以初次發布名稱的雜湊識別卡片；改題名時保留 legacyName 以沿用練習紀錄。
 export function cardId(card){
  let h=0x811c9dc5;
- for(const ch of plainFormulaNotation(String(card?.name??''))){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}
+ for(const ch of plainFormulaNotation(String(card?.legacyName??card?.name??''))){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}
  return 'f'+h.toString(16).padStart(8,'0');
 }
 
