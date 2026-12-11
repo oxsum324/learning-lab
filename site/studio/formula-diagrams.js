@@ -216,6 +216,18 @@ export const FORMULA_DRAWERS={
    el('text',{x:316,y:106,fill:'#256d62','font-size':11},'上下溫差曲率 κ = αΔT/h'),
    el('text',{x:316,y:128,fill:'#61726f','font-size':11},'兩端固定、拉應力為正'));
  },
+ 'euler-column'(svg){
+  arrowDown(svg,102,40,66,'#a14c22');
+  svg.append(el('line',{x1:102,y1:69,x2:102,y2:162,stroke:'#8a9a95','stroke-dasharray':'4 3'}),
+   el('path',{d:'M102,70 C158,100 158,132 102,162',fill:'none',stroke:'#256d62','stroke-width':2.8}),
+   el('circle',{cx:102,cy:70,r:4,fill:'#fffdf8',stroke:'#203a4a','stroke-width':2}),
+   el('circle',{cx:102,cy:162,r:4,fill:'#fffdf8',stroke:'#203a4a','stroke-width':2}),
+   el('text',{x:112,y:51,fill:'#a14c22','font-size':11,'font-weight':700},'軸心壓力 P'),
+   el('text',{x:130,y:118,'data-callout-x':145,fill:'#256d62','font-size':11},'雙鉸第一挫屈形'),
+   el('text',{x:260,y:81,fill:'#256d62','font-size':12,'font-weight':700},'P_{cr} = π²EI / (KL)²'),
+   el('text',{x:260,y:106,fill:'#203a4a','font-size':11},'理想端部：雙固 K=0.5、雙鉸 K=1'),
+   el('text',{x:260,y:130,fill:'#61726f','font-size':11},'固定–自由 K=2，各方向取最小 P_{cr}'));
+ },
  'arch-3hinge'(svg){
   svg.append(el('path',{d:'M60,144 Q185,46 310,144',fill:'none',stroke:'#203a4a','stroke-width':3}),
    el('circle',{cx:185,cy:95,r:5,fill:'#fffdf8',stroke:'#a14c22','stroke-width':2.5}),
