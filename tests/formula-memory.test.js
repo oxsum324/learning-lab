@@ -19,6 +19,18 @@ test('every formula card has a stable, unique memory id within its subject',()=>
  assert.notEqual(cardId({name:'懸臂梁端集中力'}),cardId({name:'懸臂梁端彎矩'}));
 });
 
+test('correcting a published card title preserves its existing review history',()=>{
+ const previousTitle='簡支梁歐拉臨界挫屈載重與有效長度';
+ const priorId=cardId({name:previousTitle});
+ const card=allFormulaCards('structural-analysis').find(c=>c.legacyName===previousTitle);
+ assert.ok(card);
+ assert.notEqual(card.name,previousTitle);
+ assert.equal(cardId(card),priorId);
+ const memory=emptyMemory();
+ rateCard(memory,priorId,'good',at('2026-12-10'));
+ assert.equal(memory.cards[cardId(card)].due,'2026-12-12');
+});
+
 test('sandbox and formal formula memory use separate storage keys',()=>{
  assert.equal(memoryKey('steel-structures'),'learning-lab:steel-structures:formula-memory:v1');
  assert.equal(memoryKey('steel-structures',true),'learning-lab:sandbox:steel-structures:formula-memory:v1');

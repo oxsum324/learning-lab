@@ -182,9 +182,9 @@ export const FORMULA_DRAWERS={
    el('line',{x1:64,y1:122,x2:304,y2:122,stroke:'#8a9a95','stroke-dasharray':'3 3'}),
    el('text',{x:74,y:116,fill:'#a14c22','font-size':11,'font-weight':700},'端負彎矩 FEM'),
    el('text',{x:164,y:148,fill:'#256d62','font-size':11,'font-weight':700},'跨中正彎矩'),
-   el('text',{x:326,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'兩端固定鎖死轉角：'),
-   el('text',{x:326,y:108,fill:'#a14c22','font-size':11},'均佈：端 wL²/12、中 wL²/24'),
-   el('text',{x:326,y:128,fill:'#256d62','font-size':11},'集中：端 PL/8、中 PL/8'));
+   el('text',{x:326,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'截面彎矩（正彎為正）'),
+   el('text',{x:326,y:108,fill:'#a14c22','font-size':11},'均佈：端 −wL²/12、中 +wL²/24'),
+   el('text',{x:326,y:128,fill:'#256d62','font-size':11},'跨中點力：端 −PL/8、中 +PL/8'));
  },
  'settlement-beam'(svg){
   wall(svg,64,76);
@@ -193,8 +193,8 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M64,76 C154,76 214,106 304,106',fill:'none',stroke:'#a14c22','stroke-width':3}),
    el('line',{x1:304,y1:76,x2:304,y2:106,stroke:'#ba8942','stroke-width':2}),
    el('text',{x:324,y:82,fill:'#a14c22','font-size':11,'font-weight':700},'相對沉陷 Δ（ψ = Δ/L）'),
-   el('text',{x:324,y:106,fill:'#256d62','font-size':11,'font-weight':700},'雙固 FEM = 6EIΔ / L²'),
-   el('text',{x:324,y:128,fill:'#61726f','font-size':11},'一端鉸支 = 3EIΔ / L²'));
+   el('text',{x:324,y:106,fill:'#256d62','font-size':11,'font-weight':700},'雙固兩端 FEM = −6EIΔ/L²'),
+   el('text',{x:324,y:128,fill:'#61726f','font-size':11},'B 端鉸支：A 端 −3EIΔ/L²'));
  },
  'truss-zero'(svg){
   svg.append(el('polygon',{points:'60,136 160,64 260,136',fill:'none',stroke:'#203a4a','stroke-width':2.5}),
@@ -212,9 +212,9 @@ export const FORMULA_DRAWERS={
   svg.append(el('rect',{x:290,y:70,width:10,height:48,fill:'#61726f'}),
    el('rect',{x:66,y:82,width:224,height:24,fill:'#fae4d8',stroke:'#a14c22','stroke-width':2}),
    el('text',{x:134,y:98,fill:'#a14c22','font-size':11,'font-weight':700},'受熱膨脹 ΔT（兩端受阻）'),
-   el('text',{x:316,y:84,fill:'#a14c22','font-size':11,'font-weight':700},'軸壓應力 σ = E·α·ΔT'),
+   el('text',{x:316,y:84,fill:'#a14c22','font-size':11,'font-weight':700},'軸向應力 σ = −E·α·ΔT'),
    el('text',{x:316,y:106,fill:'#256d62','font-size':11},'上下溫差曲率 κ = αΔT/h'),
-   el('text',{x:316,y:128,fill:'#61726f','font-size':11},'兩端固定不與長度 L 有關'));
+   el('text',{x:316,y:128,fill:'#61726f','font-size':11},'兩端固定、拉應力為正'));
  },
  'arch-3hinge'(svg){
   svg.append(el('path',{d:'M60,144 Q185,46 310,144',fill:'none',stroke:'#203a4a','stroke-width':3}),
@@ -243,7 +243,7 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M180,152 C180,112 220,100 220,62',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
    el('line',{x1:110,y1:62,x2:220,y2:62,stroke:'#a14c22','stroke-width':3}));
   arrowRight(svg,46,62,104,'#256d62');arrowDown(svg,165,32,58,'#a14c22');
-  svg.append(el('text',{x:246,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'層穩定係數 θ = P / (KH)'),
+  svg.append(el('text',{x:246,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'單層剪力模型 θ = P/(KH)'),
    el('text',{x:246,y:102,fill:'#a14c22','font-size':12,'font-weight':700},'二階放大 AF = 1 / (1 − θ)'),
    el('text',{x:246,y:128,fill:'#256d62','font-size':11},'單柱勁度：雙固 12EI/L³、單鉸 3EI/L³'));
  },
@@ -384,7 +384,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:144,y:164,fill:'#256d62','font-size':10},'LL = 50'),
    el('text',{x:282,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'A-Line：PI = 0.73(LL − 20)'),
    el('text',{x:282,y:100,fill:'#203a4a','font-size':11},'塑性指數 PI = LL − PL'),
-   el('text',{x:282,y:126,fill:'#61726f','font-size':11},'級配：砂 C_{u}≥6、礫 C_{u}≥4，1≤C_{c}≤3'));
+   el('text',{x:282,y:126,fill:'#61726f','font-size':11},'乾淨砂礫：砂 C_{u}≥6、礫 C_{u}≥4，1≤C_{c}≤3'));
  },
  'soil-flownet'(svg){
   svg.append(el('rect',{x:148,y:46,width:10,height:74,fill:'#203a4a'}),
@@ -392,8 +392,8 @@ export const FORMULA_DRAWERS={
    el('line',{x1:158,y1:102,x2:262,y2:102,stroke:'#2b7399','stroke-width':2}),
    el('path',{d:'M80,72 Q122,136 153,136 Q184,136 206,102',fill:'none',stroke:'#2b7399','stroke-width':2}),
    el('path',{d:'M112,72 Q134,124 153,124 Q172,124 184,102',fill:'none',stroke:'#2b7399','stroke-width':2}),
-   el('text',{x:280,y:74,fill:'#2b7399','font-size':11,'font-weight':700},'流網滲流 q = k·ΔH·(N_{f} / N_{d})'),
-   el('text',{x:280,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'臨界梯度 i_{c} = (G_{s}−1)/(1+e) ≈ 1'),
+   el('text',{x:280,y:74,fill:'#2b7399','font-size':11,'font-weight':700},'單位寬流量 q_{2D} = k·ΔH·(N_{f}/N_{d})'),
+   el('text',{x:280,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'臨界梯度 i_{c} = (G_{s}−1)/(1+e)'),
    el('text',{x:280,y:126,fill:'#61726f','font-size':11},'抗砂湧安全係數 FS = i_{c} / i_{exit}'));
  },
  'rc-phi-trans'(svg){
@@ -798,7 +798,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:142,y:164,fill:'#a14c22','font-size':10,'font-weight':700},'σ\'_{c}'),
    el('text',{x:284,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'跨過 σ\'_{c} 拆兩段累加：'),
    el('text',{x:284,y:102,fill:'#256d62','font-size':11},'分母必有 (1 + e_{0})，用 log_{10}'),
-   el('text',{x:284,y:126,fill:'#61726f','font-size':11},'次壓密 S_{s} = [C_{α}·H/(1+e_{p})]·log_{10}(t_{2}/t_{1})'));
+   el('text',{x:284,y:126,fill:'#61726f','font-size':11},'次壓密 S_{s} = [C_{α}·H_{p}/(1+e_{p})]·log_{10}(t_{2}/t_{1})'));
  },
  'soil-drainage'(svg){
   svg.append(el('rect',{x:42,y:48,width:176,height:24,rx:3,fill:'#f2e2c2',stroke:'#ba8942','stroke-width':1.5}),
@@ -822,24 +822,24 @@ export const FORMULA_DRAWERS={
    el('text',{x:56,y:118,fill:'#a14c22','font-size':10,'font-weight':700},'c\''),
    el('text',{x:282,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'莫耳-庫倫：τ_{f} = c\' + σ\'tanφ\''),
    el('text',{x:282,y:100,fill:'#256d62','font-size':11},'破面角 θ = 45° + φ\'/2'),
-   el('text',{x:282,y:126,fill:'#61726f','font-size':11},'UU(φ_{u}=0)／CU(測Δu)／CD(慢剪)'));
+   el('text',{x:282,y:126,fill:'#61726f','font-size':11},'UU／CU：不排水剪；CD：排水剪'));
  },
  'soil-wall-press'(svg){
   svg.append(el('polygon',{points:'48,50 76,50 88,150 48,150',fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
    el('line',{x1:88,y1:88,x2:234,y2:88,stroke:'#2b7399','stroke-dasharray':'4 3'}),
    el('polygon',{points:'98,50 124,88 158,150 98,150',fill:'#efe6cf',stroke:'#ba8942'}),
    el('polygon',{points:'174,88 242,150 174,150',fill:'#d5eaf5',stroke:'#2b7399'}),
-   el('text',{x:264,y:72,fill:'#624c24','font-size':11,'font-weight':700},'有效土壓 P_{a} 用 γ\'·K_{a}'),
-   el('text',{x:264,y:98,fill:'#2b7399','font-size':11,'font-weight':700},'靜水壓 P_{w} 係數恆為 1.0'),
-   el('text',{x:264,y:124,fill:'#a14c22','font-size':11},'傾倒 ≥2.0、滑動 ≥1.5、e ≤ B/6'));
+   el('text',{x:264,y:72,fill:'#624c24','font-size':11,'font-weight':700},'無黏聚：σ′_{h,a} = K_{a}σ′_{v}'),
+   el('text',{x:264,y:98,fill:'#2b7399','font-size':11,'font-weight':700},'靜水壓 u = γ_{w}h_{w}，另加'),
+   el('text',{x:264,y:124,fill:'#a14c22','font-size':11},'長期：傾覆 >2.0、滑動 >1.5'));
  },
  'soil-footing'(svg){
   svg.append(el('rect',{x:54,y:66,width:154,height:24,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}));
   arrowDown(svg,148,38,64,'#a14c22');
   svg.append(el('polygon',{points:'54,94 208,94 208,144 54,114',fill:'#e4f0ec',stroke:'#256d62','stroke-width':1.6}),
-   el('text',{x:232,y:74,fill:'#256d62','font-size':11,'font-weight':700},'q_{ult} = c·N_{c} + q·N_{q} + 0.5·γ·B·N_{γ}'),
-   el('text',{x:232,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'偏心有效寬度 B\' = B − 2e'),
-   el('text',{x:232,y:126,fill:'#61726f','font-size':11},'純黏土短期：q_{net,ult} = 5.14·s_{u}'));
+   el('text',{x:232,y:74,fill:'#256d62','font-size':11,'font-weight':700},'條形 q_{ult} = c′N_{c} + q′N_{q} + 0.5γBN_{γ}'),
+   el('text',{x:232,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'偏心有效寬度 B\' = B − 2|e_{B}|'),
+   el('text',{x:232,y:126,fill:'#61726f','font-size':11},'理想條形、φ_{u}=0：q_{net,ult} = 5.14s_{u}'));
  },
  'soil-pile'(svg){
   svg.append(el('rect',{x:62,y:52,width:146,height:18,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
@@ -848,18 +848,18 @@ export const FORMULA_DRAWERS={
    el('rect',{x:178,y:70,width:14,height:74,fill:'#61726f'}),
    el('rect',{x:72,y:70,width:126,height:78,fill:'none',stroke:'#a14c22','stroke-width':2,'stroke-dasharray':'5 3'}),
    el('text',{x:224,y:64,fill:'#256d62','font-size':11,'font-weight':700},'單樁 Q_{ult} = Q_{p} + Q_{s}'),
-   el('text',{x:224,y:88,fill:'#256d62','font-size':11},'黏土樁尖 Q_{p} = 9·c_{u}·A_{p}'),
+   el('text',{x:224,y:88,fill:'#256d62','font-size':11},'深埋黏土樁尖常取 Q_{p} = 9s_{u,p}A_{p}'),
    el('text',{x:224,y:112,fill:'#a14c22','font-size':11,'font-weight':700},'群樁取 min(η·n·Q_{ult}, Q_{block})'),
    el('text',{x:224,y:136,fill:'#61726f','font-size':11},'軟土沉陷產生向下負摩擦力'));
  },
  'soil-excav-slope'(svg){
   svg.append(el('rect',{x:42,y:72,width:154,height:38,fill:'#e3ece7',stroke:'#256d62'}),
    el('rect',{x:42,y:110,width:154,height:38,fill:'#d5eaf5',stroke:'#2b7399'}),
-   el('text',{x:66,y:95,fill:'#203a4a','font-size':10,'font-weight':700},'黏土覆重 γ_{sat}·t ↓'),
-   el('text',{x:54,y:133,fill:'#2b7399','font-size':10,'font-weight':700},'承壓水壓 γ_{w}(t+h_{w}) ↑'),
+   el('text',{x:66,y:95,fill:'#203a4a','font-size':10,'font-weight':700},'上覆土重 Σ(γ_{t,i}·h_{i}) ↓'),
+   el('text',{x:54,y:133,fill:'#2b7399','font-size':10,'font-weight':700},'承壓層頂面水壓 u_{底} ↑'),
    el('polygon',{points:'236,148 452,148 452,66',fill:'#efe6cf',stroke:'#ba8942','stroke-width':2}),
    el('line',{x1:236,y1:148,x2:452,y2:66,stroke:'#2b7399','stroke-width':2.2,'stroke-dasharray':'5 3'}),
-   el('text',{x:316,y:134,fill:'#a14c22','font-size':10,'font-weight':700},'平行滲流折半 (γ\'/γ_{sat})'));
+   el('text',{x:316,y:134,fill:'#a14c22','font-size':10,'font-weight':700},'平行滲流：浮重比 γ\'/γ_{sat}'));
  }
 };
 
