@@ -290,7 +290,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:154,y:66,fill:'#a14c22','font-size':11,'font-weight':700},'112 新版 12000√f_{c}\''),
    el('text',{x:280,y:80,fill:'#203a4a','font-size':11,'font-weight':700},'台灣本土粒料修正：'),
    el('text',{x:280,y:104,fill:'#a14c22','font-size':11,'font-weight':700},'E_{c} 下修 20%（19.2.2.1）'),
-   el('text',{x:280,y:128,fill:'#256d62','font-size':11},'0.11·w_{c}^1.5√f_{c}\'（原 0.138）'));
+   el('text',{x:280,y:128,fill:'#256d62','font-size':11},'0.11·w_{c}^1.5√f_{c}\'（w_{c} 採 kg/m³）'));
  },
  'rc-fr-beta1'(svg){
   svg.append(el('line',{x1:52,y1:150,x2:270,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -312,28 +312,24 @@ export const FORMULA_DRAWERS={
    el('path',{d:'M52,64 L104,64 Q168,94 264,126',fill:'none',stroke:'#a14c22','stroke-width':2.8}),
    el('circle',{cx:104,cy:64,r:4,fill:'#256d62'}),el('circle',{cx:232,cy:116,r:4,fill:'#a14c22'}),
    el('text',{x:58,y:58,fill:'#256d62','font-size':10,'font-weight':700},'λ_{s} = 1.0 (d≤250mm)'),
-   el('text',{x:184,y:106,fill:'#a14c22','font-size':10,'font-weight':700},'d=1000 → 0.63'),
-   el('text',{x:290,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'112 新版無箍筋折減：'),
-   el('text',{x:290,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'λ_{s} = √[2 / (1 + 0.004d)]'),
-   el('text',{x:290,y:126,fill:'#61726f','font-size':11},'構件越厚無箍筋越脆，折減越大'));
+   el('text',{x:184,y:106,fill:'#a14c22','font-size':10,'font-weight':700},'d=100 cm → 0.632'),
+   el('text',{x:290,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'A_{v}＜A_{v,min} 的尺寸效應'),
+   el('text',{x:290,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'λ_{s} = min(1, √[2/(1+d/25)])'),
+   el('text',{x:290,y:126,fill:'#61726f','font-size':11},'d 用 cm；d＞25 cm 開始折減'));
  },
  'rc-stirrup-ladder'(svg){
-  svg.append(
-   el('rect',{x:36,y:134,width:92,height:36,rx:4,fill:'#e3ece7',stroke:'#256d62','stroke-width':1.6}),
-   el('text',{x:82,y:156,fill:'#256d62','font-size':11,'font-weight':700,'text-anchor':'middle'},'0.265 免配'),
-   el('rect',{x:138,y:110,width:100,height:60,rx:4,fill:'#d0eae0',stroke:'#256d62','stroke-width':1.6}),
-   el('text',{x:188,y:144,fill:'#1e6248','font-size':11,'font-weight':700,'text-anchor':'middle'},'0.53 V_{c}'),
-   el('rect',{x:248,y:84,width:112,height:86,rx:4,fill:'#fff0d6',stroke:'#ba8942','stroke-width':1.8}),
-   el('text',{x:304,y:130,fill:'#8c5412','font-size':11,'font-weight':700,'text-anchor':'middle'},'1.06 密一倍'),
-   el('rect',{x:370,y:56,width:118,height:114,rx:4,fill:'#fde4e1',stroke:'#c24136','stroke-width':2}),
-   el('text',{x:429,y:116,fill:'#c24136','font-size':11.5,'font-weight':700,'text-anchor':'middle'},'2.12 上限！'),
-   el('path',{d:'M82,128 Q135,94 184,104',fill:'none',stroke:'#ba8942','stroke-width':1.8}),
-   el('path',{d:'M192,104 Q246,70 296,78',fill:'none',stroke:'#ba8942','stroke-width':1.8}),
-   el('path',{d:'M306,78 Q364,44 416,52',fill:'none',stroke:'#c24136','stroke-width':1.8}),
-   el('text',{x:132,y:96,fill:'#ba8942','font-size':10.5,'font-weight':700},'×2'),
-   el('text',{x:242,y:72,fill:'#ba8942','font-size':10.5,'font-weight':700},'×2'),
-   el('text',{x:356,y:48,fill:'#c24136','font-size':10.5,'font-weight':700},'×2'));
-  badge(svg,36,46,204,'全乘 √f_{c}\'·b_{w}·d，每上一階剛好 ×2','#fffdf8','#203a4a','#d7dbd0');
+  const limits=[
+   {x:34,coefficient:'0.265',label:'最小剪力筋門檻',value:'比較 V_{u}（含 φλ）',color:'#256d62',fill:'#e3ece7'},
+   {x:189,coefficient:'1.06',label:'箍筋間距門檻',value:'比較箍筋承擔的 V_{s}',color:'#8c5412',fill:'#fff0d6'},
+   {x:344,coefficient:'2.12',label:'斷面尺寸上限',value:'比較 V_{u}，先加 V_{c} 再乘 φ',color:'#a14c22',fill:'#fde4e1'}
+  ];
+  for(const {x,coefficient,label,value,color,fill} of limits){
+   svg.append(el('rect',{x,y:55,width:142,height:95,rx:4,fill,stroke:color,'stroke-width':1.6}),
+    el('text',{x:x+71,y:78,fill:color,'font-size':11,'font-weight':700,'text-anchor':'middle'},label),
+    el('text',{x:x+71,y:105,fill:color,'font-size':15,'font-weight':700,'text-anchor':'middle'},coefficient),
+    el('text',{x:x+71,y:131,fill:color,'font-size':10,'text-anchor':'middle'},value));
+  }
+  badge(svg,34,154,210,'各項係數先乘 √f_{c}\'·b_{w}·d','#fffdf8','#203a4a','#d7dbd0');
  },
  'rc-ie-bischoff'(svg){
   svg.append(el('line',{x1:52,y1:150,x2:270,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -354,7 +350,8 @@ export const FORMULA_DRAWERS={
   svg.append(el('text',{x:96,y:108,fill:'#203a4a','font-size':11,'font-weight':700},'h_{w} / l_{w}'),
    el('text',{x:200,y:72,fill:'#256d62','font-size':11,'font-weight':700},'矮胖牆（h_{w}/l_{w}≤1.5）：α_{c} = 0.80'),
    el('text',{x:200,y:98,fill:'#203a4a','font-size':11},'細高牆（h_{w}/l_{w}≥2.0）：α_{c} = 0.53'),
-   el('text',{x:200,y:124,fill:'#a14c22','font-size':11,'font-weight':700},'112 新版上限降為 2.12√f_{c}\'·A_{cv}'));
+   el('text',{x:200,y:124,fill:'#a14c22','font-size':11,'font-weight':700},'一般牆上限 2.12√f_{c}\'A_{cv}'),
+   el('text',{x:200,y:149,fill:'#61726f','font-size':11},'特殊牆單一垂直段另有 2.65√f_{c}\'A_{cw} 上限'));
  },
  'st-material-phi'(svg){
   const bars=[['拉彎剪',0.90,'#256d62',54],['柱受壓',0.85,'#ba8942',134],['拉裂/銲/栓',0.75,'#a14c22',214]];
@@ -418,9 +415,9 @@ export const FORMULA_DRAWERS={
    el('text',{x:196,y:164,fill:'#a14c22','font-size':10,'font-weight':700},'ε_{ty}+0.003'),
    el('text',{x:62,y:110,fill:'#61726f','font-size':10},'壓控 0.65/0.75'),
    el('text',{x:228,y:56,fill:'#256d62','font-size':11,'font-weight':700},'拉控 φ = 0.90'),
-   el('text',{x:316,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'112 新版連動門檻：'),
+   el('text',{x:316,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'拉控應變門檻'),
    el('text',{x:316,y:110,fill:'#a14c22','font-size':11},'SD420W → 0.005'),
-   el('text',{x:316,y:132,fill:'#256d62','font-size':11},'SD550W → 0.0057'));
+   el('text',{x:316,y:132,fill:'#256d62','font-size':11},'SD550W → 約 0.00575'));
  },
  'rc-singly'(svg){
   svg.append(el('rect',{x:42,y:44,width:68,height:110,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -439,8 +436,8 @@ export const FORMULA_DRAWERS={
    el('circle',{cx:66,cy:60,r:4,fill:'#a14c22'}),el('circle',{cx:98,cy:60,r:4,fill:'#a14c22'}),
    el('circle',{cx:62,cy:138,r:4.5,fill:'#256d62'}),el('circle',{cx:82,cy:138,r:4.5,fill:'#256d62'}),el('circle',{cx:102,cy:138,r:4.5,fill:'#256d62'}),
    el('text',{x:134,y:64,fill:'#a14c22','font-size':11,'font-weight':700},'壓力筋 A_{s}\'（檢核 ε_{s}\' ≥ ε_{y}）'),
-   el('text',{x:134,y:96,fill:'#203a4a','font-size':11},'總壓力 C = C_{c} + C_{s}（扣 0.85f_{c}\'）'),
-   el('text',{x:134,y:140,fill:'#256d62','font-size':11,'font-weight':700},'拉力筋 A_{s} → T = A_{s}·f_{y}'));
+   el('text',{x:134,y:96,fill:'#203a4a','font-size':11},'d\'≤a 時，鋼筋淨應力扣 0.85f_{c}\''),
+   el('text',{x:134,y:140,fill:'#256d62','font-size':11,'font-weight':700},'拉力筋降伏時 T = A_{s}·f_{y}'));
  },
  'rc-tbeam'(svg){
   svg.append(el('polygon',{points:'44,46 204,46 204,76 146,76 146,152 102,152 102,76 44,76',fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -449,37 +446,37 @@ export const FORMULA_DRAWERS={
    el('text',{x:108,y:40,fill:'#203a4a','font-size':11,'font-weight':700},'有效翼寬 b_{f}'),
    el('text',{x:224,y:72,fill:'#a14c22','font-size':11,'font-weight':700},'① a ≤ h_{f} → 視同寬 b_{f} 矩形梁'),
    el('text',{x:224,y:100,fill:'#256d62','font-size':11,'font-weight':700},'② a ＞ h_{f} → 拆翼緣 C_{f} ＋ 腹板 C_{w}'),
-   el('text',{x:224,y:128,fill:'#61726f','font-size':11},'負彎矩區翼緣開裂，一律用 b_{w}'));
+   el('text',{x:224,y:128,fill:'#61726f','font-size':11},'翼緣受拉時，混凝土壓力塊採腹板寬'));
  },
  'rc-shear-stirrup'(svg){
   svg.append(el('rect',{x:42,y:54,width:236,height:90,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
    el('line',{x1:88,y1:144,x2:198,y2:56,stroke:'#a14c22','stroke-width':2.8,'stroke-dasharray':'6 3'}));
   for(const x of [98,128,158,188])svg.append(el('line',{x1:x,y1:58,x2:x,y2:140,stroke:'#256d62','stroke-width':2}));
-  svg.append(el('text',{x:114,y:48,fill:'#256d62','font-size':11,'font-weight':700},'箍筋間距 s 穿越 45° 斜裂'),
-   el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'112 新版尺寸效應：'),
-   el('text',{x:294,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'λ_{s} = √[2/(1+0.004d)] ≤ 1'),
-   el('text',{x:294,y:124,fill:'#256d62','font-size':11},'V_{s} = A_{v}·f_{yt}·d/s ≤ 2.12√f_{c}\'·b_{w}·d'));
+  svg.append(el('text',{x:114,y:48,fill:'#256d62','font-size':11,'font-weight':700},'箍筋間距 s 與斜裂縫'),
+   el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'垂直箍筋：V_{s} = A_{v}f_{yt}d/s'),
+   el('text',{x:294,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'不足最小剪力筋量，查 λ_{s}'),
+   el('text',{x:294,y:124,fill:'#256d62','font-size':11},'斷面需求上限另查 §22.5.1.2'));
  },
  'rc-punch'(svg){
   svg.append(el('rect',{x:54,y:48,width:140,height:106,fill:'#f2efe6',stroke:'#8a9a95'}),
    el('rect',{x:84,y:72,width:80,height:58,fill:'none',stroke:'#a14c22','stroke-width':2.2,'stroke-dasharray':'5 3'}),
    el('rect',{x:106,y:88,width:36,height:26,fill:'#203a4a'}),
-   el('text',{x:78,y:66,fill:'#a14c22','font-size':10,'font-weight':700},'距柱面 d/2 臨界周長 b_{0}'),
-   el('text',{x:220,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'三種柱型臨界邊數與 α_{s}：'),
+   el('text',{x:78,y:66,fill:'#a14c22','font-size':10,'font-weight':700},'內柱示意：距柱面 d/2'),
+   el('text',{x:220,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'從候選臨界線取最短周長 b_{0}'),
    el('text',{x:220,y:98,fill:'#256d62','font-size':11},'內柱 4 邊（α_{s} = 40）'),
    el('text',{x:220,y:118,fill:'#256d62','font-size':11},'邊柱 3 邊（α_{s} = 30）；角柱 2 邊（20）'),
-   el('text',{x:220,y:140,fill:'#a14c22','font-size':11,'font-weight':700},'112 新版無剪力筋須乘 λ_{s}'));
+   el('text',{x:220,y:140,fill:'#a14c22','font-size':11,'font-weight':700},'非預力、無剪力筋板須乘 λ_{s}'));
  },
  'rc-col-pm'(svg){
   svg.append(el('line',{x1:54,y1:44,x2:54,y2:154,stroke:'#203a4a','stroke-width':1.5}),
    el('line',{x1:54,y1:154,x2:236,y2:154,stroke:'#203a4a','stroke-width':1.5}),
    el('path',{d:'M54,56 L112,56 Q198,86 178,112 Q142,140 98,154',fill:'#e4f0ec',stroke:'#256d62','stroke-width':2.5}),
    el('circle',{cx:178,cy:112,r:4.5,fill:'#a14c22'}),
-   el('text',{x:62,y:84,fill:'#a14c22','font-size':10,'font-weight':700},'壓控區（上限 0.80P_{n0}）'),
+   el('text',{x:62,y:84,fill:'#a14c22','font-size':10,'font-weight':700},'一般箍筋柱上限 0.80P_{o}'),
    el('text',{x:186,y:116,fill:'#a14c22','font-size':10,'font-weight':700},'平衡點 c_{b}'),
    el('text',{x:268,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'長細柱二階放大：'),
-   el('text',{x:268,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'δ_{ns} = C_{m} / (1 − P_{u}/(0.75P_{c}))'),
-   el('text',{x:268,y:124,fill:'#256d62','font-size':11},'M_{2,min} = P_{u}(1.5 + 0.03h)'));
+   el('text',{x:268,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'δ_{ns} = C_{m}/[1−P_{u}/(0.75P_{c})] ≥ 1'),
+   el('text',{x:268,y:124,fill:'#256d62','font-size':11},'M_{2,min} = P_{u}(1.5 + 0.03h)，h 採 cm'));
  },
  'rc-torsion'(svg){
   svg.append(el('rect',{x:56,y:50,width:116,height:96,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -487,7 +484,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:96,y:102,fill:'#a14c22','font-size':11,'font-weight':700},'A_{oh}'),
    el('text',{x:196,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'薄壁空心管空間桁架模型：'),
    el('text',{x:196,y:100,fill:'#256d62','font-size':11},'有效包圍面積 A_{o} 可取 0.85·A_{oh}'),
-   el('text',{x:196,y:122,fill:'#a14c22','font-size':11},'閉合箍筋與剪力筋採 A_{v}/s + 2A_{t}/s 疊加'));
+   el('text',{x:196,y:122,fill:'#a14c22','font-size':11},'抗扭強度取閉合箍與縱筋兩式之小值'));
  },
  'rc-deep-stm'(svg){
   svg.append(el('rect',{x:50,y:50,width:210,height:98,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -497,23 +494,25 @@ export const FORMULA_DRAWERS={
    el('circle',{cx:155,cy:60,r:6,fill:'#a14c22'}),
    el('text',{x:280,y:76,fill:'#a14c22','font-size':11,'font-weight':700},'斜向混凝土壓桿（Strut）'),
    el('text',{x:280,y:102,fill:'#256d62','font-size':11,'font-weight':700},'底部主筋拉桿（Tie）'),
-   el('text',{x:280,y:128,fill:'#61726f','font-size':11},'節點 β_{n}：CCC 1.0 / CCT 0.8 / CTT 0.6'));
+   el('text',{x:280,y:128,fill:'#61726f','font-size':11},'節點 β_{n}：0 根拉桿 1.0／1 根 0.8／≥2 根 0.6'));
  },
  'rc-seismic-joint'(svg){
   svg.append(el('rect',{x:54,y:44,width:44,height:112,fill:'#dce0d6',stroke:'#203a4a','stroke-width':2}),
    el('rect',{x:98,y:80,width:186,height:40,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
    el('rect',{x:98,y:80,width:68,height:40,fill:'#fae4d8',stroke:'#a14c22','stroke-dasharray':'4 2'}),
    el('text',{x:108,y:104,fill:'#a14c22','font-size':10,'font-weight':700},'2h 塑鉸緊密區'),
-   el('text',{x:302,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'M_{pr}（1.25f_{y}、φ=1.0）'),
+   el('text',{x:302,y:74,fill:'#a14c22','font-size':11,'font-weight':700},'M_{pr}（拉筋應力至少 1.25f_{y}，φ=1）'),
    el('text',{x:302,y:98,fill:'#256d62','font-size':11},'ΣM_{nc} ≥ 1.2·ΣM_{nb}'),
-   el('text',{x:302,y:122,fill:'#203a4a','font-size':11},'穿柱深 h/d_{b}：20（SD550W→26）'));
+   el('text',{x:302,y:122,fill:'#203a4a','font-size':11},'穿柱筋：常重 20／23／26 倍筋徑，另查梁半深'));
  },
  'rc-prestress'(svg){
   svg.append(el('rect',{x:42,y:62,width:220,height:66,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
+   el('line',{x1:42,y1:95,x2:262,y2:95,stroke:'#61726f','stroke-dasharray':'4 3'}),
    el('path',{d:'M42,95 Q152,132 262,95',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
-   el('text',{x:108,y:118,fill:'#a14c22','font-size':11,'font-weight':700},'拋物線鋼腱偏心 e'),
-   el('text',{x:284,y:76,fill:'#256d62','font-size':11,'font-weight':700},'應力疊加：P_{e}/A ± P_{e}·e/S ∓ M/S'),
-   el('text',{x:284,y:102,fill:'#a14c22','font-size':11},'載重平衡上頂力 w_{p} = 8P_{e}·e/L²'),
+   el('line',{x1:152,y1:95,x2:152,y2:113.5,stroke:'#a14c22','stroke-width':1.6}),
+   el('text',{x:108,y:118,fill:'#a14c22','font-size':11,'font-weight':700},'垂距 e_{s} 量到兩端連線'),
+   el('text',{x:284,y:76,fill:'#256d62','font-size':11,'font-weight':700},'底緣 P_{e}/A + P_{e}e/S_{b} − M/S_{b}'),
+   el('text',{x:284,y:102,fill:'#a14c22','font-size':11},'拋物線鋼腱上頂力 w_{p} = 8P_{e}e_{s}/L²'),
    el('text',{x:284,y:128,fill:'#61726f','font-size':11},'傳力用 P_{i}；使用階段用有效 P_{e}'));
  },
  'rc-hook'(svg){
@@ -522,8 +521,8 @@ export const FORMULA_DRAWERS={
    el('line',{x1:72,y1:58,x2:138,y2:58,stroke:'#256d62','stroke-width':2}),
    el('text',{x:92,y:54,fill:'#256d62','font-size':11,'font-weight':700},'l_{dh}'),
    el('text',{x:160,y:74,fill:'#203a4a','font-size':11,'font-weight':700},'112 新版標準彎鉤 l_{dh}：'),
-   el('text',{x:160,y:98,fill:'#a14c22','font-size':11},'改採 d_{b}^1.5 非線性關係'),
-   el('text',{x:160,y:122,fill:'#256d62','font-size':11},'受拉 B 級搭接 = 1.3 · l_{d}'));
+   el('text',{x:160,y:98,fill:'#a14c22','font-size':11},'標準彎鉤式含 d_{b}^{1.5}，至少 8d_{b} 且 15 cm'),
+   el('text',{x:160,y:122,fill:'#256d62','font-size':11},'受拉乙級搭接取較大值：1.3ψ_{g}l_{d} 與 30 cm'));
  },
 
  // ── 鋼結構（11 種精準圖解）──
