@@ -1,5 +1,6 @@
 // 公式記憶卡的間隔重複（Leitner 五盒）與抽背排程；純函式，不碰 DOM 與儲存。
 // 第 n 盒答對後隔 BOX_DAYS[n-1] 日再考；忘了退回第 1 盒。
+import {plainFormulaNotation} from './formula-notation.js?v=0.17.13';
 export const BOX_DAYS=[1,2,4,7,15];
 export const MAX_BOX=BOX_DAYS.length;
 export const GRADES=['again','hard','good'];
@@ -8,15 +9,15 @@ export const DIRECTIONS=['recall','cloze','reverse'];
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const ID=/^f[0-9a-f]{8}$/;
 // 係數挖空：只遮獨立數字。緊接在字母、撇號或 # 之後的視為下標或編號（M0、β1、σ'3、log10、#4、SD420W），
-// 規範年版（112 新版、100 舊版）不是要背的係數，也不遮。
-const NUM=/(?<![A-Za-z\u0370-\u03FF_\d.'′#])\d+(?:\.\d+)?(?!\d|\.\d)(?!\s*(?:新版|舊版|規範|年版))/g;
+// 排版標記中的上下標，以及 112 新版等規範年版，一律保留。
+const NUM=/[_^]\{[^{}]+\}|(?<![A-Za-z\u0370-\u03FF_\d.'′#])\d+(?:\.\d+)?(?!\d|\.\d)(?!\s*(?:新版|舊版|規範|年版))/g;
 
 export const memoryKey=(topic,sandbox=false)=>'learning-lab:'+(sandbox?'sandbox:':'')+topic+':formula-memory:v1';
 
 // 卡片沒有獨立代碼，以名稱雜湊作為穩定識別；名稱改寫等同新卡。
 export function cardId(card){
  let h=0x811c9dc5;
- for(const ch of String(card?.name??'')){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}
+ for(const ch of plainFormulaNotation(String(card?.name??''))){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}
  return 'f'+h.toString(16).padStart(8,'0');
 }
 
@@ -130,7 +131,7 @@ export function buildQueue(cards,memory,{today=localDay(),scope='daily',limit=0,
 
 export function clozeFormula(formula){
  let blanks=0;
- const text=String(formula??'').replace(NUM,()=>{blanks++;return '▢';});
+ const text=String(formula??'').replace(NUM,match=>{if(match[0]==='_'||match[0]==='^')return match;blanks++;return '▢';});
  return {text,blanks};
 }
 
@@ -158,7 +159,7 @@ export function mergeMemory(a,b){
 export function memoryMarkdown(cards,memory,today=localDay()){
  const s=memorySummary(cards,memory,today);
  if(!s.seen)return '';
- const weak=cards.map(c=>({c,e:memory.cards[cardId(c)]})).filter(r=>isWeak(r.e)).map(r=>`- ${r.c.name}（第 ${r.e.box} 盒；抽背 ${r.e.seen} 次、忘記 ${r.e.lapses} 次）`);
+ const weak=cards.map(c=>({c,e:memory.cards[cardId(c)]})).filter(r=>isWeak(r.e)).map(r=>`- ${plainFormulaNotation(r.c.name)}（第 ${r.e.box} 盒；抽背 ${r.e.seen} 次、忘記 ${r.e.lapses} 次）`);
  const week=Array.from({length:7},(_,i)=>addDays(today,i-6)).map(day=>`${day.slice(5)} ${dayTotal(memory.days[day])} 張`).join('、');
  return `\n## 公式記憶抽背進度（${today}）\n\n- 已抽背 ${s.seen}／${s.total} 張：已熟 ${s.mastered}、學習中 ${s.learning}、到期 ${s.due}；未抽 ${s.fresh} 張。\n- 連續 ${streak(memory,today)} 天；近 7 日：${week}。\n- 自評為本人翻牌後判定，未經教練審閱。\n`+(weak.length?`\n### 弱卡（優先重背）\n\n${weak.join('\n')}\n`:'');
 }
