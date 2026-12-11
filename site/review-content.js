@@ -1,5 +1,5 @@
-import {shape,emptyWorkspace} from './drawing-model.js?v=0.17.13';
-import {lessonLayout} from './drawing-layouts.js?v=0.17.13';
+import {shape,emptyWorkspace} from './drawing-model.js?v=0.17.14';
+import {lessonLayout} from './drawing-layouts.js?v=0.17.14';
 
 // Authored exercise registry. Unlisted lessons deliberately have no recognition item.
 // Diagrams are qualitative teaching schematics; dimensions are labelled, not to scale.

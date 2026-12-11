@@ -209,6 +209,24 @@ test('formula scripts retain authored indexes without turning them into cloze co
  assert.ok(dynamics[13].formula.includes('T_{0} = S_{D1} / S_{DS}'));
  assert.ok(dynamics[25].formula.includes('K_{i,i+1} = −k_{i+1}'));
 });
+test('the reviewed card notation distinguishes indexes, factors and sign conventions',()=>{
+ const structural=allFormulaCards('structural-analysis');
+ assert.ok(structural[5].formula.includes('|θ_{A}| = |θ_{B}|'));
+ assert.ok(structural[13].mnemonic.includes('f_{12} = f_{21}'));
+
+ const concrete=allFormulaCards('reinforced-concrete');
+ assert.ok(concrete[11].formula.includes('C_{m} = 0.6 − 0.4(M_{1}/M_{2})'));
+ assert.ok(concrete[11].note.includes('34 + 12(M_{1}/M_{2})'));
+ assert.ok(concrete[12].formula.includes('A_{o} 可取 0.85·A_{oh}'));
+
+ const steel=allFormulaCards('steel-structures');
+ assert.ok(steel[12].note.includes('B_{1}·M_{nt} + B_{2}·M_{lt}'));
+ assert.ok(steel[14].formula.includes('1.2·L_{c}·t·F_{u}'));
+
+ const soil=allFormulaCards('soil-foundations');
+ assert.ok(soil[4].formula.includes('達西流速 v = k·i'));
+ assert.ok(soil[24].formula.includes('Σ(k_{i}·H_{i})'));
+});
 test('studio page wires the drill, the memory filters and the backup of formula memory',()=>{
  const html=readFileSync(new URL('../site/studio/index.html',import.meta.url),'utf8'),app=readFileSync(new URL('../site/studio/app.js',import.meta.url),'utf8'),drill=readFileSync(new URL('../site/studio/formula-drill.js',import.meta.url),'utf8');
  for(const id of ['drill-home','drill-headline','drill-stats','drill-scope','drill-direction','drill-size','drill-start','drill-note','drill-panel','formula-browse','formula-due-badge','formulas'])assert.match(html,new RegExp(`id="${id}"`),'missing #'+id);

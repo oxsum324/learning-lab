@@ -1,7 +1,7 @@
 // 公式抽背畫面：一次一張、先回想再翻牌、翻牌後自評，由 formula-memory.js 排下次複習日。
-import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.13';
+import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.14';
 
-import {formulaNode} from './formula-notation.js?v=0.17.13';
+import {formulaNode} from './formula-notation.js?v=0.17.14';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
