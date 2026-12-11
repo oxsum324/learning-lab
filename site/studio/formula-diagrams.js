@@ -1,5 +1,5 @@
 // 公式記憶卡專屬向量工程圖解引擎：依每張公式卡精準繪製對應受力、幾何、曲線或機構圖
-import {formulaNotationParts,plainFormulaNotation,setFormulaText,truncateFormulaNotation} from './formula-notation.js?v=0.17.14';
+import {formulaNotationParts,plainFormulaNotation,setFormulaText,truncateFormulaNotation} from './formula-notation.js?v=0.17.15';
 
 const NS='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{
