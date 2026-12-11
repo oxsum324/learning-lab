@@ -1,6 +1,6 @@
-import {dayStatus,needsReview} from '../learning-flow.js?v=0.17.12';
-import {hasDrawing} from '../drawing-model.js?v=0.17.12';
-import {lessonInsight} from './insights.js?v=0.17.12';
+import {dayStatus,needsReview} from '../learning-flow.js?v=0.17.13';
+import {hasDrawing} from '../drawing-model.js?v=0.17.13';
+import {lessonInsight} from './insights.js?v=0.17.13';
 
 const hasWorkContent=w=>!!w&&!w.submittedId&&(w.activeMs>0||w.hint>0||w.answerViewed||w.warmups.length>0||w.reasoning.trim()||w.explanation.trim()||w.diagnostic.trim()||Object.values(w.values).some(v=>String(v).trim())||hasDrawing(w.drawing));
 

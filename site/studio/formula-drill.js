@@ -1,5 +1,7 @@
 // 公式抽背畫面：一次一張、先回想再翻牌、翻牌後自評，由 formula-memory.js 排下次複習日。
-import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.12';
+import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.13';
+
+import {formulaNode} from './formula-notation.js?v=0.17.13';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -54,13 +56,13 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   const item=session.queue[session.index],{card,dir}=item,cfg=DIRECTION[dir],hints=hintsFor(item);
   session.flipped=false;session.hints=0;panel.replaceChildren();
   const head=node('div',undefined,'section-title'),title=node('div'),tags=node('div',undefined,'badge-group');
-  const question=node('h2',dir==='reverse'?'這是哪一條公式或門檻？':card.name);
+  const question=formulaNode('h2',dir==='reverse'?'這是哪一條公式或門檻？':card.name);
   question.tabIndex=-1;
   title.append(node('p',`第 ${session.index+1}／${session.queue.length} 張${item.retry?' · 本輪重抽':''}`,'eyebrow'),question);
   tags.append(node('span',card.cat,'soft-badge'),node('span',cfg.label,'soft-badge'),node('span',statusLabel(memory.cards[item.id]),'soft-badge'));
   head.append(title,tags);panel.append(head);
-  if(dir==='cloze')panel.append(node('div',clozeFormula(card.formula).text,'formula-box'));
-  if(dir==='reverse')panel.append(node('div',card.formula,'formula-box'));
+  if(dir==='cloze')panel.append(formulaNode('div',clozeFormula(card.formula).text,'formula-box'));
+  if(dir==='reverse')panel.append(formulaNode('div',card.formula,'formula-box'));
   panel.append(node('p',cfg.ask,'drill-ask'));
   const label=node('label','先寫下來（不存檔，翻牌後自己比對）'),attempt=node('textarea');
   attempt.id='drill-attempt';attempt.rows=2;attempt.maxLength=600;attempt.placeholder=dir==='reverse'?'名稱、使用時機、限制…':'也可以寫在紙上；重點是翻牌前先自己產出。';
@@ -69,7 +71,7 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   hintBtn.type='button';flipBtn.type='button';flipBtn.id='drill-flip';
   hintBtn.onclick=()=>{
    const [name,text]=hints[session.hints++];
-   hintBox.append(node('p',`${name}：${text}`,name==='公式骨架'?'formula-box':'mnemonic-box'));
+   hintBox.append(formulaNode('p',`${name}：${text}`,name==='公式骨架'?'formula-box':'mnemonic-box'));
    if(session.hints===1)hintBox.append(node('p','已看提示：這張最高記「模糊」，下次試著不看提示。','muted'));
    if(session.hints>=hints.length){hintBtn.disabled=true;hintBtn.textContent='提示已全部顯示';}else hintBtn.textContent=`再看提示：${hints[session.hints][0]}`;
   };
@@ -88,8 +90,8 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   const item=session.queue[session.index],{card,dir}=item,back=$('drill-back'),assisted=session.hints>0,first=!session.rated.has(item.id);
   for(const b of panel.querySelectorAll('.drill-actions button'))b.disabled=true;
   back.append(node('p',dir==='reverse'?'答案':'正確公式','eyebrow'));
-  if(dir==='reverse')back.append(node('h3',card.name,'drill-answer-name'));else back.append(node('div',card.formula,'formula-box'));
-  back.append(node('p',card.note,'formula-note'));
+  if(dir==='reverse')back.append(formulaNode('h3',card.name,'drill-answer-name'));else back.append(formulaNode('div',card.formula,'formula-box'));
+  back.append(formulaNode('p',card.note,'formula-note'));
   back.append(renderDetails(card));
   back.append(node('p',first?'對照自己寫的，誠實自評：':'這張本輪已記錄，重抽只確認有沒有記起來，不改排程：','drill-rate-title'));
   const rateRow=node('div',undefined,'drill-rate');
@@ -135,7 +137,7 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   if(missed.length){
    panel.append(node('h3','本輪忘了的卡（睡前再看一眼）'));
    const list=node('ul',undefined,'drill-missed');
-   for(const card of missed){const li=node('li');li.append(node('strong',card.name),node('span',card.formula,'formula-box'));list.append(li);}
+   for(const card of missed){const li=node('li');li.append(formulaNode('strong',card.name),formulaNode('span',card.formula,'formula-box'));list.append(li);}
    panel.append(list);
   }
   const actions=node('div',undefined,'drill-actions'),close=node('button','回到公式清單');close.type='button';close.onclick=exit;actions.append(close);

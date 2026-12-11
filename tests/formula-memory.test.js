@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../site/topics.js';
+import {formulaNotationParts,plainFormulaNotation,truncateFormulaNotation} from '../site/studio/formula-notation.js';
 import {allFormulaCards} from '../site/studio/formulas.js';
 import {BOX_DAYS,MAX_BOX,memoryKey,cardId,localDay,addDays,emptyMemory,normalizeMemory,rateCard,logReview,dayTotal,streak,cardStatus,isWeak,statusLabel,memorySummary,matchesMemoryFilter,buildQueue,clozeFormula,pickDirection,mergeMemory,memoryMarkdown} from '../site/studio/formula-memory.js';
 
@@ -192,10 +193,22 @@ test('coach summary lists progress and weak cards only after real practice',()=>
  assert.match(md,new RegExp(`已抽背 2／${cards.length} 張`));
  assert.match(md,/連續 1 天；近 7 日：12-04 0 張、.*12-10 2 張/);
  assert.match(md,/未經教練審閱/);
- assert.ok(md.includes('- '+cards[0].name+'（第 1 盒；抽背 1 次、忘記 1 次）'));
- assert.ok(!md.includes('- '+cards[1].name+'（'));
+ assert.ok(md.includes('- '+plainFormulaNotation(cards[0].name)+'（第 1 盒；抽背 1 次、忘記 1 次）'));
+ assert.ok(!md.includes('- '+plainFormulaNotation(cards[1].name)+'（'));
 });
 
+test('formula scripts retain authored indexes without turning them into cloze coefficients',()=>{
+ const formula='K_{i,i+1} = −k_{i+1}；ω_{1}² = 2·ω_{n}²；S_{D1} = 0.4·S_{DS}';
+ assert.deepEqual(clozeFormula(formula),{text:'K_{i,i+1} = −k_{i+1}；ω_{1}² = ▢·ω_{n}²；S_{D1} = ▢·S_{DS}',blanks:2});
+ assert.deepEqual(formulaNotationParts('M^{*}_{n}'),[{text:'M'},{text:'*',script:'sup'},{text:'n',script:'sub'}]);
+ assert.equal(truncateFormulaNotation('先看 S_{DS} 再背公式',6),'先看 S…');
+ assert.equal(plainFormulaNotation('S_{aD} / F_{u}'),'SaD / Fu');
+ assert.equal(cardId({name:'參與係數 Γ_{n} 與有效質量 M^{*}_{n}'}),cardId({name:'參與係數 Γn 與有效質量 M*n'}));
+ const dynamics=allFormulaCards('structural-dynamics');
+ assert.ok(dynamics[0].formula.includes('ω_{n} = √(k/m)'));
+ assert.ok(dynamics[13].formula.includes('T_{0} = S_{D1} / S_{DS}'));
+ assert.ok(dynamics[25].formula.includes('K_{i,i+1} = −k_{i+1}'));
+});
 test('studio page wires the drill, the memory filters and the backup of formula memory',()=>{
  const html=readFileSync(new URL('../site/studio/index.html',import.meta.url),'utf8'),app=readFileSync(new URL('../site/studio/app.js',import.meta.url),'utf8'),drill=readFileSync(new URL('../site/studio/formula-drill.js',import.meta.url),'utf8');
  for(const id of ['drill-home','drill-headline','drill-stats','drill-scope','drill-direction','drill-size','drill-start','drill-note','drill-panel','formula-browse','formula-due-badge','formulas'])assert.match(html,new RegExp(`id="${id}"`),'missing #'+id);
@@ -205,7 +218,7 @@ test('studio page wires the drill, the memory filters and the backup of formula 
  assert.match(app,/localFormulaMemory:clone\(formulaMemory\)/,'export carries formula memory');
  assert.match(app,/drill\.merge\(importedMemory\)/,'import merges formula memory');
  // 公式、補充說明與圖解均在同一個翻牌區域，避免遮蔽時提前看到答案。
- assert.match(app,/answer\.append\(node\('div',c\.formula,'formula-box'\),node\('p',c\.note,'formula-note'\),formulaDetails\(c\)\)/);
+ assert.match(app,/answer\.append\(formulaNode\('div',c\.formula,'formula-box'\),formulaNode\('p',c\.note,'formula-note'\),formulaDetails\(c\)\)/);
  assert.match(app,/if\(formulaMasked\)[\s\S]*?answer\.hidden=true;[\s\S]*?answer\.hidden=!answer\.hidden;/);
  for(const name of ['formula-memory.js','formula-drill.js'])assert.match(app,new RegExp(name.replace('.','\\.')+'\\?v=\\d+\\.\\d+\\.\\d+'));
  assert.match(drill,/formula-memory\.js\?v=\d+\.\d+\.\d+/);
