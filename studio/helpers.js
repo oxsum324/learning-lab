@@ -1,8 +1,6 @@
-import {dayStatus,needsReview} from '../learning-flow.js?v=0.17.15';
-import {hasDrawing} from '../drawing-model.js?v=0.17.15';
-import {lessonInsight} from './insights.js?v=0.17.15';
-
-const hasWorkContent=w=>!!w&&!w.submittedId&&(w.activeMs>0||w.hint>0||w.answerViewed||w.warmups.length>0||w.reasoning.trim()||w.explanation.trim()||w.diagnostic.trim()||Object.values(w.values).some(v=>String(v).trim())||hasDrawing(w.drawing));
+import {dayStatus,needsReview} from '../learning-flow.js?v=0.17.16';
+import {hasWorkContent} from './state.js?v=0.17.16';
+import {lessonInsight} from './insights.js?v=0.17.16';
 
 export function formatValues(fields,values){
  if(!values||typeof values!=='object')return '未填';
@@ -26,11 +24,11 @@ export function dayVariantStats(state,day){
  return {submittedCases:submittedIds.size,draftCases:draftCount};
 }
 
-export function filterLesson(state,lesson,query,filter='all'){
+export function filterLesson(state,lesson,query,filter='all',notes){
  const q=(query||'').trim().toLowerCase();
  if(q&&!('d'+String(lesson.day).padStart(2,'0')+' '+lesson.focus).toLowerCase().includes(q))return false;
  if(filter==='core')return lessonInsight(lesson).tier==='core';
- const info=dayStatus(state,lesson.day);
+ const info=dayStatus(state,lesson.day,notes);
  if(filter==='draft')return info.draft;
  if(filter==='review')return info.review;
  if(filter==='done')return info.count>0;
@@ -38,8 +36,8 @@ export function filterLesson(state,lesson,query,filter='all'){
  return true;
 }
 
-export function filterRecord(record,filter='all',currentDay=null){
- if(filter==='review')return needsReview(record);
+export function filterRecord(record,filter='all',currentDay=null,flagged){
+ if(filter==='review')return needsReview(record)||!!flagged?.has(record.id);
  if(filter==='day')return currentDay!==null&&record.day===currentDay;
  return true;
 }

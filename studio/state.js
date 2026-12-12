@@ -1,4 +1,4 @@
-import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.17.15';
+import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.17.16';
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const str=(v,n=12000)=>typeof v==='string'&&v.length<=n;
 const stamp=v=>str(v,40)&&Number.isFinite(Date.parse(v));
@@ -35,5 +35,12 @@ export function useCurrentExercise(studio,current,completedIds){
  if(answered&&!(old.submittedId&&completedIds.has(old.submittedId)))throw Error('舊題草稿仍有未提交內容，請先保留原題提交或匯出備份；未覆寫原稿。');
  delete studio.workspaces[current.id];return true;
 }
-export function hasStudioWork(s){return !!s&&Object.values(s.workspaces).some(w=>!w.submittedId&&(w.activeMs>0||w.hint>0||w.answerViewed||w.warmups.length>0||w.reasoning.trim()||w.explanation.trim()||w.diagnostic.trim()||Object.values(w.values).some(v=>v.trim())||hasDrawing(w.drawing)));}
+export function hasWorkContent(w){
+ return !!w&&!w.submittedId&&!!(w.activeMs>0||w.hint>0||w.answerViewed||w.warmups.length||w.reasoning.trim()||w.explanation.trim()||w.diagnostic.trim()||Object.values(w.values).some(v=>v.trim())||hasDrawing(w.drawing));
+}
+export function hasStudioWork(s){return !!s&&Object.values(s.workspaces).some(hasWorkContent);}
+export function resumeCase(s){
+ if(hasWorkContent(s.workspaces[s.selected]))return s.selected;
+ return Object.values(s.workspaces).find(hasWorkContent)?.caseId??s.selected;
+}
 export function sameDraftContent(a,b){return !!a?.studio&&!!b?.studio&&JSON.stringify({...a,updatedAt:undefined})===JSON.stringify({...b,updatedAt:undefined});}

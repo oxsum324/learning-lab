@@ -1,6 +1,6 @@
-// 公式記憶卡的間隔重複（Leitner 五盒）與抽背排程；純函式，不碰 DOM 與儲存。
+// 公式記憶卡的間隔重複（Leitner 五盒）與抽背排程。儲存操作集中於 formulaStore。
 // 第 n 盒答對後隔 BOX_DAYS[n-1] 日再考；忘了退回第 1 盒。
-import {plainFormulaNotation} from './formula-notation.js?v=0.17.15';
+import {plainFormulaNotation} from './formula-notation.js?v=0.17.16';
 export const BOX_DAYS=[1,2,4,7,15];
 export const MAX_BOX=BOX_DAYS.length;
 export const GRADES=['again','hard','good'];
@@ -31,6 +31,38 @@ export function addDays(day,n){
 }
 
 export const emptyMemory=()=>({version:1,cards:{},days:{}});
+export const hasMemory=memory=>Object.keys(memory.cards).length>0||Object.keys(memory.days).length>0;
+
+// 兩個入口共用獨立的本機儲存鍵。寫入失敗時保留分頁內的自評，仍可匯出。
+export function formulaStore(topic,sandbox,storage=()=>localStorage){
+ const key=memoryKey(topic,sandbox);
+ let memory=emptyMemory(),pending=false,readable=false;
+ function sync(){
+  try{
+   const raw=storage().getItem(key);
+   const value=raw===null?emptyMemory():JSON.parse(raw);
+   if(!plain(value?.cards)||!plain(value?.days)||value.version!==1)throw Error('抽背進度格式不符。');
+   const latest=normalizeMemory(value);
+   readable=true;
+   memory=pending?mergeMemory(latest,memory):latest;
+  }catch{readable=false;}
+  return memory;
+ }
+ function save(){
+  pending=true;
+  if(!readable)return false;
+  try{
+   storage().setItem(key,JSON.stringify(memory));
+   pending=false;
+  }catch{ /* 由呼叫端顯示備份提醒。 */ }
+  return !pending;
+ }
+ function merge(incoming){
+  memory=mergeMemory(sync(),incoming);
+  return save();
+ }
+ return {key,sync,save,merge,get memory(){return memory;},get readable(){return readable;}};
+}
 
 function entryOK(e){
  return e!==null&&typeof e==='object'&&Number.isInteger(e.box)&&e.box>=1&&e.box<=MAX_BOX&&typeof e.due==='string'&&DAY.test(e.due)
