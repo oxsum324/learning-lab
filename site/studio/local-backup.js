@@ -1,6 +1,6 @@
-import {mergeStates,validateState} from '../core.js?v=0.17.16';
-import {classicActiveMs,hasClassicWork,keepDraft} from '../learning-flow.js?v=0.17.16';
-import {hasWorkContent,sameDraftContent} from './state.js?v=0.17.16';
+import {mergeStates,validateState} from '../core.js?v=0.17.17';
+import {classicActiveMs,hasClassicWork,keepDraft} from '../learning-flow.js?v=0.17.17';
+import {hasWorkContent,sameDraftContent} from './state.js?v=0.17.17';
 
 // 開頁會建立空草稿。只有實際作答的部分才參與衝突比對。
 function mergeDay(day,local,incoming){

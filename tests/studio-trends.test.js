@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {TREND_CASES} from '../site/studio/trends.js';
+import {examLink} from '../site/studio/advanced-trends.js';
+import {TREND_CASES,trendNumber} from '../site/studio/trends.js';
 import {MODEL_INSIGHTS} from '../site/studio/insights.js';
 import {DEEP_GUIDES,TREND_GUIDE_MAP,deepGuideForModel,deepGuideForTrend} from '../site/studio/deep-guides.js';
 import {VISUAL_GROUPS,MODEL_VISUAL_MAP,visualForModel} from '../site/studio/guide-visuals.js';
@@ -10,11 +11,22 @@ import {TOPICS} from '../site/topics.js';
 
 const near=(actual,expected,tol=0.005)=>assert.ok(Math.abs(actual-expected)<=tol*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
 
-test('all five subjects provide 3 complete trend composite cases with valid unit boundaries',()=>{
+test('trend input supports signed answers and the grouping used in worked solutions',()=>{
+ for(const [input,value] of [['－７５',-75],['−75',-75],['158,033.78',158033.78],['６，３００',6300],['0',0],['.6',0.6],['6.3e3',6300]]){
+  assert.equal(trendNumber(input),value);
+ }
+ for(const input of ['',' ','-','1,5','1,20,000','0x10','6 kN','1.2.3'])assert.ok(Number.isNaN(trendNumber(input)));
+ for(const tc of Object.values(TREND_CASES).flat())for(const f of tc.fields){
+  assert.equal(trendNumber(String(f.value)),f.value);
+  if(f.value<0)assert.ok(f.signed,tc.id);
+ }
+});
+
+test('all five subjects provide 5 complete trend composite cases with valid unit boundaries',()=>{
  let total=0;
  for(const topic of Object.keys(TOPICS)){
   const list=TREND_CASES[topic];
-  assert.ok(Array.isArray(list)&&list.length===3,topic);
+  assert.ok(Array.isArray(list)&&list.length===5,topic);
   for(const tc of list){
    total++;
    assert.ok(tc.id&&tc.title&&tc.trendTag&&tc.diff&&tc.prompt&&tc.pitfall&&tc.plain);
@@ -29,10 +41,11 @@ test('all five subjects provide 3 complete trend composite cases with valid unit
    }
   }
  }
- assert.equal(total,15);
+ assert.equal(total,25);
+ assert.equal(new Set(Object.values(TREND_CASES).flat().map(tc=>tc.id)).size,25);
 });
 
-test('independent engineering recomputation validates all 15 trend composite cases',()=>{
+test('independent engineering recomputation validates the original 15 trend composite cases',()=>{
  const byId=Object.fromEntries(Object.values(TREND_CASES).flat().map(c=>[c.id,c.fields.map(f=>f.value)]));
  // sa-t1: P-Delta
  const d1=120/6000*1000,theta=3000/(6000*4),d2=d1/(1-theta);
@@ -81,7 +94,76 @@ test('independent engineering recomputation validates all 15 trend composite cas
  near(byId['sf-t3'][0],fsUp);near(byId['sf-t3'][1],fsSlope);
 });
 
-test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have complete deep guides',()=>{
+test('the ten advanced cases reference past exam papers and include four independently checked answers each',()=>{
+ const cases=Object.entries(TREND_CASES).flatMap(([topic,list])=>list.slice(3).map(tc=>({topic,...tc})));
+ const byId=new Map(cases.map(tc=>[tc.id,tc]));
+ assert.equal(byId.size,10);
+ for(const tc of cases){
+  assert.equal(tc.fields.length,4);
+  assert.equal(new Set(tc.fields.map(f=>f.id)).size,4);
+  assert.ok(new Set(tc.exams.map(([year])=>year)).size>=3,tc.id);
+  for(const [year,question] of tc.exams){
+   assert.ok(year>=105&&year<=114&&Number.isInteger(question)&&question>0);
+   const url=new URL(examLink(tc.topic,year));
+   assert.equal(url.origin,'https://wwwq.moex.gov.tw');
+   assert.equal(url.searchParams.get('code').slice(0,3),String(year));
+   assert.match(url.searchParams.get('s'),/^03\d{2}$/);
+  }
+ }
+ const verify=(id,...expected)=>{
+  assert.equal(expected.length,4);
+  byId.get(id).fields.forEach((f,i)=>near(f.value,expected[i],1e-6));
+  byId.delete(id);
+ };
+
+ // Invert the assembled portal frame matrix. Recover the base moment by column equilibrium.
+ const det=9000*120000-18000**2,dx=126*120000/det,rotation=126*18000/det;
+ verify('sa-t4',126/dx,1000*dx,1000*rotation,126*4/2-6*36000/6*rotation);
+ // Compute the truss displacement by compatibility of member extensions.
+ const diagonal=-60/0.8,chord=-diagonal*0.6;
+ const drop=temp=>(0.6*3*(chord/90000+12e-6*temp)-diagonal*5/150000)/0.8;
+ verify('sa-t5',diagonal,chord,1000*drop(0),1000*drop(30));
+
+ // Divide the T-section horizontally at the bottom of the flange.
+ const q=0.85*280,web=(40.8*4200/q-80*8)/30,a=8+web,c=a/0.85;
+ const mn=q*(80*8*(55-4)+30*web*(55-8-web/2))/1e5;
+ verify('rc-t4',a,c,3*(55/c-1),mn);
+ // Take moments about the compression edge before shifting to the centroid.
+ const cb=45/(1+4200/(2.1e6*0.003)),ab=0.85*cb,cc=q*40*ab;
+ const cs=20*(Math.min(4200,2.1e6*0.003*(1-5/cb))-q),t=20*4200,p=cc+cs-t;
+ const mb=p*25-(cc*ab/2+cs*5-t*45);
+ verify('rc-t5',cb,p/1000,mb/1e5,mb/p);
+
+ const before=Math.max(600/6,600/4),after=Math.max(600/6,300/4);
+ const euler=slender=>Math.PI**2*2040/slender**2;
+ verify('st-t4',before,85*0.877*euler(before),after,85*2.5*Math.exp(-0.419*2.5/euler(after)));
+ const straight=1.2*(20-2*2.3),zigzag=1.2*(20-3*2.3+2*4**2/(4*6));
+ const design=Math.min(0.9*2.5*24,0.75*4*straight,0.75*4*zigzag);
+ verify('st-t5',straight,zigzag,design,50/design);
+
+ // Use the decay constant and dynamic stiffness instead of a frequency ratio.
+ const decay=Math.log(16/8)/2,wn=Math.hypot(4*Math.PI,decay),k=1000*wn**2;
+ verify('sd-t4',100*decay/wn,wn,k,1e6/Math.hypot(k-1000*12**2,2*1000*decay*12));
+ const mode=(x,y,w2,sa)=>{
+  const gamma=(x+y)/(x*x+y*y),force=100*gamma*sa;
+  return {gamma,share:gamma*(x+y)/2,base:force*x+force*y,drift:1000*gamma*sa*(y-x)/w2};
+ };
+ const m1=mode(1,2,25,3),m2=mode(2,-1,150,6);
+ verify('sd-t5',m1.gamma,100*m1.share,Math.hypot(m1.base,m2.base),Math.hypot(m1.drift,m2.drift));
+
+ // Fit the common tangent to the two effective-stress Mohr circles.
+ const sin=(190-110)/(370-210),phi=Math.asin(sin),intercept=110-210*sin;
+ verify('sf-t4',(1+sin)/(1-sin),phi*180/Math.PI,intercept/Math.cos(phi),250+170-(170-intercept)/sin);
+ const perimeter=0.8*Math.PI,tip=Math.PI*0.4**2*9*80;
+ const sand=perimeter*0.3*(4*18*8+10*8**2/2),perMetre=perimeter*0.55*80;
+ const length=(2.5*800-tip-sand)/perMetre;
+ const allowable=depth=>(tip+sand+depth*perMetre)/2.5;
+ verify('sf-t5',sand,tip,length,allowable(Math.ceil(length)));
+ assert.ok(allowable(Math.floor(length))<800&&allowable(Math.ceil(length))>=800);
+ assert.equal(byId.size,0);
+});
+
+test('every core (freq>=7) and boss (diff>=4) model plus all 25 trend cases have complete deep guides',()=>{
  for(const [model,info] of Object.entries(MODEL_INSIGHTS)){
   if(info.freq>=7||info.diff>=4){
    const g=deepGuideForModel(model);
@@ -97,15 +179,15 @@ test('every core (freq>=7) and boss (diff>=4) model plus all 15 trend cases have
    guides.add(TREND_GUIDE_MAP[tc.id]);
    visuals.add(MODEL_VISUAL_MAP[TREND_GUIDE_MAP[tc.id]]);
   }
-  assert.equal(guides.size,3,`${topic} trend guides must be distinct`);
-  assert.equal(visuals.size,3,`${topic} trend SVG visuals must be distinct`);
+  assert.equal(guides.size,5,`${topic} trend guides must be distinct`);
+  assert.equal(visuals.size,5,`${topic} trend SVG visuals must be distinct`);
  }
- assert.ok(Object.keys(DEEP_GUIDES).length>=53);
+ assert.ok(Object.keys(DEEP_GUIDES).length>=63);
  for(const model of Object.keys(DEEP_GUIDES)){
   const vis=visualForModel(model);
   assert.ok(vis&&vis.coeffs.length>=3&&typeof vis.draw==='function',`missing visual for ${model}`);
  }
- assert.ok(Object.keys(VISUAL_GROUPS).length>=19);
+ assert.ok(Object.keys(VISUAL_GROUPS).length>=29);
 });
 
 test('all five subjects provide unit-compliant formula and memory flashcards',()=>{

@@ -1,4 +1,5 @@
 // 高頻／魔王題型向量工程教學圖解（SVG）與白話係數速查表
+import {trendVisuals} from './trend-visuals.js?v=0.17.17';
 const NS='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{
  const e=document.createElementNS(NS,tag);
@@ -7,7 +8,9 @@ const el=(tag,attrs={},text)=>{
  return e;
 };
 
+const extraVisuals=trendVisuals(el);
 export const VISUAL_GROUPS={
+ ...extraVisuals,
  'p-delta':{
   title:'剛架二階 P-Δ 效應：垂直軸力透過側移產生附加傾倒力矩',
   coeffs:[
@@ -678,6 +681,7 @@ export const VISUAL_GROUPS={
 };
 
 export const MODEL_VISUAL_MAP={
+ ...Object.fromEntries(Object.keys(extraVisuals).map(id=>[id,id])),
  'udl':'beam-vm','point':'beam-vm','cantilever':'beam-vm','frame':'beam-vm','beam-deflection':'beam-vm','point-deflection':'beam-vm',
  'p-delta':'p-delta','stability':'p-delta',
  'influence':'influence-line','two-loads':'influence-line',
