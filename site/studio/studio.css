@@ -42,7 +42,47 @@
 .diff-pill{background:#efeae0;color:#624c24;margin-left:6px}
 .exam-radar{margin:12px 0;padding:14px 18px}
 .exam-radar ul{margin:10px 0 6px;padding-left:20px;font-size:13px;line-height:1.8}
+.trend-choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 15px}
+.trend-choices label{margin:4px 0;min-width:0}
+.trend-choices select{margin-top:5px;font-size:16px}
+.trend-disclosure{color:#516961;font-size:13px;margin:7px 0 14px}
 .trend-picker{max-width:100%;min-width:0}
+.trend-stem:has(.exam-sketch){display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,33%);align-items:center;gap:16px;margin:12px 0}
+.trend-stem p{margin:0;line-height:1.9}
+.exam-sketch{width:100%;height:auto;max-width:380px;justify-self:center;background:#f3f7f4;border:1px solid #d4e5db;border-radius:10px}
+.exam-part{border-top:1px solid var(--line);margin:16px 0;padding-top:16px}
+.exam-part h3{color:var(--teal);font-size:15px;letter-spacing:.04em;margin:0}
+.exam-part>p{margin:6px 0 14px;font-weight:600}
+.exam-part form{margin:0;padding:0;border:none}
+.exam-part .trend-fields{margin:10px 0;column-gap:18px}
+.exam-part .trend-actions{margin:4px 0}
+.exam-part input{font-size:16px}
+.exam-solution{border:1px solid #c7ddd5;background:#f6f9f5;border-radius:10px;scroll-margin-top:75px;margin:8px 0;overflow-wrap:anywhere}
+.exam-solution summary{padding:11px 15px;color:var(--teal);cursor:pointer;font-weight:600}
+.exam-solution ol{margin:0;padding:0 16px 2px 44px;font-size:16px}
+.exam-solution li{margin-bottom:12px;line-height:1.9}
+.exam-solution li::marker{color:var(--teal);font-weight:bold;font-variant-numeric:tabular-nums}
+.exam-equation{padding:9px 12px;border-left:3px solid #7daba0;background:var(--paper);font-variant-numeric:tabular-nums}
+.exam-matrix{position:relative;display:inline-grid;padding:3px 9px;gap:2px 13px;vertical-align:middle;line-height:1.55;font-family:Cambria,'Times New Roman',serif;font-size:1.1em;max-width:100%;margin:4px 3px;text-align:center;font-variant-numeric:tabular-nums}
+.exam-matrix:before,.exam-matrix:after{position:absolute;content:'';top:0;bottom:0;width:6px;border:solid var(--teal);border-width:2px 0 2px 2px;left:0}
+.exam-matrix:after{right:0;left:auto;border-width:2px 2px 2px 0}
+.exam-more:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;margin:0 14px}
+.exam-progress{display:block;margin:8px 16px;color:var(--muted);font-size:13px}
+.exam-verify{padding:14px 16px;background:#e7f0ea;border-radius:0 0 10px 10px;color:var(--teal)}
+.exam-verify p{color:var(--ink);margin:2px 0}
+.exam-plot{margin:8px auto 16px;padding:0 8px;max-width:426px;text-align:center}
+.exam-plot figcaption{font-size:14px;color:var(--teal);margin:0 0 8px}
+.exam-plot .exam-sketch{background:white}
+@media(max-width:900px){.trend-stem:has(.exam-sketch){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){
+ .trend-choices{grid-template-columns:minmax(0,1fr)}
+ .exam-solution ol{padding:0 9px 1px 32px}
+ .exam-equation{padding:7px 8px}
+ .exam-matrix{column-gap:7px}
+ .exam-more button{padding:8px 10px}
+ .trend-card .section-title{gap:4px}
+}
+@media print{.exam-more,.exam-progress,.trend-choices{display:none!important}.exam-solution li{break-inside:avoid}}
 .trend-picker select{width:100%;min-width:0;text-overflow:ellipsis}
 .trend-card{margin:16px 0;scroll-margin-top:80px;overflow-wrap:anywhere}
 .trend-sources{display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;font-size:13px;color:var(--muted)}

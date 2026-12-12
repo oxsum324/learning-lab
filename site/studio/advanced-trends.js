@@ -169,7 +169,7 @@ export function examLink(topic,year){
  const subject={
   'structural-analysis':'0310',
   'reinforced-concrete':year===108?'0313':'0307',
-  'steel-structures':year<=111?'0308':'0309',
+  'steel-structures':year===106?'0314':year<=111?'0308':'0309',
   'structural-dynamics':year===106?'0315':year<=111?'0309':'0308',
   'soil-foundations':year===107?'0317':'0311'
  }[topic];
