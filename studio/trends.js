@@ -1,8 +1,16 @@
-// 五科 110～114 年命題趨勢跨章節複合特訓題組（自編明示模型，非官方原卷詳解）
-export const TREND_CASES={
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.17.17';
+// 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
+export function trendNumber(value){
+ const s=value.trim().normalize('NFKC').replace(/−/g,'-');
+ if(!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s))return NaN;
+ return Number(s.replaceAll(',',''));
+}
+
+// 五科歷屆考點的跨章節演練，自編明示模型。
+const BASE_TRENDS={
  'structural-analysis':[
   {
-   id:'sa-t1',title:'單層剛架二階 P-Δ 效應與等效側向力放大',trendTag:'109～114 年連續 6 年趨勢',diff:'Lv.4 進階',relatedDays:[16,28],
+   id:'sa-t1',title:'單層剛架二階 P-Δ 效應與等效側向力放大',trendTag:'側移 × 幾何勁度',diff:'Lv.4 進階',relatedDays:[16,28],
    prompt:'單層雙柱剛架柱高 H = 4 m，層總側向勁度 K = 6000 kN/m，承受水平側力 V = 120 kN 與總垂直載重 P = 3000 kN。依幾何非線性等效二階分析（放大係數 1 / (1 − θ)，其中穩定係數 θ = P / (K·H)），求：\n(1) 一階彈性層間位移 Δ1（mm）\n(2) 穩定係數 θ（無因次）\n(3) 計入 P-Δ 效應後之二階總位移 Δ2（mm）',
    fields:[
     {id:'t0',label:'一階位移 Δ1',unit:'mm',value:20},
@@ -20,7 +28,7 @@ export const TREND_CASES={
    plain:'垂直軸力透過側移產生附加傾倒力矩 P·Δ，等效於把原本的水平勁度 K 扣除 P/H。'
   },
   {
-   id:'sa-t2',title:'靜不定懸臂撐梁＋右支承沉陷複合反力',trendTag:'靜不定＋沉陷複合趨勢',diff:'Lv.4 進階',relatedDays:[16,19],
+   id:'sa-t2',title:'靜不定懸臂撐梁＋右支承沉陷複合反力',trendTag:'力法 × 支承沉陷',diff:'Lv.4 進階',relatedDays:[16,19],
    prompt:'一等斷面梁 AB 跨長 L = 6 m，A 端固定、B 端滾支承，撓曲剛度 EI = 20000 kN·m²。梁上承受全跨均佈向下載重 q = 16 kN/m，同時 B 端滾支承發生向下沉陷 δB = 18 mm（0.018 m）。以 B 端向上反力 RB 為贅力，求：\n(1) 未計沉陷時僅受均佈載重之反力 RB0（kN）\n(2) 計入 B 端向下沉陷後之最終反力 RB（kN，向上為正）\n(3) 最終 A 端固定端彎矩 MA（kN·m，逆時針為正）',
    fields:[
     {id:'t0',label:'無沉陷反力 RB0',unit:'kN',value:36},
@@ -38,7 +46,7 @@ export const TREND_CASES={
    plain:'B 端往下沉讓梁少頂一點力，原本該由 B 端分擔的 5 kN 載重轉嫁回 A 端固定支承。'
   },
   {
-   id:'sa-t3',title:'簡支梁雙軸移動載重影響線包絡極值',trendTag:'影響線＋移動載重組合',diff:'Lv.3 中階',relatedDays:[24,25],
+   id:'sa-t3',title:'簡支梁雙軸移動載重影響線包絡極值',trendTag:'影響線 × 輪位包絡',diff:'Lv.3 中階',relatedDays:[24,25],
    prompt:'簡支梁 AB 跨長 L = 12 m，檢核距 A 端 x = 4 m 處之 C 斷面。現有雙軸移動載重（前軸 P1 = 40 kN、後軸 P2 = 60 kN，軸距 d = 2 m）由左向右行駛通過全跨。利用 C 點彎矩影響線求：\n(1) C 點彎矩影響線尖峰值 yC（m）\n(2) 雙軸載重通過時 C 點可能發生之最大正彎矩 MC,max（kN·m）',
    fields:[
     {id:'t0',label:'影響線尖峰 yC',unit:'m',value:2.667},
@@ -57,7 +65,7 @@ export const TREND_CASES={
  ],
  'reinforced-concrete':[
   {
-   id:'rc-t1',title:'長細柱二階彎矩放大（δns）與偏心矩複合檢核',trendTag:'105～114 年 10/10 年必考',diff:'Lv.5 魔王',relatedDays:[7,8],
+   id:'rc-t1',title:'長細柱二階彎矩放大（δns）與偏心矩複合檢核',trendTag:'柱穩定 × 偏心受壓',diff:'Lv.5 魔王',relatedDays:[7,8],
    prompt:'有側撐系統 RC 方柱斷面 b = 400 mm、h = 400 mm，fc\' = 280 kgf/cm²（Ec = 15000√fc\' kgf/cm²），無支撐長度 lu = 4800 mm，有效長度係數 k = 1.0。設計軸力 Pu = 180 tf、端彎矩 M2 = 12 tf·m、均等彎矩係數 Cm = 0.85，取折減剛度 EIeff = 0.25·Ec·Ig（Ig = bh³/12）。依規範求：\n(1) 臨界挫屈載重 Pc（tf）\n(2) 有側撐彎矩放大係數 δns（無因次）\n(3) 放大後設計彎矩 Mc（tf·m）',
    fields:[
     {id:'t0',label:'臨界挫屈載重 Pc',unit:'tf',value:574.16},
@@ -75,7 +83,7 @@ export const TREND_CASES={
    plain:'軸力越接近 0.75Pc，柱子側向越軟，原本的端彎矩會被額外的 P-δ 效應顯著放大。'
   },
   {
-   id:'rc-t2',title:'耐震特殊抗彎矩構架梁端 Mpr 與容量剪力設計',trendTag:'111、114 年耐震趨勢',diff:'Lv.4 進階',relatedDays:[11,18],
+   id:'rc-t2',title:'耐震特殊抗彎矩構架梁端 Mpr 與容量剪力設計',trendTag:'可能彎矩 × 容量剪力',diff:'Lv.4 進階',relatedDays:[11,18],
    prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、有效深度 d = 540 mm，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，拉筋面積均為 As = 20 cm²（頂底對稱）。梁上承受重力均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25、φ = 1.0 計算可能彎矩 Mpr），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）',
    fields:[
     {id:'t0',label:'單端可能彎矩 Mpr',unit:'tf·m',value:50.91},
@@ -92,12 +100,12 @@ export const TREND_CASES={
    plain:'強剪弱彎的核心就是假設梁端已發揮超強 1.25 倍降伏強度形成塑鉸，反推箍筋必須扛住的最大剪力。'
   },
   {
-   id:'rc-t3',title:'預力矩形梁有效預力損失與跨中底緣應力複合檢核',trendTag:'105～114 年 10/10 年必考',diff:'Lv.4 進階',relatedDays:[21,22],
+   id:'rc-t3',title:'預力矩形梁有效預力損失與跨中底緣應力複合檢核',trendTag:'預力損失 × 應力疊加',diff:'Lv.4 進階',relatedDays:[21,22],
    prompt:'簡支預力混凝土矩形梁斷面 b = 300 mm、h = 600 mm，跨長 L = 12 m。初始預力 Pi = 120 tf，總預力損失率 20%，直線鋼腱偏心距 e = 150 mm（位於形心下方）。使用階段承受總均佈載重（含自重）w = 2.5 tf/m。求：\n(1) 有效預力 Pe（tf）\n(2) 使用階段跨中總彎矩 Ms（tf·m）\n(3) 使用階段跨中底緣正應力 fb（kgf/cm²，壓力為正、拉力為負）',
    fields:[
     {id:'t0',label:'有效預力 Pe',unit:'tf',value:96},
     {id:'t1',label:'跨中彎矩 Ms',unit:'tf·m',value:45},
-    {id:'t2',label:'底緣應力 fb',unit:'kgf/cm²',value:-116.67}
+    {id:'t2',label:'底緣應力 fb',unit:'kgf/cm²',value:-116.67,signed:true}
    ],
    steps:[
     '1. 斷面性質：A = 30 × 60 = 1800 cm²；斷面模數 S = b·h² / 6 = 30 × 3600 / 6 = 18000 cm³。',
@@ -112,7 +120,7 @@ export const TREND_CASES={
  ],
  'steel-structures':[
   {
-   id:'st-t1',title:'鋼構梁柱 B1 二階放大與 LRFD 互制比複合檢核',trendTag:'109～114 年連續 6 年趨勢',diff:'Lv.5 魔王',relatedDays:[15,16],
+   id:'st-t1',title:'鋼構梁柱 B1 二階放大與 LRFD 互制比複合檢核',trendTag:'彎矩放大 × 梁柱互制',diff:'Lv.5 魔王',relatedDays:[15,16],
    prompt:'有側撐鋼柱長 L = 400 cm（K = 1.0），採強軸受彎，斷面性質 Ix = 12000 cm⁴，E = 2040 tf/cm²。承受軸壓力 Pu = 60 tf、一階最大彎矩 Mnt = 18 tf·m（等彎矩係數 Cm = 0.85）。已知軸壓設計強度 φcPn = 200 tf、彎矩設計強度 φbMn = 36 tf·m。依 LRFD 規範求：\n(1) 強軸彈性挫屈載重 Pe1（tf）\n(2) 彎矩放大係數 B1（無因次）\n(3) 梁柱互制檢核比值（無因次，≤1.0 為合格）',
    fields:[
     {id:'t0',label:'彈性挫屈載重 Pe1',unit:'tf',value:1509.85},
@@ -130,7 +138,7 @@ export const TREND_CASES={
    plain:'先檢查軸壓有沒有把柱子壓出額外彎矩（B1），再看軸力比是否超過兩成來決定互制公式的權重。'
   },
   {
-   id:'st-t2',title:'偏心受剪兩側平行填角銲道向量合成檢核',trendTag:'105～114 年 9/10 年必考',diff:'Lv.4 進階',relatedDays:[20,21],
+   id:'st-t2',title:'偏心受剪兩側平行填角銲道向量合成檢核',trendTag:'偏心剪力 × 銲道群',diff:'Lv.4 進階',relatedDays:[20,21],
    prompt:'鋼板以左右兩條對稱鉛直填角銲道接合，每條長 d = 200 mm，兩銲道水平間距 b = 120 mm（即距形心 x = ±60 mm），銲腳尺寸 a = 8 mm（有效喉厚 te = 0.707a）。向下偏心載重 Pu = 24 tf 作用於銲道群形心右側偏心距 e = 150 mm 處。採彈性向量法求：\n(1) 單位長直接剪力 fv（tf/cm）\n(2) 右上角最不利端點之總合力剪力 fR（tf/cm）\n(3) 所需最小銲材設計強度 φFw（tf/cm²，採單位長強度 = φFw·te 換算）',
    fields:[
     {id:'t0',label:'直接剪力 fv',unit:'tf/cm',value:0.60},
@@ -148,7 +156,7 @@ export const TREND_CASES={
    plain:'最遠且與載重同側的銲道端點同時扛直接剪力與旋轉扭矩，是偏心接合最先撕裂的控制點。'
   },
   {
-   id:'st-t3',title:'兩跨不等跨連續鋼梁塑性崩塌機構極限載重',trendTag:'105～114 年 8/10 年必考',diff:'Lv.4 進階',relatedDays:[23,24],
+   id:'st-t3',title:'兩跨不等跨連續鋼梁塑性崩塌機構極限載重',trendTag:'塑性鉸 × 虛功法',diff:'Lv.4 進階',relatedDays:[23,24],
    prompt:'兩跨等斷面連續鋼梁 ABC，A 端滾支承、B 端內支承、C 端固定，全梁塑性彎矩 Mp = 24 tf·m。AB 跨長 L1 = 6 m，中央承受集中載重 P；BC 跨長 L2 = 8 m，中央承受集中載重 1.5P。比較兩跨各自形成梁機構時之極限載重，求：\n(1) AB 跨形成梁機構之極限參數 P1（tf）\n(2) BC 跨形成梁機構之極限參數 P2（tf）\n(3) 全梁控制極限載重參數 Pu（tf）',
    fields:[
     {id:'t0',label:'AB 跨機構 P1',unit:'tf',value:24},
@@ -168,7 +176,7 @@ export const TREND_CASES={
  ],
  'structural-dynamics':[
   {
-   id:'sd-t1',title:'二自由度剪力屋架特徵頻率與振態正交複合檢核',trendTag:'105～114 年 8/10 年必考',diff:'Lv.4 進階',relatedDays:[11,13],
+   id:'sd-t1',title:'二自由度剪力屋架特徵頻率與振態正交複合檢核',trendTag:'特徵值 × 振態',diff:'Lv.4 進階',relatedDays:[11,13],
    prompt:'二層均質剪力屋架，各層質量均為 m = 10000 kg，各層層間勁度均為 k = 4000 kN/m（即 4×10⁶ N/m）。由特徵方程式 det(K − ω²M) = 0 已知標準化特徵值 λ = ω²m/k 為 (3 − √5)/2 ≈ 0.38197 與 (3 + √5)/2 ≈ 2.61803。求：\n(1) 第一振態圓頻率 ω1（rad/s）\n(2) 第一振態自然週期 T1（s）\n(3) 第一振態頂層相對底層振形比 φ21 / φ11（無因次）',
    fields:[
     {id:'t0',label:'第一振態頻率 ω1',unit:'rad/s',value:12.36},
@@ -186,7 +194,7 @@ export const TREND_CASES={
    plain:'二層均勻屋架的兩階振形比剛好對應黃金比例 1.618 與 −0.618，第一振態同向搖、第二振態反向搖。'
   },
   {
-   id:'sd-t2',title:'建築耐震規範設計水平總橫力與豎向分配複合計算',trendTag:'111～114 年規範趨勢',diff:'Lv.4 進階',relatedDays:[18,19],
+   id:'sd-t2',title:'建築耐震規範設計水平總橫力與豎向分配複合計算',trendTag:'基底剪力 × 樓層分配',diff:'Lv.4 進階',relatedDays:[18,19],
    prompt:'四層樓建物各層重量均為 W1 = W2 = W3 = W4 = 2000 kN（總重 W = 8000 kN），各層高度 h1 = 4 m、h2 = 8 m、h3 = 12 m、h4 = 16 m。已知工址設計譜加速度 SaD = 0.60、用途係數 I = 1.0、結構系統地震力折減係數 Fu = 2.4、起始降伏地震力放大倍數 αy = 1.5（採 V = (I / (1.4·αy)) · (SaD / Fu) · W，且本題 T ≤ 0.7 s 故 Ft = 0）。求：\n(1) 設計水平總橫力 V（kN）\n(2) 頂層分配水平地震力 F4（kN）',
    fields:[
     {id:'t0',label:'設計總橫力 V',unit:'kN',value:952.38},
@@ -203,7 +211,7 @@ export const TREND_CASES={
    plain:'等重等高四層樓依倒三角形分配，頂層就分掉 40% 的總地震力，因此高樓層傾倒力矩貢獻最大。'
   },
   {
-   id:'sd-t3',title:'隔震系統有效週期與阻尼折減設計位移檢核',trendTag:'隔減震設計實務趨勢',diff:'Lv.3 中階',relatedDays:[22,23],
+   id:'sd-t3',title:'隔震系統有效週期與阻尼折減設計位移檢核',trendTag:'有效週期 × 阻尼修正',diff:'Lv.3 中階',relatedDays:[22,23],
    prompt:'隔震建築上部結構總重 W = 12000 kN（g = 9.81 m/s²），隔震層於設計位移處之有效水平勁度 Keff = 7500 kN/m。工址長週期設計譜加速度 SaD(Teff) = 0.35（g 單位），隔震層有效阻尼比對應之阻尼修正係數 BD = 1.40。求：\n(1) 隔震系統有效週期 Teff（s）\n(2) 經阻尼折減後之設計水平位移 DD（mm）',
    fields:[
     {id:'t0',label:'有效週期 Teff',unit:'s',value:2.537},
@@ -222,7 +230,7 @@ export const TREND_CASES={
  ],
  'soil-foundations':[
   {
-   id:'sf-t1',title:'超壓密黏土跨 σ\'c 兩段沉陷與雙向排水壓密時間',trendTag:'105～114 年 10/10 年必考',diff:'Lv.5 魔王',relatedDays:[11,12],
+   id:'sf-t1',title:'超壓密黏土跨 σ\'c 兩段沉陷與雙向排水壓密時間',trendTag:'分段壓密 × 排水時間',diff:'Lv.5 魔王',relatedDays:[11,12],
    prompt:'厚 H = 4 m 之雙向排水飽和超壓密黏土層，初始孔隙比 e0 = 1.0，壓縮指數 Cc = 0.40、回脹指數 Cs = 0.08，壓密係數 Cv = 2.0 m²/yr。土層中點初始有效覆土應力 σ\'0 = 80 kPa，預壓密壓力 σ\'c = 120 kPa，地表填土造成中點應力增量 Δσ = 120 kPa（最終應力 200 kPa）。已知達 50% 壓密之時間因數 T50 = 0.197，求：\n(1) 總主壓密沉陷量 Sc（mm）\n(2) 達 50% 壓密所需時間 t50（yr）',
    fields:[
     {id:'t0',label:'總主壓密沉陷 Sc',unit:'mm',value:205.7},
@@ -239,7 +247,7 @@ export const TREND_CASES={
    plain:'土層先沿較硬的回脹斜率壓到歷史最大壓力 σ\'c，超過後才沿較軟的原始壓縮線大幅沉陷。'
   },
   {
-   id:'sf-t2',title:'背填含地下水位擋土牆主動土壓與抗滑動檢核',trendTag:'105～114 年 9/10 年必考',diff:'Lv.4 進階',relatedDays:[21,22],
+   id:'sf-t2',title:'背填含地下水位擋土牆主動土壓與抗滑動檢核',trendTag:'土水分算 × 抗滑',diff:'Lv.4 進階',relatedDays:[21,22],
    prompt:'高 H = 6 m 之垂直光滑背擋土牆，背填無凝聚力砂土（c\' = 0、φ\' = 30°），地下水位位於地表下 2 m 處。水位以上乾單位重 γ = 18 kN/m³，水位以下飽和單位重 γsat = 20 kN/m³（γw = 9.81 kN/m³）。已知擋土牆自重 W = 280 kN/m，基底摩擦係數 μ = 0.55（忽略被動土壓）。求：\n(1) 總水平推力（有效主動土壓＋靜水壓）Ptotal（kN/m）\n(2) 抗滑動安全係數 FS,slide（無因次）',
    fields:[
     {id:'t0',label:'總水平推力 Ptotal',unit:'kN/m',value:165.65},
@@ -256,7 +264,7 @@ export const TREND_CASES={
    plain:'水的側向壓力係數是 1 而不是 Ka（1/3），所以牆後只要積水未排，總推力會瞬間暴增導致滑動不足。'
   },
   {
-   id:'sf-t3',title:'深開挖抗上舉安全係數與平行滲流無限邊坡複合檢核',trendTag:'9/10 年＋深開挖趨勢',diff:'Lv.4 進階',relatedDays:[23,24],
+   id:'sf-t3',title:'深開挖抗上舉安全係數與平行滲流無限邊坡複合檢核',trendTag:'上舉水壓 × 邊坡滲流',diff:'Lv.4 進階',relatedDays:[23,24],
    prompt:'某工址分兩處檢核：\n(A) 深開挖底面下為厚 t = 5 m 之不透水黏土層（γsat = 19 kN/m³），下方承壓含水層水頭高出開挖底面 hw = 3 m（即距黏土底面總水頭 8 m，γw = 9.81 kN/m³）。\n(B) 旁側無凝聚力砂土無限邊坡傾角 β = 20°、有效摩擦角 φ\' = 34°、γsat = 20 kN/m³，發生平行坡面之滿水位滲流。\n求：\n(1) 開挖底面抗上舉安全係數 FS,uplift（無因次）\n(2) 平行滲流下無限邊坡安全係數 FS,slope（無因次）',
    fields:[
     {id:'t0',label:'抗上舉安全係數 FS',unit:'',value:1.211},
@@ -274,3 +282,5 @@ export const TREND_CASES={
   }
  ]
 };
+export const TREND_CASES=Object.fromEntries(Object.entries(BASE_TRENDS)
+ .map(([topic,list])=>[topic,[...list,...ADVANCED_TRENDS[topic]]]));

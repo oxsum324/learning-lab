@@ -1,5 +1,7 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
+import {TREND_LESSONS} from './trend-lessons.js?v=0.17.17';
 export const DEEP_GUIDES={
+ ...TREND_LESSONS,
  'p-delta':{
   concept:'建築受水平側力產生側移 Δ 時，垂直載重 P 透過偏心產生附加傾倒力矩 P·Δ，等效削弱水平勁度，由穩定係數 θ＝P/(KH) 量化放大倍率。',
   workflow:['1. 先算一階彈性層間位移 Δ1＝V/K。','2. 計算樓層穩定係數 θ＝P/(K·H)（確保 P、K、H 單位統一為 kN 與 m）。','3. 當 θ＞0.10 不得忽略二階效應，放大係數 AF＝1/(1−θ)。','4. 計算二階總位移 Δ2＝Δ1·AF 與二階放大彎矩。'],
@@ -330,6 +332,7 @@ export const DEEP_GUIDES={
 };
 
 export const TREND_GUIDE_MAP={
+ ...Object.fromEntries(Object.keys(TREND_LESSONS).map(id=>[id,id])),
  'sa-t1':'p-delta','sa-t2':'settlement','sa-t3':'influence',
  'rc-t1':'magnify','rc-t2':'rc-capacity','rc-t3':'prestress',
  'st-t1':'steel-interaction','st-t2':'eccentric','st-t3':'plastic',

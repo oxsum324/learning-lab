@@ -1,7 +1,7 @@
-import {hasDrawing} from './drawing-model.js?v=0.17.16';
-import {hasStudioWork} from './studio/state.js?v=0.17.16';
-import {sessionPhases,sessionKind} from './session-phases.js?v=0.17.16';
-import {pendingReview} from './practice-notes.js?v=0.17.16';
+import {hasDrawing} from './drawing-model.js?v=0.17.17';
+import {hasStudioWork} from './studio/state.js?v=0.17.17';
+import {sessionPhases,sessionKind} from './session-phases.js?v=0.17.17';
+import {pendingReview} from './practice-notes.js?v=0.17.17';
 
 export const PHASES={
  'structural-analysis':['平衡與靜定分析','位移與能量方法','力法與靜不定','影響線與整合演練'],

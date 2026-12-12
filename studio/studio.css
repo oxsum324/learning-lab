@@ -42,9 +42,24 @@
 .diff-pill{background:#efeae0;color:#624c24;margin-left:6px}
 .exam-radar{margin:12px 0;padding:14px 18px}
 .exam-radar ul{margin:10px 0 6px;padding-left:20px;font-size:13px;line-height:1.8}
-.trend-card{margin:16px 0}
-.trend-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
-.trend-fields label small{font-size:11px;font-weight:400}
+.trend-picker{max-width:100%;min-width:0}
+.trend-picker select{width:100%;min-width:0;text-overflow:ellipsis}
+.trend-card{margin:16px 0;scroll-margin-top:80px;overflow-wrap:anywhere}
+.trend-sources{display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;font-size:13px;color:var(--muted)}
+.trend-sources a{display:inline-block;padding:6px 0;color:var(--teal);text-underline-offset:3px}
+.trend-card .guide-figure{overflow-x:auto}
+.trend-card .guide-figure:not(.trend-figure) .guide-svg{min-width:430px}
+.trend-card .trend-figure{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(214px,100%),1fr));max-width:560px;align-items:center;background:#e6f1eb;border-radius:10px}
+.trend-figure figcaption{grid-column:1/-1;background:#f3f6f1}
+.trend-hints{padding:12px;font-size:14px}
+.trend-hints strong{color:var(--teal)}
+.trend-hints ul{margin-bottom:0}
+.signed-value{display:flex;gap:4px;align-items:flex-end}
+.signed-value label{min-width:0;flex:1}
+.signed-value button{font-size:20px;line-height:1;min-width:44px;padding:8px}
+.trend-fields{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:14px 0}
+.trend-card .trend-fields label{margin:0}
+.trend-fields label small{font-size:12px;font-weight:400}
 .trend-fields input{margin-top:6px;font-variant-numeric:tabular-nums}
 .trend-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .trend-result{white-space:pre-wrap;font-size:13px;margin:8px 0}
