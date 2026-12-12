@@ -1,7 +1,7 @@
 // 公式抽背畫面：一次一張、先回想再翻牌、翻牌後自評，由 formula-memory.js 排下次複習日。
-import {memoryKey,localDay,addDays,normalizeMemory,mergeMemory,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.15';
+import {formulaStore,localDay,addDays,rateCard,logReview,dayTotal,streak,memorySummary,buildQueue,clozeFormula,pickDirection,statusLabel,GRADE_LABELS} from './formula-memory.js?v=0.17.16';
 
-import {formulaNode} from './formula-notation.js?v=0.17.15';
+import {formulaNode} from './formula-notation.js?v=0.17.16';
 
 const $=id=>document.getElementById(id);
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -15,18 +15,18 @@ const DIRECTION={
 const RETRY_GAP=3,RETRY_MAX=3;
 
 export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards,onChange,notify}){
- const key=memoryKey(topicId,sandbox),home=$('drill-home'),panel=$('drill-panel'),browse=$('formula-browse');
- let memory=read(),session=null;
+ const store=formulaStore(topicId,sandbox),home=$('drill-home'),panel=$('drill-panel'),browse=$('formula-browse');
+ let memory=store.sync(),session=null;
 
- function read(){try{return normalizeMemory(JSON.parse(localStorage.getItem(key)||'null'));}catch{return normalizeMemory();}}
- function write(){try{localStorage.setItem(key,JSON.stringify(memory));return true;}catch{notify('記憶進度尚未存入瀏覽器；本輪自評只保留在目前分頁，請先匯出完整 JSON。',true);return false;}}
  // 另一個分頁可能剛抽背過：寫入前先併入最新內容。
- function sync(){memory=mergeMemory(read(),memory);}
+ function sync(){memory=store.sync();}
 
  function queueFor(scope,limit){return buildQueue(scope==='all'?listCards():cards,memory,{today:localDay(),scope,limit});}
 
  function renderHome(){
   const today=localDay(),s=memorySummary(cards,memory,today),days=streak(memory,today),done=dayTotal(memory.days[today]);
+  updateBadge(s.due);
+  if(home.hidden)return;
   const stats=$('drill-stats');stats.replaceChildren();
   for(const [text,cls] of [[`到期 ${s.due}`,s.due?'is-due':''],[`新卡 ${s.fresh}`,''],[`學習中 ${s.learning}`,''],[`已熟 ${s.mastered}／${s.total}`,s.mastered?'is-mastered':''],[`弱卡 ${s.weak}`,s.weak?'is-learning':'']])stats.append(node('span',text,'soft-badge memory-badge '+cls));
   $('drill-headline').textContent=s.due?`今天有 ${s.due} 張到期`:s.seen?'今天到期的都抽完了':'從第一輪抽背開始';
@@ -34,7 +34,13 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   $('drill-start').disabled=!count;
   $('drill-start').textContent=count?`開始抽背（${count} 張）`:'這個範圍目前沒有卡';
   $('drill-note').textContent=(done?`今天已抽 ${done} 張`:'今天還沒抽背')+(days?`，連續 ${days} 天。`:'。')+'記得就升一盒，隔 1、2、4、7、15 日再考；忘了退回第 1 盒並在本輪重抽。進度存在這個瀏覽器，隨「匯出完整 JSON」一起備份。';
-  const badge=$('formula-due-badge');if(badge){badge.textContent=s.due?String(s.due):'';badge.hidden=!s.due;badge.setAttribute('aria-label',s.due?`到期 ${s.due} 張`:'');}
+ }
+ function updateBadge(due){
+  const badge=$('formula-due-badge');
+  if(!badge)return;
+  badge.textContent=due?String(due):'';
+  badge.hidden=!due;
+  badge.setAttribute('aria-label',due?`到期 ${due} 張`:'');
  }
 
  function start(scope=$('drill-scope').value){
@@ -115,11 +121,14 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   if(grade==='good'&&assisted)return;
   if(!session.rated.has(item.id)){
    sync();
-   const {applied}=rateCard(memory,item.id,grade,new Date(),assisted);
-   logReview(memory,applied);write();
+   const now=new Date();
+   const {applied}=rateCard(memory,item.id,grade,now,assisted);
+   logReview(memory,applied,now);
+   if(!store.save())notify('本輪自評只保留在目前分頁，請先匯出完整 JSON。',true);
    session.rated.add(item.id);session.counts[applied]++;
    if(applied==='again')session.missed.push(item.card);
-   onChange();
+   // 清單收合時只更新統計，不必逐張重建全部公式與圖解。
+   renderHome();
   }
   if(grade==='again'){
    const tries=(session.retries.get(item.id)??0)+1;
@@ -131,9 +140,9 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
 
  function finish(){
   session.done=true;
-  const {counts,rated,missed}=session,today=localDay(),s=memorySummary(cards,memory,today),dueTomorrow=memorySummary(cards,memory,addDays(today,1)).due;
+  const {counts,rated,missed}=session,today=localDay(),s=memorySummary(cards,memory,today),dueTomorrow=memorySummary(cards,memory,addDays(today,1)).due-s.due;
   const minutes=Math.max(1,Math.round((Date.now()-session.startedAt)/60000));
-  panel.replaceChildren(node('p','本輪完成','eyebrow'),node('h2',`抽背 ${rated.size} 張：記得 ${counts.good}、模糊 ${counts.hard}、忘了 ${counts.again}`),node('p',`用時約 ${minutes} 分鐘。明天到期 ${dueTomorrow} 張；本科已熟 ${s.mastered}／${s.total} 張，連續 ${streak(memory,today)} 天。`));
+  panel.replaceChildren(node('p','本輪完成','eyebrow'),node('h2',`抽背 ${rated.size} 張：記得 ${counts.good}、模糊 ${counts.hard}、忘了 ${counts.again}`),node('p',`用時約 ${minutes} 分鐘。${s.due?`今天還有 ${s.due} 張到期，`:''}明天新增 ${dueTomorrow} 張到期；本科已熟 ${s.mastered}／${s.total} 張，連續 ${streak(memory,today)} 天。`));
   if(missed.length){
    panel.append(node('h3','本輪忘了的卡（睡前再看一眼）'));
    const list=node('ul',undefined,'drill-missed');
@@ -141,7 +150,7 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
    panel.append(list);
   }
   const actions=node('div',undefined,'drill-actions'),close=node('button','回到公式清單');close.type='button';close.onclick=exit;actions.append(close);
-  if(s.weak){const again=node('button',`再練弱卡（${s.weak} 張）`,'secondary');again.type='button';again.onclick=()=>start('weak');actions.append(again);}
+  if(s.weak){const count=queueFor('weak',Number($('drill-size').value)).length;const again=node('button',`再練弱卡（${count} 張）`,'secondary');again.type='button';again.onclick=()=>start('weak');actions.append(again);}
   panel.append(actions);
   panel.scrollIntoView({block:'start',behavior:'instant'});
   close.focus({preventScroll:true});
@@ -165,14 +174,15 @@ export function mountFormulaDrill({topicId,sandbox,cards,renderDetails,listCards
   const grade={1:'again',2:'hard',3:'good'}[ev.key];
   if(grade){ev.preventDefault();rate(grade);}
  });
- window.addEventListener('storage',ev=>{if(ev.key===key&&!session){memory=read();renderHome();onChange();}});
+ window.addEventListener('storage',ev=>{if(ev.key===store.key){sync();renderHome();if(!session)onChange();}});
  $('drill-start').onclick=()=>start();
  for(const id of ['drill-scope','drill-size'])$(id).onchange=renderHome;
 
  return {
   memory:()=>memory,
+  readable:()=>store.readable,
   refresh:()=>{if(!session)renderHome();},
   // 還原備份時併入匯入檔的記憶進度；回傳是否已存入瀏覽器。
-  merge(incoming){sync();memory=mergeMemory(memory,incoming);const saved=write();renderHome();return saved;}
+  merge(incoming){const saved=store.merge(incoming);memory=store.memory;renderHome();return saved;}
  };
 }

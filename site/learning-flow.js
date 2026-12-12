@@ -1,6 +1,7 @@
-import {hasDrawing} from './drawing-model.js?v=0.17.15';
-import {hasStudioWork} from './studio/state.js?v=0.17.15';
-import {sessionPhases,sessionKind} from './session-phases.js?v=0.17.15';
+import {hasDrawing} from './drawing-model.js?v=0.17.16';
+import {hasStudioWork} from './studio/state.js?v=0.17.16';
+import {sessionPhases,sessionKind} from './session-phases.js?v=0.17.16';
+import {pendingReview} from './practice-notes.js?v=0.17.16';
 
 export const PHASES={
  'structural-analysis':['平衡與靜定分析','位移與能量方法','力法與靜不定','影響線與整合演練'],
@@ -17,12 +18,39 @@ export const RECALL={
  'structural-dynamics':'先不看公式：自由度、正方向與輸入量如何定義？',
  'soil-foundations':'先不看公式：水位、排水條件與應力種類如何決定？'
 };
-export function meaningfulDraft(d){return !!d&&(d.progressive?.selectedStage===true||d.progressive?.attempts?.length>0||d.activeMs>0||d.answerViewed===true||d.hint>0||!['','未判定'].includes(d.errorType??'')||['reasoning','explanation','mistake'].some(k=>d[k]?.trim())||Object.values(d.values??{}).some(v=>String(v).trim())||hasDrawing(d.drawing)||hasStudioWork(d.studio));}
+// 舊版備份的課次計時是兩個入口的合計。原版階段與提交只取原版用時。
+function studioActiveMs(studio){
+ return Object.values(studio?.workspaces??{}).reduce((sum,w)=>sum+w.activeMs,0);
+}
+export function classicActiveMs(d){
+ return Math.max(0,(d?.activeMs??0)-studioActiveMs(d?.studio));
+}
+export function hasClassicWork(d){
+ if(!d)return false;
+ const p=d.progressive;
+ return !!(p?.selectedStage||p?.attempts?.length||p?.current?.response!=null||p?.numericSubmission||Object.keys(p?.selections??{}).length||
+  classicActiveMs(d)>0||d.answerViewed||d.hint>0||!['','未判定'].includes(d.errorType??'')||
+  ['reasoning','explanation','mistake'].some(k=>d[k]?.trim())||Object.values(d.values??{}).some(v=>String(v).trim())||hasDrawing(d.drawing));
+}
+export function meaningfulDraft(d){return hasClassicWork(d)||hasStudioWork(d?.studio);}
+export function keepDraft(d){
+ return meaningfulDraft(d)||!!d?.startedAt||Object.values(d?.studio?.workspaces??{}).some(w=>w.submittedId||w.startedAt);
+}
+export function submitClassic(state,day,metadata,fresh){
+ const d=state.drafts[day],{studio,...answer}=d;
+ const record={...structuredClone(answer),activeMs:classicActiveMs(d),day,...metadata};
+ state.records.push(record);
+ if(studio)state.drafts[day]={...fresh,studio,activeMs:studioActiveMs(studio)};
+ else delete state.drafts[day];
+ return record;
+}
 export function needsReview(record){return !!record&&((record.progressive&&record.progressive.stage!=='independent')||record.progressive?.assistance>0||record.hint>=2||record.answerViewed===true||(record.assessment?.total>0&&record.assessment.correct<record.assessment.total)||!['','未判定','無明顯錯誤'].includes(record.errorType??'')||!!record.mistake?.trim());}
-export function dayStatus(state,day){
+export function dayStatus(state,day,notes){
  const records=state.records.filter(r=>r.day===day).sort((a,b)=>Date.parse(b.submittedAt)-Date.parse(a.submittedAt)||b.id.localeCompare(a.id));
  const latest=records[0],draft=meaningfulDraft(state.drafts[day]);
- return {latest,draft,count:records.length,review:needsReview(latest),label:draft?'有草稿':needsReview(latest)?'待重練':latest?'已提交':'未開始'};
+ const planned=notes?pendingReview(notes,state,day):null;
+ const review=needsReview(latest)||!!planned||!!(latest&&notes?.mistakes?.[latest.id]?.mistake?.trim());
+ return {latest,draft,count:records.length,review,planned,label:draft?'有草稿':review?'待重練':latest?'已提交':'未開始'};
 }
 export function nextLesson(state){
  const drafts=Object.entries(state.drafts).filter(([,d])=>meaningfulDraft(d)).sort((a,b)=>(Date.parse(b[1].updatedAt)||0)-(Date.parse(a[1].updatedAt)||0));
