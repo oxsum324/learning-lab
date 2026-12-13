@@ -57,7 +57,7 @@ test('independent engineering recomputation validates the original 15 trend comp
  const yc=4*8/12,mc1=60*yc+40*(yc*6/8),mc2=40*yc+60*(yc*2/4);
  near(byId['sa-t3'][0],yc);near(byId['sa-t3'][1],Math.max(mc1,mc2));
  // rc-t1: slender column magnification
- const ec=15000*Math.sqrt(280),ig=40*40**3/12,pc=Math.PI**2*0.25*ec*ig/(480**2)/1000,dns=0.85/(1-180/(0.75*pc));
+ const ec=12000*Math.sqrt(280),ig=40*40**3/12,pc=Math.PI**2*(0.4/1.6)*ec*ig/(480**2)/1000,dns=Math.max(1,(.6-.4*(-7.5/12))/(1-180/(.75*pc)));
  near(byId['rc-t1'][0],pc);near(byId['rc-t1'][1],dns);near(byId['rc-t1'][2],dns*12);
  // rc-t2: seismic beam Mpr & Ve
  const a=1.25*20*4200/(0.85*280*40),mpr=1.25*20*4200*(54-a/2)/1e5,ve=2*mpr/6+3*6/2;
@@ -66,7 +66,7 @@ test('independent engineering recomputation validates the original 15 trend comp
  const pe=120*0.8,ms=2.5*144/8,A=1800,S=18000,fb=pe*1000/A+pe*1000*15/S-ms*1e5/S;
  near(byId['rc-t3'][0],pe);near(byId['rc-t3'][1],ms);near(byId['rc-t3'][2],fb);
  // st-t1: B1 & LRFD interaction
- const pe1=Math.PI**2*2040*12000/(400**2),b1=Math.max(1,0.85/(1-60/pe1)),ir=60/200+(8/9)*(b1*18)/36;
+ const pe1=Math.PI**2*2040*12000/(400**2),b1=Math.max(1,1.28*pe1/(pe1-60)-.32),ir=60/200+(8/9)*(b1*18)/36;
  near(byId['st-t1'][0],pe1);near(byId['st-t1'][1],b1);near(byId['st-t1'][2],ir);
  // st-t2: eccentric fillet weld
  const fv=24/40,ip=2*(20**3/12+20*6**2),T=24*15,ftx=T*10/ip,fty=T*6/ip,fR=Math.hypot(ftx,fv+fty),fw=fR/(0.707*0.8);

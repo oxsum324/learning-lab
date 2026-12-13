@@ -8,11 +8,11 @@ const course=JSON.parse(fs.readFileSync(new URL('../site/studio/content/steel-st
 const cases=course.lessons.flatMap(l=>l.cases);
 const near=(a,b,note='',tolerance=1e-7)=>assert.ok(Math.abs(a-b)<=tolerance*Math.max(1,Math.abs(b)),`${note}: ${a} != ${b}`);
 const G=9.80665,STRESS=98.0665;
-const stressKeys={'steel-tension':['Fy','Fu'],block:['Fu'],buckling:['E'],'steel-bending':['Fy'],ltb:['E'],'steel-shear':['Fy'],weld:['F'],fatigue:['allow']};
+const stressKeys={'steel-tension':['Fy','Fu'],block:['Fu','Fy'],buckling:['E'],'steel-bending':['Fy'],ltb:['E'],'steel-shear':['Fy'],weld:['F'],fatigue:['allow']};
 const forceKeys={'steel-interaction':['Pu','Pc'],bolt:['V','Rn'],eccentric:['V'],fatigue:['dF'],asdlrfd:['Rn'],'steel-capacity':['M','q'],plastic:['Mp']};
 const stiffnessKeys={ltb:{GJ:980665},torsional:{GJ:980665,ECw:9.80665e7}};
 // Exam papers give section properties and member lengths in cm; shape sizes, plate b/t and welds stay mm.
-const geometryKeys={'steel-tension':{Ag:100,An:100},block:{Av:100,At:100},buckling:{L:10,I:1e4},torsional:{L:10,r0:10},'steel-bending':{S:1e3,Z:1e3},ltb:{Lb:10,Iy:1e4},'steel-shear':{Aw:100},eccentric:{e:10,a:10,b:10},fatigue:{A:100}};
+const geometryKeys={'steel-tension':{Ag:100,An:100},block:{Av:100,At:100,Agv:100,Agt:100},buckling:{L:10,I:1e4},torsional:{L:10,r0:10},'steel-bending':{S:1e3,Z:1e3},ltb:{Lb:10,Iy:1e4},'steel-shear':{Aw:100},eccentric:{e:10,a:10,b:10},fatigue:{A:100}};
 const fieldFactor={tf:G,'tf·m':G,'tf/m':G,'tf/cm²':STRESS,'tf·cm²':980665,'tf·cm⁴':9.80665e7,cm:10,'cm²':100,'cm³':1e3,'cm⁴':1e4};
 function canonicalParams(c){
  const p={...c.params};
@@ -29,14 +29,14 @@ function independent(c){
   case 'asdlrfd':return [p.Rn*p.phi*(m?.8:1),p.Rn/p.Omega];
   case 'h-section':{const tw=p.tw*(m?2:1),I=(p.b*p.h**3-(p.b-tw)*(p.h-2*p.tf)**3)/12;return [I,2*p.b*p.tf+(p.h-2*p.tf)*tw,2*I/p.h];}
   case 'steel-tension':return [Math.min(.9*p.Ag*p.Fy,.75*(m?.8:1)*p.An*p.Fu)/1000,.9*p.Ag*p.Fy/1000];
-  case 'block':return [(.6*p.Fu*p.Av+p.Fu*p.At*(m?.5:1))/1000,.6*p.Fu*p.Av/1000];
+  case 'block':return [(.6*p.Fu*p.Av+Math.min(p.Fy*p.Agt,p.Fu*p.At*(m?.5:1)))/1000,.6*p.Fu*p.Av/1000];
   case 'buckling':{const Le=p.K*p.L*(m?2:1);return [pi*pi*p.E*p.I/Le**2/1000,Le];}
   case 'torsional':{const Lt=p.L*(m?2:1),warp=pi*pi*p.ECw/Lt**2;return [(p.GJ+warp)/p.r0**2/1000,warp/p.r0**2/1000];}
   case 'classification':{const t=p.t*(m?.5:1);return [p.b/(t*p.limit),p.b/t];}
   case 'steel-bending':return [p.Fy*(m?p.S:p.Z)/1e6,p.Fy*p.S/1e6];
   case 'ltb':{const Lb=p.Lb*(m?2:1);return [pi/Lb*Math.sqrt(p.E*p.Iy*p.GJ)/1e6,Lb];}
   case 'steel-shear':return [.6*p.Fy*p.Aw*p.Cv*(m?.8:1)/1000,.6*p.Fy*p.Aw/1000];
-  case 'steel-interaction':return [p.Pu/p.Pc+p.Mr*(m?1.5:1),1-p.Pu/p.Pc];
+  case 'steel-interaction':return [p.Pu/p.Pc+(8/9)*p.Mr*(m?1.5:1),9/8*(1-p.Pu/p.Pc)];
   case 'bolt':return [p.V/(p.n*(m?2:1)),p.n*p.Rn*(m?2:1)];
   case 'weld':return [.707*p.w*p.L*p.F*(m?2:1)/1000,.707*p.w];
   case 'eccentric':{const M=p.V*p.e*(m?-1:1),j=4*(p.a*p.a+p.b*p.b);return [Math.hypot(M*p.b/j,p.V/4+M*p.a/j),j];}
@@ -61,7 +61,7 @@ test('exam-unit formulas quoted in the steps reproduce the stored answers when a
   if(c.index===3)continue;
   const p=c.params,steps=c.steps.join('\n'),v=c.fields.map(f=>f.value);
   if(c.model==='steel-tension'){assert.match(steps,/φPn=min\(0\.90Fy Ag,0\.75Fu U An\) →/);near(v[0],Math.min(.9*p.Fy*p.Ag,.75*(c.condition?.8:1)*p.Fu*p.An),c.id);}
-  if(c.model==='block'){assert.match(steps,/Rn=0\.6Fu Anv\+Fu Ant →/);near(v[0],.6*p.Fu*p.Av+p.Fu*p.At*(c.condition?.5:1),c.id);}
+  if(c.model==='block'){const T=p.Fu*p.At*(c.condition?.5:1),S=.6*p.Fu*p.Av;assert.ok(S>T);assert.match(steps,/Rn=min\(S\+Fy Agt,S\+T\)/);near(v[0],Math.min(S+T,S+p.Fy*p.Agt),c.id);}
   if(c.model==='buckling'){assert.match(steps,/Pcr=π²E I\/\(KL\)² →/);near(v[0],Math.PI**2*p.E*p.I/(p.K*p.L*(c.condition?2:1))**2,c.id);}
   if(c.model==='steel-bending'){assert.match(steps,/Fy [SZ]\/100 →/);near(v[0],p.Fy*(c.condition?p.S:p.Z)/100,c.id);}
   if(c.model==='ltb'){assert.match(steps,/Mcr=\(π\/Lb\)√\(E Iy GJ\)\/100/);near(v[0],Math.PI/(p.Lb*(c.condition?2:1))*Math.sqrt(p.E*p.Iy*p.GJ)/100,c.id);}

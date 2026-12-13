@@ -64,11 +64,12 @@ export function applyEditorialReview(course,topic){
   for(const field of day.fields){
    const labels={st_c07_mn:'梁名義彎矩強度 Mn',st_c07_design_strength:'梁設計彎矩強度 φbMn',st_w23b_axial_ratio:'梁柱軸力比',st_w23b_moment_ratio:'梁柱彎矩比',st_w23b_interaction:'梁柱題設互制比'};
    field.label=labels[field.id]??field.label;
+   if(field.id==='dy_w07a_amplitude')field.value=Number((40*Math.exp(-6*Math.PI*.05/Math.sqrt(1-.05**2))).toFixed(6));
    if(field.id==='dy_c04_damping_ratio'){field.unit='無因次';field.label='阻尼比 ζ';}
    if(field.id==='so_c05_discharge'){field.unit='m³/s/m';field.label='每單位寬度滲流量 q';}
   }
   if(topic==='structural-dynamics'&&day.day===23)day.fields=day.fields.filter(f=>f.id!=='r');
  }
- course.version=topic+'-2026-09-v4';
+ course.version=topic+(topic==='structural-dynamics'?'-2026-12-v5':'-2026-09-v4');
  return course;
 }

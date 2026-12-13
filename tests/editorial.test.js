@@ -11,7 +11,7 @@ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<0.001,`${actua
 
 test('all published lessons carry final editorial review and standalone daily instructions',()=>{
  for(const [id,c] of Object.entries(courses)){
-  assert.equal(c.version,id+'-2026-09-v4','Run inject-seed-fields after curriculum generation');
+  assert.equal(c.version,id+(id==='structural-dynamics'?'-2026-12-v5':'-2026-09-v4'),'Run inject-seed-fields after curriculum generation');
   for(const d of c.days){
    assert.ok(d.activity);
    const prose=[d.activity,d.check,d.problem,...(d.guide?.worked??[]),d.guide?.plain??''].join('\n');

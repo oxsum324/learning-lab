@@ -74,16 +74,16 @@ test('the exam-unit course is rebuilt from the locked SI source with integer exa
  }
  // Independent recomputation from the stated exam givens, without the generator's helper functions.
  const f=day=>Object.fromEntries(exam.days[day-1].fields.map(x=>[x.id,x]));
- const lc=ratio=>ratio/Math.PI*Math.sqrt(2.5/2040),pn=(A,ratio)=>.9*A*.658**(lc(ratio)**2)*2.5;
+ const lc=ratio=>ratio/Math.PI*Math.sqrt(2.5/2040),pn=(A,ratio)=>.85*A*2.5/Math.exp(.419*lc(ratio)**2);
  const Ix=(15*30**3-14.2*27.6**3)/12,An=1*(20-2*2.2+4**2/(4*6));
  const checks={
   st_c02_area:[2*15*1.2+.8*27.6,'cm²'],st_c02_rx:[Math.sqrt(Ix/58.08),'cm'],st_c02_sx:[Ix/15,'cm³'],
   st_c03_lrfd_strength:[36,'tf'],st_c03_asd_strength:[24,'tf'],
   st_c04_an:[An,'cm²'],st_c04_ae:[.85*An,'cm²'],st_c04_yield_strength:[45,'tf'],st_c04_fracture_strength:[.75*4.1*.85*An,'tf'],
-  st_c05_path_a_strength:[.75*Math.min(.6*2.5*18+4.1*4,.6*4.1*15+2.5*4.5),'tf'],st_c05_path_b_strength:[.75*Math.min(.6*2.5*15+4.1*5.5,.6*4.1*12+2.5*6),'tf'],
+  st_c05_path_a_strength:[.75*Math.min(.6*4.1*15+4.1*4,.6*4.1*15+2.5*4.5),'tf'],st_c05_path_b_strength:[.75*Math.min(.6*4.1*12+4.1*5.5,.6*4.1*12+2.5*6),'tf'],
   st_c06_slenderness_x:[360/5.5,'—'],st_c06_slenderness_y:[360/3.5,'—'],st_c06_strength_x:[pn(60,360/5.5),'tf'],st_c06_strength_y:[pn(60,360/3.5),'tf'],
   st_w07a_slenderness_y:[120,'—'],st_w07a_strength_y:[pn(60,120),'tf'],st_w07b_yield_strength:[40.5,'tf'],st_w07b_fracture_strength:[.75*4.1*.85*14.5,'tf'],
-  st_c07_mn:[20-10*2/6,'tf·m'],st_c07_design_strength:[15,'tf·m'],st_w23b_axial_ratio:[.5,'—'],st_w23b_moment_ratio:[.375,'—'],st_w23b_interaction:[.875,'—'],
+  st_c07_mn:[20-10*2/6,'tf·m'],st_c07_design_strength:[15,'tf·m'],st_w23b_axial_ratio:[.5,'—'],st_w23b_moment_ratio:[.375,'—'],st_w23b_interaction:[5/6,'—'],
   st_w23a_nominal_strength:[18,'tf·m'],st_w23a_strength:[16.2,'tf·m'],st_w14b_nominal_strength:[24,'tf'],st_w14b_strength:[18,'tf']
  };
  for(const day of [2,3,4,5,6,7,11,14,23])for(const field of Object.values(f(day))){const [value,unit]=checks[field.id];assert.equal(field.unit,unit,field.id);near(field.value,value,`D${day} ${field.id}`,1e-6);}
@@ -91,9 +91,9 @@ test('the exam-unit course is rebuilt from the locked SI source with integer exa
  assert.match(exam.days[3].problem,/b=20 cm、t=1 cm、兩孔 dh=2\.2 cm/);
  assert.match(exam.days[5].problem,/A=60 cm²、KL=360 cm、rx=5\.5 cm、ry=3\.5 cm、Fy=2\.5 tf\/cm²、E=2040 tf\/cm²/);
  assert.match(exam.days[10].problem,/Mp=20 tf·m、Mr=10 tf·m/);assert.match(exam.days[22].problem,/Rn=12 tf/);
- // Governing modes match the SI source: D04 and D07-B fracture, D05 path A, D06 y axis.
+ // D04 and D07-B fracture, D05 path B under §10.4(3), D06 y axis.
  assert.ok(f(4).st_c04_fracture_strength.value<f(4).st_c04_yield_strength.value);assert.ok(f(7).st_w07b_fracture_strength.value<f(7).st_w07b_yield_strength.value);
- assert.ok(f(5).st_c05_path_a_strength.value<f(5).st_c05_path_b_strength.value);assert.ok(f(6).st_c06_strength_y.value<f(6).st_c06_strength_x.value);
+ assert.ok(f(5).st_c05_path_a_strength.value>f(5).st_c05_path_b_strength.value);assert.ok(f(6).st_c06_strength_y.value<f(6).st_c06_strength_x.value);
  for(const ratio of [360/5.5,360/3.5,120])assert.ok(lc(ratio)<=1.5,'λc 位於題設非彈性式範圍');
 });
 
@@ -156,7 +156,7 @@ test('studio steel models use exam material values with cm section properties wh
  // Exam formulas: tf/cm² × cm² is tf directly; only tf·cm results divide by 100 for tf·m.
  const tension=evaluate('steel-tension',{Ag:30,An:24,Fy:2.5,Fu:4.1});near(tension[0].value,67.5,'0.90×2.5×30');near(tension[1].value,67.5);
  near(evaluate('steel-bending',{Fy:2.5,S:600,Z:680})[0].value,2.5*680/100,'Mp=Fy Z/100');
- near(evaluate('block',{Av:20,At:8,Fu:4.1})[0].value,.6*4.1*20+4.1*8,'塊狀剪斷 tf');
+ near(evaluate('block',{Av:20,At:8,Fu:4.1,Fy:2.5,Agv:28,Agt:11})[0].value,.6*4.1*20+2.5*11,'塊狀剪斷 tf');
  near(evaluate('steel-shear',{Aw:30,Fy:2.5,Cv:1})[0].value,.6*2.5*30,'Vn tf');
  near(evaluate('weld',{w:6,L:200,F:1.4})[0].value,.707*6*200*1.4/100,'角銲 tf');assert.equal(evaluate('weld',{w:6,L:200,F:1.4})[1].unit,'mm');
  near(evaluate('fatigue',{dF:10,A:25,allow:.6})[0].value,10/25,'應力範圍 tf/cm²');

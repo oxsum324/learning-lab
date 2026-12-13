@@ -20,7 +20,7 @@ const rcStressKeys={
   'prestress-range':['fc']
 };
 const rcForceKeys={
-  magnify:['M1'],torsion:['T'],service:['q','EI'],slab:['q'],punch:['Vu'],
+  magnify:['M2'],torsion:['T'],service:['q','EI'],slab:['q'],punch:['Vu'],
   'rc-capacity':['M','q'],prestress:['P'],loss:['P0'],'prestress-range':['P']
 };
 function canonicalParams(c){
@@ -107,8 +107,8 @@ function independent(c) {
     }
     case 'rc-column': return [((changed ? .8 : .85) * p.fc * (p.Ag - p.Ast) + p.fy * p.Ast) / 1000, p.Ag - p.Ast];
     case 'magnify': {
-      const factor = 1 / (1 - p.r * (changed ? 1.5 : 1));
-      return [p.M1 * factor, factor];
+      const factor = Math.max(1, (.45 - .3*p.m) / (.75 - p.r*(changed ? 1.5 : 1)));
+      return [p.M2 * factor, factor];
     }
     case 'rc-shear': return [p.Av / p.s * p.fy * p.d / Math.tan((changed ? 30 : 45) * Math.PI / 180) / 1000, p.Av / p.s];
     case 'torsion': {
