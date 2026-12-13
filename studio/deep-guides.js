@@ -1,5 +1,5 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {TREND_LESSONS} from './trend-lessons.js?v=0.18.2';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.18.3';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
