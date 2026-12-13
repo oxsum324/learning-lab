@@ -1,5 +1,5 @@
-import {shape,emptyWorkspace} from './drawing-model.js?v=0.18.0';
-import {lessonLayout} from './drawing-layouts.js?v=0.18.0';
+import {shape,emptyWorkspace} from './drawing-model.js?v=0.18.1';
+import {lessonLayout} from './drawing-layouts.js?v=0.18.1';
 
 // Authored exercise registry. Unlisted lessons deliberately have no recognition item.
 // Diagrams are qualitative teaching schematics; dimensions are labelled, not to scale.
@@ -39,11 +39,12 @@ add(RC,[20],['先分清即時與長期損失，再按同一基準合成有效預
 add(ST,[2],['面積採兩翼板加淨腹板；Ix／rx／Sx 各有不同量綱。','腹板面積用 twH，再加兩翼板，重複計入交界面積。','截面模數 Sx 與回轉半徑 rx 同為長度，可互相代替。'],visual('hsection','哪張 H 形面積分區與強軸標示符合本課幾何式？',['淨腹板高度 H−2tf；x 軸通過重心且水平。','腹板高度用 H，與兩翼板重疊計面積。','將垂直重心軸標作本圖的強軸 x。'],'已給 H 輪廓、H 與 bf；補 tw、tf、淨腹板高度與重心強軸，再列 A、Ix、rx、Sx。',{H:300,bf:150,tw:8,tf:12}),numeric('st_c02_area',[6000,4008],['腹板用 twH，再加兩翼板，重複計交界。','漏算一片翼板面積。']));
 add(ST,[3],['LRFD 的 φRn 比 Pu；ASD 的容許強度比 Pa，兩邊載重層級配對。','用 LRFD 的 φRn 比服務載重 Pa，就等於完整 LRFD 檢核。','將 ASD 的容許應力再乘 LRFD φ，以得到同一法的強度。']);
 add(ST,[4],['交錯孔路徑含正的 s²/(4g) 修正，Ae=UAn；另查毛面積降伏。','交錯孔距修正 s²/(4g) 應從淨面積再扣除。','有效淨面積 Ae 一律等於 Ag，剪力遲滯 U 可省略。']);
-add(ST,[5],['各路徑都取題設兩式較小值，再比較 A、B 路徑；不反推未給孔位。','各路徑取兩式較大值，才不會過度低估強度。','題目只給面積，也可唯一還原每個螺栓的孔位圖。']);
+add(ST,[5],['各路徑依該題指定方法求強度，再取 A、B 路徑較小值；不反推未給孔位。','各路徑取兩式較大值，才不會過度低估強度。','題目只給面積，也可唯一還原每個螺栓的孔位圖。']);
 add(ST,[6],['同 KL 下，較小 ry 得較大細長比與較低柱強度，需比較兩軸。','因 rx 大於 ry，x 軸細長比必較大而控制。','比較柱軸力強度只看 A，不需兩軸 r。'],visual('column','依 rx=55、ry=35，選出本題控制軸的判讀。',['λy>λx，y 軸較弱且先檢核。','λx>λy，x 軸較弱且先檢核。','λx=λy，兩軸同樣細長。'],'已給柱與軸壓方向；補控制軸、該方向挫屈形狀及兩個 KL/r，再依題設曲線算強度。',{rx:55,ry:35,KL:3600}));
 // Current steel lessons tabulate section properties in cm as the exam papers do; drafts on the earlier mm wording keep the entries above.
 export const EXAM_REVIEW_CONTENT={[ST]:{
  2:{...REVIEW_CONTENT[ST][2],quantity:numeric('st_c02_area',[60,40.08],REVIEW_CONTENT[ST][2].quantity.reasons)},
+ 5:{...REVIEW_CONTENT[ST][5],texts:['各路徑先比較 FuAnt 與 0.6FuAnv 選式，受雙面斷裂合計上限約束，再取較弱路徑。',...REVIEW_CONTENT[ST][5].texts.slice(1)]},
  6:{...REVIEW_CONTENT[ST][6],visual:visual('column','依 rx=5.5 cm、ry=3.5 cm，選出本題控制軸的判讀。',REVIEW_CONTENT[ST][6].visual.labels,REVIEW_CONTENT[ST][6].visual.task,{rx:5.5,ry:3.5,KL:360,unit:'cm'})}
 }};
 add(ST,[9],['翼板與腹板寬厚比分別查，局部板件分類與整體構件細長比不同。','H 梁只查翼板，不管腹板寬厚比即可判定斷面類別。','KL/r 已查過就能取代所有板件寬厚比限制。']);

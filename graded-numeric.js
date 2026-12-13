@@ -1,5 +1,5 @@
 // D02 variants use explicitly stated lesson models, not a design-code compliance check.
-import {rcDisplay,rcUnit} from './rc-units.js?v=0.18.0';
+import {rcDisplay,rcUnit} from './rc-units.js?v=0.18.1';
 const TOPICS=['structural-analysis','reinforced-concrete','steel-structures','structural-dynamics','soil-foundations'];
 const PARAMETER_AXES={
  'structural-analysis':{L:[6,8,10],ratio:[.2,.3,.4],P:[10,12,15,20]},
@@ -41,11 +41,11 @@ export function numericModel(topic,p){
  }else if(topic==='reinforced-concrete'){
   const {b,d,As,fc,fy,Es}=p,beta=concreteBeta1(fc),a=As*fy/(.85*fc*b),c=a/beta,epsilonT=.003*(d-c)/c;
   if(p.beta!==undefined&&Math.abs(p.beta-beta)>1e-10)throw Error('題設 β1 與混凝土強度不一致');
-  if(!(a<d&&epsilonT>fy/Es&&epsilonT>=.005))throw Error('參數超出本題拉力筋降伏及延性假設範圍');
+  if(!(a<d&&epsilonT>=fy/Es+.003))throw Error('參數超出本題拉力筋降伏及延性假設範圍');
   value=As*fy*(d-a/2)/1e6;wrong=[As*fy*d/1e6,As*fy*(d-a)/1e6];
   unit='kN·m';fieldLabel='名義彎矩 Mn';model='矩形梁題設壓力塊';
-  prompt=`單筋矩形梁 b=${b} mm、d=${d} mm、As=${As} mm²、f'c=${fc} MPa、fy=${fy} MPa、Es=${Es} MPa。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（kN·m），不乘強度折減因數。`;
-  worked=`a=As fy/(0.85f'c b)=${a.toFixed(4)} mm；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${epsilonT.toFixed(6)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且符合本題 εt≥0.005 的參數篩選條件。Mn=As fy(d−a/2)/10⁶=${value.toFixed(4)} kN·m；此處僅計算題設斷面的名義彎矩。`;
+  prompt=`單筋矩形梁 b=${b} mm、d=${d} mm、As=${As} mm²、f'c=${fc} MPa、fy=${fy} MPa、Es=${Es} MPa。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（kN·m），不乘強度折減因數。`;
+  worked=`a=As fy/(0.85f'c b)=${a.toFixed(4)} mm；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${epsilonT.toFixed(6)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。Mn=As fy(d−a/2)/10⁶=${value.toFixed(4)} kN·m；此處僅計算題設斷面的名義彎矩。`;
   const q=.85*fc*b;check=q*(d*a-a*a/2)/1e6;
  }else if(topic==='steel-structures'){
   const {H,bf,tw,tf}=p;if(!(2*tf<H&&tw<bf))throw Error('斷面尺寸不成立');
@@ -96,8 +96,8 @@ export function numericQuestionFromParameters(topic,parameters,seed='parameter-s
   const {b,d,As,fc,fy,Es}=p,beta=concreteBeta1(fc),a=As*fy/(.85*fc*b),c=a/beta,epsilonT=.003*(d-c)/c;
   const display=value=>Number(value.toPrecision(10)),stress=value=>display(rcDisplay(value,'MPa'));
   r={...si,value:rcDisplay(si.value,'kN·m'),values:si.values.map(value=>Number(rcDisplay(value,'kN·m').toPrecision(7))),unit:rcUnit('kN·m'),
-   prompt:`單筋矩形梁 b=${b} mm、d=${d} mm、As=${As} mm²、f'c=${stress(fc)} kgf/cm²、fy=${stress(fy)} kgf/cm²、Es=${stress(Es)} kgf/cm²。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（tf·m），不乘強度折減因數。面積及長度保留 mm 制，應力採 kgf/cm²；計算合力時面積需由 mm² 換成 cm²。`,
-   worked:`a=As fy/(0.85f'c b)=${a.toFixed(4)} mm（壓、拉力的面積換算因子 1/100 相消）；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${epsilonT.toFixed(6)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且符合本題 εt≥0.005 的參數篩選條件。以 fy 的 kgf/cm² 數值計，T=As fy/100 kgf；Mn=T(d−a/2)/10⁶=As fy(d−a/2)/10⁸=${rcDisplay(si.value,'kN·m').toFixed(6)} tf·m。β1 與應變篩選先按原強度的標準單位精確核算，顯示換算不改變內部參數；此處僅計算題設斷面的名義彎矩。`};
+   prompt:`單筋矩形梁 b=${b} mm、d=${d} mm、As=${As} mm²、f'c=${stress(fc)} kgf/cm²、fy=${stress(fy)} kgf/cm²、Es=${stress(Es)} kgf/cm²。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（tf·m），不乘強度折減因數。面積及長度保留 mm 制，應力採 kgf/cm²；計算合力時面積需由 mm² 換成 cm²。`,
+   worked:`a=As fy/(0.85f'c b)=${a.toFixed(4)} mm（壓、拉力的面積換算因子 1/100 相消）；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${epsilonT.toFixed(6)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。以 fy 的 kgf/cm² 數值計，T=As fy/100 kgf；Mn=T(d−a/2)/10⁶=As fy(d−a/2)/10⁸=${rcDisplay(si.value,'kN·m').toFixed(6)} tf·m。β1 與應變篩選先按原強度的標準單位精確核算，顯示換算不改變內部參數；此處僅計算題設斷面的名義彎矩。`};
  }
  const labels={
   'structural-analysis':['滿足對 B 點力矩平衡。','把 A 與 B 的力臂顛倒。','偏心荷重不應把兩端反力直接平分。'],

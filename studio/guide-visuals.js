@@ -1,5 +1,5 @@
 // 高頻／魔王題型向量工程教學圖解（SVG）與白話係數速查表
-import {trendVisuals} from './trend-visuals.js?v=0.18.0';
+import {trendVisuals} from './trend-visuals.js?v=0.18.1';
 const NS='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{
  const e=document.createElementNS(NS,tag);
@@ -8,14 +8,63 @@ const el=(tag,attrs={},text)=>{
  return e;
 };
 
+// Plot the actual η=1 boundary in normalized force (p) and moment (b).
+function interactionVisual(steel){
+ const label=steel?'鋼梁柱互制｜軸力比 p＝0.2 時切換分支':'題設線性相加｜軸力比與彎矩比的合計上限為 1';
+ return {
+  title:label,
+  coeffs:steel?[
+   ['p＝Pu/(φcPn)','軸力需求與設計強度的比值','壓力取 φc＝0.85，p＝0.2 歸入高軸力比分支'],
+   ['b＝Mu/(φbMn)','題設單軸彎曲的彎矩比','Mu 已計入二階效應，φb＝0.90'],
+   ['η≤1','p＜0.2 時檢查 p/2＋b','p≥0.2 時檢查 p＋(8/9)b']
+  ]:[
+   ['p＝Pu/Pc','軸力比','分子分母使用同一力單位'],
+   ['b＝Mu/Mc','彎矩比','彎矩增加時重新計算'],
+   ['η＝p＋b','題設線性相加','以 η≤1 檢查']
+  ],
+  draw(svg){
+   const text=(x,y,s,fill='#203a4a')=>el('text',{x,y,fill,'font-size':16},s);
+   svg.append(
+    el('path',{d:steel?'M48 169 V39 L92 52 L268 169 Z':'M48 169 V39 L268 169 Z',fill:'#e0f2eb'}),
+    el('path',{d:'M48 27 V169 H280',stroke:'#203a4a','stroke-width':2,fill:'none'}),
+    el('path',{d:steel?'M48 39 L92 52 L268 169':'M48 39 L268 169',stroke:'#256d62','stroke-width':3,fill:'none'}),
+    text(17,25,'b'),text(25,46,'1'),text(28,187,'0'),text(264,190,'1'),text(284,175,'p'),
+    text(76,143,'η ≤ 1','#256d62'),text(300,58,'彎矩比上限'),
+    text(300,92,steel?'p ＜ 0.2　1 − p/2':'0 ≤ p ≤ 1'),
+    text(300,125,steel?'p ≥ 0.2　9(1 − p)/8':'b ≤ 1 − p'));
+   if(steel)svg.append(el('path',{d:'M92 169 V52 H48',stroke:'#a14c22','stroke-dasharray':'4 3',fill:'none'}),
+    el('circle',{cx:92,cy:52,r:4,fill:'#a14c22'}),text(80,190,'0.2'),text(105,42,'(0.2, 0.9)','#a14c22'));
+  }
+ };
+}
 const extraVisuals=trendVisuals(el);
 export const VISUAL_GROUPS={
  ...extraVisuals,
+ 'interaction':interactionVisual(false),
+ 'steel-interaction':interactionVisual(true),
+ 'torsional':{
+  title:'純扭轉臨界力｜扭轉有效長加倍，只有翹曲項變為四分之一',
+  coeffs:[
+   ['GJ/r0²','聖維南扭轉項','不隨扭轉有效長改變'],
+   ['π²ECw/(Lt² r0²)','翹曲項','反比於 Lt 的平方'],
+   ['Pcr,t','純扭轉臨界力','兩項相加，另比較撓曲挫屈']
+  ],
+  draw(svg){
+   svg.append(el('text',{x:30,y:34,'font-size':17,fill:'#203a4a'},'扭轉項固定，翹曲項隨有效長改變（示意）'));
+   for(const [i,y] of [62,128].entries()){
+    svg.append(el('text',{x:32,y:y+24,'font-size':18},i?'2Lt':'Lt'),
+     el('rect',{x:86,y,width:124,height:36,fill:'#256d62'}),
+     el('rect',{x:210,y,width:i?56:224,height:36,fill:'#94411f'}),
+     el('text',{x:116,y:y+24,'font-size':17,fill:'#fff'},'扭轉項'),
+     el('text',{x:i?221:289,y:y+24,'font-size':17,fill:'#fff'},i?'1/4':'翹曲項'));
+   }
+  }
+ },
  'p-delta':{
   title:'剛架二階 P-Δ 效應：垂直軸力透過側移產生附加傾倒力矩',
   coeffs:[
    ['Δ1 = V / K','未考慮垂直載重時的純彈性水平側移','先把水平力除以層勁度算一階基準側移'],
-   ['θ = P / (K·H)','樓層穩定係數（軸力軟化水平勁度的比例）','θ ＞ 0.10 時規範強制計入二階放大'],
+   ['θ = P / (K·H)','樓層穩定係數（軸力軟化水平勁度的比例）','本題限 θ＜1，AF = 1/(1−θ)'],
    ['AF = 1/(1−θ)','二階幾何放大倍率（位移與彎矩同步放大）','分母是 1 − θ；θ 越接近 1 剛架越易失穩']
   ],
   draw(svg){
@@ -91,9 +140,9 @@ export const VISUAL_GROUPS={
  'rc-capacity':{
   title:'耐震特殊抗彎矩構架：梁端雙向塑鉸 Mpr 與容量剪力 Ve',
   coeffs:[
-   ['1.25 fy','鋼筋實際降伏強度加上應變硬化的超強倍率','算可能彎矩 Mpr 必乘 1.25，且強度折減 φ = 1.0'],
+   ['1.25 fy','特殊梁可能彎矩的縱筋拉應力下限','拉應力至少 1.25fy，且強度折減 φ = 1.0'],
    ['Vsway','兩端同時形成塑鉸時迫使梁承受的地震剪力','(Mpr1 + Mpr2) / ln（ln 為柱面淨跨）'],
-   ['Ve = Vsway+Vg','地震塑鉸剪力加上重力剪力之最大容量需求','Vsway ≥ Ve/2 且低軸力時，規範規定取 Vc = 0']
+   ['Ve 取兩向包絡','有號疊加重力、垂直地震及塑鉸剪力','限 §18.3.4.1 區段，地震剪力至少占一半且 Pu＜0.05Ag f′c 才取 Vc=0']
   ],
   draw(svg){
    svg.append(
@@ -119,15 +168,15 @@ export const VISUAL_GROUPS={
     el('text',{x:400,y:78,fill:'#203a4a','font-size':11,'font-weight':700},'容量剪力：'),
     el('text',{x:400,y:100,fill:'#a14c22','font-size':11,'font-weight':700},'Vsway ='),
     el('text',{x:400,y:116,fill:'#a14c22','font-size':10},'(Mpr1+Mpr2)/ln'),
-    el('text',{x:400,y:142,fill:'#256d62','font-size':11,'font-weight':700},'Ve = Vsway+Vg')
+    el('text',{x:400,y:142,fill:'#256d62','font-size':11,'font-weight':700},'Ve 取兩向包絡')
    );
   }
  },
  'steel-plastic':{
   title:'連續鋼梁塑性崩塌機構：簡支端 2 鉸（3Mp）vs 固定端 3 鉸（4Mp）',
   coeffs:[
-   ['Mp = Fy·Z','全斷面全部進入降伏時的塑性彎矩上限','斷面塑性模數 Z 必大於彈性模數 S（約 1.12 倍）'],
-   ['3Mp vs 4Mp','外支承簡支跨內功係數 3Mp；兩端連續／固定跨 4Mp','簡支端無法形成塑性鉸，最常少減一個 Mp'],
+   ['Mp = Fy·Z','全斷面全部進入降伏時的塑性彎矩上限','形狀因數 Z/S 依斷面而定，矩形為 1.5'],
+   ['3Mp vs 4Mp','跨中集中力，一端鉸、一端固定時內功係數 3Mp；兩端連續／固定跨 4Mp','簡支端無法形成塑性鉸，最常少減一個 Mp'],
    ['上限定理','逐一測試每一跨可能崩塌機構，取「最小」載重控制','最先形成機構的那一跨決定全梁極限載重 Pu']
   ],
   draw(svg){
@@ -156,8 +205,8 @@ export const VISUAL_GROUPS={
   title:'單自由度系統：阻尼自由衰減與簡諧共振放大曲線',
   coeffs:[
    ['Tn = 2π√(m/k)','結構天生的自然振動週期（秒）','質量用 kg、勁度用 N/m（kN/m 記得 ×1000）'],
-   ['r = ω / ωn','外力頻率與結構自然頻率之比值','r = 1 發生共振，位移放大達極值 Rd = 1/(2ζ)'],
-   ['ζ（阻尼比）','每週期消耗振動能量的比例（無因次）','對數衰減率 δ = (1/n)·ln(u0/un) ≈ 2πζ']
+   ['r = ω / ωn','外力頻率與結構自然頻率之比值','ζ＞0 時 r=1 對應 1/(2ζ)，位移峰另求'],
+   ['ζ（阻尼比）','黏滯阻尼係數與臨界阻尼係數的比值','對數衰減率 δ = (1/n)·ln(u0/un) ≈ 2πζ']
   ],
   draw(svg){
    svg.append(
@@ -166,8 +215,8 @@ export const VISUAL_GROUPS={
     // Resonance
     el('line',{x1:42,y1:168,x2:234,y2:168,stroke:'#203a4a','stroke-width':1.5}),
     el('line',{x1:42,y1:48,x2:42,y2:168,stroke:'#203a4a','stroke-width':1.5}),
-    el('path',{d:'M42,140 Q106,136 124,56 Q142,138 228,162',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
-    el('line',{x1:124,y1:56,x2:124,y2:168,stroke:'#ba8942','stroke-dasharray':'3 3'}),
+    el('path',{d:'M42,140 C84,138 99,55 116,55 C131,55 135,151 228,162',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('line',{x1:124,y1:65,x2:124,y2:168,stroke:'#ba8942','stroke-dasharray':'3 3'}),
     el('text',{x:114,y:184,fill:'#a14c22','font-size':11,'font-weight':700},'r = 1'),
     el('text',{x:134,y:66,fill:'#a14c22','font-size':11},'Rd = 1/(2ζ)'),
     // Damped free decay
@@ -182,8 +231,8 @@ export const VISUAL_GROUPS={
  'mdof-modes':{
   title:'多自由度剪力屋架：第 1／第 2 正交振態與有效振態質量',
   coeffs:[
-   ['det(K−ω²M)=0','解出各階自然頻率 ω1 ＜ ω2 的特徵方程式','N 個自由度必有 N 個正實數特徵值與獨立振形'],
-   ['{φ1}ᵀ[M]{φ2}=0','不同振態之間的質量正交性（檢算鐵律）','算完振形直接做點積，等於 0 就代表沒算錯'],
+   ['det(K−ω²M)=0','解出各階自然頻率 ω1 ＜ ω2 的特徵方程式','M、K 對稱正定時有 N 個正特徵值，含重根'],
+   ['{φ1}ᵀ[M]{φ2}=0','不同振態之間的質量正交性（檢算鐵律）','用質量矩陣加權，另驗 Kφ=ω²Mφ'],
    ['M*n（有效質量）','每階振態實際貢獻到基底剪力的等效質量','全部振態加總 ΣM*n 必嚴格等於總質量 Mtot']
   ],
   draw(svg){
@@ -212,10 +261,10 @@ export const VISUAL_GROUPS={
  'seismic-base-shear':{
   title:'台灣建築耐震規範：設計水平總橫力 V 與倒三角形豎向分配',
   coeffs:[
-   ['SaD','工址設計譜加速度係數（依震區與週期 T 查定）','代表工址可能遭遇的標準化地表震度'],
-   ['1.4·αy','結構從起始降伏到完全形成塑鉸的超強折減分母','1.4 為規範韌性超強係數，考場最常漏寫！'],
+   ['SaD','工址設計譜加速度係數（依震區與週期 T 查定）','無因次譜係數，隨工址與結構週期變化'],
+   ['1.4·αy','結構從起始降伏到完全形成塑鉸的超強折減分母','先按 §2.2 分段修正 SaD/Fu'],
    ['Fu','結構系統地震力折減係數（依韌性容量 R 換算）','韌性越好的系統 Fu 越大，設計地震力可越低'],
-   ['Wi·hi / ΣWh','各樓層依「重量×高度」比例分攤總橫力 V','越高樓層分攤越大，T ＞ 0.7 s 須另加頂層 Ft']
+   ['Wi·hi / ΣWh','以重量乘高度分攤 V−Ft','屋頂另加 Ft，T≤0.7 s 可取 Ft=0']
   ],
   draw(svg){
    svg.append(
@@ -242,7 +291,7 @@ export const VISUAL_GROUPS={
     // Base shear box
     el('rect',{x:282,y:52,width:214,height:122,rx:8,fill:'#eef3eb'}),
     el('text',{x:294,y:76,fill:'#203a4a','font-size':11,'font-weight':700},'設計水平總橫力：'),
-    el('text',{x:294,y:98,fill:'#256d62','font-size':12,'font-weight':700},'V = (I / 1.4αy)·(SaD / Fu)·W'),
+    el('text',{x:294,y:98,fill:'#256d62','font-size':12,'font-weight':700},'V = I·(SaD/Fu)修正·W/(1.4αy)'),
     el('text',{x:294,y:126,fill:'#203a4a','font-size':11,'font-weight':700},'樓層豎向分配（Ft=0）：'),
     el('text',{x:294,y:148,fill:'#a14c22','font-size':11,'font-weight':700},'Fx = V · (Wx·hx) / Σ(Wi·hi)')
    );
@@ -253,7 +302,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['Keff','隔震墊在設計位移處的等效割線水平勁度','越軟（Keff 越小）週期拉得越長，地震力越小'],
    ['Teff','隔震後系統拉長的有效自然週期（常見 2～3 秒）','把建物從高加速度高原區移到長週期低加速度區'],
-   ['BD','高阻尼隔震層對應之譜加速度折減係數','β＝15%～20% 時 BD 約 1.35～1.50，直接壓低位移 DD']
+   ['BD','高阻尼隔震層對應之譜加速度折減係數','按譜段選係數，15% 時 BS＝1.465、B1＝1.375']
   ],
   draw(svg){
    svg.append(
@@ -268,7 +317,7 @@ export const VISUAL_GROUPS={
     el('circle',{cx:224,cy:142,r:5,fill:'#256d62'}),
     el('path',{d:'M98,64 Q168,78 218,136',fill:'none',stroke:'#ba8942','stroke-dasharray':'4 3','stroke-width':1.8}),
     el('text',{x:72,y:54,fill:'#a14c22','font-size':10,'font-weight':700},'固定基礎 T0'),
-    el('text',{x:184,y:132,fill:'#256d62','font-size':10,'font-weight':700},'隔震 Teff（÷BD）'),
+    el('text',{x:184,y:132,fill:'#256d62','font-size':10,'font-weight':700},'隔震譜值 ÷BD'),
     el('text',{x:256,y:184,fill:'#203a4a','font-size':10},'週期 T'),
     // Isolated building schematic
     el('rect',{x:336,y:54,width:118,height:74,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),
@@ -285,7 +334,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['Hw = t + hw','承壓水頭須從「不透水黏土底面」起算總水頭','最常漏加黏土層厚度 t 而高估抗上舉安全係數'],
    ['FS,uplift','黏土覆土總重壓力 γsat·t 除以承壓水壓 γw·Hw','規範常要求 ≥ 1.20，不足須抽水降壓'],
-   ['γ\' / γsat','無限砂坡滿水位平行滲流之有效應力折減比','約 0.50，滿水滲流會讓砂坡安全係數直接砍半！']
+   ['γ\' / γsat','無限砂坡滿水位平行滲流之有效應力折減比','用 (γsat−γw)/γsat 計算，本例為 0.5095']
   ],
   draw(svg){
    svg.append(
@@ -311,9 +360,9 @@ export const VISUAL_GROUPS={
  'soil-foundation':{
   title:'偏心基礎有效寬度（B\'=B−2e）與群樁塊體破壞比較',
   coeffs:[
-   ['e ≤ B / 6','基礎基底維持全壓縮（不產生拉離）的核內門檻','偏心距 e = M / P 超過 B/6 時改採三角形接觸應力'],
-   ['B\' = B − 2e','Meyerhof 偏心基礎承載力折減後的有效寬度','極限承載力必用折減面積 B\'·L 計算'],
-   ['min(ηnQs, Qg)','群樁控制強度取「單樁×效率」與「塊體破壞」較小值','黏土中群樁常由外圍大塊體破壞控制']
+   ['|e| ≤ B / 6','基礎基底維持全壓縮（不產生拉離）的核內門檻','B/6＜|M/P|＜B/2 時改採不承拉三角形接觸壓力'],
+   ['B\' = B − 2e','Meyerhof 偏心基礎承載力折減後的有效寬度','沿 B 偏心時用 |e|，有效面積與實際接觸面積分別計算'],
+   ['min(ηnQs, Qg)','群樁控制強度取「樁數×單樁×效率」與「塊體破壞」較小值','黏土中群樁常由外圍大塊體破壞控制']
   ],
   draw(svg){
    svg.append(
@@ -413,7 +462,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['0.85 fc\'','壓碎前混凝土矩形應力塊之平均有效強度','規範統一係數 0.85，讓不規則曲線變矩形好算'],
    ['β1','實際中性軸深度 c 折算為矩形塊深度 a 的比例','fc\'≤280 kgf/cm² 取 0.85；每增 70 減 0.05（下限 0.65）'],
-   ['εt 與 φ','最外層拉筋拉應變決定延性與強度折減係數','εt ≥ 0.005 為拉力控制，φ = 0.90（最理想延性）']
+   ['εt 與 φ','最外層拉筋拉應變決定延性與強度折減係數','εt ≥ εty+0.003 為拉力控制，φ = 0.90（最理想延性）']
   ],
   draw(svg){
    svg.append(
@@ -431,7 +480,7 @@ export const VISUAL_GROUPS={
     el('polygon',{points:'190,48 152,48 190,92',fill:'#fae4d8',stroke:'#a14c22','stroke-width':1.5}),
     el('polygon',{points:'190,92 246,156 190,156',fill:'#d8ece4',stroke:'#256d62','stroke-width':1.5}),
     el('text',{x:138,y:44,fill:'#a14c22','font-size':10},'εcu = 0.003'),
-    el('text',{x:200,y:170,fill:'#256d62','font-size':10,'font-weight':700},'εt ≥ 0.005'),
+    el('text',{x:200,y:170,fill:'#256d62','font-size':10,'font-weight':700},'εt ≥ εty+0.003'),
     el('text',{x:196,y:76,fill:'#61726f','font-size':10},'c'),
     // Stress block
     el('line',{x1:320,y1:48,x2:320,y2:174,stroke:'#61726f'}),
@@ -448,9 +497,9 @@ export const VISUAL_GROUPS={
  'rc-pm':{
   title:'RC 柱 P-M 互制曲線與長細柱二階放大（δns）',
   coeffs:[
-   ['EIeff','柱子開裂後的有效抗彎剛度','常用簡化 0.25·Ec·Ig 或 0.4·Ec·Ig/(1+βdns)'],
+   ['EIeff','柱子開裂後的有效抗彎剛度','0.4EcIg/(1+βdns)，βdns=0.6 時才是 0.25EcIg'],
    ['0.75·Pc','臨界挫屈載重 Pc 再打 75 折的安全門檻','分母 1 − Pu/(0.75·Pc) 最常漏寫 0.75'],
-   ['Cm','端彎矩彎曲形狀係數（單曲率危險、雙曲率較緩）','0.6 + 0.4(M1/M2) ≥ 0.4；跨間有橫載取 1.0'],
+   ['Cm','端矩比 M1/M2 單曲率負、雙曲率正','0.6 − 0.4(M1/M2)，柱間有橫載取 1.0'],
    ['δns','軸力將端彎矩額外撐大的放大倍率','必 ≥ 1.0；Pu 越接近 0.75Pc 放大越劇烈']
   ],
   draw(svg){
@@ -463,8 +512,8 @@ export const VISUAL_GROUPS={
     el('path',{d:'M46,56 L112,56 Q198,92 178,124 Q142,158 98,176',fill:'#e4f0ec',stroke:'#256d62','stroke-width':2.5}),
     el('circle',{cx:178,cy:124,r:4,fill:'#a14c22'}),
     el('line',{x1:46,y1:124,x2:178,y2:124,stroke:'#a14c22','stroke-dasharray':'3 3'}),
-    el('text',{x:54,y:96,fill:'#a14c22','font-size':10,'font-weight':700},'壓控區 (φ=0.65)'),
-    el('text',{x:54,y:156,fill:'#256d62','font-size':10,'font-weight':700},'拉控區 (φ→0.90)'),
+    el('text',{x:54,y:96,fill:'#a14c22','font-size':10,'font-weight':700},'箍筋柱壓控 φ=0.65'),
+    el('text',{x:54,y:156,fill:'#256d62','font-size':10,'font-weight':700},'拉控 φ=0.90'),
     el('text',{x:186,y:126,fill:'#a14c22','font-size':10},'平衡點 (Pb,Mb)'),
     el('text',{x:30,y:50,fill:'#203a4a','font-size':11},'P'),
     el('text',{x:226,y:190,fill:'#203a4a','font-size':11},'M'),
@@ -475,7 +524,7 @@ export const VISUAL_GROUPS={
     el('text',{x:344,y:116,fill:'#a14c22','font-size':11,'font-weight':700},'δ → 產生 P·δ'),
     el('text',{x:368,y:76,fill:'#203a4a','font-size':11},'放大後設計彎矩：'),
     el('text',{x:368,y:94,fill:'#256d62','font-size':12,'font-weight':700},'Mc = δns · M2'),
-    el('text',{x:368,y:146,fill:'#61726f','font-size':11},'δns = Cm / (1 − Pu/0.75Pc)')
+    el('text',{x:347,y:146,fill:'#61726f','font-size':11},'δns = Cm/[1−Pu/(0.75Pc)] ≥ 1')
    );
   }
  },
@@ -520,7 +569,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['Lp 與 Lr','決定梁落在塑性區、非彈性挫屈區或彈性挫屈區的兩個長度門檻','Lb≤Lp 直接達 Mp；Lb 越長強度折減越多'],
    ['Cb','非均勻彎矩圖帶來的有利放大係數（均勻彎矩為 1.0）','Cb 可放大 LTB 曲線，但絕不可超過上限 Mp'],
-   ['B1（梁柱）','有側撐梁柱二階放大係數 Cm/(1−Pu/Pe1)','必 ≥ 1.0；軸力比 ≥0.2 時互制彎矩項乘 8/9']
+   ['B1（梁柱）','有斜撐無橫載，m=M1/M2，單曲率負','取 max[1, 0.64(1−m)/(1−Pu/Pe1)+0.32m]']
   ],
   draw(svg){
    svg.append(
@@ -582,19 +631,19 @@ export const VISUAL_GROUPS={
  'dynamics-mode':{
   title:'結構動力兩大核心：共振放大曲線與二自由度振態',
   coeffs:[
-   ['r = ω/ωn','外力頻率與結構自然頻率之比值','r = 1 發生共振，位移放大倍率 Rd = 1/(2ζ)'],
-   ['ζ（阻尼比）','系統消耗振動能量的比例（無因次）','鋼構約 2%、RC 約 5%；阻尼越大共振尖峰越矮'],
+   ['r = ω/ωn','外力頻率與結構自然頻率之比值','0＜ζ＜1/√2 時位移峰在 r=√(1−2ζ²)'],
+   ['ζ（阻尼比）','黏滯阻尼係數與臨界阻尼係數的比值','鋼構約 2%、RC 約 5%；阻尼越大共振尖峰越矮'],
    ['M*n（有效質量）','每一階振態實際貢獻到地震基底剪力的質量','全部振態加總必等於總質量 Mtot（自檢鐵律）']
   ],
   draw(svg){
    svg.append(
     el('rect',{x:8,y:8,width:504,height:194,rx:8,fill:'#fffdf8',stroke:'#d7dbd0'}),
-    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'左：共振放大曲線（r＝1 尖峰）｜右：2-DOF 兩階正交振形'),
+    el('text',{x:22,y:28,fill:'#256d62','font-size':12,'font-weight':700},'左：位移放大曲線（有阻尼）｜右：2-DOF 兩階正交振形'),
     // Resonance curve
     el('line',{x1:42,y1:168,x2:234,y2:168,stroke:'#203a4a','stroke-width':1.5}),
     el('line',{x1:42,y1:48,x2:42,y2:168,stroke:'#203a4a','stroke-width':1.5}),
-    el('path',{d:'M42,140 Q106,136 124,56 Q142,138 228,162',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
-    el('line',{x1:124,y1:56,x2:124,y2:168,stroke:'#ba8942','stroke-dasharray':'3 3'}),
+    el('path',{d:'M42,140 C84,138 99,55 116,55 C131,55 135,151 228,162',fill:'none',stroke:'#a14c22','stroke-width':2.5}),
+    el('line',{x1:124,y1:65,x2:124,y2:168,stroke:'#ba8942','stroke-dasharray':'3 3'}),
     el('text',{x:114,y:184,fill:'#a14c22','font-size':11,'font-weight':700},'r = 1'),
     el('text',{x:134,y:66,fill:'#a14c22','font-size':11},'Rd = 1/(2ζ)'),
     el('text',{x:48,y:134,fill:'#61726f','font-size':10},'1.0'),
@@ -653,7 +702,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['Ka','土體往外微移時的側向土壓折減係數','砂土 φ\'=30° 時 Ka = 1/3（土只推三分之一）'],
    ['γ\' = γsat−γw','水位下浮力折減後的有效單位重','水位下土壓必用 γ\'·Ka，不可用總重 γsat'],
-   ['Pw（靜水壓）','水的側向壓力係數恆為 1.0（不會折減！）','水推力是同高度土推力的 3 倍，背填積水最易滑動']
+   ['Pw（靜水壓）','水的側向壓力係數恆為 1.0（不會折減！）','水壓另計，推力比還取決於單位重、土壓係數和水位']
   ],
   draw(svg){
    svg.append(
@@ -671,10 +720,10 @@ export const VISUAL_GROUPS={
     el('line',{x1:284,y1:54,x2:284,y2:166,stroke:'#61726f'}),
     el('polygon',{points:'284,94 374,166 284,166',fill:'#d5eaf5',stroke:'#2b7399','stroke-width':1.5}),
     el('text',{x:294,y:154,fill:'#2b7399','font-size':11,'font-weight':700},'靜水壓 Pw (×1)'),
-    el('text',{x:388,y:96,fill:'#203a4a','font-size':11,'font-weight':700},'四大檢核：'),
-    el('text',{x:388,y:116,fill:'#61726f','font-size':11},'1. 抗傾倒 ≥ 2.0'),
-    el('text',{x:388,y:134,fill:'#61726f','font-size':11},'2. 抗滑動 ≥ 1.5'),
-    el('text',{x:388,y:152,fill:'#61726f','font-size':11},'3. 核內偏心 e≤B/6')
+    el('text',{x:388,y:96,fill:'#203a4a','font-size':11,'font-weight':700},'長期檢核摘例'),
+    el('text',{x:388,y:116,fill:'#61726f','font-size':11},'1. 抗傾覆 ＞ 2.0'),
+    el('text',{x:388,y:134,fill:'#61726f','font-size':11},'2. 抗滑動 ＞ 1.5'),
+    el('text',{x:388,y:152,fill:'#61726f','font-size':11},'3. 全接觸 |e|≤B/6')
    );
   }
  }
@@ -690,13 +739,13 @@ export const MODEL_VISUAL_MAP={
  'rc-capacity':'rc-capacity',
  'rc-column':'rc-pm','magnify':'rc-pm',
  'prestress':'prestress','loss':'prestress','prestress-range':'prestress',
- 'ltb':'steel-ltb','torsional':'steel-ltb','steel-interaction':'steel-ltb','steel-capacity':'steel-ltb',
+ 'ltb':'steel-ltb','torsional':'torsional','steel-interaction':'steel-interaction','steel-capacity':'steel-ltb',
  'weld':'steel-conn','eccentric':'steel-conn',
  'plastic':'steel-plastic',
  'period':'sdof-resonance','free':'sdof-resonance','damping':'sdof-resonance','harmonic':'sdof-resonance',
  'two-dof':'mdof-modes','modal':'mdof-modes','newmark':'mdof-modes',
  'base-shear':'seismic-base-shear','capacity':'seismic-base-shear','drift':'seismic-base-shear',
- 'isolation':'base-isolation','interaction':'base-isolation','bridge':'base-isolation',
+ 'isolation':'base-isolation','interaction':'interaction','bridge':'base-isolation',
  'phase':'soil-consol','compaction':'soil-consol','oc-consolidation':'soil-consol','consolidation-time':'soil-consol','consolidation':'soil-consol',
  'earth':'soil-wall','wall':'soil-wall',
  'uplift':'soil-uplift-slope','slope':'soil-uplift-slope',
