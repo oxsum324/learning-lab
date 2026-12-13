@@ -9,7 +9,8 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{.studio-header,.studio-nav,.lesson-navigation,.practice-strip,.case-bar,.drawing-controls,.drawing-zone-tabs,.timer-box,.save-status,button{display:none!important}.studio-shell{display:block}main{padding:0}.answer-studio{display:block}.paper{border:0;box-shadow:none}.problem-paper,.work-paper{position:static;max-height:none;overflow:visible}}
 
-#problem-diagram{overflow-x:auto}#problem-diagram svg{min-width:300px}.preferences #duration{font-size:16px}
+#problem-diagram{overflow-x:auto}#problem-diagram svg{min-width:0;margin-inline:auto}.case-figure{margin:1rem 0;text-align:center}.case-figure figcaption{font-size:.95rem;color:#28534f}
+svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#fcfdfb;border:1px solid #ccdcd9;border-radius:12px;margin:1rem auto}.preferences #duration{font-size:16px}
 
 @media(min-width:1151px){.studio-nav{position:sticky;top:0;height:100dvh;align-self:start;overflow-y:auto}}
 .badge-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -374,4 +375,14 @@ details.rev-diff{font-size:max(17px,1em);line-height:1.7;border:0;border-top:1px
  .rev-topics button,.rev-filters button{font-size:15px}
  .rev-values{grid-template-columns:minmax(0,1fr)}
  .rev-actions .rev-retry{width:100%}
+}
+
+/* Keep the load diagram inside the phone page while reclaiming nested card padding. */
+@media screen and (max-width:600px){
+ .problem-paper #problem-diagram{margin-inline:-12px;max-width:none}
+ .deep-guide:has(.case-figure,.trend-figure){margin-inline:-12px;padding-inline:10px}
+ .deep-guide .case-figure,.deep-guide .trend-figure{margin-inline:-10px}
+ .trend-card .trend-stem:has(.exam-sketch){margin-inline:-10px}
+ .trend-stem:has(.exam-sketch) p{padding-inline:10px}
+ .exam-plot{padding:0}
 }

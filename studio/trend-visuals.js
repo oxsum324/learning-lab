@@ -1,4 +1,4 @@
-import {TREND_LESSONS} from './trend-lessons.js?v=0.18.3';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.18.4';
 
 const teal='#19675e',rust='#a44822',ink='#243f50',grey='#829893';
 const charts={
@@ -13,7 +13,7 @@ const charts={
   path('M61 155L142 47L223 155',teal,4);path('M61 155H223',rust,4);
   path('M51 171L61 155L71 171ZM213 171L223 155L233 171Z',ink);
   for(const x of [217,229])dot(x,176,3,ink);
-  arrow(142,12,142,43);text(154,32,'120 kN');text(106,54,'C');text(40,146,'A');text(230,146,'B');text(101,141,'AB  +30°C',rust);text(125,190,'6 m');
+  arrow(142,12,142,43);text(154,32,'120 kN');text(106,54,'C');text(40,146,'A');text(230,146,'B');text(101,141,'AB  +30°C',rust);text(125,190,'6 m');path('M33 47V155',grey,1.5,true);text(4,97,'4 m');
  }],
  'rc-t4':['等值壓力塊的分區',['中央寬度 30 cm','兩側外伸共 50 cm','兩合力分開取矩'],({box,text,path,dot})=>{
   path('M38 52H244V76H181V180H101V76H38Z',ink,3);
