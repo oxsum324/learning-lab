@@ -116,3 +116,5 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.topic-picker{display:flex;gap:
 @media(max-width:600px){.graded-practice,.start-level-setup{padding:12px}.graded-question{padding:10px}.graded-actions button,.graded-levels button{flex:1 1 130px}.graded-support{font-size:14px}.graded-question .eyebrow{font-size:12px}.graded-levels{gap:6px}}
 
 .studio-entry{display:block;padding:10px 12px;margin-top:16px;background:#e4eee4;color:#225e55;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}
+
+.graded-question svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#fcfdfb;border:1px solid #ccdcd9;border-radius:12px;margin:1rem auto}

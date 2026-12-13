@@ -46,7 +46,7 @@ export function examSketch(id){
    title='三桿桁架，右支承下沉';
    path('M74 162L170 34L266 162Z',teal,4);pin(74,162);pin(266,162,true);
    arrow(170,6,170,29);label(222,22,'120 kN',accent);
-   label(170,66,'C');label(55,161,'A');label(280,152,'B');label(170,189,'6 m');label(103,86,'e ?');label(170,149,'ΔT ?');
+   label(170,66,'C');label(55,161,'A');label(280,152,'B');label(170,189,'6 m');label(96,86,'e ?');datum(44,34,44,162);label(22,105,'4 m');label(170,149,'ΔT ?');
    arrow(302,115,302,161);label(292,102,'10 mm',accent);break;
   case 'sa-e3':
    title='內鉸 C 兩側的梁及車行方向';
@@ -54,7 +54,7 @@ export function examSketch(id){
    path('M88 99V131',accent,2);label(88,94,'E',accent);
    for(const [x,s] of [[28,'A'],[148,'B'],[188,'C'],[308,'D']])label(x,99,s);
    for(const [x,s] of [[28,'0'],[88,'3'],[148,'6'],[188,'8'],[308,'14 m']])label(x,163,s);
-   arrow(106,57,106,85);arrow(146,57,146,85);label(83,44,'80 kN',accent);label(166,44,'40 kN',accent);arrow(208,55,278,55);label(244,40,'車行',accent);break;
+   arrow(106,57,106,85);arrow(146,57,146,85);label(83,44,'80 kN',accent);label(166,44,'40 kN',accent);arrow(208,55,278,55);label(244,40,'車行',accent);label(126,22,'軸距 2 m');break;
   case 'sa-e4':
    title='變斷面梁、導向端及彈簧';
    path('M42 45V115',ink,6);path('M42 80H162',teal,9);path('M162 80H282',teal,4);
@@ -67,10 +67,10 @@ export function examSketch(id){
    title='雙筋 T 形梁的上下鋼筋位置';
    rect(128,42,84,136);rect(58,38,224,22);
    bars(143,57,3,27);bars(140,157,4,20);label(170,26,'80 cm');label(170,197,'30 cm');
-   label(79,96,'壓筋 16 cm²');label(66,158,'拉筋 46 cm²');label(265,85,'翼厚 8 cm');label(266,158,'d＝54 cm');break;
+   label(68,96,'壓筋 16 cm²');label(68,118,'d′＝7 cm');label(66,158,'拉筋 46 cm²');label(265,85,'翼厚 8 cm');label(266,158,'d＝54 cm');break;
   case 'rc-e2':
    title='柱三層縱向鋼筋與距受壓緣深度';
-   rect(48,26,128,160);label(112,18,'受壓緣',accent);
+   rect(48,26,128,160);label(112,18,'受壓緣',accent);label(251,19,'40 × 50 cm');
    for(const [y,s] of [[42,'5 cm'],[106,'25 cm'],[170,'45 cm']]){
     datum(177,y,223,y);label(267,y+5,s);
     if(y===106)bars(94,y,2,36);else bars(67,y,4,30);
@@ -80,21 +80,21 @@ export function examSketch(id){
    rect(25,45,31,122);rect(284,45,31,122);rect(56,79,228,56);
    path('M42 88H298M42 126H298',accent,3);
    for(let x=77;x<271;x+=31)arrow(x,45,x,74);
-   label(170,31,'6 tf/m',accent);label(170,112,'32 cm²  /  20 cm²');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋');break;
+   label(170,31,'6 tf/m',accent);label(170,112,'32 cm²  /  20 cm²');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋，d＝55 cm');break;
   case 'rc-e4':
    title='預力梁跨中偏心距';
    rect(56,21,69,168);datum(40,105,268,105);dot(91,149,6,accent);
    path('M95 149H198',accent,1.5);arrow(172,107,172,146);
-   label(222,92,'形心軸');label(225,134,'e（向下）',accent);label(228,174,'鋼腱位置');break;
+   label(228,37,'40 × 100 cm');label(222,92,'形心軸');label(225,134,'e（向下）',accent);label(228,174,'鋼腱位置');break;
   case 'rc-e5':
    title='獨立基腳平面與柱面，未標檢核線';
    rect(28,30,160,160);rect(97,99,22,22,sand,ink);label(108,22,'3 m');
-   path('M119 110H205V77');label(266,66,'中央柱');label(262,98,'40 × 40 cm');label(262,150,'216 tf',accent);break;
+   path('M119 110H205V77');label(266,66,'中央柱');label(262,98,'40 × 40 cm');dot(108,110,8,'white');path('M103 105l10 10m0 -10l-10 10',accent);label(263,150,'軸壓 216 tf',accent);break;
   case 'st-e1':
    title='一道弱軸側撐分割鋼柱';
    path('M130 25V177',teal,8);path('M130 108H211',accent,4);dot(130,108);label(249,113,'側撐',accent);
    label(169,61,'720−h');label(162,151,'h');label(60,104,'720 cm');
-   arrow(130,3,130,22);pin(130,177);break;
+   arrow(130,3,130,22);arrow(130,201,130,180);label(244,38,'兩軸 K＝1');break;
   case 'st-e2':
    title='兩螺栓線的端距與孔距';
    rect(34,36,236,138);
@@ -105,17 +105,17 @@ export function examSketch(id){
   case 'st-e3':
    title='四片組合斷面，各板寬乘高';
    rect(46,23,120,8);rect(104,31,4,144);rect(66,175,80,8);rect(66,183,80,8,sand,accent);
-   label(246,31,'30 × 2');label(246,96,'1 × 36');label(246,164,'20 × 2');label(246,188,'20 × 2',accent);break;
+   label(246,32,'30 × 2 cm');label(246,96,'1 × 36 cm');label(246,164,'20 × 2 cm');label(246,188,'20 × 2 cm',accent);break;
   case 'st-e4':
    title='跨中側撐位置與簡支梁';
    path('M34 125H306',teal,6);pin(34,125);pin(306,125,true);
    for(let x=42;x<=300;x+=32)arrow(x,64,x,113);
-   label(170,45,'均布載重',accent);datum(170,52,170,150);
-   label(170,166,'跨中側撐位置');label(170,190,'10 m');break;
+   label(170,36,'D＝2 tf/m，活載 wL',accent);datum(170,52,170,150);
+   label(170,166,'選配跨中側撐（無鉛直反力）');label(170,190,'10 m');break;
   case 'st-e5':
    title='兩條鉛直銲道與偏心載重';
    datum(35,106,311,106);datum(137,25,137,181);
-   path('M85 28V184M189 28V184',teal,6);dot(137,106);label(154,94,'O');
+   path('M85 28V184M189 28V184',teal,6);dot(137,106);label(154,94,'O');arrow(137,54,137,18,blue);label(160,29,'+y',blue);arrow(211,106,261,106,blue);label(243,91,'+x',blue);
    label(41,88,'24 cm');label(137,198,'16 cm');label(240,127,'e＝24 cm');arrow(293,39,293,104);label(293,27,'24 tf',accent);break;
   case 'sd-e1':
   case 'sd-e2':
@@ -130,6 +130,11 @@ export function examSketch(id){
    if(id==='sd-e5'){
     path('M118 73v20M102 93h32M100 88v23h36V88M118 111v14',accent,3);
     label(117,49,'層間消能器',accent);
+   }else if(id==='sd-e1'){
+    label(166,21,'m（kN·s²/m），k（kN/m）');
+    label(116,59,'m₂＝100');label(116,107,'m₁＝200');
+    label(263,102,'k₂＝10,000');label(263,159,'k₁＝20,000');
+    label(119,198,'地面固定，初速為零');
    }else label(119,198,n===2?'初速為零':'地表同向輸入');
    break;
   }
@@ -146,6 +151,8 @@ export function examSketch(id){
     path('M'+x+' 57v85',teal,x===170?8:4);label(x,178,s);
    }
    arrow(196,129,196,68);label(221,105,'V₃',accent);
+   datum(144,129,144,68);path('M139 76L144 68L149 76',blue);
+   label(170,199,'偏心 ＋1.5 m 或 −1.5 m（虛線）',blue);
    label(170,30,'構架勁度比 1 ︰ 2 ︰ 1');break;
   case 'sf-e1':
    title='三軸壓縮試驗的主應力與量測孔壓';
@@ -159,27 +166,35 @@ export function examSketch(id){
    label(62,182,'第 0 年');label(168,182,'第 1 年');label(274,182,'第 2 年');break;
   case 'sf-e3':
    title='趾端、踵端與水位，牆底揚壓由左向右增加';
-   rect(149,38,170,115,sand,sand);rect(149,95,170,58,'#cce5ee','#cce5ee');
-   path('M61 153L114 38H149V153Z',teal,3);path('M30 153H320');
-   datum(149,95,320,95);label(235,77,'砂土');label(238,127,'水位高 h',blue);
-   label(36,181,'趾');label(165,189,'踵');label(69,80,'6 m');
-   for(const x of [80,100,120,140])arrow(x,161+(x-60)/3,x,155,blue);break;
+   rect(149,51,170,102,sand,sand);rect(149,103,170,50,'#cce5ee','#cce5ee');
+   path('M47 153L90 51H149V153Z',teal,3);path('M30 153H320');
+   datum(149,103,320,103);label(245,92,'砂土');label(256,132,'水位高 h',blue);
+   for(const x of [155,195,235,275,315])arrow(x,24,x,49);
+   label(234,18,'q＝12 kPa',accent);
+   for(const y of [66,89,113,141])arrow(151+(y-30)*.54,y,151,y);
+   arrow(100.55,64,100.55,145);label(80,39,'480 kN/m',accent);
+   label(32,179,'趾');label(165,192,'踵');label(38,95,'6 m');label(95,198,'4 m');label(253,181,'重心距趾 2.1 m');
+   for(const x of [72,98,124,149])arrow(x,156+(x-47)*.28,x,154,blue);break;
   case 'sf-e4':
    title='單樁土層與臨界深度';
    rect(26,18,284,30,'#e5e7dd',ink);rect(26,48,284,88,sand,ink);rect(26,136,284,57,'#d7e8eb',ink);
-   rect(68,8,26,168,ink,ink);datum(96,114,310,114);
-   label(206,39,'填土 0～3 m');label(206,73,'砂土 3～15 m');label(206,106,'臨界 12 m',blue);label(206,170,'黏土 15 m 以下');break;
+   rect(68,8,26,162,ink,ink);datum(96,114,310,114);
+   for(const x of [58,104]){
+    arrow(x,20,x,46);arrow(x,90,x,54,teal);arrow(x,131,x,98,teal);arrow(x,169,x,141,teal);
+   }
+   arrow(81,199,81,172,teal);label(209,39,'填土 0～3 m　負摩擦 ↓',accent);
+   label(206,75,'砂土 3～15 m');label(206,106,'臨界 12 m',blue);label(206,170,'黏土 15 m 以下');break;
   case 'sf-e5':
    title='上橫板與直肢的平面位置';
    rect(92,17,156,52,sand,accent);rect(144,69,52,104);
    datum(33,95,308,95);datum(170,4,170,181);dot(170,95);label(119,112,'O');
    label(211,49,'200');label(231,140,'150');path('M182 135H211');
-   label(292,74,'y＝2');label(292,29,'y＝6');label(243,181,'y＝−6');label(170,200,'平面示意，壓力 kPa');break;
+   label(292,74,'y＝2');label(292,29,'y＝6');label(243,181,'y＝−6');label(170,200,'尺寸 m，壓力 kPa');label(66,49,'寬 12');label(74,151,'寬 4');break;
   case 'sa-e1-1':
    title='共同側移 d 與兩個順時針轉角 b、c';
    path('M63 172V64H237V172',ink,2,true);
    path('M63 172C63 136 82 98 88 64C146 73 204 49 262 64C253 99 237 136 237 172',teal,4);
-   arrow(109,31,190,31);label(151,23,'d',accent);
+   datum(63,31,63,64);datum(88,31,88,64);arrow(63,31,88,31);label(77,23,'d',accent);
    for(const [x,s] of [[88,'b'],[262,'c']]){
     path('M'+(x-20)+' 55a22 22 0 1 1 39 20l1 -8m-1 8l8 -2',accent);
     label(x+30,45,s,accent);
@@ -281,9 +296,9 @@ export function examSketch(id){
    label(127,187,'174',teal);label(283,187,'46.08',accent);break;
   case 'sf-e5-1':
    title='橫板用大矩形扣除空白，直肢分成上下兩矩形，以右半面示意';
-   rect(35,31,102,68,sand,accent);rect(35,99,102,34,'white',ink);dot(35,133);
+   rect(35,31,102,102,sand,accent);rect(35,99,102,34,'white',ink);dot(35,133);
    rect(207,64,34,34,sand,accent);rect(207,98,34,102);dot(207,98);
-   label(86,66,'先取整塊');label(85,122,'扣 6 × 2');label(33,156,'O');label(86,23,'6 × 6');label(191,104,'O');
+   label(86,66,'橫板保留區');label(85,122,'扣 6 × 2');label(33,156,'O');label(86,23,'原矩形 6 × 6');label(191,104,'O');
    label(282,84,'2 × 2');label(282,159,'2 × 6');label(224,43,'直肢');break;
   default:
    if(/-\d$/.test(id))return null;

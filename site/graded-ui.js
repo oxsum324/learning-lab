@@ -1,4 +1,5 @@
-import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.18.3';
+import {numericDiagram} from './studio/diagram.js?v=0.18.4';
+import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.18.4';
 
 export const START_LABELS={A:'A 重建 · 先喚起觀念',B:'B 喚醒 · 先整理步驟',C:'C 閉卷 · 先獨立作答'};
 export const LEVEL_LABELS={1:'辨認條件',2:'分清觀念',3:'整理步驟',4:'補完圖解',5:'自己作答'};
@@ -59,6 +60,7 @@ export function renderGradedPractice(container,config){
  if(!q.numeric||q.numericInitial)hint(p,q.assistance??1,'question:'+q.id);
  const card=node('section',undefined,'graded-question');card.dataset.questionId=q.id;card.dataset.questionType=q.type;card.setAttribute('aria-label','本次小題');
  card.append(node('p',`${LEVEL_LABELS[q.level]} · ${q.skill}`,'eyebrow'));const title=node('h4',q.prompt);title.id='graded-question-title';card.append(title);
+ if(q.numeric)card.append(numericDiagram(q));
  const source=node('details',undefined,'graded-source');source.append(node('summary','題目依據'),node('p',`${q.source.label}｜${q.source.locator}`));card.append(source);
  if(q.numeric&&!q.numericInitial){
   const label=node('label',`${q.numericMeta.fieldLabel}（${q.numericMeta.unit}）`),input=node('input');input.type='text';input.inputMode='decimal';input.maxLength=100;input.id='graded-numeric-input';input.value=q.numericDraft??'';input.oninput=()=>{q.numericDraft=input.value;onChange();};label.append(input);card.append(label);
@@ -86,7 +88,7 @@ export function renderGradedPractice(container,config){
  const check=unknown=>{const answer=unknown?{unknown:true}:q.type==='order'?(q.response??q.options.map(o=>o.id)):q.response;const result=recordResponse(p,answer,{activeMs:activeMs()});if(!result){status.textContent='請先完成每一項作答；也可選目前不知道。';return;}onChange();onRender();};
  if(!q.graded){actions.append(button('核對本題',()=>check(false),'primary'),button('目前不知道',()=>check(true)));}
  else{
-  const r=q.result??p.attempts.at(-1)?.result;status.append(node('p',r?.correct?'這一題已核對，可接著嘗試。':'原答已保留，先看錯因再決定下一步。'));const feedback=node('details');feedback.append(node('summary',q.numeric?'查看數值完整解析（協助 3）':'查看逐項核對與錯因'));if(q.numeric)feedback.addEventListener('toggle',()=>{if(feedback.open){hint(p,3,'numeric-solution:'+q.id);support.textContent=`已記協助 ${p.assistance} 級`;onChange();}});for(const message of r?.feedback??[])feedback.append(node('p',message));status.append(feedback);
+  const r=q.result??p.attempts.at(-1)?.result;status.append(node('p',r?.correct?'這一題已核對，可接著嘗試。':'原答已保留，先看錯因再決定下一步。'));const feedback=node('details');feedback.append(node('summary',q.numeric?'查看數值完整解析（協助 3）':'查看逐項核對與錯因'));if(q.numeric)feedback.append(numericDiagram(q,true));if(q.numeric)feedback.addEventListener('toggle',()=>{if(feedback.open){hint(p,3,'numeric-solution:'+q.id);support.textContent=`已記協助 ${p.assistance} 級`;onChange();}});for(const message of r?.feedback??[])feedback.append(node('p',message));status.append(feedback);
   if(config.singleRetry){card.append(status);container.append(card);return;}
   const can=canRetry(p,{activeMs:activeMs()});
   if(day===1){actions.append(button('下一題診斷',()=>{const left=bank.filter(x=>!p.attempts.some(a=>(a.question??a.snapshot)?.id===x.id));if(left.length){setPracticeLevel(p,left[0].level);p.current=null;selectQuestion(bank,p,{level:left[0].level});}else p.current=null;onChange();onRender();}));}

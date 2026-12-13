@@ -1,5 +1,5 @@
-import {shape,emptyWorkspace} from './drawing-model.js?v=0.18.3';
-import {lessonLayout} from './drawing-layouts.js?v=0.18.3';
+import {shape,emptyWorkspace} from './drawing-model.js?v=0.18.4';
+import {lessonLayout} from './drawing-layouts.js?v=0.18.4';
 
 // Authored exercise registry. Unlisted lessons deliberately have no recognition item.
 // Diagrams are qualitative teaching schematics; dimensions are labelled, not to scale.
@@ -91,42 +91,60 @@ export function diagramDrawing(spec,variant=0,partial=false){
  if(['udl','point','cantilever'].includes(spec.family)){
   push(line(160,220,820,220));t(120,285,'A');t(840,285,'B');t(340,355,`L=${p.L} m`);
   if(spec.family==='cantilever')push(item(variant===1?'pin':'fixed',160,220),...(variant===1?[item('roller',820,225)]:[]));else push(item(variant===1&&spec.family==='udl'?'fixed':variant===2&&spec.family==='point'?'roller':'pin',160,225),...(variant===1&&spec.family==='udl'?[]:[item('roller',820,225)]));
-  if(spec.family==='udl'&&variant!==2){push(item('udl',160,105,820,105));t(360,70,`q=${p.q} kN/m`);}else{
+  if(spec.family==='udl'&&variant!==2){push(item('udl',160,150,820,150));t(360,112,`q=${p.q} kN/m`);}else{
    const x=spec.family==='cantilever'?820:spec.family==='udl'?490:variant===1?(p.a===3?380:490):160+660*p.a/p.L;
    push(arrow(x,90,x,210));t(Math.min(x+25,760),100,`P=${p.P??p.q*p.L} kN`);if(spec.family==='point')t(260,310,`a=${variant===1?(p.a===3?2:p.L/2):p.a} m`);
    if(spec.family==='cantilever'&&variant===2)s[s.length-2]=arrow(x,210,x,90);
   }
   if(partial)t(180,410,'補：反力方向／數值，V、M 或位移');
  }else if(spec.family==='truss'){
-  const cy=variant===2?320:90;push(line(160,270,820,270),line(160,270,490,cy),line(820,270,490,cy),item('pin',160,275),item('roller',820,275));push(arrow(490,variant===1?130:20,490,variant===1?260:cy-10));t(420,65,'C / P=10 kN');t(110,265,'A');t(840,265,'B');t(300,350,'AB=4 m；C(2,3) m');if(partial)t(180,410,'補：節點力與拉壓；不要添加桿端矩');
+  const cy=variant===2?335:100;
+  push(line(160,270,820,270),line(160,270,490,cy),line(820,270,490,cy),item('pin',160,275),item('roller',820,275));
+  const end=variant===1?260:cy-10;
+  push(arrow(490,end-72,490,end));t(523,end-36,`P=${p.P} kN`);t(440,cy-9,'C');
+  t(110,265,'A');t(840,265,'B');t(290,395,variant===2?'AB=4 m；C 在 AB 下方':'AB=4 m；C(2,3) m');if(partial)t(180,450,'補：節點力與拉壓；不要添加桿端矩');
  }else if(spec.family==='axial'){
   push(line(160,220,700,220),item('fixed',160,220));if(variant===2)push(item('fixed',700,220));push(variant===1?arrow(880,220,720,220):arrow(720,220,880,220));t(320,140,`EA=${p.EA} kN`);t(360,290,`L=${p.L} m`);t(740,185,`P=${p.P} kN`);if(partial)t(180,410,'補：u、反力方向、ku=P');
  }else if(['rc','tsection'].includes(spec.family)){
   if(spec.family==='rc')push(rect(310,60,680,330));else push(pen([[220,60],[780,60],[780,130],[610,130],[610,330],[390,330],[390,130],[220,130],[220,60]]));
-  const y=variant===1?100:295;push(item('circle',390,y-12,414,y+12),item('circle',490,y-12,514,y+12),item('circle',590,y-12,614,y+12));t(140,80,`b=${p.b??p.be} mm`);t(730,270,`d=${p.d}`);
-  if(!partial){const bottom=spec.family==='tsection'&&variant===2||spec.family==='rc'&&variant===1;push(rect(spec.family==='tsection'&&variant===1?390:310,bottom?270:65,spec.family==='tsection'&&variant===1?610:680,spec.family==='rc'&&variant===2?290:bottom?325:115));t(730,bottom?325:120,variant===2&&spec.family==='rc'?'a=d':'壓力區 a');t(380,380,bottom?'下壓／上拉':'上壓／下拉');}else t(150,410,'補：壓力塊 a、C/T 與力臂');
+  const tee=spec.family==='tsection',bottom=variant===(tee?2:1),y=bottom?100:295;
+  for(const x of [430,500,570])push(item('circle',x-12,y-12,x+12,y+12));
+  if(!partial){
+   const webOnly=tee&&variant===1,w=webOnly||bottom?110:280;
+   push(rect(tee?500-w:310,bottom?270:webOnly?130:60,tee?500+w:680,!tee&&variant===2?295:bottom?330:webOnly?190:115));
+   t(tee&&!bottom&&!webOnly?26:717,bottom?325:webOnly?171:115,!tee&&variant===2?'a=d':'壓力區 a');
+   t(380,380,bottom?'下壓／上拉':'上壓／下拉');
+  }else t(150,410,'補：壓力塊 a、C/T 與力臂');
+  if(!tee)t(115,80,`b=${p.b} mm`);t(720,246,`d=${p.d} mm`);
   if(spec.family==='tsection')t(300,30,`be=${p.be}；bw=${p.bw}；hf=${p.hf} mm`);
  }else if(spec.family==='stirrup'){
   push(rect(120,100,560,260),line(150,245,530,245),rect(650,95,850,290));if(!partial&&variant!==1)push(rect(690,135,810,255));else push(line(690,135,690,255));
-  push(rect(220,105,230,255));if(!partial)push(rect(400,105,410,255));if(!partial){push(variant===2?arrow(890,135,890,255):arrow(230,300,400,300));t(variant===2?905:270,variant===2?205:330,'s');}else t(240,330,'補沿梁間距 s');t(680,365,'截面：兩肢 Av');if(partial)t(120,410,'補：第二箍、s 與剪力方向');
+  push(rect(220,105,230,255));if(!partial)push(rect(400,105,410,255));if(!partial){push(variant===2?arrow(890,135,890,255):arrow(230,300,400,300));t(variant===2?905:240,variant===2?205:330,variant===2?'s':`s=${p.s} mm`);}else t(240,330,'補沿梁間距 s');t(656,365,partial?'截面：補第二肢':variant===1?'截面：單肢':'截面：兩肢 Av');if(partial)t(120,410,'補：第二箍、s 與剪力方向');
  }else if(spec.family==='hsection'){
-  push(pen([[310,70],[690,70],[690,110],[530,110],[530,290],[690,290],[690,330],[310,330],[310,290],[470,290],[470,110],[310,110],[310,70]]));t(120,225,`H=${p.H}`);t(350,35,`bf=${p.bf} mm`);
+  push(pen([[310,70],[690,70],[690,110],[530,110],[530,290],[690,290],[690,330],[310,330],[310,290],[470,290],[470,110],[310,110],[310,70]]));t(50,225,`H=${p.H} mm`);t(350,35,`bf=${p.bf} mm`);
   if(!partial){const web=rect(470,variant===1?70:110,530,variant===1?330:290);web.color=variant===1?'#b64b32':'#285ca8';push(web,variant===2?line(500,40,500,365):line(220,200,780,200));t(variant===2?520:780,variant===2?55:210,'x');t(550,240,variant===1?'腹板 H':'腹板 H−2tf');t(530,385,`tw=${p.tw}；tf=${p.tf} mm`);}else t(120,410,'補：tw、tf、淨腹板與重心強軸 x');
  }else if(spec.family==='column'){
-  push(line(430,90,430,340),line(570,90,570,340),arrow(500,30,500,85),item('pin',500,345));const u=p.unit??'mm';t(180,80,`KL=${p.KL} ${u}`);t(620,140,`rx=${p.rx} ${u}`);t(620,190,`ry=${p.ry} ${u}`);if(!partial){push(line(710,290,920,290),line(810,210,810,380));t(925,295,'x');t(820,205,'y');t(705,430,'斷面側移方向');if(variant!==1)push(arrow(760,270,890,270));if(variant!==0)push(arrow(840,365,840,235));t(180,410,['λy>λx：繞 y','λx>λy：繞 x','λx=λy'][variant]);}else t(180,410,'補：挫屈形狀與控制軸，不預畫撓曲線');
+  push(line(430,90,430,340),line(570,90,570,340),line(430,90,570,90),line(430,340,570,340),arrow(500,30,500,85),arrow(500,395,500,345));const u=p.unit??'mm';t(180,80,`KL=${p.KL} ${u}`);t(620,140,`rx=${p.rx} ${u}`);t(620,190,`ry=${p.ry} ${u}`);if(!partial){push(line(710,290,920,290),line(810,210,810,380));t(925,295,'x');t(820,205,'y');t(705,430,'斷面側移方向');if(variant!==1)push(arrow(760,270,890,270));if(variant!==0)push(arrow(840,365,840,235));t(180,410,['λy>λx：繞 y','λx>λy：繞 x','λx=λy'][variant]);}else t(180,410,'補：挫屈形狀與控制軸，不預畫撓曲線');
  }else if(spec.family==='base'){
   push(rect(360,70,650,150),line(200,330,820,330),pen([[410,150],[410,180],[380,195],[440,215],[380,235],[440,255],[410,275],[410,330]]),line(600,150,600,220),rect(575,220,625,270),variant===1&&!partial?line(600,270,880,410):line(600,270,600,330));t(450,120,'m=1000 kg');
   if(!partial){t(250,240,'k');t(650,240,'c');t(230,395,variant===2?'x=u+ug':'x=u−ug');push(arrow(660,100,790,100),arrow(200,360,340,360));t(800,105,'u');t(350,365,'ug');if(variant===1){push(line(790,410,960,410));t(730,445,'阻尼固定地面');}}else t(160,410,'補：k、c、u、ug、x 正方向與方程');
  }else if(['free','decay','step'].includes(spec.family)){
   push(line(150,220,900,220),line(160,65,160,390));t(915,230,'t');t(90,60,'u');
   if(spec.family==='free'){t(180,50,'u0=0.040 m；v0=0');if(partial)push(item('circle',151,111,169,129));else push(pen(Array.from({length:61},(_,i)=>[160+i*11,220-100*(variant===1?Math.sin(i*Math.PI/30):Math.cos(i*Math.PI/30)*(variant===2?-1:1))])));}
-  if(spec.family==='decay'){push(item('circle',291,111,309,129),item('circle',641,variant===1?81:variant===2?311:141,659,variant===1?99:variant===2?329:159));t(220,90,'20 mm');t(660,120,variant===1?'28 mm':variant===2?'−14 mm':'14 mm');if(!partial)push(pen([[200,220],[250,170],[300,120],[350,170],[400,220],[475,290],[550,220],[600,variant===1?150:variant===2?255:185],[650,variant===1?80:variant===2?320:150],[700,variant===1?150:variant===2?255:185],[750,220],[825,270],[900,220]]));if(partial)t(200,410,'補：同向峰值週期與衰減包絡');}
+  if(spec.family==='decay'){push(item('circle',291,111,309,129),item('circle',641,variant===1?71:variant===2?281:141,659,variant===1?89:variant===2?299:159));t(220,90,'20 mm');t(660,variant===2?335:variant===1?60:120,variant===1?'28 mm':variant===2?'−14 mm':'14 mm');if(!partial){
+   // Place both marked extrema on the trace, including the off-phase distractor.
+   const angle=variant===2?Math.PI:2*Math.PI,decay=-Math.log(variant===1?1.4:.7);
+   push(pen(Array.from({length:141},(_,i)=>{
+    const r=(i-20)/70;
+    return [200+i*5,220-100*Math.exp(-decay*r)*(Math.cos(angle*r)+decay/angle*Math.sin(angle*r))];
+   })));
+  }if(partial)t(200,410,'補：同向峰值週期與衰減包絡');}
   if(spec.family==='step'){push(line(160,170,890,170));t(730,150,'P0/k');if(!partial)push(pen(Array.from({length:61},(_,i)=>[160+i*11,variant===0?220-50*(1-Math.cos(i*Math.PI/15)):variant===1?220-50*(1-Math.exp(-i/10)):220-i*2])));else t(160,410,'補：無阻尼曲線、初始條件、最大位移');}
  }else if(spec.family==='phase'){
   push(rect(290,60,600,380),line(290,155,600,155),line(290,260,600,260));t(320,115,'空氣 Va');t(320,220,'水 Vw');t(320,325,partial?'固體 Vs=1':'固體 Vs');
   if(!partial){const top=variant===2?155:60,bottom=variant===1?155:variant===2?380:260;push(line(650,top,650,bottom),line(630,top,675,top),line(630,bottom,675,bottom));t(700,(top+bottom)/2,'Vv');}else t(150,435,'補：Vv、Vw、Va；質量與體積分開');
  }else if(spec.family==='stress'){
-  push(rect(160,70,450,390),line(160,225,450,225));t(180,140,'乾砂 γ=18');t(180,305,'飽和 γsat=20');t(100,220,'2 m / 水位');t(110,410,'4 m / 點');push(line(640,70,640,390),line(620,390,900,390));t(680,55,'u →');if(!partial){const start=variant===1?70:225;push(variant===2?line(640,70,640,390):line(640,start,840,390));}else t(540,440,'補：u 深度圖、σ 與 σ′');
+  push(rect(160,70,450,390),line(160,225,450,225));t(180,140,'乾砂 γ=18 kN/m³');t(180,305,'飽和 γsat=20 kN/m³');t(27,220,'2 m / 水位');t(42,410,'4 m / 點');push(line(640,70,640,390),line(620,390,900,390));t(680,55,'u →');if(!partial){const start=variant===1?70:225;push(variant===2?line(640,70,640,390):line(640,start,840,390));}else t(540,440,'補：u 深度圖、σ 與 σ′');
  }else if(spec.family==='drain'){
   push(rect(180,90,800,350));t(110,250,'H');t(330,65,'可排水上界');t(320,390,variant===2?'不透水下界':'可排水下界');if(!partial){push(arrow(380,220,380,100),...(variant===2?[]:[arrow(620,220,620,340)]));t(470,210,variant===1?'Hd=H':'Hd=H/2');}else t(240,450,'補：兩側排水箭頭、Hd 與時間比');
  }
