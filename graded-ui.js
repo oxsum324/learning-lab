@@ -1,4 +1,4 @@
-import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.18.1';
+import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.18.2';
 
 export const START_LABELS={A:'A 重建 · 先喚起觀念',B:'B 喚醒 · 先整理步驟',C:'C 閉卷 · 先獨立作答'};
 export const LEVEL_LABELS={1:'辨認條件',2:'分清觀念',3:'整理步驟',4:'補完圖解',5:'自己作答'};
@@ -34,6 +34,7 @@ export function renderGradedPractice(container,config){
  const heading=node('div',undefined,'graded-heading');heading.append(node('h3',day===1?'先找起點，再完成本課任務':'需要時，補上卡住的一步'));
  const support=node('span',`已記協助 ${p.assistance} 級`,'graded-support');support.id='graded-support';heading.append(support);container.append(heading);
  if(weeklyLocked){container.append(node('p','本課為限時週測。先完成下方原題並提交，之後再開啟補強；既定計時維持不變。','graded-message'));return;}
+ if(!config.singleRetry){
  const summary=node('p',p.assistance?'同題已看過協助，接續作答記為提示後重建；原始答案保留。':'可直接在下方畫圖、列式。需要時再選協助，不必逐層完成。','graded-summary');container.append(summary);
  const details=node('details',undefined,'graded-tools');details.append(node('summary',`目前：${LEVEL_LABELS[p.level]} · 切換協助`));
  const tabs=node('div',undefined,'graded-levels');tabs.setAttribute('aria-label','本次練習方式');for(let level=1;level<=5;level++){const b=button(LEVEL_LABELS[level],()=>onLevel(level));b.dataset.gradedLevel=level;b.setAttribute('aria-pressed',String(p.level===level));b.disabled=level<5&&!allowed;tabs.append(b);}details.append(tabs);container.append(details);
@@ -44,6 +45,7 @@ export function renderGradedPractice(container,config){
   const actions=node('div',undefined,'graded-actions');actions.append(button(p.starterSeen?'重看起式與圖解提示':'查看起式與圖解提示（協助 2）',onStarter));if(hasScaffold)actions.append(button(p.scaffoldId?'半成品已加入':'加入本課半成品（協助 2）',onScaffold));container.append(actions);
   if(p.starterSeen){container.append(node('p',starter,'graded-starter'),node('p',draw));}
   container.append(button('接著自己畫圖、列式',onCore));return;
+ }
  }
  const bank=questions.filter(q=>day!==1||q.diagnostic);
  let q=p.current;
@@ -85,13 +87,15 @@ export function renderGradedPractice(container,config){
  if(!q.graded){actions.append(button('核對本題',()=>check(false),'primary'),button('目前不知道',()=>check(true)));}
  else{
   const r=q.result??p.attempts.at(-1)?.result;status.append(node('p',r?.correct?'這一題已核對，可接著嘗試。':'原答已保留，先看錯因再決定下一步。'));const feedback=node('details');feedback.append(node('summary',q.numeric?'查看數值完整解析（協助 3）':'查看逐項核對與錯因'));if(q.numeric)feedback.addEventListener('toggle',()=>{if(feedback.open){hint(p,3,'numeric-solution:'+q.id);support.textContent=`已記協助 ${p.assistance} 級`;onChange();}});for(const message of r?.feedback??[])feedback.append(node('p',message));status.append(feedback);
+  if(config.singleRetry){card.append(status);container.append(card);return;}
   const can=canRetry(p,{activeMs:activeMs()});
   if(day===1){actions.append(button('下一題診斷',()=>{const left=bank.filter(x=>!p.attempts.some(a=>(a.question??a.snapshot)?.id===x.id));if(left.length){setPracticeLevel(p,left[0].level);p.current=null;selectQuestion(bank,p,{level:left[0].level});}else p.current=null;onChange();onRender();}));}
   else if(r?.correct)actions.append(button(p.level===3?'接著補完圖解':'試下一種方式',()=>onLevel(Math.min(4,p.level+1))));
   else if(can)actions.append(button('換一題同層練習',()=>{p.current=null;selectQuestion(bank,p,{level:p.level});onChange();onRender();}));
   if(!can){status.append(node('p','已在此卡點練習兩次或達五分鐘；先補一個步驟，或留下待補項。','graded-retreat'));}
  }
- actions.append(button('回到核心圖解',()=>onLevel(4)),button('先留下本次練習',()=>config.onFinish()));card.append(status,actions);container.append(card);
+ if(!config.singleRetry)actions.append(button('回到核心圖解',()=>onLevel(4)),button('先留下本次練習',()=>config.onFinish()));
+ card.append(status,actions);container.append(card);
  if(day!==1&&numericFactory){const numeric=button('另做一題數值變式',()=>{p.activeMs=Math.max(p.activeMs,Math.round(activeMs()));setPracticeLevel(p,3);p.current=null;selectQuestion([numericFactory(`${p.sessionId}:${p.attempts.length}`)],p,{level:3,allowRepeat:true});onChange();onRender();});numeric.disabled=(p.level===3&&!q.graded)||!!p.parked?.[3];if(numeric.disabled)numeric.title='請先回到「整理步驟」核對或記錄目前不知道，保留程序題原稿後再開變式。';container.append(numeric);}
  support.textContent=`已記協助 ${p.assistance} 級`;
  onChange(false);

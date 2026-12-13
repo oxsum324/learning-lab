@@ -1,8 +1,8 @@
-import analysis from './exam-analysis.js?v=0.18.1';
-import concrete from './exam-concrete.js?v=0.18.1';
-import steel from './exam-steel.js?v=0.18.1';
-import dynamics from './exam-dynamics.js?v=0.18.1';
-import soil from './exam-soil.js?v=0.18.1';
+import analysis from './exam-analysis.js?v=0.18.2';
+import concrete from './exam-concrete.js?v=0.18.2';
+import steel from './exam-steel.js?v=0.18.2';
+import dynamics from './exam-dynamics.js?v=0.18.2';
+import soil from './exam-soil.js?v=0.18.2';
 
 export const EXAM_CASES={
  'structural-analysis':analysis,
