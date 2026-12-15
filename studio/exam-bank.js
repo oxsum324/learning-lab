@@ -1,8 +1,9 @@
-import analysis from './exam-analysis.js?v=0.18.4';
-import concrete from './exam-concrete.js?v=0.18.4';
-import steel from './exam-steel.js?v=0.18.4';
-import dynamics from './exam-dynamics.js?v=0.18.4';
-import soil from './exam-soil.js?v=0.18.4';
+import {readDiagram} from './read-diagram.js?v=0.19.0';
+import analysis from './exam-analysis.js?v=0.19.0';
+import concrete from './exam-concrete.js?v=0.19.0';
+import steel from './exam-steel.js?v=0.19.0';
+import dynamics from './exam-dynamics.js?v=0.19.0';
+import soil from './exam-soil.js?v=0.19.0';
 
 export const EXAM_CASES={
  'structural-analysis':analysis,
@@ -29,7 +30,7 @@ function stepRow(line,node){
  return row;
 }
 
-export function examSolution(part,check,node,diagram){
+export function examSolution(part,check,node,diagram,context){
  const det=node('details',undefined,'exam-solution');
  const caption=node('summary','逐步詳解 · '+part.steps.length+' 步');
  const list=node('ol'),controls=node('div',undefined,'exam-more');
@@ -43,7 +44,7 @@ export function examSolution(part,check,node,diagram){
  list.append(...rows);
  const plot=node('figure',undefined,'exam-plot');
  if(diagram){
-  plot.append(diagram,node('figcaption',diagram.getAttribute('aria-label')));
+  plot.append(diagram.querySelectorAll?readDiagram(diagram,context):diagram,node('figcaption',diagram.getAttribute('aria-label')));
   det.append(plot);
  }
  const verify=node('div',undefined,'exam-verify');

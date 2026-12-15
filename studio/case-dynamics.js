@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.18.4';
+import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.19.0';
 
 function oscillator({id,alt,worked,path,box,arrow,text,support,val}){
  const forced=id==='harmonic',impulse=id==='impulse',iso=id==='isolation';
@@ -79,12 +79,12 @@ export const dynamics={
   text(158,54,val('Sa','Sa'));text(x,184,val('T',alt?'2T':'T',alt?2:1),blue);
   return alt?'同一 Sa 平台，週期改為 2T':'以指定週期與擬加速度換算';
  },
- rayleigh({alt,path,guide,dot,text,val}){
+ rayleigh({alt,p,path,guide,dot,text,val}){
   path('M38 35V153H326');
 // ζ(ω) / ζ₀ = (ω + ω₁ω₂/ω) / (ω₁+ω₂)
   path(Array.from({length:75},(_,i)=>{
-   const w=3.5+i*.25;
-   return (i?'L':'M')+(66+(w-5)*218/15)+' '+(153-83*(w+100/w)/25);
+   const w=p.w1+(i-6)*(p.w2-p.w1)/60;
+   return (i?'L':'M')+(66+(i-6)*218/60)+' '+(153-83*(w+p.w1*p.w2/w)/(p.w1+p.w2));
   }).join(''),teal,3);
   guide('M66 154V70H284V154');dot(66,70);dot(284,70);
   text(180,48,val('z','ζ',alt?2:1));text(89,176,val('w1','ω₁'),blue,14);text(260,176,val('w2','ω₂'),blue,14);

@@ -1,6 +1,6 @@
-import {dayStatus,needsReview} from '../learning-flow.js?v=0.18.4';
-import {hasWorkContent} from './state.js?v=0.18.4';
-import {lessonInsight} from './insights.js?v=0.18.4';
+import {dayStatus,needsReview} from '../learning-flow.js?v=0.19.0';
+import {hasWorkContent} from './state.js?v=0.19.0';
+import {lessonInsight} from './insights.js?v=0.19.0';
 
 export function formatValues(fields,values){
  if(!values||typeof values!=='object')return '未填';

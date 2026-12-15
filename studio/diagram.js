@@ -1,8 +1,8 @@
-import {canvas} from './case-art.js?v=0.18.4';
-import {structure} from './case-structure.js?v=0.18.4';
-import {members} from './case-members.js?v=0.18.4';
-import {dynamics} from './case-dynamics.js?v=0.18.4';
-import {soil} from './case-soil.js?v=0.18.4';
+import {canvas} from './case-art.js?v=0.19.0';
+import {structure} from './case-structure.js?v=0.19.0';
+import {members} from './case-members.js?v=0.19.0';
+import {dynamics} from './case-dynamics.js?v=0.19.0';
+import {soil} from './case-soil.js?v=0.19.0';
 
 export const CASE_ART={...structure,...members,...dynamics,...soil};
 
@@ -19,10 +19,13 @@ const numericModels={
  'structural-dynamics':['period',{m:'kg',k:'N/m'}],
  'soil-foundations':['phase',{}]
 };
-export function numericDiagram(q,worked=false){
+export function numericCase(q){
  const params={...q.numericMeta.parameters};
  const [model,units]=numericModels[q.topic];
  if(model==='point')params.r=params.a/params.L;
  if(model==='h-section')Object.assign(params,{h:params.H,b:params.bf});
- return problemDiagram({model,params,units,title:q.model},worked);
+ return {model,params,units,title:q.model};
+}
+export function numericDiagram(q,worked=false){
+ return problemDiagram(numericCase(q),worked);
 }
