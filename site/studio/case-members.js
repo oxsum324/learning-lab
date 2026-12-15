@@ -1,5 +1,5 @@
-import {kText} from './column-length.js?v=0.22.1';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.22.1';
+import {kText} from './column-length.js?v=0.22.2';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.22.2';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
@@ -41,7 +41,7 @@ function steelH({p,alt,path,text,dim,depth,guide,val}){
  return 'x 軸通過形心，平行翼板';
 }
 
-function column({id,alt,worked,p,columnInfo,support,path,arrow,box,dot,dim,guide,text,moment,val}){
+function column({id,alt,worked,p,basis,columnInfo,support,path,arrow,box,dot,dim,guide,text,moment,val}){
  if(id==='rc-column'){
   box(97,66,166,81);
   for(const x of [111,180,249])for(const y of [80,133])dot(x,y,5,teal);
@@ -54,9 +54,9 @@ function column({id,alt,worked,p,columnInfo,support,path,arrow,box,dot,dim,guide
   path('M164 50V167',teal,6);
   arrow(164,9,164,44,'compression');
   text(231,26,'軸心壓力',rust);
-  text(75,111,val('L'),blue);
+  text(75,111,basis&&p.L===undefined?'柱長 L':val('L'),blue);
   text(275,99,'K = '+(row?kText(k):Number(k.toPrecision(6))),blue,19);
-  text(275,129,row?(free?'Lₑ = 2L':'Lₑ = L'):'Lₑ = KL',teal);
+  text(275,129,row?(k===1?'Lₑ = L':'Lₑ = '+k+'L'):'Lₑ = KL',teal);
   if(!row){
    arrow(164,190,164,172,'compression');
    return '舊題依指定有效長度，未指定支承';
@@ -66,6 +66,7 @@ function column({id,alt,worked,p,columnInfo,support,path,arrow,box,dot,dim,guide
   if(!free){support(164,50,'column-top');dot(164,167,4,'white');}
   text(103,56,free?'自由端':'鉸接',ink);
   text(103,174,free?'固定端':'鉸接',ink);
+  if(basis==='design')return '固定－自由 · 設計建議值';
   return free?'理想懸臂柱 · 上端可側移、可轉動':'理想雙鉸柱 · 兩端皆無側移';
  }
  path('M167 54V164',teal,7);arrow(167,12,167,49,'compression');arrow(167,190,167,169,'compression');

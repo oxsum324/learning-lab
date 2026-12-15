@@ -1,6 +1,6 @@
-import {columnData,kText} from './column-length.js?v=0.22.1';
-import {compact,twoLoads} from './variant-bank.js?v=0.22.1';
-import {evaluate} from './models.js?v=0.22.1';
+import {columnData,kText} from './column-length.js?v=0.22.2';
+import {compact,twoLoads} from './variant-bank.js?v=0.22.2';
+import {evaluate} from './models.js?v=0.22.2';
 
 // A separate intermediate quantity for each model. All loads and distances
 // refer to the current exercise, including its condition change.

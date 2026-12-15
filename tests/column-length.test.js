@@ -34,6 +34,10 @@ test('Taiwan Fig C4.8-1 distinguishes the six end conditions including the two t
 test('steel D06 and D14 prompts, drawings, forward, inverse and supplementary cases agree on one K',()=>{
  assert.deepEqual(lessons.map(l=>l.day),[6,14]);
  assert.deepEqual(lessons.map(l=>l.warmups[2].answer),['1/4','2.1']);
+ assert.deepEqual(lessons.map(l=>{
+  const {id,figure}=l.warmups[2],{row,k}=columnData(figure);
+  return [id,figure.basis,row.id,k];
+ }),[['column-ratio','theory','e',2],['design-k','design','e',2.1]]);
  for(const l of lessons){
   const base=l.cases[0];
   near(l.cases[2].fields[0].value,base.fields[0].value/4);

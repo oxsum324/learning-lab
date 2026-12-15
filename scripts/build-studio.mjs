@@ -89,9 +89,15 @@ for(const [topic,t] of Object.entries(TOPICS)){
   const unit=base[0].unit||'無因次';const units=[...new Set([unit,'kN','kN·m','m','MPa','無因次'].map(u=>gravityTopics[topic]?gravityTopics[topic](u):u))].slice(0,4);
   const otherModels=Object.values(MODELS).filter(m=>m.id!==id).map(m=>m.solve(Object.fromEntries(m.vars.map(v=>[v.symbol,v.value])),false)[0].formula).filter(f=>f!==base[0].formula);
   const warmups=[{id:'unit',prompt:`「${base[0].label}」依本題應使用哪個單位？`,options:units,answer:unit,explanation:`依定義及一致單位，本題用 ${unit}；勿只看結果數字。`},{id:'relation',prompt:`求「${base[0].label}」應先採用哪條關係？`,options:[base[0].formula,...otherModels.slice(day.day%8,day.day%8+2)],answer:base[0].formula,explanation:model.formula},{id:'condition',prompt:`依題設「${model.change}」，主要結果的有號數值會如何變化？`,options:['增加','減少','不變'],answer:answerDirection,explanation:`原情境 ${fmt(base[0].value)} ${base[0].unit}；改變情境 ${fmt(cond)} ${base[0].unit}。${model.formula}`}];
-  if(id==='buckling')warmups[2]=day.day===14
-   ?{id:'condition',prompt:'固定－自由柱，題目指定按圖 C4.8-1 取接近理想束制的設計建議值，K 應取多少？',options:['1.2','2.0','2.1'],answer:'2.1',explanation:'設計建議值取 2.1，理想懸臂的理論值取 2.0。兩者擇一。若上端可側移但禁轉、下端固定，設計建議值才是 1.2。'}
-   :{id:'condition',prompt:'同一根理想柱由雙鉸無側移改為固定－自由，Euler 臨界力變為原來的多少？',options:['2 倍','1/2','1/4'],answer:'1/4',explanation:model.pitfall};
+  if(id==='buckling'){
+   const end=columnEnd(true),design=day.day===14;
+   warmups[2]=design
+   ?{id:'design-k',prompt:'固定－自由柱，題目指定按圖 C4.8-1 取接近理想束制的設計建議值，K 應取多少？',options:['1.2','2.0','2.1'],answer:String(end.design),explanation:'設計建議值取 2.1，理想懸臂的理論值取 2.0。兩者擇一。若上端可側移但禁轉、下端固定，設計建議值才是 1.2。'}
+   :{id:'column-ratio',prompt:'同一根理想柱由雙鉸無側移改為固定－自由，Euler 臨界力變為原來的多少？',options:['2 倍','1/2','1/4'],answer:'1/4',explanation:model.pitfall};
+   // A conceptual warmup has its own basis, independent of the selected numeric case.
+   warmups[2].figure={model:id,title:design?'固定－自由的設計建議值':'理想懸臂柱',columnEnd:end.id,
+    basis:design?'design':'theory',params:{K:design?end.design:end.theory}};
+  }
   coverage.push({topic,day:day.day,model:id,cases:cases.length,warmups:3,originalHash:hash(day),focus:day.task});
   const note=lessonNotes[topic]?.[day.day];
   const examDay=examCourses[topic]?.days[day.day-1];if(examDay&&examDay.day!==day.day)throw Error('原卷單位課表課次不符 '+topic);

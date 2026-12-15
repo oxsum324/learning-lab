@@ -1,4 +1,4 @@
-import {twoLoads,compact} from './variant-bank.js?v=0.22.1';
+import {twoLoads,compact} from './variant-bank.js?v=0.22.2';
 
 const supports={
  pin:'鉸支承限制水平與鉛直位移，可自由轉動。自由體圖要列兩個反力分量。',
@@ -58,6 +58,7 @@ function labelNote(t,c){
   return s+'，向下。距 A '+compact(x)+' m，距 B '+compact(c.params.L-x)+' m。';
  }
  if(c.model==='buckling'&&c.columnEnd){
+  if(key==='K'&&c.basis==='design')return s+'。題目指定採固定－自由的設計建議值。理想柱的理論值 2.0 不另乘入。';
   if(key==='K')return s+'。'+(c.columnEnd==='e'?'固定－自由的理論值。2.1 是另一種設計取值，本題只用 2.0。':'雙鉸且無側移，理論有效長度等於柱長。');
   if(key==='Le')return s+'。有效長度等於 K 乘實際柱長 L，端部影響只計一次。';
   if(s==='自由端')return '上端可轉動、可側移。軸心壓力沿柱軸向下作用。';

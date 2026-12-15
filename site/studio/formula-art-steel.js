@@ -1,5 +1,5 @@
-import {endCases,kText} from './column-length.js?v=0.22.1';
-import {ink,blue,teal,rust,gold,muted,ice,mint,peach,path,guide,dot,box,arrow,label,aside,sketch,axes,hinged,dots} from './formula-art.js?v=0.22.1';
+import {endCases,kText} from './column-length.js?v=0.22.2';
+import {ink,blue,teal,rust,gold,muted,ice,mint,peach,path,guide,dot,box,arrow,label,aside,sketch,axes,hinged,dots} from './formula-art.js?v=0.22.2';
 
 function material(svg){
  // Undeformed reference in dashed line, displaced outline in colour.
