@@ -37,7 +37,7 @@ export const MODEL_INSIGHTS={
  'h-section':{freq:5,diff:1,pitfall:'確認斷面性質採用 cm 系（A、I、S、Z、r），並留意 Z＞S。'},
  'steel-tension':{freq:4,diff:2,pitfall:'同時檢核全斷面降伏（0.9FyAg）與有效淨斷面拉裂（0.75FuAe）。'},
  'block':{freq:4,diff:3,pitfall:'各路徑比較拉、剪斷裂項選式，受兩斷裂項合計的上限約束，再比較各路徑。'},
- 'buckling':{freq:5,diff:3,pitfall:'強弱軸分別計 KL/r；有效長度不同時，弱軸未必控制。'},
+ 'buckling':{freq:5,diff:3,pitfall:'分軸比較 KL/r。已給 KL 就直接用。固定－自由取理論 K＝2.0，設計建議值 2.1 另依題意。'},
  'torsional':{freq:5,diff:4,pitfall:'非雙對稱或薄壁斷面須檢核撓曲扭轉挫屈，不可只算強弱軸。'},
  'classification':{freq:5,diff:2,pitfall:'翼緣與腹板寬厚比限值不同，受彎與受壓構材限值亦不可混用。'},
  'steel-bending':{freq:6,diff:2,pitfall:'確認構材為結實斷面，並注意Fy 用 tf/cm²、Z 用 cm³，Mp＝Fy·Z/100 才是 tf·m。'},

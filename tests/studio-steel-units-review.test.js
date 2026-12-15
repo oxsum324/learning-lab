@@ -30,7 +30,7 @@ function independent(c){
   case 'h-section':{const tw=p.tw*(m?2:1),I=(p.b*p.h**3-(p.b-tw)*(p.h-2*p.tf)**3)/12;return [I,2*p.b*p.tf+(p.h-2*p.tf)*tw,2*I/p.h];}
   case 'steel-tension':return [Math.min(.9*p.Ag*p.Fy,.75*(m?.8:1)*p.An*p.Fu)/1000,.9*p.Ag*p.Fy/1000];
   case 'block':return [(.6*p.Fu*p.Av+Math.min(p.Fy*p.Agt,p.Fu*p.At*(m?.5:1)))/1000,.6*p.Fu*p.Av/1000];
-  case 'buckling':{const Le=p.K*p.L*(m?2:1);return [pi*pi*p.E*p.I/Le**2/1000,Le];}
+  case 'buckling':{const Le=(m?2:1)*p.L;return [pi*pi*p.E*p.I/Le**2/1000,Le];}
   case 'torsional':{const Lt=p.L*(m?2:1),warp=pi*pi*p.ECw/Lt**2;return [(p.GJ+warp)/p.r0**2/1000,warp/p.r0**2/1000];}
   case 'classification':{const t=p.t*(m?.5:1);return [p.b/(t*p.limit),p.b/t];}
   case 'steel-bending':return [p.Fy*(m?p.S:p.Z)/1e6,p.Fy*p.S/1e6];
@@ -62,7 +62,7 @@ test('exam-unit formulas quoted in the steps reproduce the stored answers when a
   const p=c.params,steps=c.steps.join('\n'),v=c.fields.map(f=>f.value);
   if(c.model==='steel-tension'){assert.match(steps,/φPn=min\(0\.90Fy Ag,0\.75Fu U An\) →/);near(v[0],Math.min(.9*p.Fy*p.Ag,.75*(c.condition?.8:1)*p.Fu*p.An),c.id);}
   if(c.model==='block'){const T=p.Fu*p.At*(c.condition?.5:1),S=.6*p.Fu*p.Av;assert.ok(S>T);assert.match(steps,/Rn=min\(S\+Fy Agt,S\+T\)/);near(v[0],Math.min(S+T,S+p.Fy*p.Agt),c.id);}
-  if(c.model==='buckling'){assert.match(steps,/Pcr=π²E I\/\(KL\)² →/);near(v[0],Math.PI**2*p.E*p.I/(p.K*p.L*(c.condition?2:1))**2,c.id);}
+  if(c.model==='buckling'){assert.match(steps,/Pcr=π²E I\/\(KL\)² →/);near(v[0],Math.PI**2*p.E*p.I/(p.K*p.L)**2,c.id);}
   if(c.model==='steel-bending'){assert.match(steps,/Fy [SZ]\/100 →/);near(v[0],p.Fy*(c.condition?p.S:p.Z)/100,c.id);}
   if(c.model==='ltb'){assert.match(steps,/Mcr=\(π\/Lb\)√\(E Iy GJ\)\/100/);near(v[0],Math.PI/(p.Lb*(c.condition?2:1))*Math.sqrt(p.E*p.Iy*p.GJ)/100,c.id);}
   if(c.model==='torsional'){assert.match(steps,/Pcr,t=\[GJ\+π²ECw\/Lt²\]\/r0²/);const Lt=p.L*(c.condition?2:1);near(v[0],(p.GJ+Math.PI**2*p.ECw/Lt**2)/p.r0**2,c.id);near(v[1],Math.PI**2*p.ECw/(Lt**2*p.r0**2),c.id+' warp');}

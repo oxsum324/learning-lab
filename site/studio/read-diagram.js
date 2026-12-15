@@ -1,7 +1,8 @@
-import {twoLoads,compact} from './variant-bank.js?v=0.22.0';
+import {twoLoads,compact} from './variant-bank.js?v=0.22.1';
 
 const supports={
  pin:'鉸支承限制水平與鉛直位移，可自由轉動。自由體圖要列兩個反力分量。',
+ 'column-top':'上端鉸接，導向支承限制橫向位移，容許轉動與沿柱軸縮短。',
  ceiling:'上方鉸接點限制平移。理想桁架桿件沿桿軸傳力，節點可轉動。',
  roller:'水平面滾支承容許水平位移和轉動，反力沿鉛直方向。若題給沉陷，請計入指定移位。',
  vertical:'鉛直連桿沿軸傳力。本題可承受拉壓，注意指定移位的正負號。',
@@ -55,6 +56,13 @@ function labelNote(t,c){
  if(c.model==='two-loads'&&['P1','P2'].includes(key)){
   const x=twoLoads(c.params,c.condition)[key==='P1'?0:1];
   return s+'，向下。距 A '+compact(x)+' m，距 B '+compact(c.params.L-x)+' m。';
+ }
+ if(c.model==='buckling'&&c.columnEnd){
+  if(key==='K')return s+'。'+(c.columnEnd==='e'?'固定－自由的理論值。2.1 是另一種設計取值，本題只用 2.0。':'雙鉸且無側移，理論有效長度等於柱長。');
+  if(key==='Le')return s+'。有效長度等於 K 乘實際柱長 L，端部影響只計一次。';
+  if(s==='自由端')return '上端可轉動、可側移。軸心壓力沿柱軸向下作用。';
+  if(s==='固定端')return '下端固定，平移與轉動均受拘束。';
+  if(s==='鉸接')return '鉸端可轉動，不能側移。';
  }
  const line=c.drawing?.labels?.find(x=>x.includes(' '+key+'＝'));
  const meaning=line?.split('＝')[0];

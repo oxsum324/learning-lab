@@ -1,4 +1,4 @@
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.22.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.22.1';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');
@@ -128,7 +128,7 @@ const BASE_TRENDS={
     {id:'t2',label:'LRFD 互制比值',unit:'',value:0.750206}
    ],
    steps:[
-    '1. 彈性挫屈載重：Pe1 = π²·E·Ix / (K·L)² = π² × 2040 × 12000 / 400² ≈ 1510.0495 tf。',
+    '1. 題給 K＝1.0，KL＝1.0 × 400＝400 cm。彈性挫屈載重 Pe1 = π²·E·Ix / (K·L)² = π² × 2040 × 12000 / 400² ≈ 1510.0495 tf。',
     '2. 段內無橫載，B1 = max[1, 0.64(1−m)/(1−Pu/Pe1) + 0.32m]。代入 m = −1 得 1.28/(1−60/1510.0495) − 0.32 ≈ 1.012964。',
     '3. 二階設計彎矩 Mu = B1 × Mnt = 1.012964 × 18 ≈ 18.23335 tf·m。',
     '4. 檢核軸力比：Pu / (φcPn) = 60 / 200 = 0.30 ≥ 0.20，適用雙線性互制公式（係數 8/9）。',

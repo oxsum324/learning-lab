@@ -48,10 +48,10 @@ export const STEEL_EXAM_DAYS={
   questions:[`D05-A｜塊狀剪裂兩破壞路徑\n\n條件：路徑 A：Agv=${g.A.Agv}、Ant=${g.A.Ant}、Anv=${g.A.Anv}、Agt=${g.A.Agt} cm²；路徑 B：Agv=${g.B.Agv}、Ant=${g.B.Ant}、Anv=${g.B.Anv}、Agt=${g.B.Agt} cm²；Fy=${g.Fy} tf/cm²、Fu=${g.Fu} tf/cm²、φ=0.75。依臺灣鋼結構極限設計法 §10.4(3)，各路徑分別比較 T=FuAnt、S=0.6FuAnv。T≥S 取 0.6FyAgv+T，S≥T 取 S+FyAgt，相等時兩式均檢核。Rn 不得超過 S+T。題目：求各路徑設計強度，並判斷控制路徑。`],
   fields:[F('st_c05_path_a_strength','A 路徑塊狀剪裂設計強度',a,'tf'),F('st_c05_path_b_strength','B 路徑塊狀剪裂設計強度',b,'tf')]};},
  6(){const g=G[6],x=compression({...g,r:g.rx}),y=compression({...g,r:g.ry});return {
-  questions:[`D06-A｜雙軸壓桿屈曲\n\n條件：A=${g.A} cm²、KL=${g.KL} cm、rx=${g.rx} cm、ry=${g.ry} cm、Fy=${g.Fy} tf/cm²、E=${g.E} tf/cm²、φc=0.85。依臺灣鋼結構極限設計法 §6.2，一般熱軋雙對稱柱、肢材非細長，僅驗撓曲挫屈。λc=(KL/r)/π×sqrt(Fy/E) 與 λc≤1.5 時 Fcr=Fy exp(−0.419λc²)，λc＞1.5 時 Fcr=0.877Fy/λc²。題目：分別求 x、y 軸 KL/r 及設計壓力強度，並判斷控制軸。`],
+  questions:[`D06-A｜雙軸壓桿屈曲\n兩軸已給有效長度 KL，不再另乘 K。\n\n條件：A=${g.A} cm²、KL=${g.KL} cm、rx=${g.rx} cm、ry=${g.ry} cm、Fy=${g.Fy} tf/cm²、E=${g.E} tf/cm²、φc=0.85。依臺灣鋼結構極限設計法 §6.2，一般熱軋雙對稱柱、肢材非細長，僅驗撓曲挫屈。λc=(KL/r)/π×sqrt(Fy/E) 與 λc≤1.5 時 Fcr=Fy exp(−0.419λc²)，λc＞1.5 時 Fcr=0.877Fy/λc²。題目：分別求 x、y 軸 KL/r 及設計壓力強度，並判斷控制軸。`],
   fields:[F('st_c06_slenderness_x','x 軸細長比 KL/rx',x.ratio,'—'),F('st_c06_slenderness_y','y 軸細長比 KL/ry',y.ratio,'—'),F('st_c06_strength_x','x 軸壓力設計強度',x.strength,'tf'),F('st_c06_strength_y','y 軸壓力設計強度',y.strength,'tf')]};},
  7(){const a=G[7].A,b=G[7].B,c=compression({...a,r:a.ry});return {
-  questions:[`D07-A｜壓桿細長比變化\nA=${a.A} cm²、KL=${a.KL} cm、ry=${a.ry} cm、Fy=${a.Fy} tf/cm²、E=${a.E} tf/cm²、φc=0.85。依臺灣鋼結構極限設計法 §6.2，一般熱軋雙對稱柱、肢材非細長，僅驗撓曲挫屈。λc=(KL/ry)/π×sqrt(Fy/E)、λc≤1.5 時 Fcr=Fy exp(−0.419λc²)，λc＞1.5 時 Fcr=0.877Fy/λc²、φPn=φc AFcr。求 y 軸 KL/ry 與設計壓力強度；另說明其相對於 ry=3.5 cm、其他條件相同的柱，強度如何變化。本題未給外載，不能判定安全餘度。`,
+  questions:[`D07-A｜壓桿細長比變化\n題給 KL 已是有效長度，直接除以 ry。\nA=${a.A} cm²、KL=${a.KL} cm、ry=${a.ry} cm、Fy=${a.Fy} tf/cm²、E=${a.E} tf/cm²、φc=0.85。依臺灣鋼結構極限設計法 §6.2，一般熱軋雙對稱柱、肢材非細長，僅驗撓曲挫屈。λc=(KL/ry)/π×sqrt(Fy/E)、λc≤1.5 時 Fcr=Fy exp(−0.419λc²)，λc＞1.5 時 Fcr=0.877Fy/λc²、φPn=φc AFcr。求 y 軸 KL/ry 與設計壓力強度；另說明其相對於 ry=3.5 cm、其他條件相同的柱，強度如何變化。本題未給外載，不能判定安全餘度。`,
    `D07-B｜拉力破壞模式快判\n\n條件：Ag=${b.Ag} cm²、An=${b.An} cm²、U=0.85、Fy=${b.Fy} tf/cm²、Fu=${b.Fu} tf/cm²、φy=0.90、φu=0.75。題目：求降伏及斷裂設計強度，並判斷控制破壞模式。`],
   fields:[F('st_w07a_slenderness_y','y 軸細長比 KL/ry',c.ratio,'—'),F('st_w07a_strength_y','y 軸壓力設計強度',c.strength,'tf'),F('st_w07b_yield_strength','毛斷面降伏設計強度',b.phiY*b.Fy*b.Ag,'tf'),F('st_w07b_fracture_strength','淨斷面斷裂設計強度',b.phiU*b.Fu*b.U*b.An,'tf')]};},
  11(){const g=G[11],r=ltbInterpolation(g);return {

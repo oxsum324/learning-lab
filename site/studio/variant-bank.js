@@ -1,4 +1,5 @@
-import {MODELS,evaluate} from './models.js?v=0.22.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.22.1';
+import {MODELS,evaluate} from './models.js?v=0.22.1';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -78,15 +79,17 @@ export function variant(base,index,condition=false){
   case 'eccentric':p.e=[10,11,13,14][i];break;
   case 'h-section':p.h=Math.round(p.h);p.b=Math.round(p.b);break;
  }
+ const end=id==='buckling'?columnEnd(condition):null;
+ if(end)p.K=end.theory;
  const custom=id==='two-loads';
  const results=custom?beamResults(p,condition):evaluate(id,p,condition);
  if(!results.every(r=>Number.isFinite(r.value)))throw Error('題設參數超出模型範圍 '+id);
- const labels=m.vars.map(v=>v.label+' '+v.symbol+'＝'+fmt(p[v.symbol],v.unit));
+ const labels=m.vars.map(v=>end&&v.symbol==='K'?columnLabel(end):v.label+' '+v.symbol+'＝'+fmt(p[v.symbol],v.unit));
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));
- const givens=[assumptions,labels.join('、'),conditionText].filter(Boolean).join('\n');
- return {model:id,title:m.title,index:i,params:p,condition,fields,unitSystem:base.unitSystem,givens,
+ const givens=[assumptions,end?labels.slice(0,-1).join('、')+'\n'+labels.at(-1):labels.join('、'),conditionText].filter(Boolean).join('\n');
+ return {model:id,title:m.title,index:i,params:p,condition,...(end?{columnEnd:end.id}:{}),fields,unitSystem:base.unitSystem,givens,
   prompt:givens+'\n求'+fields.map(f=>f.label+(f.unit?'（'+f.unit+'）':'')).join('、')+'。',
   drawing:{labels},steps:custom?beamSteps(p,condition,results):[
    ...(condition?[conditionText]:[]),m.formula,

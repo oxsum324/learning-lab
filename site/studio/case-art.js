@@ -1,6 +1,7 @@
 // Shared units for authored question diagrams. SVG y increases downwards.
 // The prompt never uses an answer key or the withheld parameter of an inverse problem.
-import {el} from './formula-art.js?v=0.22.0';
+import {columnData} from './column-length.js?v=0.22.1';
+import {el} from './formula-art.js?v=0.22.1';
 export const ink='#203e50',teal='#11695e',rust='#ad431f',blue='#245888',grey='#657d85',
  pale='#d9efe8',water='#dbeaf9',sand='#f6e4c7';
 const number=x=>String(Number(x.toPrecision(7))).replace('-','−');
@@ -17,7 +18,7 @@ export function canvas(c,worked=false){
  const dot=(cx,cy,r=4,fill=rust)=>add('circle',{cx,cy,r,fill,stroke:ink,'stroke-width':1});
  function text(x,y,t,fill=ink,size=16,anchor='middle'){
   labels.push(t);
-  add('text',{x,y,fill,'font-size':Math.max(16,size+1),'text-anchor':anchor,'font-weight':600,
+  add('text',{x,y,fill,'font-size':Math.max(id==='buckling'?20:16,size+1),'text-anchor':anchor,'font-weight':600,
    'paint-order':'stroke',stroke:'#fcfdfb','stroke-width':3,'stroke-linejoin':'round'},t);
  }
  function arrow(x,y,u,v,kind,color=rust){
@@ -39,6 +40,11 @@ export function canvas(c,worked=false){
    stroke('M0 -28V28');for(let y=-24;y<=24;y+=8)stroke(`M0 ${y}l${d*10} 6`);
   }else if(kind==='fixed'){
    stroke('M-23 0H23');for(let x=-18;x<23;x+=8)stroke(`M${x} 0l-6 9`);
+  }else if(kind==='column-top'){
+   // Pin on a vertical guide. Axial shortening is allowed.
+   stroke('M0 0L16 -10V10ZM22 -17V17');
+   for(const cy of [-6,6])g.append(el('circle',{cx:19,cy,r:2.5,stroke:ink,fill:'white'}));
+   g.append(el('circle',{cx:0,cy:0,r:4,stroke:ink,fill:'white','stroke-width':2}));
   }else if(kind==='vertical'){
    stroke('M0 0V24M-14 24H14');
    for(const cy of [0,24])g.append(el('circle',{cx:0,cy,r:4,stroke:ink,fill:'white','stroke-width':2}));
@@ -79,5 +85,5 @@ export function canvas(c,worked=false){
   svg.setAttribute('aria-label',[c.title||id,'示意不按比例',...labels].join('，'));
   return svg;
  }
- return {svg,id,p,alt,worked,path,guide,box,dot,text,arrow,moment,support,dim,depth,uniform,val,finish};
+ return {svg,id,p,alt,worked,columnInfo:id==='buckling'?columnData(c):null,path,guide,box,dot,text,arrow,moment,support,dim,depth,uniform,val,finish};
 }

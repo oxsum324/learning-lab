@@ -1,5 +1,5 @@
 // 高頻／魔王題型向量工程教學圖解（SVG）與白話係數速查表
-import {trendVisuals} from './trend-visuals.js?v=0.22.0';
+import {trendVisuals} from './trend-visuals.js?v=0.22.1';
 const NS='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{
  const e=document.createElementNS(NS,tag);
