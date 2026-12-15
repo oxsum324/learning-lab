@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,grey,water,pale,sand} from './case-art.js?v=0.18.4';
+import {ink,teal,rust,blue,grey,water,pale,sand} from './case-art.js?v=0.19.0';
 
 function beam(g){
  const {id,p,alt,worked,guide,path,dot,text,arrow,moment,support,uniform,dim,val}=g;
@@ -29,11 +29,12 @@ function beam(g){
   text(180,31,val('q'),rust);
  }else if(id==='two-loads'){
   for(const i of [0,1]){
-   const x=a+L*(i+1)/3,k=alt?2-i:i+1;
-   text(i?263:97,30,val('P'+k,'P'+(k===1?'₁':'₂')),rust,15);
+   const x=a+L*(p.x1==null?(i+1)/3:p['x'+(i+1)]/p.L),k=alt?2-i:i+1;
+   text(p.x1==null?(i?263:97):Math.max(78,Math.min(x,282)),30,val('P'+k,'P'+(k===1?'₁':'₂')),rust,15);
    arrow(x,41,x,102,'P'+k);
   }
-  for(let i=0;i<3;i++)dim(a+i*92,a+(i+1)*92,83,'L/3');
+  const stops=p.x1==null?[0,1,2,3]:[0,p.x1,p.x2,p.L];
+  for(let i=0;i<3;i++)dim(a+L*stops[i]/stops[3],a+L*stops[i+1]/stops[3],83,p.x1==null?'L/3':Number((stops[i+1]-stops[i]).toFixed(3))+' m');
  }else{
   const r=p.r===undefined?(id==='cantilever'?1:.5):alt?1-p.r:p.r;
   const x=a+L*r;
@@ -102,6 +103,7 @@ function frame({alt,worked,path,text,dim,depth,support,arrow,moment,val}){
 function stability({alt,p,val,path,text,dot}){
  path('M77 139V49H283V139',teal,5);
  for(const x of [77,283])for(const y of [49,139])dot(x,y);
+ for(let i=1;i<p.m-2;i++)dot(77+206*i/(p.m-2),49);
  text(180,28,val('m'));text(180,88,val('j'));
  text(180,172,alt?'r = '+(p.r+1)+'（新增一個約束）':val('r'));
  return '只標桿件與節點，支承型式未指定';

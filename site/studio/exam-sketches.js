@@ -7,7 +7,7 @@ export function examSketch(id){
   return e;
  };
  const svg=el('svg',{viewBox:'0 0 340 206',class:'exam-sketch',role:'img'});
- const path=(d,c=ink,w=2,dash=false)=>svg.append(el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-dasharray':dash?'5 4':'none','stroke-linejoin':'round'}));
+ const path=(d,c=ink,w=2,dash=false,meta={})=>svg.append(el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-dasharray':dash?'5 4':'none','stroke-linejoin':'round',...meta}));
  const rect=(x,y,width,height,fill=pale,stroke=teal)=>svg.append(el('rect',{x,y,width,height,stroke,fill,'stroke-width':1.6}));
  const dot=(cx,cy,r=4,fill=ink)=>svg.append(el('circle',{cx,cy,r,fill,stroke:ink}));
  const label=(x,y,value,fill=ink)=>{
@@ -16,10 +16,10 @@ export function examSketch(id){
  };
  const arrow=(x,y,u,v,c=accent)=>{
   const a=Math.atan2(v-y,u-x),dx=8*Math.cos(a),dy=8*Math.sin(a);
-  path('M'+x+' '+y+'L'+u+' '+v+'M'+(u-dx+dy/2)+' '+(v-dy-dx/2)+'L'+u+' '+v+'L'+(u-dx-dy/2)+' '+(v-dy+dx/2),c,2.5);
+  path('M'+x+' '+y+'L'+u+' '+v+'M'+(u-dx+dy/2)+' '+(v-dy-dx/2)+'L'+u+' '+v+'L'+(u-dx-dy/2)+' '+(v-dy+dx/2),c,2.5,false,{'data-vector':'exam','data-dir':(v===y?'':v>y?'向下':'向上')+(u===x?'':u>x?'向右':'向左')});
  };
  const pin=(x,y,roller=false)=>{
-  path('M'+(x-10)+' '+(y+15)+'l10 -15l10 15Z');
+  path('M'+(x-10)+' '+(y+15)+'l10 -15l10 15Z',ink,2,false,{'data-support':roller?'roller':'pin'});
   if(roller)for(const dx of [-6,6])dot(x+dx,y+19,3);
  };
  const bars=(x,y,n,dx)=>{for(let i=0;i<n;i++)dot(x+i*dx,y,4,accent);};
@@ -32,7 +32,7 @@ export function examSketch(id){
    title=rigid?'剛梁門架與柱端塑性容量，單位 kN·m':'兩端固定的單跨門架';
    path('M83 164V50H254V164',teal,4);
    path('M254 50V164',teal,7);path('M83 50H254',teal,rigid?10:5);
-   path('M65 165H101M236 165H272',ink,5);
+   path('M65 165H101M236 165H272',ink,5,false,{'data-support':'fixed'});
    arrow(16,50,77,50);label(45,37,rigid?'P':'126 kN',accent);
    label(168,32,rigid?'剛性頂梁':'6 m');label(39,114,'4 m');
    if(rigid){
@@ -57,7 +57,7 @@ export function examSketch(id){
    arrow(106,57,106,85);arrow(146,57,146,85);label(83,44,'80 kN',accent);label(166,44,'40 kN',accent);arrow(208,55,278,55);label(244,40,'車行',accent);label(126,22,'軸距 2 m');break;
   case 'sa-e4':
    title='變斷面梁、導向端及彈簧';
-   path('M42 45V115',ink,6);path('M42 80H162',teal,9);path('M162 80H282',teal,4);
+   path('M42 45V115',ink,6,false,{'data-support':'fixed-left'});path('M42 80H162',teal,9);path('M162 80H282',teal,4);
    label(43,33,'A');label(105,62,'8,000');label(215,62,'4,000');label(104,109,'2 m');label(219,109,'2 m');
    arrow(282,28,282,74);label(282,20,'37 kN',accent);
    rect(275,75,14,12);path('M292 58V109M282 87v9l-9 6 18 9-18 9 18 9-9 7v10M265 146H299');

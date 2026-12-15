@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.18.4';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.19.0';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
@@ -95,8 +95,8 @@ function weld({alt,box,path,dim,text,val,guide}){
  return alt?'對稱雙道，每道有效長 L':'單道角銲，綠線為有效喉厚';
 }
 
-function eccentric({alt,worked,box,path,dot,guide,arrow,text,dim,val}){
- const x=alt?66:294;
+function eccentric({p,alt,worked,box,path,dot,guide,arrow,text,dim,val}){
+ const x=180+(alt?-1:1)*57*p.e/p.a;
  box(100,41,160,144);guide('M180 23V188M84 113H276');
  for(const u of [123,237])for(const y of [55,171])dot(u,y,7,u===237&&y===55?rust:'white');
  arrow(x,52,x,145,'V');text(x,167,'V ↓',rust);

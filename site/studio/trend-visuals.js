@@ -1,4 +1,4 @@
-import {TREND_LESSONS} from './trend-lessons.js?v=0.18.4';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.19.0';
 
 const teal='#19675e',rust='#a44822',ink='#243f50',grey='#829893';
 const charts={
@@ -80,7 +80,7 @@ export function trendVisuals(el){
    const dot=(cx,cy,r,fill)=>add('circle',{cx,cy,r,fill});
    function arrow(x,y,u,v){
     const a=Math.atan2(v-y,u-x),dx=8*Math.cos(a),dy=8*Math.sin(a);
-    path('M'+x+' '+y+'L'+u+' '+v,rust,2.5);
+    add('line',{x1:x,y1:y,x2:u,y2:v,stroke:rust,'stroke-width':2.5,'data-vector':'exam'});
     path('M'+(u-dx+dy/2)+' '+(v-dy-dx/2)+'L'+u+' '+v+'L'+(u-dx-dy/2)+' '+(v-dy+dx/2),rust,2.5);
    }
    svg.setAttribute('viewBox','0 0 270 210');

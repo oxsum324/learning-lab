@@ -118,3 +118,20 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.topic-picker{display:flex;gap:
 .studio-entry{display:block;padding:10px 12px;margin-top:16px;background:#e4eee4;color:#225e55;border-radius:8px;text-decoration:none;font-size:13px;font-weight:700}
 
 .graded-question svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#fcfdfb;border:1px solid #ccdcd9;border-radius:12px;margin:1rem auto}
+
+/* Shared drawing controls for numeric drills and the learning studio */
+.diagram-reader { min-width:0; max-width:100%; margin-block:.65rem; text-align:center; }
+.diagram-reader svg { display:block; margin-inline:auto; }
+.diagram-reader [data-read] { cursor:pointer; touch-action:manipulation; }
+.diagram-reader.mask-label [data-ink="label"],
+.diagram-reader.mask-force [data-ink="force"],
+.diagram-reader.mask-force [data-shaft] { visibility:hidden; }
+.diagram-reader .diagram-current { filter:drop-shadow(0 0 3px #eba916); }
+.diagram-reader text.diagram-current { fill:#8c3006; font-weight:800; }
+.diagram-tools { display:flex; align-items:center; gap:6px; max-width:500px; margin:8px auto; }
+.diagram-reader .diagram-tools select { width:0; flex:1; margin:0; padding:6px; min-width:0; font-size:1rem; text-overflow:ellipsis; }
+.diagram-reader .diagram-tools button { font-size:1rem; padding:6px 10px; margin:0; }
+.diagram-tools :is(select,button) { min-height:44px; }
+.diagram-tools button[aria-pressed=true],.lab-options button[aria-pressed=true] { background:#d6ebe4; color:#0f574e; box-shadow:inset 0 0 0 1px #539686; }
+.diagram-detail,.primer-hints p,#after-check { background:#eef6f3; padding:.65rem .85rem; border-left:4px solid #25786b; border-radius:6px; text-align:left; margin:.65rem auto; line-height:1.65; font-size:1.05rem; overflow-wrap:anywhere; }
+.diagram-detail { max-width:500px; }

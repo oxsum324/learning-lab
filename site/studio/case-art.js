@@ -1,6 +1,6 @@
 // Shared units for authored question diagrams. SVG y increases downwards.
 // The prompt never uses an answer key or the withheld parameter of an inverse problem.
-import {el} from './formula-art.js?v=0.18.4';
+import {el} from './formula-art.js?v=0.19.0';
 export const ink='#203e50',teal='#11695e',rust='#ad431f',blue='#245888',grey='#657d85',
  pale='#d9efe8',water='#dbeaf9',sand='#f6e4c7';
 const number=x=>String(Number(x.toPrecision(7))).replace('-','−');
@@ -10,8 +10,8 @@ export function canvas(c,worked=false){
  if(c.unknown&&!worked)delete p[c.unknown];
  const svg=el('svg',{viewBox:'0 0 360 232',class:'case-art',role:'img','data-model':id,'data-condition':alt});
  const labels=[],add=(tag,a,t)=>svg.append(el(tag,a,t));
- const path=(d,stroke=ink,width=2,fill='none',dash='none')=>
-  add('path',{d,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round',fill,'stroke-dasharray':dash});
+ const path=(d,stroke=ink,width=2,fill='none',dash='none',attrs={})=>
+  add('path',{d,stroke,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round',fill,'stroke-dasharray':dash,...attrs});
  const guide=d=>path(d,grey,1.5,'none','5 4');
  const box=(x,y,width,height,fill=pale,stroke=ink)=>add('rect',{x,y,width,height,stroke,'stroke-width':1.7,fill});
  const dot=(cx,cy,r=4,fill=rust)=>add('circle',{cx,cy,r,fill,stroke:ink,'stroke-width':1});
@@ -27,7 +27,7 @@ export function canvas(c,worked=false){
  }
  function moment(x,y,clockwise=true){
   const s=clockwise?1:-1;
-  path(`M${x-16*s} ${y+12}a20 20 0 1 ${clockwise?1:0} ${36*s} -12`,rust,2.5);
+  path(`M${x-16*s} ${y+12}a20 20 0 1 ${clockwise?1:0} ${36*s} -12`,rust,2.5,'none','none',{'data-shaft':'moment'});
   arrow(x+20*s,y,x+16*s,y+12,clockwise?'clockwise':'counterclockwise');
  }
  function support(x,y,kind){
@@ -61,7 +61,7 @@ export function canvas(c,worked=false){
   text(x+9*dir,(y+b)/2+5,t,blue,15,dir>0?'start':'end');
  }
  function uniform(a,b,y,end,n=8){
-  path(`M${a} ${y}H${b}`,rust);
+  path(`M${a} ${y}H${b}`,rust,2,'none','none',{'data-shaft':'uniform'});
   for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;arrow(x,y,x,end,'uniform');}
  }
  // Use the units stored with this case, including historical SI workspaces.

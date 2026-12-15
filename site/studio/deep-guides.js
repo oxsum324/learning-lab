@@ -1,5 +1,6 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {TREND_LESSONS} from './trend-lessons.js?v=0.18.4';
+import {CASE_GUIDES} from './case-guides.js?v=0.19.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.19.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
@@ -220,10 +221,10 @@ export const DEEP_GUIDES={
   extensions:'若考慮水平梁非剛性，須用靜力凝聚法先求單位水平力下之側移 δ，再取 keq＝1/δ。'
  },
  'free':{
-  concept:'低阻尼（ζ＜1）自由振動呈指數衰減之簡諧振盪，實際振動週期 Td＝Tn/√(1−ζ²) 於結構常見阻尼（2%～5%）下與 Tn 幾乎相等。',
-  workflow:['1. 求無阻尼頻率 ωn、阻尼比 ζ＝c/(2mωn) 與阻尼頻率 ωd＝ωn√(1−ζ²)。','2. 由初始位移 u0 與初始速度 v0 代入通解係數：A＝u0、B＝(v0＋ζωn·u0)/ωd。','3. 寫出歷時 u(t)＝e^(-ζωnt)·(A·cosωdt＋B·sinωdt)。'],
-  checkpoints:['B 係數分子不可漏掉 ζωn·u0 項','ζ＝0.05 時 ωd＝0.9987ωn，差異極微','t＝0 代入必精確還原 u0 與 v0'],
-  extensions:'若題目給臨界阻尼或過阻尼（ζ≥1），系統不再振盪，通解改為純指數衰減函數。'
+  concept:'本題無外力、無阻尼，初始位移和初始速度共同決定振幅。把速度除以自然圓頻率後，兩項才都有長度單位。',
+  workflow:['由初始位移定出餘弦係數 A＝u₀，並由初速定出正弦係數 B＝v₀/ωₙ。','寫出 u(t)＝A cos(ωₙt)＋B sin(ωₙt)，由振幅 √(A²＋B²) 求最大位移絕對值。','週期 T＝2π/ωₙ，改變初始條件不影響這個線性系統的週期。'],
+  checkpoints:['t＝0 時，位移應回到 u₀，速度應為 v₀','靜止釋放時正弦係數為零，振幅為 |u₀|','無阻尼時相鄰同向波峰應等高'],
+  extensions:'若另給黏滯阻尼且 0＜ζ＜1，再改用衰減包絡線、阻尼圓頻率 ωd＝ωₙ√(1−ζ²) 與正弦係數 (v₀＋ζωₙu₀)/ωd。'
  },
  'damping':{
   concept:'對數衰減率 δ 透過自由振動相鄰波峰振幅比直接反推系統阻尼比，是現場微振與拉回試驗最常用的量測法。',
@@ -340,5 +341,5 @@ export const TREND_GUIDE_MAP={
  'sf-t1':'oc-consolidation','sf-t2':'wall','sf-t3':'uplift'
 };
 
-export function deepGuideForModel(model){return DEEP_GUIDES[model]??null;}
+export function deepGuideForModel(model){return DEEP_GUIDES[model]??CASE_GUIDES[model]??null;}
 export function deepGuideForTrend(trendId){return DEEP_GUIDES[TREND_GUIDE_MAP[trendId]]??null;}

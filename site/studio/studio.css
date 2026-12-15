@@ -386,3 +386,39 @@ details.rev-diff{font-size:max(17px,1em);line-height:1.7;border:0;border-top:1px
  .trend-stem:has(.exam-sketch) p{padding-inline:10px}
  .exam-plot{padding:0}
 }
+
+.practice-tools,.lab-round { margin:1rem 0; }
+.primer { padding:.7rem; border:1px solid #bfd7ce; background:#f6faf7; border-radius:10px; margin:.75rem 0; }
+.practice-tools .primer summary,#practice-lab summary,#solution>summary,.trend-card details>summary { font-size:1rem; min-height:44px; padding-block:9px; }
+.practice-tools .primer label,.practice-tools .primer button,.practice-tools .primer-result,.lab-round label,.lab-round button { font-size:1rem; }
+.practice-tools .primer small { font-size:.92rem; }
+.primer form,.lab-round form { border:0; padding:0; margin:8px 0; }
+.primer summary { color:#175f56; line-height:1.6; padding:.25rem 0; }
+.primer label,.lab-round label { display:block; }
+.primer input,.lab-round input { width:100%; font-size:1.1rem; }
+.primer .signed-value { margin:12px 0; }
+.primer .signed-value label { margin:0; }
+.primer small { display:block; margin-top:.65rem; line-height:1.6; }
+.primer-result:empty { margin:4px 0; }
+.step-nav,.lab-options,.lab-top,#retry-queue>div { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-block:12px; }
+.step-nav span { color:#3e635e; }
+#retry-queue { margin-top:16px; }
+#retry-queue button { text-align:left; }
+#practice-lab { color:var(--ink); background:#fffefa; border:1px solid #bfd7ce; border-radius:16px; width:min(94vw,720px); max-width:100%; padding:0 1.25rem 1.25rem; max-height:92vh; max-height:92dvh; overscroll-behavior:contain; overflow-wrap:anywhere; }
+#practice-lab::backdrop { background:rgb(18 46 49 / .56); }
+body:has(#practice-lab[open]) { overflow:hidden; }
+.lab-top { position:sticky; top:0; z-index:1; justify-content:space-between; padding-block:8px; background:#fffefa; border-bottom:1px solid #dbe7e1; margin-top:0; }
+.lab-top form { margin:0; }
+#lab-title { font-size:1.25rem; margin-bottom:0; }
+.lab-round li,.lab-round p { line-height:1.75; }
+.lab-round details>summary { display:list-item; }
+.lab-options button { flex:auto; padding:8px; }
+#practice-lab .trend-fields small { font-size:.95rem; margin-inline:.4rem; }
+@media(max-width:560px){
+ #practice-lab { padding-inline:12px; width:97vw; }
+ .diagram-tools button { padding-inline:7px; }
+ .diagram-tools { gap:4px; }
+ .exam-plot .diagram-reader { margin-inline:-8px; }
+ .lab-options { gap:5px; }
+ .lab-options button { padding-inline:5px; }
+}
