@@ -1,5 +1,5 @@
-import {compact,twoLoads} from './variant-bank.js?v=0.19.0';
-import {evaluate} from './models.js?v=0.19.0';
+import {compact,twoLoads} from './variant-bank.js?v=0.19.1';
+import {evaluate} from './models.js?v=0.19.1';
 
 // A separate intermediate quantity for each model. All loads and distances
 // refer to the current exercise, including its condition change.

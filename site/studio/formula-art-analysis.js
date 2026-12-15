@@ -1,4 +1,4 @@
-import {ink,blue,teal,rust,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes,hinged,fixed} from './formula-art.js?v=0.19.0';
+import {ink,blue,teal,rust,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes,hinged,fixed} from './formula-art.js?v=0.19.1';
 
 const span=()=>path('M43 99H233',ink,4);
 const point=()=>[span(),arrow(138,58,138,95),label(157,67,'P',rust)];

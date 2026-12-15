@@ -1,4 +1,4 @@
-import {MODELS,evaluate} from './models.js?v=0.19.0';
+import {MODELS,evaluate} from './models.js?v=0.19.1';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
