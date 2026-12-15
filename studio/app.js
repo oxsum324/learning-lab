@@ -1,50 +1,50 @@
-import {mountDailyPoints} from './daily-points.js?v=0.20.0';
-import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.20.0';
-import {mountCorrections} from './correction-view.js?v=0.20.0';
-import {previousSteelDay} from '../steel-previous.js?v=0.20.0';
-import {rcCurrentDay} from '../rc-units.js?v=0.20.0';
-import {TOPICS,storageKey} from '../topics.js?v=0.20.0';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.20.0';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.20.0';
-import {emptyWorkspace} from '../drawing-model.js?v=0.20.0';
-import {lessonLayout} from '../drawing-layouts.js?v=0.20.0';
-import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.20.0';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.20.0';
-import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.20.0';
-import {sessionKind} from '../session-phases.js?v=0.20.0';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.20.0';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.20.0';
-import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.20.0';
-import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.20.0';
-import {EXTRA_CASES} from './extra-bank.js?v=0.20.0';
-import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.20.0';
-import {readDiagram} from './read-diagram.js?v=0.20.0';
-import {examSketch} from './exam-sketches.js?v=0.20.0';
-import {examLink} from './advanced-trends.js?v=0.20.0';
-import {TREND_CASES,trendNumber} from './trends.js?v=0.20.0';
-import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.20.0';
-import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.20.0';
-import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.20.0';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.20.0';
-import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.20.0';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.20.0';
-import {mergeLocalBackup} from './local-backup.js?v=0.20.0';
-import {mountFormulaDrill} from './formula-drill.js?v=0.20.0';
-import {trendDiagram} from './case-trends.js?v=0.20.0';
-import {problemDiagram} from './diagram.js?v=0.20.0';
-import {rcLegacyDay} from '../rc-units.js?v=0.20.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.20.0';
+import {mountDailyDeck,resolveInitialStudioView,STUDIO_VIEWS} from './daily-deck.js?v=0.22.0';
+import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.22.0';
+import {mountCorrections} from './correction-view.js?v=0.22.0';
+import {previousSteelDay} from '../steel-previous.js?v=0.22.0';
+import {rcCurrentDay} from '../rc-units.js?v=0.22.0';
+import {TOPICS,storageKey} from '../topics.js?v=0.22.0';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.22.0';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.22.0';
+import {emptyWorkspace} from '../drawing-model.js?v=0.22.0';
+import {lessonLayout} from '../drawing-layouts.js?v=0.22.0';
+import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.22.0';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.22.0';
+import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.22.0';
+import {sessionKind} from '../session-phases.js?v=0.22.0';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.22.0';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.22.0';
+import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.22.0';
+import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.22.0';
+import {EXTRA_CASES} from './extra-bank.js?v=0.22.0';
+import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.22.0';
+import {readDiagram} from './read-diagram.js?v=0.22.0';
+import {examSketch} from './exam-sketches.js?v=0.22.0';
+import {examLink} from './advanced-trends.js?v=0.22.0';
+import {TREND_CASES,trendNumber} from './trends.js?v=0.22.0';
+import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.22.0';
+import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.22.0';
+import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.22.0';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.22.0';
+import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.22.0';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.22.0';
+import {mergeLocalBackup} from './local-backup.js?v=0.22.0';
+import {mountFormulaDrill} from './formula-drill.js?v=0.22.0';
+import {trendDiagram} from './case-trends.js?v=0.22.0';
+import {problemDiagram} from './diagram.js?v=0.22.0';
+import {rcLegacyDay} from '../rc-units.js?v=0.22.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.22.0';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const key=storageKey(TOPIC_ID,SANDBOX),notesKey='learning-lab:'+(SANDBOX?'sandbox:':'')+TOPIC_ID+':practice-notes:v1';
 const now=()=>new Date().toISOString(),clone=structuredClone;
-let state=emptyState(TOPIC_ID),expected=null,writable=true,raw=null,day=1,course,editor,cloud,tick=null,delay=null,currentView='practice',routeFilter='all',routeSort='day',historyFilter='all',formulaFilter='all',formulaMemoryFilter='all',formulaMasked=false;
+let state=emptyState(TOPIC_ID),expected=null,writable=true,raw=null,day=1,course,editor,cloud,dailyDeck=null,tick=null,delay=null,currentView='daily',routeFilter='all',routeSort='day',historyFilter='all',formulaFilter='all',formulaMemoryFilter='all',formulaMasked=false;
 const prefsKey='learning-lab:'+(SANDBOX?'sandbox:':'')+'preferences:v1';let prefs=normalizePrefs();try{prefs=normalizePrefs(JSON.parse(localStorage.getItem(prefsKey)||'null'));}catch{}
 function loadNotes(){try{return normalizeNotes(JSON.parse(localStorage.getItem(notesKey)||'null'));}catch{return normalizeNotes();}}
 function saveNotes(n){try{localStorage.setItem(notesKey,JSON.stringify(normalizeNotes(n)));return true;}catch{status('重練排程尚未存入瀏覽器，請稍後再試或先匯出備份。',true);return false;}}
 function updateReviewButton(){const btn=$('schedule-review');if(!btn)return;const p=pendingReview(loadNotes(),state,day);btn.textContent=p?`已排重練（${p.due}）`:'排入 +2 日重練';btn.disabled=!!p;}
-function renderRotationBar(){const rot=todayRotation(),pName=TOPICS[rot.primary].name,sName=TOPICS[rot.secondary].name;$('rotation-text').textContent=`${rot.weekday}建議輪讀（模式 B）：${pName} 30 分 ＋ ${sName} 30 分（忙碌日最低保底 15 分）`;const other=TOPIC_ID===rot.primary?rot.secondary:rot.primary;$('rotation-switch').textContent=`切換至 ${TOPICS[other].name} →`;$('rotation-switch').onclick=()=>{if(!pauseForChange())return;location.href='?topic='+other+(SANDBOX?'&sandbox=1':'');};}
+function renderRotationBar(){const rot=todayRotation(),pName=TOPICS[rot.primary].name,sName=TOPICS[rot.secondary].name;$('rotation-text').textContent=`${rot.weekday}建議輪讀（模式 B）：${pName} 30 分 ＋ ${sName} 30 分（忙碌日最低保底 15 分）`;const other=TOPIC_ID===rot.primary?rot.secondary:rot.primary;$('rotation-switch').textContent=`切換至 ${TOPICS[other].name} →`;$('rotation-switch').onclick=()=>{if(!pauseForChange())return;location.href='?topic='+other+'&view=practice'+(SANDBOX?'&sandbox=1':'');};}
 const readingButtons=document.querySelectorAll('#font-size, #formula-font-size');
 function applyPrefs(){document.body.classList.toggle('large-reading',prefs.largeText);for(const button of readingButtons)button.setAttribute('aria-pressed',String(prefs.largeText));const closed=prefs.reviewMode==='advanced';$('start-closed-book').setAttribute('aria-pressed',String(closed));$('start-closed-book').textContent=closed?'預設閉卷起手（已開啟）':'預設暖身起手（點擊改閉卷）';$('duration').value=String(prefs.minutes);const b={30:[5,20,5],45:[5,30,10],60:[10,40,10]}[prefs.minutes];$('budget-note').textContent=course&&sessionKind(day,TOPIC_ID)!=='ordinary'?'本課保留原週測／整合演練節奏：'+practiceBudget(prefs.minutes,day,TOPIC_ID).text+'。暖身可於核對後補練。':`本次建議：暖身 ${b[0]} 分鐘 → 完整作答 ${b[1]} 分鐘 → 錯因或變式 ${b[2]} 分鐘。${closed?'目前採閉卷優先，暖身可按需切換。':'可隨時切換直接閉卷。'}`;}
 function storePrefs(){try{const latest=normalizePrefs(JSON.parse(localStorage.getItem(prefsKey)||'null'));localStorage.setItem(prefsKey,JSON.stringify({...latest,minutes:prefs.minutes,largeText:prefs.largeText,reviewMode:prefs.reviewMode}));}catch{status('閱讀設定本次仍適用，尚未存入瀏覽器。',true);}}
@@ -113,16 +113,37 @@ function readTopicState(id){
   return saved?validateState(JSON.parse(saved),id):emptyState(id);
  }catch{return null;}
 }
-function topicChange(target){
+function readTopicNotes(id){
+ if(id===TOPIC_ID)return loadNotes();
+ try{
+  const k='learning-lab:'+(SANDBOX?'sandbox:':'')+id+':practice-notes:v1';
+  return normalizeNotes(JSON.parse(localStorage.getItem(k)||'null'));
+ }catch{return normalizeNotes();}
+}
+function topicChange(target,extra={}){
  if(!pauseForChange())return;
+ const nextView=extra.view??(currentView==='daily'?'practice':currentView);
+ if(target===TOPIC_ID){
+  if(extra.day)switchDay(Number(extra.day),{resume:!!extra.resume});
+  view(nextView);
+  if(nextView==='formulas'&&extra.card){
+   const answer=$('formula-answer-'+extra.card);
+   if(answer){
+    const det=answer.querySelector('details');
+    if(det)det.open=true;
+    requestAnimationFrame(()=>answer.closest('article')?.scrollIntoView({block:'start'}));
+   }
+  }
+  return;
+ }
  const q=new URLSearchParams({topic:target});
  if(SANDBOX)q.set('sandbox','1');
- if(currentView==='trends'){
-  q.set('view','trends');
-  if($('trend-mode').value!=='exam')q.set('set',$('trend-mode').value);
- }
- if(currentView==='corrections'){
-  q.set('view','corrections');
+ if(nextView&&nextView!=='daily')q.set('view',nextView);
+ if(extra.day)q.set('day',String(extra.day));
+ if(extra.resume)q.set('resume','1');
+ if(extra.card)q.set('card',String(extra.card));
+ if(nextView==='trends'&&$('trend-mode').value!=='exam')q.set('set',$('trend-mode').value);
+ if(nextView==='corrections'){
   for(const filter of $('revision-board').querySelectorAll('[data-filter][aria-pressed=true]')){
    if(filter.dataset.filter!=='all')q.append('filter',filter.dataset.filter);
   }
@@ -182,7 +203,7 @@ async function retryCheck(group,item,record){
  box.replaceChildren(loading);modal.showModal();
  try{
   const [{createPractice,selectQuestion},{renderGradedPractice}]=await Promise.all([
-   import('../graded-practice.js?v=0.20.0'),import('../graded-ui.js?v=0.20.0')
+   import('../graded-practice.js?v=0.22.0'),import('../graded-ui.js?v=0.22.0')
   ]);
   const question=await revisedQuestion(group,item,record);
   if(!modal.open||!loading.isConnected)return;
@@ -258,8 +279,8 @@ function openSeparateRetry(group,item){
  modal.showModal();
  modal.scrollTop=0;
 }
-function view(name,focus){if(!['practice','corrections','route','trends','formulas','history','backup'].includes(name))return;if(course&&editor&&!pauseForChange()&&name!=='backup'&&name!=='corrections')return;
- currentView=name;for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==name;for(const b of document.querySelectorAll('[data-view]')){if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(name==='corrections')renderCorrections(focus);if(name==='route')renderRoute();if(name==='trends')renderTrends();if(name==='formulas')renderFormulas();if(name==='history')renderHistory();window.scrollTo({top:0,behavior:'instant'});}
+function view(name,focus){if(!STUDIO_VIEWS.includes(name))return;if(course&&editor&&!pauseForChange()&&name!=='backup'&&name!=='corrections'&&name!=='daily')return;
+ currentView=name;for(const e of document.querySelectorAll('.view'))e.hidden=e.id!==name;for(const b of document.querySelectorAll('[data-view]')){if(b.dataset.view===name)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}if(name==='daily')dailyDeck?.refresh();if(name==='practice'&&draft().studio?.stage==='solve')editor?.paint();if(name==='corrections')renderCorrections(focus);if(name==='route')renderRoute();if(name==='trends')renderTrends();if(name==='formulas')renderFormulas();if(name==='history')renderHistory();window.scrollTo({top:0,behavior:'instant'});}
 function shuffled(options,seed){let n=[...seed].reduce((v,c)=>(Math.imul(v,31)+c.charCodeAt(0))>>>0,7);const a=[...options];for(let i=a.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=n%(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function updateWarmupProgress(){const p=warmupProgress(lesson().warmups,work().warmups);$('warmup-progress').textContent=`已完成 ${p.done} / ${p.total} 題`;}
 function warmups(){const root=$('warmups');root.replaceChildren();updateWarmupProgress();const brief=node('details');brief.append(node('summary','暖身依據的基礎題設（不含答案）'),node('p',lesson().cases[0].prompt,'preserve-lines'),readDiagram(problemDiagram(lesson().cases[0]),lesson().cases[0]));root.append(brief);for(const [i,q]of lesson().warmups.entries()){
@@ -652,16 +673,17 @@ setInterval(()=>{if(course&&tick!==null)clock();},500);
 setInterval(()=>{if(course&&tick!==null){capture();persist();}},5000);
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;$('topic').value=TOPIC_ID;topicChange(target);};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const r=await fetch('content/'+TOPIC_ID+'.json?v=0.20.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const r=await fetch('content/'+TOPIC_ID+'.json?v=0.22.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  correctionGroups=correctionCatalog(course,TREND_CASES[TOPIC_ID],EXAM_CASES[TOPIC_ID]);
  renderCorrections=mountCorrections({root:$('revision-board'),course,catalog:correctionGroups,readState:readTopicState,changeTopic:topicChange,retry:retryCorrection});
  $('revision-history').onclick=()=>view('corrections',{done:true});
  for(const l of course.lessons){const o=node('option','D'+String(l.day).padStart(2,'0')+' · '+l.focus);o.value=String(l.day);$('lesson').append(o);}editor=new DrawingEditor($('drawing-editor'),queue);
  let initial=1;try{const d=Number(new URLSearchParams(location.search).get('day')||sessionStorage.getItem('studio-day:'+TOPIC_ID));if(Number.isInteger(d)&&d>=1&&d<=30)initial=d;}catch{}loadDay(initial,{resume:new URLSearchParams(location.search).get('resume')==='1'});
  const params=new URLSearchParams(location.search);
- if(params.get('view')==='trends')view('trends');
- if(params.get('view')==='formulas'){
-  view('formulas');
+ const initialView=resolveInitialStudioView(location.search);
+ if(initialView==='corrections')view('corrections',{done:params.getAll('filter').includes('done'),answers:params.getAll('filter').includes('answers')});
+ else view(initialView);
+ if(initialView==='formulas'){
   const id=params.get('card');
   if(id&&allFormulaCards(TOPIC_ID).some(c=>cardId(c)===id)){
    const answer=$('formula-answer-'+id);
@@ -669,19 +691,31 @@ async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.
    requestAnimationFrame(()=>answer.closest('article').scrollIntoView({block:'start'}));
   }
  }
- if(params.get('view')==='corrections')view('corrections',{done:params.getAll('filter').includes('done'),answers:params.getAll('filter').includes('answers')});
  cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,getState:()=>{if(!flush())throw Error('本機儲存尚未完成，請先匯出紀錄。');return state;},onMerge:remote=>{if(!pauseForChange())throw Error('本機尚未保存，未合併。');const merged=mergeCloudRecords(state,remote);state=merged;if(!persist())throw Error('合併結果未保存，請匯出。');loadDay(day);if(currentView==='corrections')renderCorrections();},download});
 }
 init().catch(e=>{
  status(e.message,true);
  for(const b of document.querySelectorAll('button')){
-  if(b.dataset.view!=='backup'&&!['export','export-raw'].includes(b.id))b.disabled=true;
+  if(!['backup','daily'].includes(b.dataset.view)&&!['export','export-raw'].includes(b.id))b.disabled=true;
  }
  $('practice').hidden=true;
+ $('daily').hidden=true;
 }).finally(()=>{
- for(const root of document.querySelectorAll('#practice,.studio-nav,.preferences'))root.removeAttribute('inert');
+ for(const root of document.querySelectorAll('#daily,#practice,.studio-nav,.preferences'))root.removeAttribute('inert');
  document.body.classList.remove('is-loading');
- if(course&&editor)mountDailyPoints($('daily-points'),{sandbox:SANDBOX,course,pause,formulaDetails});
+ if(course&&editor){
+  dailyDeck=mountDailyDeck($('daily-points'),{
+   currentTopic:TOPIC_ID,
+   sandbox:SANDBOX,
+   getCourse:()=>course,
+   readTopicState,
+   readTopicNotes,
+   formulaDetails,
+   onNavigate:({topic,view:targetView,day:targetDay,resume,card})=>topicChange(topic,{view:targetView,day:targetDay,resume,card}),
+   pause,
+   notify:status
+  });
+ }
 });
 
 $('use-latest-case').onclick=()=>{if(!pauseForChange())return;try{const current=lesson().cases.find(c=>c.id===draft().studio.selected);if(useCurrentExercise(draft().studio,current,new Set(state.records.map(r=>r.id)))){work();renderCase();warmups();persist();status('已開啟修正版題組；舊提交原稿保留於歷史。');}}catch(e){status(e.message,true);}};

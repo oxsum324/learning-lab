@@ -1,8 +1,8 @@
-import {trendNumber} from './trends.js?v=0.20.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.20.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.20.0';
-import {problemDiagram} from './diagram.js?v=0.20.0';
-import {readDiagram} from './read-diagram.js?v=0.20.0';
+import {trendNumber} from './trends.js?v=0.22.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.22.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.22.0';
+import {problemDiagram} from './diagram.js?v=0.22.0';
+import {readDiagram} from './read-diagram.js?v=0.22.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
