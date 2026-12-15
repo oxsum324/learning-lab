@@ -1,5 +1,6 @@
-import {compact,twoLoads} from './variant-bank.js?v=0.22.0';
-import {evaluate} from './models.js?v=0.22.0';
+import {columnData,kText} from './column-length.js?v=0.22.1';
+import {compact,twoLoads} from './variant-bank.js?v=0.22.1';
+import {evaluate} from './models.js?v=0.22.1';
 
 // A separate intermediate quantity for each model. All loads and distances
 // refer to the current exercise, including its condition change.
@@ -43,7 +44,10 @@ export function firstStep(c){
  case 'h-section':return q('淨腹板高度','cm',(p.h-2*p.tf)/10,'總高扣兩片翼板厚，再從 mm 換成 cm','('+f(p.h)+' − 2 × '+p.tf+') ÷ 10');
  case 'steel-tension':return prod(h?.8:1,p.An,'有效淨面積','剪力遲滯係數乘淨面積','cm²');
  case 'block':return prod(h?.5:1,p.At,'受拉淨面積','增孔時只依題設縮減指定面積','cm²');
- case 'buckling':return prod(p.K*(h?2:1),p.L,'鋼柱有效長度','把題給邊界的有效長度倍率併入 K，再乘柱長','cm');
+ case 'buckling':{
+  const {row,k,unit}=columnData(c);
+  return q('鋼柱有效長度',unit,k*p.L,(row?row.ends+'，取理論 K＝'+kText(k):'依舊題指定的有效長度')+'。以 Lₑ＝KL 計算，K 只代一次。','Lₑ = '+(row?kText(k):f(k))+' × '+f(p.L));
+ }
  case 'torsional':return prod(p.L,h?2:1,'扭轉有效長度','題給改變的是扭轉有效長度','cm');
  case 'classification':return prod(p.t,h?.5:1,'可用厚度','檢查局部減薄條件','mm');
  case 'steel-bending':return ratio(p.Z,p.S,'同軸塑性形狀因子','塑性斷面模數除以彈性斷面模數');

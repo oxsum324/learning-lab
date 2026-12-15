@@ -1,4 +1,4 @@
-import {TREND_LESSONS} from './trend-lessons.js?v=0.22.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.22.1';
 
 const teal='#19675e',rust='#a44822',ink='#243f50',grey='#829893';
 const charts={
@@ -29,7 +29,7 @@ const charts={
   path('M250 37L140 159',teal,3);path('M20 110H252',rust,2,true);
   text(175,26,'壓 3‰');text(122,103,'ε＝0',rust);text(128,189,'拉 2‰');
  }],
- 'st-t4':['側撐對兩軸挫屈長度的影響',['繞 x 軸維持全長','繞 y 軸分成兩段','重新比較兩軸 KL/r'],({path,text,dot})=>{
+ 'st-t4':['側撐對兩軸挫屈長度的影響',['兩軸 K＝1，繞 x 軸維持全長','繞 y 軸分成兩段','重新比較兩軸 KL/r'],({path,text,dot})=>{
   path('M61 47V175M192 47V175',grey,2,true);
   path('M61 47Q141 111 61 175M192 47Q232 79 192 111Q152 143 192 175',teal,3);
   path('M192 111H243',rust,4);dot(192,111,5,rust);

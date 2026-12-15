@@ -1,5 +1,5 @@
-import {shape,emptyWorkspace} from './drawing-model.js?v=0.22.0';
-import {lessonLayout} from './drawing-layouts.js?v=0.22.0';
+import {shape,emptyWorkspace} from './drawing-model.js?v=0.22.1';
+import {lessonLayout} from './drawing-layouts.js?v=0.22.1';
 
 // Authored exercise registry. Unlisted lessons deliberately have no recognition item.
 // Diagrams are qualitative teaching schematics; dimensions are labelled, not to scale.
@@ -40,7 +40,7 @@ add(ST,[2],['面積採兩翼板加淨腹板；Ix／rx／Sx 各有不同量綱。
 add(ST,[3],['LRFD 的 φRn 比 Pu；ASD 的容許強度比 Pa，兩邊載重層級配對。','用 LRFD 的 φRn 比服務載重 Pa，就等於完整 LRFD 檢核。','將 ASD 的容許應力再乘 LRFD φ，以得到同一法的強度。']);
 add(ST,[4],['交錯孔路徑含正的 s²/(4g) 修正，Ae=UAn；另查毛面積降伏。','交錯孔距修正 s²/(4g) 應從淨面積再扣除。','有效淨面積 Ae 一律等於 Ag，剪力遲滯 U 可省略。']);
 add(ST,[5],['各路徑依該題指定方法求強度，再取 A、B 路徑較小值；不反推未給孔位。','各路徑取兩式較大值，才不會過度低估強度。','題目只給面積，也可唯一還原每個螺栓的孔位圖。']);
-add(ST,[6],['同 KL 下，較小 ry 得較大細長比與較低柱強度，需比較兩軸。','因 rx 大於 ry，x 軸細長比必較大而控制。','比較柱軸力強度只看 A，不需兩軸 r。'],visual('column','依 rx=55、ry=35，選出本題控制軸的判讀。',['λy>λx，y 軸較弱且先檢核。','λx>λy，x 軸較弱且先檢核。','λx=λy，兩軸同樣細長。'],'已給柱與軸壓方向；補控制軸、該方向挫屈形狀及兩個 KL/r，再依題設曲線算強度。',{rx:55,ry:35,KL:3600}));
+add(ST,[6],['同 KL 下，較小 ry 得較大細長比與較低柱強度，需比較兩軸。','因 rx 大於 ry，x 軸細長比必較大而控制。','比較柱軸力強度只看 A，不需兩軸 r。'],visual('column','依 rx=55、ry=35，選出本題控制軸的判讀。',['λy>λx，y 軸較弱且先檢核。','λx>λy，x 軸較弱且先檢核。','λx=λy，兩軸同樣細長。'],'題給 KL 已含 K，直接除以各軸迴轉半徑。補控制軸、該方向挫屈形狀及兩個 KL/r，再依題設曲線算強度。',{rx:55,ry:35,KL:3600}));
 // Current steel lessons tabulate section properties in cm as the exam papers do; drafts on the earlier mm wording keep the entries above.
 export const EXAM_REVIEW_CONTENT={[ST]:{
  2:{...REVIEW_CONTENT[ST][2],quantity:numeric('st_c02_area',[60,40.08],REVIEW_CONTENT[ST][2].quantity.reasons)},

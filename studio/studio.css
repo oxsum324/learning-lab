@@ -1930,3 +1930,16 @@ body:has(#practice-lab[open]){overflow:hidden}
   .bonus-controls{width:100%}
   .bonus-topic-select{flex:1;max-width:none}
 }
+
+.column-exercise .deck-givens,.column-exercise .formula-note,.column-exercise .deck-calc-feedback{font-size:1rem}
+.column-exercise .deck-step-solution .formula-box{font-size:clamp(1.1rem,5.2vw,1.3rem);text-wrap:balance}
+.column-reference{min-width:0;margin:.85rem 0;padding:.45rem;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;font-size:1rem;line-height:1.55}
+.column-reference summary{padding:.55rem .2rem;cursor:pointer;font-weight:700}
+.column-reference table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}
+.column-reference th,.column-reference td{padding:.45rem .15rem;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+.column-reference th:first-child{width:44%;text-align:left}
+.column-reference th[scope=row]{font-weight:500}
+.column-reference td span{display:block;font-weight:400}
+.column-reference .current-end{background:#e0f3ed;color:#115650}
+.column-reference .current-end td:first-of-type{font-weight:800}
+.column-reference p{margin:.6rem .2rem}

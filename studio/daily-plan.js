@@ -1,8 +1,8 @@
-import {TOPICS} from '../topics.js?v=0.22.0';
-import {allFormulaCards} from './formulas.js?v=0.22.0';
-import {CONCEPTS} from './daily-concepts.js?v=0.22.0';
-import {variant} from './variant-bank.js?v=0.22.0';
-import {firstStep} from './first-step.js?v=0.22.0';
+import {TOPICS} from '../topics.js?v=0.22.1';
+import {allFormulaCards} from './formulas.js?v=0.22.1';
+import {CONCEPTS} from './daily-concepts.js?v=0.22.1';
+import {variant} from './variant-bank.js?v=0.22.1';
+import {firstStep} from './first-step.js?v=0.22.1';
 
 const subjects=Object.keys(TOPICS);
 const dayMs=86400000,epoch=Date.UTC(2026,11,15)/dayMs;

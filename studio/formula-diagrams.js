@@ -1,12 +1,12 @@
 // 公式記憶卡專屬向量工程圖解引擎：依每張公式卡精準繪製對應受力、幾何、曲線或機構圖
-import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.22.0';
+import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.22.1';
 
-import {el} from './formula-art.js?v=0.22.0';
-import {analysisDrawings} from './formula-art-analysis.js?v=0.22.0';
-import {rcDrawings} from './formula-art-rc.js?v=0.22.0';
-import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.22.0';
-import {soilDrawings} from './formula-art-soil.js?v=0.22.0';
-import {steelDrawings} from './formula-art-steel.js?v=0.22.0';
+import {el} from './formula-art.js?v=0.22.1';
+import {analysisDrawings} from './formula-art-analysis.js?v=0.22.1';
+import {rcDrawings} from './formula-art-rc.js?v=0.22.1';
+import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.22.1';
+import {soilDrawings} from './formula-art-soil.js?v=0.22.1';
+import {steelDrawings} from './formula-art-steel.js?v=0.22.1';
 
 const THEMES={
  'structural-analysis':{accent:'#1e6f78',soft:'#e2f2f3',warm:'#d15a2e',bg:'#fafdff',grid:'#d8eaec'},
@@ -238,7 +238,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:151,y:118,'data-callout-x':145,fill:'#256d62','font-size':11},'雙鉸第一挫屈形'),
    el('text',{x:260,y:81,fill:'#256d62','font-size':12,'font-weight':700},'P_{cr} = π²EI / (KL)²'),
    el('text',{x:260,y:106,fill:'#203a4a','font-size':11},'理想端部：雙固 K=0.5、雙鉸 K=1'),
-   el('text',{x:260,y:130,fill:'#61726f','font-size':11},'固定–自由 K=2，各方向取最小 P_{cr}'));
+   el('text',{x:260,y:130,fill:'#61726f','font-size':11},'固定–自由取理論 K=2.0，L_{e}=2L'));
  },
  'arch-3hinge'(svg){
   svg.append(el('path',{d:'M60,144 Q185,46 310,144',fill:'none',stroke:'#203a4a','stroke-width':3}),
@@ -1083,8 +1083,13 @@ function addCalloutButton(surface,popup,position,height,number,caption){
    event.stopPropagation();
    close();
   },{signal,capture:true});
+  // Focusing a button at the viewport edge can queue a scroll before click.
+  // Ignore that pending event if the pin is still where the popup was placed.
+  const origin=button.getBoundingClientRect();
   window.addEventListener('scroll',event=>{
-   if(event.target!==popup)close();
+   if(event.target===popup)return;
+   const pin=button.getBoundingClientRect();
+   if(Math.abs(pin.top-origin.top)>1||Math.abs(pin.left-origin.left)>1)close();
   },{signal,capture:true,passive:true});
   window.addEventListener('resize',close,{signal});
   button.closest('dialog')?.addEventListener('close',close,{signal});
@@ -1131,7 +1136,9 @@ export function mountCompactFormulaDiagram(container,topic,card){
  surface.className='formula-diagram-surface';
  const canvas=el('svg',{viewBox:'0 0 320 180',role:'img','aria-label':plainFormulaNotation(card.name),class:'guide-svg'});
  const artwork=el('g');
- FORMULA_DRAWERS[pickFormulaDiagram(topic,card)](artwork);
+ const key=pickFormulaDiagram(topic,card),twoRows=key==='st-lengths';
+ if(twoRows)FORMULA_DRAWERS[key](artwork,true);
+ else FORMULA_DRAWERS[key](artwork);
  const texts=[...artwork.querySelectorAll('text')].map(label=>({
   value:label.textContent,
   x:Number(label.getAttribute('data-callout-x')??label.getAttribute('x')),
@@ -1148,12 +1155,12 @@ export function mountCompactFormulaDiagram(container,topic,card){
  container.replaceChildren(figure);
 
  const bounds=artwork.getBBox();
- const scale=Math.min(248/Math.max(1,bounds.width),144/Math.max(1,bounds.height));
+ const scale=Math.min(248/Math.max(1,bounds.width),(twoRows?246:144)/Math.max(1,bounds.height));
  const labelCount=texts.filter(entry=>insetLabel(entry,bounds)).length;
  const touchSpace=2*CALLOUT_INSET+Math.ceil(labelCount/4)*CALLOUT_SPACING;
- const height=Math.max(124,Math.ceil(bounds.height*scale+54),touchSpace);
+ const height=Math.max(124,Math.ceil(bounds.height*scale+(twoRows?74:54)),touchSpace);
  const dx=(COMPACT_WIDTH-bounds.width*scale)/2-bounds.x*scale;
- const dy=(height-bounds.height*scale)/2-bounds.y*scale;
+ const dy=(height-bounds.height*scale)/2-bounds.y*scale-(twoRows?14:0);
  const theme=THEMES[topic]??THEMES['structural-analysis'];
  canvas.setAttribute('viewBox',`0 0 ${COMPACT_WIDTH} ${height}`);
  canvas.style.backgroundColor=theme.bg;

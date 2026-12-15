@@ -1,7 +1,8 @@
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.22.0';
-import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.22.0';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.22.0';
+import {columnChange} from './column-length.js?v=0.22.1';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.22.1';
+import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.22.1';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.22.1';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
@@ -44,7 +45,7 @@ add('block','塊狀剪斷的分支與上限',[v('Av','剪切淨面積 Anv','mm²
  const Rn=blockShear({...p,Anv:p.Av,Ant:p.At*(m ? .5 : 1)});
  return [out('此路徑名義強度',Rn/1000,'kN','Rn'),out('剪斷裂項 S',.6*p.Fu*p.Av/1000,'kN','S=0.6Fu Anv')];
 },'T=Fu Ant，S=0.6Fu Anv。T≥S 檢核 0.6Fy Agv+T，S≥T 檢核 S+Fy Agt；相等時兩式均驗。不可超過 S+T。','臺灣鋼結構極限設計法 §10.4(3)。只算給定路徑，本題 S＞T，名義強度不乘 φ。','增孔使拉力淨面積 At 減半，全斷面積與剪切淨面積不變，重新比較上限。','0.6 只乘剪斷裂項，拉斷裂項取 Fu Ant，仍須依分支檢核降伏與上限。','section');
-add('buckling','理想柱 Euler 挫屈',[v('L','柱長','mm',3000),v('E','彈性模數','MPa',200000),v('I','弱軸慣性矩','mm⁴',8000000),v('K','有效長度係數','',1)],(p,m)=>[out('Euler 臨界軸力',pi*pi*p.E*p.I/(p.K*p.L*(m?2:1))**2/1000,'kN','Pcr=π²EI/(KL)²'),out('有效長度',p.K*p.L*(m?2:1),'mm','Le=KL')],'畫撓曲挫屈形，先由題給邊界取得 K，再用 Euler 式；檢查單位一致。','理想直柱、彈性、小變形；未納入殘餘應力、初始彎曲、局部挫屈或設計折減。','改為題給有效長度加倍的邊界情境。','把有效長度的一次方放在分母，漏掉平方。','frame');
+add('buckling','理想柱 Euler 挫屈',[v('L','柱長','mm',3000),v('E','彈性模數','MPa',200000),v('I','弱軸慣性矩','mm⁴',8000000),v('K','有效長度係數','',1)],p=>[out('Euler 臨界軸力',pi*pi*p.E*p.I/(p.K*p.L)**2/1000,'kN','Pcr=π²EI/(KL)²'),out('有效長度',p.K*p.L,'mm','Le=KL')],'依端部條件取理論 K，先求 Lₑ＝KL，再以 Pcr＝π²EI/Lₑ² 求彈性臨界軸力。','理想直柱、彈性、小變形；未納入殘餘應力、初始彎曲、局部挫屈或設計折減。',columnChange,'同一柱由雙鉸 K＝1.0 改為懸臂 K＝2.0，Lₑ 變為兩倍，Pcr 降為原來的 1/4。K 已反映端部條件，不再加倍。','frame');
 add('steel-bending','充分支撐梁的彈塑性彎矩',[v('Fy','鋼材降伏強度','MPa',325),v('S','彈性斷面模數','mm³',600000),v('Z','塑性斷面模數','mm³',680000)],(p,m)=>[out('題設可用名義彎矩',p.Fy*(m?p.S:p.Z)/1e6,'kN·m',m?'Mn=My=Fy S':'Mn=Mp=Fy Z'),out('彈性降伏彎矩',p.Fy*p.S/1e6,'kN·m','My=Fy S')],'畫截面應力由彈性三角形到全塑性分布，區分 S 與 Z。','基礎題假設緊密斷面、側向充分支撐，可形成 Mp；未乘 φ，不含側扭挫屈。','改為題設只允許彈性應力分布之服務檢查，限值取 My。','把彈性斷面模數 S 當成塑性斷面模數 Z。','section');
 add('ltb','梁側扭挫屈的題給彈性模型',[v('Lb','無側向支撐長度','mm',3000),v('E','彈性模數','MPa',200000),v('Iy','弱軸慣性矩','mm⁴',4000000),v('GJ','扭轉勁度','N·mm²',80000000000)],(p,m)=>[out('題給模型彈性臨界彎矩',pi/(p.Lb*(m?2:1))*Math.sqrt(p.E*p.Iy*p.GJ)/1e6,'kN·m','Mcr=(π/Lb)√(EIy GJ)'),out('無側向支撐長度',p.Lb*(m?2:1),'mm','Lb 依邊界情境')],'先標示受壓翼板支撐點，再依題給無翹曲項之理想式計算；說明增加支撐的影響。','雙對稱、等彎矩教學模型，翹曲貢獻在本題假設忽略；不是一般鋼規範 Lp/Lr 分支公式。','移除一道中間側向支撐，Lb 加倍。','以構件總長直接替代未支撐長，忽略有效側向約束位置。','beam');
 add('steel-shear','鋼梁腹板剪力',[v('Aw','腹板有效剪力面積','mm²',3000),v('Fy','鋼材降伏強度','MPa',325),v('Cv','題給剪力折減係數','',1)],(p,m)=>[out('腹板名義剪力',.6*p.Fy*p.Aw*p.Cv*(m?.8:1)/1000,'kN','Vn=0.6Fy Aw Cv'),out('未折減剪力降伏值',.6*p.Fy*p.Aw/1000,'kN','Vy=0.6Fy Aw')],'畫腹板剪應力分布，用題給 Cv 表示穩定效應，容量與需求分開。','Cv 為題設已知；不自行推定腹板分類、張力場與加勁板適用性。','腹板穩定性降低，Cv 為原題給值的 0.80 倍。','把整個 H 形斷面面積當成 Aw，會高估剪力貢獻。','section');

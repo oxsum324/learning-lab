@@ -1,4 +1,5 @@
-import {ink,blue,teal,rust,gold,muted,ice,mint,peach,path,guide,dot,box,arrow,label,aside,sketch,axes,hinged,dots} from './formula-art.js?v=0.22.0';
+import {endCases,kText} from './column-length.js?v=0.22.1';
+import {ink,blue,teal,rust,gold,muted,ice,mint,peach,path,guide,dot,box,arrow,label,aside,sketch,axes,hinged,dots} from './formula-art.js?v=0.22.1';
 
 function material(svg){
  // Undeformed reference in dashed line, displaced outline in colour.
@@ -44,23 +45,34 @@ function tensionMethods(svg){
   aside(label(265,61,'受拉檢核　｜　ASD 容許應力與 LRFD 折減係數',blue,13)));
 }
 
-function lengths(svg){
- const modes=[
-  ['雙固 0.65','M0 0C0 26 19 20 19 46S0 66 0 92',true,true],
-  ['固鉸 0.80','M0 0Q38 50 0 92',false,true],
-  ['雙鉸 1.0','M0 0Q36 46 0 92',false,false],
-  ['懸臂 2.1','M26 0Q0 38 0 92',null,true],
-  ['側移 1.2','M25 0C25 44 0 48 0 92',true,true]
+function lengths(svg,compact=false){
+ // Curves run from top to bottom. A horizontal cap restrains rotation.
+ const shapes=[
+  'M0 0C0 20 21 17 21 39S0 58 0 78',
+  'M0 0C38 30 0 56 0 78',
+  'M0 0C28 26 28 52 0 78',
+  'M24 0C24 32 0 46 0 78',
+  'M24 0C10 23 0 47 0 78',
+  'M24 0C24 30 15 53 0 78'
  ];
- modes.forEach(([text,d,top,bottom],i)=>{
-  const x=49+i*101,offset=i===4?25:0;
-  const curve=path(d,teal,3);
-  curve.setAttribute('transform',`translate(${x} 66)`);
-  const end=(x,y,fixed)=>fixed?box(x-15,y-3,30,6,ink):dot(x,y,ink,5);
-  svg.append(guide(`M${x} 66v92`),curve,end(x,158,bottom),
-   label(x+8,184,text,blue,12,'middle',x+8,112));
-  if(top!==null)svg.append(end(x+offset,66,top));
-  if(i===4)svg.append(arrow(x,51,x+offset,51));
+ const pin=(x,y)=>[dot(x,y,ink,5),dot(x,y,'white',3)];
+ endCases.forEach((row,i)=>{
+  const cx=compact?52+(i%3)*104:50+i*84,y=compact&&i>=3?221:65;
+  const x=cx-10,side=i>=3,top=x+(side?24:0);
+  const curve=path(shapes[i],teal,3);
+  curve.setAttribute('transform',`translate(${x} ${y})`);
+  svg.append(guide(`M${x} ${y}v78`),curve);
+  if('cf'.includes(row.id))svg.append(...pin(x,y+78));
+  else svg.append(box(x-13,y+76,26,5,ink));
+  if('bc'.includes(row.id))svg.append(...pin(top,y));
+  else if(row.id!=='e')svg.append(box(top-13,y-3,26,5,ink));
+  if(side)svg.append(arrow(x,y-14,top,y-14,blue));
+  if(compact){
+   const caption=row.ends+'，理論 '+kText(row.theory)+' → 設計建議 '+kText(row.design);
+   svg.append(label(cx,y+96,caption,blue,13,'middle',cx,y+98));
+  }else{
+   svg.append(label(cx,163,row.short,blue,13),label(cx,182,kText(row.theory)+'→'+kText(row.design),teal,12));
+  }
  });
 }
 

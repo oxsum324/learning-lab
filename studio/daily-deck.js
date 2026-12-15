@@ -1,14 +1,15 @@
-import {TOPICS} from '../topics.js?v=0.22.0';
-import {dayStatus,nextLesson} from '../learning-flow.js?v=0.22.0';
-import {todayRotation} from './helpers.js?v=0.22.0';
-import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.22.0';
-import {allFormulaCards} from './formulas.js?v=0.22.0';
-import {formulaNode} from './formula-notation.js?v=0.22.0';
-import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.22.0';
-import {compact} from './variant-bank.js?v=0.22.0';
-import {trendNumber} from './trends.js?v=0.22.0';
-import {problemDiagram} from './diagram.js?v=0.22.0';
-import {readDiagram} from './read-diagram.js?v=0.22.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.22.1';
+import {TOPICS} from '../topics.js?v=0.22.1';
+import {dayStatus,nextLesson} from '../learning-flow.js?v=0.22.1';
+import {todayRotation} from './helpers.js?v=0.22.1';
+import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.22.1';
+import {allFormulaCards} from './formulas.js?v=0.22.1';
+import {formulaNode} from './formula-notation.js?v=0.22.1';
+import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.22.1';
+import {compact} from './variant-bank.js?v=0.22.1';
+import {trendNumber} from './trends.js?v=0.22.1';
+import {problemDiagram} from './diagram.js?v=0.22.1';
+import {readDiagram} from './read-diagram.js?v=0.22.1';
 
 export const STUDIO_VIEWS=['daily','practice','corrections','route','trends','formulas','history','backup'];
 
@@ -235,7 +236,7 @@ export function mountDailyDeck(root,{
   const active=getCourse?.();
   if(active?.topic===topicId)return active;
   if(!courseCache.has(topicId)){
-   const url=new URL('./content/'+topicId+'.json?v=0.22.0',import.meta.url);
+   const url=new URL('./content/'+topicId+'.json?v=0.22.1',import.meta.url);
    courseCache.set(topicId,fetch(url).then(r=>{
     if(!r.ok)throw Error('課程尚未載入');
     return r.json();
@@ -325,11 +326,12 @@ export function mountDailyDeck(root,{
    feedback.textContent=ok?'核對正確！已解鎖下方列式與完整課次入口。':
     integer&&!Number.isInteger(value)?'此題需填寫整數。':
     value*q.value<0?'正負號相反，請檢查受力或座標方向。':
-    (value>q.value?'數值偏大。':'數值偏小。')+q.rule;
+    lengthHint(item,value)||(value>q.value?'數值偏大。':'數值偏小。')+q.rule;
    feedback.className='deck-calc-feedback '+(ok?'is-ok':'is-bad');
    if(ok)onSolved();
   };
   form.append(label,row,feedback);
+  if(item.columnEnd)container.classList.add('column-exercise');
   container.append(el('p',givens,'deck-givens preserve-lines'),sketch,form);
  }
 
@@ -432,7 +434,7 @@ export function mountDailyDeck(root,{
       answerBox.append(
        el('p',task.step.rule,'formula-note'),
        el('div',task.step.expression+' = '+compact(task.step.value)+' '+task.step.unit,'formula-box'),
-       jumpLesson
+       ...(task.item.columnEnd?[columnReference(task.item)]:[]),jumpLesson
       );
       openBody.append(showAnsBtn,answerBox);
      }

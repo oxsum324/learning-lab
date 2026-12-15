@@ -1,8 +1,9 @@
-import {trendNumber} from './trends.js?v=0.22.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.22.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.22.0';
-import {problemDiagram} from './diagram.js?v=0.22.0';
-import {readDiagram} from './read-diagram.js?v=0.22.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.22.1';
+import {trendNumber} from './trends.js?v=0.22.1';
+import {firstStep,reverseCheck} from './first-step.js?v=0.22.1';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.22.1';
+import {problemDiagram} from './diagram.js?v=0.22.1';
+import {readDiagram} from './read-diagram.js?v=0.22.1';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -38,7 +39,7 @@ export function mountPrimer(root,c,onHint){
   const exact=c.unknown?c.fields[0].integer:['stability','bolt'].includes(c.model);
   const ok=exact?Number.isInteger(n)&&Math.abs(n-q.value)<=1e-6:Math.abs(n-q.value)<=Math.max(Math.abs(q.value)*.01,1e-6);
   const feedback=exact&&!Number.isInteger(n)?'本步需填整數。':n*q.value<0?'方向相反，先檢查正負號。':n>q.value?'試填值偏大。':'試填值偏小。';
-  result.textContent=(ok?'這一步符合，可以接著算。':feedback)+reverseCheck(c,n);
+  result.textContent=(ok?'這一步符合，可以接著算。':lengthHint(c,n)||feedback)+reverseCheck(c,n);
   onHint?.(1);
  };
  const helper=node('button','觀念提示','secondary');
@@ -105,6 +106,7 @@ function buildRound(c,trendForm){
  }
  steps.append(...lines.map(s=>node('li',s)));
  worked.append(readDiagram(problemDiagram(c,true),c));
+ if(c.columnEnd)worked.append(columnReference(c));
  solution.append(node('summary','分步看變題詳解'),steps,worked);
  stepList(steps,worked);
  round.append(node('p',c.prompt,'preserve-lines'),readDiagram(problemDiagram(c),c),primer,form,solution);
