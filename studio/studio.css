@@ -387,6 +387,8 @@ details.rev-diff{font-size:max(17px,1em);line-height:1.7;border:0;border-top:1px
  .exam-plot{padding:0}
 }
 
+/* Retain layout for initial drawing measurements while the course is loading. */
+.studio.is-loading :is(#practice,.studio-nav,.preferences) { visibility:hidden; }
 .practice-tools,.lab-round { margin:1rem 0; }
 .primer { padding:.7rem; border:1px solid #bfd7ce; background:#f6faf7; border-radius:10px; margin:.75rem 0; }
 .practice-tools .primer summary,#practice-lab summary,#solution>summary,.trend-card details>summary { font-size:1rem; min-height:44px; padding-block:9px; }
