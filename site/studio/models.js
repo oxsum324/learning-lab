@@ -1,7 +1,7 @@
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.19.1';
-import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.19.1';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.19.1';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.20.0';
+import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.20.0';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.20.0';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});

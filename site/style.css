@@ -135,3 +135,79 @@ fieldset{border:0;margin:0;padding:0;min-width:0}.topic-picker{display:flex;gap:
 .diagram-tools button[aria-pressed=true],.lab-options button[aria-pressed=true] { background:#d6ebe4; color:#0f574e; box-shadow:inset 0 0 0 1px #539686; }
 .diagram-detail,.primer-hints p,#after-check { background:#eef6f3; padding:.65rem .85rem; border-left:4px solid #25786b; border-radius:6px; text-align:left; margin:.65rem auto; line-height:1.65; font-size:1.05rem; overflow-wrap:anywhere; }
 .diagram-detail { max-width:500px; }
+
+/* Daily knowledge panel shared by the overview and the practice home. */
+.daily-points{--dp-ink:#173f47;--dp-teal:#12675e;--dp-line:#c6dcd5;container-type:inline-size;box-sizing:border-box;min-width:0;max-width:100%;text-align:left;margin:16px 0 20px;padding:16px 20px;border:1px solid var(--dp-line);border-radius:16px;background:linear-gradient(115deg,#f0f7f3,#fffefa 58%);color:var(--dp-ink);font-size:1rem;line-height:1.65;overflow-wrap:anywhere}
+.daily-points [hidden],.daily-points[hidden],.daily-points .dp-warning:empty,.daily-points .dp-feedback:empty{display:none!important}
+.daily-points :is(button,input,select,summary){font-family:inherit;font-size:1rem;min-height:44px;box-sizing:border-box}
+.daily-points button{padding:8px 15px;margin:0;line-height:1.4;border-radius:9px}
+.dp-header,.dp-meta,.dp-row,.dp-rating{display:flex;align-items:center;gap:10px}
+.daily-points .dp-header h2{margin:0;color:var(--dp-ink);font-size:1.3rem;letter-spacing:.02em;font-weight:750}
+.dp-count{color:var(--dp-teal);font-variant-numeric:tabular-nums;background:#daeee6;border-radius:20px;padding:1px 11px;white-space:nowrap;font-weight:700;font-size:.95rem}
+.daily-points :is(.dp-fold,.dp-inline){background:transparent;color:var(--dp-teal);font-weight:650;padding:6px}
+.dp-fold{margin-left:auto!important}
+.dp-fold::after{content:'';display:inline-block;width:7px;height:7px;border-top:2px solid;border-left:2px solid;margin:0 4px 0 10px;transform:rotate(45deg)}
+.dp-fold[aria-expanded=false]::after{transform:rotate(225deg);vertical-align:4px}
+.dp-meta{justify-content:space-between;gap:6px;color:#4f6664;font-size:.9rem;flex-wrap:wrap}
+.dp-meta select{background:transparent;padding:4px 2px;color:var(--dp-teal);font-weight:650;max-width:100%;width:auto;border:0;cursor:pointer;margin:0}
+.dp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:5px 0 14px}
+.daily-points .dp-tab{display:flex;position:relative;align-items:center;justify-content:center;gap:10px;color:#39575a;background:#fffdfa;border:1px solid var(--dp-line);min-width:0;padding:10px 6px;font-size:1rem}
+.daily-points .dp-tab[aria-pressed=true]{background:#125e57;color:white;border-color:#125e57;box-shadow:0 2px 4px #163e3521}
+.dp-tab span{font-size:.94em}
+.dp-tab i:not(:empty){font-style:normal;font-size:1rem;font-weight:700;border-radius:50%;background:#daeee6;color:#145444;width:22px;height:22px;line-height:22px}
+.dp-tab[data-mark=review] i{background:#ffebc2;color:#814708}
+.daily-points .dp-question h3{font-size:1.22em;line-height:1.55;font-weight:700;color:#183c50;margin:0 0 8px}
+.daily-points .dp-content p{font-size:1.04em;margin:6px 0 12px;line-height:1.75}
+.daily-points .dp-question{margin:0 0 10px}
+.daily-points .dp-question p.dp-givens{white-space:pre-line}
+.daily-points .dp-main{background:#12675e;color:white}
+.daily-points .dp-quiet{color:var(--dp-teal);background:white;border:1px solid #a3c8bf}
+.daily-points .dp-quiet[aria-pressed=true]{background:#cdeade;color:#0d5049;box-shadow:inset 0 0 0 1px var(--dp-teal)}
+.daily-points .dp-quiet[data-rate=review][aria-pressed=true]{background:#fff0cf;color:#743c0b;box-shadow:inset 0 0 0 1px #ab702a;border-color:#ab702a}
+.dp-rating{flex-wrap:wrap;margin-top:12px}
+.dp-rating .dp-inline{margin-left:auto}
+.dp-answer{border-top:1px solid var(--dp-line);padding:10px 0 0;margin-top:12px}
+.dp-formula{font-size:1.24em;font-weight:650;line-height:1.75;background:#e3f1ee;color:#104d46;border-radius:9px;padding:10px 14px;overflow-wrap:anywhere}
+.daily-points .formula-symbol{display:inline-block;white-space:nowrap}
+.daily-points .formula-script{font-size:.78em;line-height:0}
+.daily-points .dp-calc{display:block;margin:0;padding:0;border:none}
+.dp-row{gap:8px;max-width:460px}
+.dp-calc label{display:block;font-size:1.06em;font-weight:700;margin:8px 0}
+.dp-calc input{margin:0;width:0;flex:1;min-width:0;color:var(--dp-ink);font-size:1.12em}
+.dp-row button{min-width:46px}
+.dp-feedback,.dp-warning{margin:12px 0;font-weight:650}
+.dp-feedback{color:#125e57}
+.dp-warning{color:#964225}
+.daily-points .dp-sketch{margin:0;padding:0}
+.daily-points summary{padding-block:8px;color:var(--dp-teal);font-weight:650;cursor:pointer}
+.dp-sketch svg.case-art{display:block;width:100%;max-width:480px;height:auto;background:#fff;border:1px solid #c4dcd4;border-radius:10px}
+.dp-link{display:inline-block;color:var(--dp-teal);font-weight:650;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+.dp-foot{margin-top:12px;color:#546968}
+.dp-foot small{display:block;font-size:.9rem;line-height:1.5}
+.large-reading .daily-points,.large-text .daily-points{font-size:1.14rem}
+@container(max-width:660px){
+ .daily-points .dp-tab{flex-direction:column;gap:1px;font-size:1rem}
+ .dp-tab i:not(:empty){position:absolute;right:-4px;top:-8px;box-shadow:0 0 0 2px #fffefa}
+ .dp-tabs{gap:6px}
+ .dp-header{gap:8px}
+ .daily-points .dp-header h2{font-size:1.15rem}
+ .daily-points .dp-fold{padding:4px}
+ .dp-count{font-size:.9rem;padding:1px 8px}
+ .dp-rating{gap:6px}
+ .dp-rating .dp-quiet{padding:8px 10px}
+ .dp-meta span{font-size:.85rem}
+ .dp-meta select{font-size:1rem}
+}
+@container(max-width:360px){
+ .daily-points .dp-header h2{font-size:1.05rem;letter-spacing:0}
+ .dp-header{gap:5px}
+ .dp-meta span{display:none}
+ .dp-fold::after{display:none}
+ .daily-points .dp-tab{padding:8px 1px}
+ .daily-points .dp-tab span{font-size:.9rem}
+ .daily-points .dp-tab strong{font-size:.95rem}
+ .dp-rating .dp-quiet{padding:8px}
+ .daily-points .dp-header{flex-wrap:wrap}
+}
+@media(max-width:600px){.daily-points{padding:10px 12px;margin:10px 0 16px}.overview-panel .daily-points{margin-inline:0}}
+@media print{.daily-points{display:none}}

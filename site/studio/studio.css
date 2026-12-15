@@ -121,15 +121,17 @@ svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#fc
 .coeff-table th,.coeff-table td{padding:7px 9px;border:1px solid var(--line);text-align:left;vertical-align:top}
 .coeff-table th{background:#e9efe7;color:var(--ink);font-weight:700}
 .coeff-sym{font-weight:700;color:var(--teal);white-space:nowrap}
-#formulas{
+:is(#formulas,.daily-points,.formula-diagram-dialog){
  --formula-text:1.375rem;
  --formula-drill-text:1.5rem;
  --formula-copy:1rem;
  --formula-title:1.25rem;
+}
+#formulas{
  max-width:74rem;
  margin-inline:auto;
 }
-.large-reading #formulas{
+.large-reading :is(#formulas,.daily-points,.formula-diagram-dialog){
  --formula-text:1.625rem;
  --formula-drill-text:1.75rem;
  --formula-copy:1.125rem;
@@ -147,7 +149,7 @@ svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#fc
 .formula-box{margin:0 0 8px;padding:10px 12px;background:#f0f5ef;border:1px solid #c8d9cf;border-radius:9px;font-size:var(--formula-text);font-weight:700;line-height:1.6;color:#1d594f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .formula-note{margin:0;font-size:var(--formula-copy);color:var(--ink)}
 .formula-detail{margin:12px 0 0;padding:0;border-top:1px dashed var(--line)}
-.formula-detail summary{min-height:44px;padding:8px 4px;font-size:var(--formula-copy);color:var(--teal)}
+.daily-points .formula-detail summary,.formula-detail summary{min-height:44px;padding:8px 4px;font-size:var(--formula-copy);color:var(--teal)}
 .formula-detail-body{padding:0 0 6px;font-size:var(--formula-copy);line-height:1.7}
 .formula-plain{margin:6px 0;color:var(--ink)}
 .mnemonic-box{margin:8px 0 0;padding:10px 12px;background:#fff6e6;border-left:3px solid #ba8942;border-radius:6px;font-size:var(--formula-copy);font-weight:600;color:#624c24}
