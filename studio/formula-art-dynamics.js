@@ -1,4 +1,4 @@
-import {ink,blue,teal,rust,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes} from './formula-art.js?v=0.19.1';
+import {ink,blue,teal,rust,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes} from './formula-art.js?v=0.20.0';
 
 const tower=()=>[box(101,68,91,99,ice),path('M101 101H192M101 134H192M81 167H213',ink,2)];
 const mode=()=>[guide('M89 165V57'),path('M89 165L135 110L161 56',teal,3),dot(135,110),dot(161,56)];

@@ -1,4 +1,4 @@
-import {MODELS,evaluate} from './models.js?v=0.19.1';
+import {MODELS,evaluate} from './models.js?v=0.20.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -85,8 +85,9 @@ export function variant(base,index,condition=false){
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));
- return {model:id,title:m.title,index:i,params:p,condition,fields,unitSystem:base.unitSystem,
-  prompt:[assumptions,labels.join('、'),conditionText,'求'+fields.map(f=>f.label+(f.unit?'（'+f.unit+'）':'')).join('、')+'。'].filter(Boolean).join('\n'),
+ const givens=[assumptions,labels.join('、'),conditionText].filter(Boolean).join('\n');
+ return {model:id,title:m.title,index:i,params:p,condition,fields,unitSystem:base.unitSystem,givens,
+  prompt:givens+'\n求'+fields.map(f=>f.label+(f.unit?'（'+f.unit+'）':'')).join('、')+'。',
   drawing:{labels},steps:custom?beamSteps(p,condition,results):[
    ...(condition?[conditionText]:[]),m.formula,
    ...results.map(r=>r.formula+' → '+r.label+'＝'+fmt(r.value,r.unit))]};
