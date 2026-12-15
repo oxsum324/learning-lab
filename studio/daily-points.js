@@ -1,12 +1,12 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.22.1';
-import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.22.1';
-import {formulaNode} from './formula-notation.js?v=0.22.1';
-import {cardId} from './formula-memory.js?v=0.22.1';
-import {compact} from './variant-bank.js?v=0.22.1';
-import {trendNumber} from './trends.js?v=0.22.1';
-import {problemDiagram} from './diagram.js?v=0.22.1';
-import {readDiagram} from './read-diagram.js?v=0.22.1';
-import {TOPICS} from '../topics.js?v=0.22.1';
+import {columnReference,lengthHint} from './column-reference.js?v=0.22.2';
+import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.22.2';
+import {formulaNode} from './formula-notation.js?v=0.22.2';
+import {cardId} from './formula-memory.js?v=0.22.2';
+import {compact} from './variant-bank.js?v=0.22.2';
+import {trendNumber} from './trends.js?v=0.22.2';
+import {problemDiagram} from './diagram.js?v=0.22.2';
+import {readDiagram} from './read-diagram.js?v=0.22.2';
+import {TOPICS} from '../topics.js?v=0.22.2';
 
 const labels=['早 · 公式','午 · 觀念','晚 · 試算'];
 const shortNames={'structural-dynamics':'結構動力','soil-foundations':'大地工程'};
@@ -147,7 +147,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  async function lessonFor(p){
   if(course?.topic===p.topic)return course;
   if(pending?.topic!==p.topic){
-   const url=new URL('./content/'+p.topic+'.json?v=0.22.1',import.meta.url);
+   const url=new URL('./content/'+p.topic+'.json?v=0.22.2',import.meta.url);
    const data=fetch(url).then(r=>{if(!r.ok)throw Error('課程尚未載入');return r.json();});
    pending={topic:p.topic,data};
   }

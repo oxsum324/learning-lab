@@ -24,7 +24,7 @@ export function columnSteps(p,inverse=false){
 // Pre-update conditional snapshots stored the original K and the final length.
 // Respect the archived result and units without assigning undocumented supports.
 export function columnData(c){
- const row=endCases.find(r=>r.id===c.columnEnd&&r.theory===c.params.K);
+ const row=endCases.find(r=>r.id===c.columnEnd&&(c.basis==='design'?r.design:r.theory)===c.params.K);
  const unit=c.drawing?.labels?.find(t=>t.includes(' L＝'))?.trim().split(/\s+/).at(-1);
  const priorLength=c.condition&&!row?c.fields?.find(f=>f.label==='有效長度'):null;
  return {row,k:priorLength?priorLength.value/c.params.L:c.params.K,unit:priorLength?.unit||unit||'cm'};

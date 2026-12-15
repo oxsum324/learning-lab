@@ -1,9 +1,9 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.22.1';
-import {trendNumber} from './trends.js?v=0.22.1';
-import {firstStep,reverseCheck} from './first-step.js?v=0.22.1';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.22.1';
-import {problemDiagram} from './diagram.js?v=0.22.1';
-import {readDiagram} from './read-diagram.js?v=0.22.1';
+import {columnReference,lengthHint} from './column-reference.js?v=0.22.2';
+import {trendNumber} from './trends.js?v=0.22.2';
+import {firstStep,reverseCheck} from './first-step.js?v=0.22.2';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.22.2';
+import {problemDiagram} from './diagram.js?v=0.22.2';
+import {readDiagram} from './read-diagram.js?v=0.22.2';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
