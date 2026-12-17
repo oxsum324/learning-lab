@@ -1,21 +1,17 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.23.0';
-import {TOPICS} from '../topics.js?v=0.23.0';
-import {dayStatus,nextLesson} from '../learning-flow.js?v=0.23.0';
-import {todayRotation} from './helpers.js?v=0.23.0';
-import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks,retryExercise,recentRecall,recordRecall,recallSummary} from './daily-plan.js?v=0.23.0';
-import {acceptsStep,answerLines} from './review-step.js?v=0.23.0';
-import {allFormulaCards} from './formulas.js?v=0.23.0';
-import {formulaNode} from './formula-notation.js?v=0.23.0';
-import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.23.0';
-import {trendNumber} from './trends.js?v=0.23.0';
-import {problemDiagram} from './diagram.js?v=0.23.0';
-import {readDiagram} from './read-diagram.js?v=0.23.0';
+import {TOPICS} from '../topics.js?v=0.24.0';
+import {dayStatus,nextLesson} from '../learning-flow.js?v=0.24.0';
+import {todayRotation} from './helpers.js?v=0.24.0';
+import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.24.0';
+import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.24.0';
+import {allFormulaCards} from './formulas.js?v=0.24.0';
+import {formulaNode} from './formula-notation.js?v=0.24.0';
+import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.24.0';
 
 export const STUDIO_VIEWS=['daily','practice','corrections','route','trends','formulas','history','backup'];
 
 const SLOT_META=[
- {code:'01 · 晨間必背',short:'早 · 公式',theme:'is-morning',cta:'✦ 翻開公式牌面',cue:'先在腦中默寫完整公式、常數係數與單位，再翻開牌面核對。'},
- {code:'02 · 午間觀念',short:'午 · 觀念',theme:'is-noon',cta:'✦ 翻開觀念解析',cue:'先判斷控制機制、正負號與比例關係，再翻牌檢驗物理觀念。'},
+ {code:'01 · 晨間列式',short:'早 · 公式',theme:'is-morning',cta:'✦ 開始公式應用',cue:'先列出適用公式，再代入題給條件。'},
+ {code:'02 · 午間觀念',short:'午 · 觀念',theme:'is-noon',cta:'✦ 開始觀念判讀',cue:'判斷控制機制，再以原況與變更後的計算佐證。'},
  {code:'03 · 晚間實戰',short:'晚 · 試算',theme:'is-evening',cta:'✦ 抽題開始試算',cue:'先獨立列式，再輸入計算結果。'}
 ];
 
@@ -141,8 +137,7 @@ export function mountDailyDeck(root,{
  notify
 }){
  const storeKey=dailyKey(sandbox);
- const recallKey=storeKey+':recall-v1';
- let recall={},canTrack=true;
+ const recall=recallStore(storeKey,recallUnavailable);
  const stores=Object.fromEntries(Object.keys(TOPICS).map(id=>[id,formulaStore(id,sandbox)]));
  const courseCache=new Map();
  const bonusSeen=new Set();
@@ -160,7 +155,7 @@ export function mountDailyDeck(root,{
  heroCopy.append(
   topMeta,
   el('h1','每日必學三卡抽牌艙'),
-  el('p','早上默寫公式，中午回想觀念，晚上獨立試算。隔天換數值再算，檢查是否還會。')
+  el('p','早上列式，中午判讀條件變化，晚上獨立試算。首次答對才能標記「記住了」，先看解答可換題重算。')
  );
 
  const gauge=el('div',undefined,'deck-gauge');
@@ -208,10 +203,7 @@ export function mountDailyDeck(root,{
  root.addEventListener('click',()=>pause?.(),true);
 
  function readMarks(){
-  if(canTrack){
-   try{recall=recentRecall(JSON.parse(localStorage.getItem(recallKey)??'{}'),clock.day);}
-   catch{recallUnavailable();}
-  }
+  recall.read(clock.day);
   if(!canSave)return;
   try{
    const data=JSON.parse(localStorage.getItem(storeKey)??'{}');
@@ -227,34 +219,21 @@ export function mountDailyDeck(root,{
  const currentRow=()=>marks[dateKey(day)]??[null,null,null];
 
  function recallUnavailable(){
-  canTrack=false;
   storageAlert.hidden=false;
   storageAlert.textContent='無法存取本機複測紀錄，這次試算結果僅保留於目前頁面。';
  }
 
- function noteAttempt(task,outcome){
-  readMarks();
-  recall=recordRecall(recall,clock.day,day,task.item.index,outcome);
-  if(canTrack){
-   try{localStorage.setItem(recallKey,JSON.stringify(recall));}
-   catch{recallUnavailable();}
-  }
-  paintStatus();
- }
-
  function paintRecall(){
-  const {pass,miss,seen,pending}=recallSummary(recall,clock.day);
-  const total=pass+miss+seen;
-  recallText.textContent=total
-   ?'近七天跨日複測 · 首次答對 '+pass+' / '+total+'　答錯 '+miss+'　先看解答 '+seen
-   :'跨日複測 · 隔天換數值，只記第一次作答或看解答的結果。';
+  const summary=recall.summary(clock.day);
+  const {pending}=summary;
+  recallText.textContent=recallCaption(summary);
   recallBtn.hidden=!pending.length;
   if(pending.length){
-   const target=pending.at(-1);
-   recallBtn.textContent='複測 '+dayCaption(target)+'（待測 '+pending.length+'）';
+   const {day:target,slot}=pending[0];
+   recallBtn.textContent=pendingCaption(pending);
    recallBtn.onclick=()=>{
     if(day!==target)changeDeckDate(target);
-    focusCard(2,true);
+    focusCard(slot,true);
    };
   }
  }
@@ -263,7 +242,7 @@ export function mountDailyDeck(root,{
   if(dailyTime().day!==clock.day){refreshTime();return;}
   readMarks();
   const nextVal=currentRow()[slotIndex]===value?null:value;
-  if(slotIndex===2&&nextVal==='known'&&!cardElements[2].passed)return;
+  if(nextVal==='known'&&!cardElements[slotIndex].passed)return;
   marks=markPoint(marks,clock.day,day,slotIndex,nextVal);
   if(canSave){
    try{localStorage.setItem(storeKey,JSON.stringify(marks));}
@@ -280,7 +259,7 @@ export function mountDailyDeck(root,{
   const active=getCourse?.();
   if(active?.topic===topicId)return active;
   if(!courseCache.has(topicId)){
-   const url=new URL('./content/'+topicId+'.json?v=0.23.0',import.meta.url);
+   const url=new URL('./content/'+topicId+'.json?v=0.24.0',import.meta.url);
    courseCache.set(topicId,fetch(url).then(r=>{
     if(!r.ok)throw Error('課程尚未載入');
     return r.json();
@@ -332,113 +311,6 @@ export function mountDailyDeck(root,{
   return {bar,buttons};
  }
 
- function buildMiniCalc(container,exercise,onCheck){
-  const {item,givens,step:q}=exercise;
-  const sketch=el('details',undefined,'dp-sketch');
-  sketch.append(el('summary','展開本題結構示意圖'));
-  sketch.ontoggle=()=>{
-   if(sketch.open&&sketch.childElementCount===1)sketch.append(readDiagram(problemDiagram(item),item));
-  };
-  const form=el('form',undefined,'deck-calc-form');
-  const label=el('label','求：'+q.label+(q.unit?'（'+q.unit+'）':''));
-  const input=el('input');
-  input.id='evening-answer';
-  label.htmlFor=input.id;
-  input.autocomplete='off';
-  input.type='text';
-  input.inputMode='decimal';
-  input.maxLength=60;
-  input.placeholder='輸入計算數值';
-  const sign=el('button','±','secondary');
-  sign.setAttribute('aria-label','切換試算正負號');
-  sign.onclick=()=>{
-   const raw=input.value.trim();
-   input.value=/^[-−－]/.test(raw)?raw.slice(1):'-'+raw.replace(/^\+/,'');
-   input.dispatchEvent(new Event('input'));
-   input.focus();
-  };
-  const check=el('button','核對數值');
-  check.type='submit';
-  const row=el('div',undefined,'deck-calc-row');
-  row.append(input,sign,check);
-  const feedback=el('p',undefined,'deck-calc-feedback');
-  feedback.setAttribute('role','status');
-  input.oninput=()=>{feedback.textContent='';};
-  form.onsubmit=ev=>{
-   ev.preventDefault();
-   const value=trendNumber(input.value);
-   if(!Number.isFinite(value)){feedback.textContent='請填寫有效數值，單位不需輸入。';input.focus();return;}
-   const ok=acceptsStep(q,value);
-   const independent=onCheck(ok?'pass':'miss');
-   feedback.textContent=ok?(independent?'首次答對，可標記「記住了」。':'訂正正確。請換數值獨立重算。'):
-    q.integer&&!Number.isInteger(value)?'此題需填寫整數。':
-    item.model==='compaction'&&Math.abs(value-item.params.gamma)<1e-6?'這是濕單位重。先扣除水重，再與試驗最大乾單位重相比，答案填百分比。':
-    item.model==='compaction'&&acceptsStep(q,value*100)?'你填的是小數比值，請換成百分比。':
-    value*q.value<0?'正負號相反，請檢查受力或座標方向。':
-    lengthHint(item,value)||(value>q.value?'數值偏大。':'數值偏小。')+q.rule;
-   feedback.className='deck-calc-feedback '+(ok?'is-ok':'is-bad');
-   if(ok)input.disabled=sign.disabled=check.disabled=true;
-  };
-  form.append(label,row,feedback);
-  if(item.columnEnd)container.classList.add('column-exercise');
-  container.append(el('p',givens,'deck-givens preserve-lines'),sketch,form);
-  return input;
- }
-
- function renderEvening(entry,body,coverTitle,coverCue,course,topicName,task,changed=false){
-  const q=task.step;
-  const past=recall[dateKey(day)];
-  const delayed=past&&past.firstDay<clock.day&&!past.delayed;
-  const prompt=q.label+(q.unit?'（'+q.unit+'）':'');
-  coverTitle.textContent=task.item.title;
-  coverCue.textContent=(delayed?'跨日複測':changed?'換數值重算':'獨立試算')+'，求'+prompt+'。';
-  body.replaceChildren(el('h3',task.item.title,'card-open-title'));
-  const guide=el('p',undefined,'deck-attempt-note');
-  guide.textContent=(delayed?'跨日複測，僅記第一次結果。':changed?'已換數值。':'')+
-   '首次答對才能標記「記住了」。'+(q.integer?'請填整數。':'建議保留 4 位有效數字。');
-  body.append(guide);
-  const show=el('button','查看列式與標準答案','secondary card-jump-btn');
-  const retry=el('button','換數值獨立重算','card-jump-btn');
-  const solution=el('div',undefined,'deck-step-solution');
-  solution.hidden=retry.hidden=true;
-  entry.passed=false;
-  let attempted=false;
-  function respond(outcome){
-   if(dailyTime().day!==clock.day){refreshTime();return false;}
-   if(!attempted){
-    attempted=true;
-    entry.passed=outcome==='pass';
-    noteAttempt(task,outcome);
-    guide.textContent=entry.passed?'本題首次答對。隔天可再換數值複測。':
-     (outcome==='seen'?'已查看解答。':'首次未答對。')+'訂正後請換數值重算，或先標記「再複習」。';
-    retry.hidden=false;
-    if(entry.passed)retry.textContent='再練一題';
-   }
-   if(outcome!=='miss'&&solution.hidden){
-    const jump=el('button',`進入 ${topicName} D${String(plan.lessonDay).padStart(2,'0')} 三欄演算台 →`,'secondary card-jump-btn');
-    jump.onclick=()=>onNavigate({topic:plan.topic,view:'practice',day:plan.lessonDay});
-    solution.append(el('p',q.rule,'formula-note'),
-     ...answerLines(q).map(line=>el('div',line,'formula-box')),
-     ...(task.item.columnEnd?[columnReference(task.item)]:[]),jump);
-    solution.hidden=false;
-    show.hidden=true;
-   }
-   return entry.passed;
-  }
-  show.onclick=()=>respond('seen');
-  retry.onclick=()=>{
-   if(dailyTime().day!==clock.day){refreshTime();return;}
-   const next=retryExercise(plan,course,task);
-   const input=renderEvening(entry,body,coverTitle,coverCue,course,topicName,next,true);
-   input.focus({preventScroll:true});
-   entry.root.scrollIntoView({block:'start'});
-  };
-  const input=buildMiniCalc(body,task,respond);
-  body.append(show,retry,solution);
-  paintStatus();
-  return input;
- }
-
  function buildDeckCards(){
   const requestedPlan=plan;
   deckGrid.replaceChildren();
@@ -462,7 +334,7 @@ export function mountDailyDeck(root,{
    else coverSubject.append(el('span','D'+String(plan.lessonDay).padStart(2,'0'),'card-cat-pill'));
 
    const coverBody=el('div',undefined,'card-cover-body');
-   const coverTitle=i===0?formulaNode('h3',plan.card.name,'card-cover-title'):el('h3','載入今日考點中…','card-cover-title');
+   const coverTitle=el('h3','載入今日考點中…','card-cover-title');
    const coverCue=el('p',meta.cue,'card-cover-cue');
    coverBody.append(createCardEmblem(i),coverTitle,coverCue);
 
@@ -495,46 +367,46 @@ export function mountDailyDeck(root,{
    flipBtn.onclick=()=>setFlipped(true);
    foldBack.onclick=()=>setFlipped(false);
 
-   if(i===0){
-    const c=plan.card;
-    openBody.append(
-     formulaNode('h3',c.name,'card-open-title'),
-     formulaNode('div',c.formula,'formula-box'),
-     formulaNode('p',c.note,'formula-note')
-    );
-    if(formulaDetails)openBody.append(formulaDetails(c,topicId));
-    const jumpFormula=el('button','前往'+topicName+'公式記憶庫 →','secondary card-jump-btn');
-    jumpFormula.onclick=()=>onNavigate({topic:topicId,view:'formulas',card:cardId(c)});
-    openBody.append(jumpFormula);
-   }else{
-    openBody.append(el('p','正在載入題組模型…','muted'));
-    loadTopicCourse(topicId).then(loadedCourse=>{
-     if(requestedPlan!==plan)return;
-     const task=dailyExercise(plan,loadedCourse);
-     if(i===1){
-      coverTitle.replaceWith(formulaNode('h3',task.question,'card-cover-title'));
-      openBody.replaceChildren(
-       formulaNode('h3',task.question,'card-open-title'),
-       formulaNode('div',task.answer,'deck-concept-answer')
-      );
-      const pairBtn=el('button','⚡ 連動翻開 03 晚間同題型試算 →','secondary card-jump-btn');
-      pairBtn.onclick=()=>focusCard(2,true);
-      openBody.append(pairBtn);
-     }else{
-      const last=recall[dateKey(day)];
-      const prior=last?dailyExercise({...plan,index:last.index},loadedCourse):null;
-      const current=prior?retryExercise(plan,loadedCourse,prior):task;
-      renderEvening(cardElements[i],openBody,coverTitle,coverCue,loadedCourse,topicName,current,!!prior);
+   cardRoot.append(cover,openFace);
+   deckGrid.append(cardRoot);
+   const entry={root:cardRoot,sealBadge,stampButtons:stamp.buttons,setFlipped};
+   cardElements.push(entry);
+   function begin(course){
+    if(requestedPlan!==plan)return;
+    mountChallenge(openBody,{slot:i,plan,course,store:recall,today:clock.day,formulaDetails,
+     onExpired:refreshTime,
+     onChange(passed,task,stage){
+      entry.passed=passed;
+      coverTitle.textContent=task.title??task.step.label;
+      coverCue.textContent=stage+' · '+(i<2?meta.cue:
+       '求'+task.step.label+(task.step.unit?'（'+task.step.unit+'）':'')+'。');
+      paintStatus();
+     },
+     appendLinks(solution){
+      if(i===0){
+       const jump=el('button','前往'+topicName+'公式記憶庫 →','secondary card-jump-btn');
+       jump.onclick=()=>onNavigate({topic:topicId,view:'formulas',card:cardId(plan.card)});
+       solution.append(jump);
+      }else if(i===1){
+       const pair=el('button','接著試算同題型 →','secondary card-jump-btn');
+       pair.onclick=()=>focusCard(2,true);
+       solution.append(pair);
+      }else{
+       const jump=el('button',`進入 ${topicName} D${String(plan.lessonDay).padStart(2,'0')} 三欄演算台 →`,'secondary card-jump-btn');
+       jump.onclick=()=>onNavigate({topic:topicId,view:'practice',day:plan.lessonDay});
+       solution.append(jump);
+      }
      }
-    }).catch(()=>{
+    });
+   }
+   if(i===0)begin();
+   else{
+    openBody.append(el('p','正在載入題組模型…','muted'));
+    loadTopicCourse(topicId).then(begin).catch(()=>{
      coverTitle.textContent=topicName+'考點暫時無法載入';
      openBody.replaceChildren(el('p','課程資料暫時無法載入，請重新整理頁面。','muted'));
     });
    }
-
-   cardRoot.append(cover,openFace);
-   deckGrid.append(cardRoot);
-   cardElements.push({root:cardRoot,sealBadge,stampButtons:stamp.buttons,setFlipped});
   }
  }
 
@@ -552,11 +424,9 @@ export function mountDailyDeck(root,{
     entry.root.classList.toggle('is-active-slot',isActiveSlot);
     entry.sealBadge.textContent=markLabel(mark);
     entry.sealBadge.className='card-seal-badge'+(mark?' is-'+mark:'');
-    if(i===2){
-     const known=entry.stampButtons[0];
-     known.disabled=!entry.passed&&mark!=='known';
-     known.textContent=mark==='known'?'撤銷「記住了」':'✓ 記住了';
-    }
+    const known=entry.stampButtons[0];
+    known.disabled=!entry.passed&&mark!=='known';
+    known.textContent=mark==='known'?'撤銷「記住了」':'✓ 記住了';
     for(const b of entry.stampButtons)b.setAttribute('aria-pressed',String(mark===b.dataset.rate));
    }
    if(pip){

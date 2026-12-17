@@ -1,12 +1,7 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.23.0';
-import {acceptsStep,answerLines} from './review-step.js?v=0.23.0';
-import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.23.0';
-import {formulaNode} from './formula-notation.js?v=0.23.0';
-import {cardId} from './formula-memory.js?v=0.23.0';
-import {trendNumber} from './trends.js?v=0.23.0';
-import {problemDiagram} from './diagram.js?v=0.23.0';
-import {readDiagram} from './read-diagram.js?v=0.23.0';
-import {TOPICS} from '../topics.js?v=0.23.0';
+import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.24.0';
+import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.24.0';
+import {cardId} from './formula-memory.js?v=0.24.0';
+import {TOPICS} from '../topics.js?v=0.24.0';
 
 const labels=['早 · 公式','午 · 觀念','晚 · 試算'];
 const shortNames={'structural-dynamics':'結構動力','soil-foundations':'大地工程'};
@@ -20,44 +15,10 @@ const pressed=(b,on)=>b.setAttribute('aria-pressed',String(on));
 const textStatus=mark=>mark==='known'?'已記住':mark==='review'?'再複習':'待學';
 const dayCaption=d=>dateKey(d).slice(5).replace('-','/')+' · 週'+'日一二三四五六'[new Date(dateKey(d)).getUTCDay()];
 
-function miniCalculation(root,exercise,reveal){
- const {item,givens,step:q}=exercise;
- const art=el('details','','dp-sketch');
- art.append(el('summary','看本題圖解'));
- art.ontoggle=()=>{
-  if(art.open&&art.childElementCount===1)art.append(readDiagram(problemDiagram(item),item));
- };
- const form=el('form','','dp-calc'),label=el('label',q.label+(q.unit?'（'+q.unit+'）':''));
- const input=el('input'),row=el('div','','dp-row'),result=el('div','','dp-feedback');
- result.setAttribute('role','status');
- input.inputMode='decimal';input.maxLength=60;input.placeholder='試填數值';input.id='dp-value';
- label.htmlFor=input.id;
- const sign=action('±','dp-quiet',()=>{
-  const raw=input.value.trim();
-  input.value=/^[-−－]/.test(raw)?raw.slice(1):'-'+raw.replace(/^\+/,'');
-  input.dispatchEvent(new Event('input'));input.focus();
- });
- sign.setAttribute('aria-label','切換試算正負號');
- const check=el('button','核對','dp-main');check.type='submit';
- row.append(input,sign,check);form.append(label,row,result);
- input.oninput=()=>result.textContent='';
- form.onsubmit=ev=>{
-  ev.preventDefault();
-  const value=trendNumber(input.value);
-  if(!Number.isFinite(value)){result.textContent='請填數字，單位不用輸入。';input.focus();return;}
-  const integer=q.integer;
-  const ok=acceptsStep(q,value);
-  result.textContent=ok?'答對了！下方可以核對列式。':
-   integer&&!Number.isInteger(value)?'這一步要填整數。':
-   value*q.value<0?'正負號相反，先檢查方向。':
-   lengthHint(item,value)||(value>q.value?'數值偏大。':'數值偏小。')+q.rule;
-  if(ok)reveal();
- };
- root.append(el('h3',item.title),el('p',givens,'dp-givens'),art,form);
-}
-
 export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  const storeKey=dailyKey(sandbox);
+ const passed=[false,false,false];
+ const recall=recallStore(storeKey,()=>{storageNote.textContent='無法存取本機複測資料，暫存於本頁。';});
  let clock=dailyTime(),day=clock.day,slot=clock.slot,plan=dailyPlan(day);
  let marks={},canSave=true,touched=false;
  const body=el('div','','dp-body'),header=el('div','','dp-header');
@@ -72,7 +33,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  header.append(heading,count,fold);
  const meta=el('div','','dp-meta'),date=el('select'),storageNote=el('p','','dp-warning');
  date.setAttribute('aria-label','近七天知識點');storageNote.setAttribute('role','status');
- meta.append(date,el('span','台灣時間 · 三則皆可先看'));
+ meta.append(date,el('span','台灣時間 · 首次答對才可標記記住了'));
  const tabs=el('div','','dp-tabs'),content=el('div','','dp-content');
  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','選擇知識點時段');
  content.id='dp-content';
@@ -83,13 +44,16 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  });
  const foot=el('div','','dp-foot');
  foot.append(el('small','可回看近 7 天的本機自評，不計入課次、分數或練習時數。'));
- body.append(meta,tabs,content,foot,storageNote);
+ const report=el('div','','dp-meta'),caption=el('span'),retest=el('button','','dp-quiet');
+ report.append(caption,retest);
+ body.append(meta,report,tabs,content,foot,storageNote);
  root.replaceChildren(header,body);
  function interact(){touched=true;pause();}
  root.addEventListener('click',interact,true);
  root.addEventListener('focusin',interact);
  root.addEventListener('input',interact);
  function readMarks(){
+  recall.read(clock.day);
   if(!canSave)return;
   try{
    const data=JSON.parse(localStorage.getItem(storeKey)??'{}');
@@ -105,6 +69,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  function record(i,value){
   if(dailyTime().day!==clock.day){refresh();return;}
   readMarks();
+  if(value==='known'&&!passed[i]&&row()[i]!==value)return;
   marks=markPoint(marks,clock.day,day,i,row()[i]===value?null:value);
   if(canSave)try{localStorage.setItem(storeKey,JSON.stringify(marks));}catch{unsaved();}
   paint();
@@ -121,7 +86,24 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
    b.setAttribute('aria-label',labels[i]+'，'+TOPICS[t].name+'，'+textStatus(mark));
    pressed(b,i===slot);
   }
-  for(const b of content.querySelectorAll('[data-rate]'))pressed(b,row()[slot]===b.dataset.rate);
+  for(const b of content.querySelectorAll('[data-rate]')){
+   const selected=row()[slot]===b.dataset.rate;
+   pressed(b,selected);
+   if(b.dataset.rate==='known'){
+    b.disabled=!passed[slot]&&!selected;
+    b.textContent=selected?'撤銷「記住了」':'記住了';
+   }
+  }
+  const summary=recall.summary(clock.day),{pending}=summary;
+  caption.textContent=recallCaption(summary);
+  retest.hidden=!pending.length;
+  if(pending.length){
+   retest.textContent=pendingCaption(pending);
+   retest.onclick=()=>{
+    if(day!==pending[0].day)changeDate(pending[0].day);
+    go(pending[0].slot);
+   };
+  }
   for(const option of date.options){
    const d=Number(option.value),items=marks[dateKey(d)]??[];
    const review=items.filter(v=>v==='review').length;
@@ -135,7 +117,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  }
  function changeDate(d){
   day=d;plan=dailyPlan(d);
-  panels.clear();date.value=String(day);
+  passed.fill(false);panels.clear();date.value=String(day);
   const review=row().indexOf('review');
   select(day===clock.day?clock.slot:review>=0?review:0);
  }
@@ -147,7 +129,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  async function lessonFor(p){
   if(course?.topic===p.topic)return course;
   if(pending?.topic!==p.topic){
-   const url=new URL('./content/'+p.topic+'.json?v=0.23.0',import.meta.url);
+   const url=new URL('./content/'+p.topic+'.json?v=0.24.0',import.meta.url);
    const data=fetch(url).then(r=>{if(!r.ok)throw Error('課程尚未載入');return r.json();});
    pending={topic:p.topic,data};
   }
@@ -160,51 +142,33 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
   return a;
  }
  async function fill(panel,i,p){
-  const intro=el('div','','dp-question'),answer=el('div','','dp-answer');
-  const title=['看公式與條件','看觀念解析','看列式與答案'][i];
-  const toggle=action(title,i===2?'dp-quiet':'dp-main',()=>reveal(answer.hidden));
-  answer.id='dp-answer-'+i;
-  toggle.setAttribute('aria-controls',answer.id);
-  function reveal(open=true){
-   answer.hidden=!open;toggle.textContent=open?'收起解答':title;
-   toggle.setAttribute('aria-expanded',String(open));
-  }
-  reveal(false);
-  if(i===0){
-   const c=p.card;
-   intro.append(formulaNode('h3',c.name),el('p','先默寫公式，再說出適用條件與單位。'));
-   answer.append(formulaNode('div',c.formula,'dp-formula'),formulaNode('p',c.note));
-   if(formulaDetails)answer.append(formulaDetails(c,p.formulaTopic));
-   else answer.append(formulaNode('p',c.mnemonic),studyLink('開啟公式圖卡 →',{topic:p.formulaTopic,view:'formulas',card:cardId(c)}));
-  }else{
+  let loaded;
+  if(i!==0){
    panel.replaceChildren(el('p','正在準備本課知識點…'));
-   let task;
-   try{task=dailyExercise(p,await lessonFor(p));}
+   try{loaded=await lessonFor(p);}
    catch{
     if(pending?.topic===p.topic)pending=null;
-    panel.replaceChildren(el('p','課程暫時無法載入，仍可先看早上的公式。'),
+    panel.replaceChildren(el('p','課程暫時無法載入，仍可先練習早上的公式應用題。'),
      action('重新載入','dp-quiet',()=>fill(panel,i,p)));
     return;
    }
-   const {question,answer:note,step:q}=task;
-   if(i===1){
-    intro.append(formulaNode('h3',question));
-    answer.append(formulaNode('p',note),action('接著試算同題型 →','dp-inline',()=>go(2)));
-   }else{
-    miniCalculation(intro,task,reveal);
-    answer.append(el('p',q.rule),...answerLines(q).map(line=>el('div',line,'dp-formula')),
-     ...(task.item.columnEnd?[columnReference(task.item)]:[]),
-     studyLink('前往'+TOPICS[p.topic].name+' D'+String(p.lessonDay).padStart(2,'0')+' 完整練習 →',{topic:p.topic,day:String(p.lessonDay)}));
-   }
   }
-  const results=el('div','','dp-rating');
+  if(plan!==p)return;
+  const host=el('div','','dp-question'),results=el('div','','dp-rating');
   for(const [key,text]of [['known','記住了'],['review','再複習']]){
    const b=action(text,'dp-quiet',()=>record(i,key));
-   b.dataset.rate=key;pressed(b,row()[i]===key);results.append(b);
+   b.dataset.rate=key;results.append(b);
   }
   results.append(action(i<2?'下一則 →':'回到早卡','dp-inline',()=>go((i+1)%3)));
-  answer.append(results);
-  panel.replaceChildren(intro,toggle,answer);
+  panel.replaceChildren(host,results);
+  mountChallenge(host,{slot:i,plan:p,course:loaded,store:recall,today:clock.day,formulaDetails,
+   onChange(ok){passed[i]=ok;paint();},onExpired:refresh,
+   appendLinks(solution){
+    if(i===0)solution.append(studyLink('開啟公式圖卡 →',{topic:p.formulaTopic,view:'formulas',card:cardId(p.card)}));
+    if(i===1)solution.append(action('接著試算同題型 →','dp-inline',()=>go(2)));
+    if(i===2)solution.append(studyLink('前往'+TOPICS[p.topic].name+' D'+String(p.lessonDay).padStart(2,'0')+' 完整練習 →',{topic:p.topic,view:'practice',day:String(p.lessonDay)}));
+   }
+  });
  }
  function go(i){
   select(i);buttons[i].focus({preventScroll:true});
@@ -231,7 +195,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  updateFold();select(slot);root.hidden=false;
  document.addEventListener('visibilitychange',refresh);
  window.addEventListener('pageshow',refresh);
- window.addEventListener('storage',ev=>{if(ev.key===storeKey||ev.key===null)refresh();});
+ window.addEventListener('storage',ev=>{if(ev.key===null||ev.key===storeKey||ev.key.startsWith(storeKey+':'))refresh();});
  setInterval(()=>{
   if(document.hidden)return;
   const now=dailyTime();
