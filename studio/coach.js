@@ -1,9 +1,10 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.22.2';
-import {trendNumber} from './trends.js?v=0.22.2';
-import {firstStep,reverseCheck} from './first-step.js?v=0.22.2';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.22.2';
-import {problemDiagram} from './diagram.js?v=0.22.2';
-import {readDiagram} from './read-diagram.js?v=0.22.2';
+import {columnReference,lengthHint} from './column-reference.js?v=0.23.0';
+import {trendNumber} from './trends.js?v=0.23.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.23.0';
+import {acceptsStep,answerLines} from './review-step.js?v=0.23.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.23.0';
+import {problemDiagram} from './diagram.js?v=0.23.0';
+import {readDiagram} from './read-diagram.js?v=0.23.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -18,7 +19,8 @@ export function mountPrimer(root,c,onHint){
  if(!q||!Number.isFinite(q.value))return;
  root.hidden=false;
  const details=node('details','','primer'),form=node('form'),answer=node('input'),sign=node('button','±','secondary');
- details.append(node('summary',c.unknown?'試填反算值，代回核對':'先算一步 · '+q.label));
+ const inverse=c.unknown&&!q.intermediate;
+ details.append(node('summary',inverse?'試填反算值，代回核對':'先算一步 · '+q.label));
  const label=node('label',q.label+(q.unit?'（'+q.unit+'）':''));
  const pair=node('div','','signed-value'),submit=node('button','核對這一步');
  answer.type='text';answer.inputMode='decimal';answer.maxLength=60;
@@ -36,10 +38,10 @@ export function mountPrimer(root,c,onHint){
   ev.preventDefault();
   const n=trendNumber(answer.value);
   if(!Number.isFinite(n)){result.textContent='請輸入數值，單位不用填。';answer.focus();return;}
-  const exact=c.unknown?c.fields[0].integer:['stability','bolt'].includes(c.model);
-  const ok=exact?Number.isInteger(n)&&Math.abs(n-q.value)<=1e-6:Math.abs(n-q.value)<=Math.max(Math.abs(q.value)*.01,1e-6);
+  const exact=inverse?c.fields[0].integer:q.integer;
+  const ok=acceptsStep({...q,integer:exact},n);
   const feedback=exact&&!Number.isInteger(n)?'本步需填整數。':n*q.value<0?'方向相反，先檢查正負號。':n>q.value?'試填值偏大。':'試填值偏小。';
-  result.textContent=(ok?'這一步符合，可以接著算。':lengthHint(c,n)||feedback)+reverseCheck(c,n);
+  result.textContent=(ok?'這一步符合，可以接著算。':lengthHint(c,n)||feedback)+(inverse?reverseCheck(c,n):'');
   onHint?.(1);
  };
  const helper=node('button','觀念提示','secondary');
@@ -102,7 +104,9 @@ function buildRound(c,trendForm){
  const lines=c.steps.slice();
  if(c.model!=='two-loads'){
   const q=firstStep(c);
-  lines.splice(c.condition?1:0,0,q.rule.replace(/。?$/,'。'),q.label+' = '+q.expression+' = '+compact(q.value)+' '+q.unit);
+  if(!c.fields.some(f=>f.label===q.label&&f.value===q.value)){
+   lines.splice(c.condition?1:0,0,q.rule.replace(/。?$/,'。'),...answerLines(q));
+  }
  }
  steps.append(...lines.map(s=>node('li',s)));
  worked.append(readDiagram(problemDiagram(c,true),c));

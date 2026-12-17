@@ -1750,6 +1750,10 @@ body:has(#practice-lab[open]){overflow:hidden}
 .deck-calc-feedback.is-ok{color:#059669}
 .deck-calc-feedback.is-bad{color:#b45309}
 .deck-step-solution{display:grid;gap:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.deck-step-solution .formula-box{white-space:normal;overflow-wrap:anywhere}
+.deck-recall{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid #cbd5e1;border-radius:10px;margin:12px 0;color:#334155;background:#f8fafc;font-size:14px}
+.deck-attempt-note{font-size:13px;line-height:1.6;color:#475569;margin:0}
+.stamp-btn:disabled{opacity:.55;cursor:not-allowed}
 .card-jump-btn{width:100%;min-height:38px;font-size:12.5px;margin-top:auto}
 
 .card-stamp-bar{

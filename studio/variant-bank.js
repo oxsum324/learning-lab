@@ -1,5 +1,5 @@
-import {columnEnd,columnLabel} from './column-length.js?v=0.22.2';
-import {MODELS,evaluate} from './models.js?v=0.22.2';
+import {columnEnd,columnLabel} from './column-length.js?v=0.23.0';
+import {MODELS,evaluate} from './models.js?v=0.23.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -73,6 +73,9 @@ export function variant(base,index,condition=false){
    p[b]=Number((base.params[b]*s).toPrecision(6));break;
   case 'block':p.Av=[19,21,22,20][i];p.At=[7,8.5,9,7.5][i];break;
   case 'phase':p.S=[.72,.85,.95,.65][i];break;
+  // Pair realistic wet weights with the four moisture contents instead
+  // of scaling to 26.4 kN/m³ at w=0.096 for this 19 kN/m³ reference.
+  case 'compaction':p.gamma=[19.8,20.3,18.48,20.4][i];break;
   case 'modal':p.r=[1.2,1.35,1.45,1.5][i];break;
   case 'pile-group':p.eta=[.75,.84,.7,.92][i];break;
   case 'rayleigh':p.w1=[4,6,7,8][i];break;

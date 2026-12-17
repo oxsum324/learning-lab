@@ -1,4 +1,4 @@
-import {twoLoads,compact} from './variant-bank.js?v=0.22.2';
+import {twoLoads,compact} from './variant-bank.js?v=0.23.0';
 
 const supports={
  pin:'鉸支承限制水平與鉛直位移，可自由轉動。自由體圖要列兩個反力分量。',
@@ -74,6 +74,20 @@ function labelNote(t,c){
 }
 const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
 
+// The same captions are used by the touch reader and the question audit.
+export function diagramAnnotations(svg,c={}){
+ const notes=[];
+ for(const e of svg.querySelectorAll('[data-vector],[data-support],text')){
+  if(e.dataset.vector){
+   const text=describeVector(e,c);
+   notes.push([e,text,'force']);
+   if(e.tagName==='line'&&e.nextElementSibling?.tagName==='path')notes.push([e.nextElementSibling,text,'force']);
+  }else if(e.dataset.support)notes.push([e,supports[e.dataset.support]??supports.fixed,'support']);
+  else if(e.textContent.trim())notes.push([e,labelNote(e,c),'label']);
+ }
+ return notes;
+}
+
 // Keep authored geometry unchanged. The select offers the same annotations
 // as touch targets, even for coincident lines or very small diagram labels.
 export function readDiagram(svg,c={}){
@@ -103,14 +117,7 @@ export function readDiagram(svg,c={}){
   e.dataset.read=options.get(key);
   e.dataset.ink=kind;
  }
- for(const e of svg.querySelectorAll('[data-vector],[data-support],text')){
-  if(e.dataset.vector){
-   const text=describeVector(e,c);
-   mark(e,text,'force');
-   if(e.tagName==='line'&&e.nextElementSibling?.tagName==='path')mark(e.nextElementSibling,text,'force');
-  }else if(e.dataset.support)mark(e,supports[e.dataset.support]??supports.fixed,'support');
-  else if(e.textContent.trim())mark(e,labelNote(e,c),'label');
- }
+ for(const note of diagramAnnotations(svg,c))mark(...note);
  svg.onclick=ev=>{
   let el=ev.target.closest('[data-read]');
   if(!el){
