@@ -74,7 +74,8 @@ test('both load orders balance and the right half independently recovers the gra
   const {P1,P2,L}=c.params,RB=(P1*x+P2*y)/L;
   near(c.fields[0].value+RB,P1+P2);
   near(c.fields[1].value,RB*L/2-P1*Math.max(0,x-L/2)-P2*Math.max(0,y-L/2));
-  near(firstStep(c).value,L-y);
+  // Both lever arms are visible in the diagram annotations.
+  near(firstStep(c).value,P1+P2-RB);
   assert.match(c.steps.at(-1),/只有位於跨中/);
  }
 });

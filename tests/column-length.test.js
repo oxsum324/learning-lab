@@ -57,7 +57,8 @@ test('steel D06 and D14 prompts, drawings, forward, inverse and supplementary ca
     near(item.target.value,Math.PI**2*E*I/(K*L)**2);
     near(firstStep(item).value,L);
    }else{
-    near(firstStep(item).value,K*L);
+    // A pinned column has KL = L. Test the critical force instead of repeating L.
+    near(firstStep(item).value,K===1?Math.PI**2*E*I/L**2:K*L);
     near(item.fields[1].value,K*L);
     near(item.fields[0].value,Math.PI**2*E*I/(K*L)**2);
    }

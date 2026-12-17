@@ -1,12 +1,12 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.22.2';
-import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.22.2';
-import {formulaNode} from './formula-notation.js?v=0.22.2';
-import {cardId} from './formula-memory.js?v=0.22.2';
-import {compact} from './variant-bank.js?v=0.22.2';
-import {trendNumber} from './trends.js?v=0.22.2';
-import {problemDiagram} from './diagram.js?v=0.22.2';
-import {readDiagram} from './read-diagram.js?v=0.22.2';
-import {TOPICS} from '../topics.js?v=0.22.2';
+import {columnReference,lengthHint} from './column-reference.js?v=0.23.0';
+import {acceptsStep,answerLines} from './review-step.js?v=0.23.0';
+import {dailyPlan,dailyTime,dailyExercise,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.23.0';
+import {formulaNode} from './formula-notation.js?v=0.23.0';
+import {cardId} from './formula-memory.js?v=0.23.0';
+import {trendNumber} from './trends.js?v=0.23.0';
+import {problemDiagram} from './diagram.js?v=0.23.0';
+import {readDiagram} from './read-diagram.js?v=0.23.0';
+import {TOPICS} from '../topics.js?v=0.23.0';
 
 const labels=['早 · 公式','午 · 觀念','晚 · 試算'];
 const shortNames={'structural-dynamics':'結構動力','soil-foundations':'大地工程'};
@@ -45,8 +45,8 @@ function miniCalculation(root,exercise,reveal){
   ev.preventDefault();
   const value=trendNumber(input.value);
   if(!Number.isFinite(value)){result.textContent='請填數字，單位不用輸入。';input.focus();return;}
-  const integer=['stability','bolt'].includes(item.model);
-  const ok=integer?value===q.value:Math.abs(q.value-value)<=Math.max(.000001,Math.abs(q.value)*.01);
+  const integer=q.integer;
+  const ok=acceptsStep(q,value);
   result.textContent=ok?'答對了！下方可以核對列式。':
    integer&&!Number.isInteger(value)?'這一步要填整數。':
    value*q.value<0?'正負號相反，先檢查方向。':
@@ -147,7 +147,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  async function lessonFor(p){
   if(course?.topic===p.topic)return course;
   if(pending?.topic!==p.topic){
-   const url=new URL('./content/'+p.topic+'.json?v=0.22.2',import.meta.url);
+   const url=new URL('./content/'+p.topic+'.json?v=0.23.0',import.meta.url);
    const data=fetch(url).then(r=>{if(!r.ok)throw Error('課程尚未載入');return r.json();});
    pending={topic:p.topic,data};
   }
@@ -192,7 +192,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
     answer.append(formulaNode('p',note),action('接著試算同題型 →','dp-inline',()=>go(2)));
    }else{
     miniCalculation(intro,task,reveal);
-    answer.append(el('p',q.rule),el('div',q.expression+' = '+compact(q.value)+' '+q.unit,'dp-formula'),
+    answer.append(el('p',q.rule),...answerLines(q).map(line=>el('div',line,'dp-formula')),
      ...(task.item.columnEnd?[columnReference(task.item)]:[]),
      studyLink('前往'+TOPICS[p.topic].name+' D'+String(p.lessonDay).padStart(2,'0')+' 完整練習 →',{topic:p.topic,day:String(p.lessonDay)}));
    }
