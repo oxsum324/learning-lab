@@ -379,6 +379,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .dp-row button{min-width:46px}
 .dp-feedback,.dp-warning{margin:10px 0;font-weight:650}
 .dp-feedback{color:#0369a1}
+.daily-choices{display:grid;min-width:0;gap:7px;border:0;padding:0;margin:4px 0 12px}
+.daily-choices legend{font-size:14px;color:#0f3844;font-weight:750;margin-bottom:7px;line-height:1.6}
+.dp-calc .daily-choices label{display:flex;gap:9px;align-items:flex-start;margin:0;padding:10px;border:1px solid #cbd5e1;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;line-height:1.65;background:white;color:#193748}
+.dp-calc .daily-choices label:has(:checked){background:#e6f8f6;border-color:#0f766e}
+.dp-calc .daily-choices input[type=radio]{flex:0 0 18px;width:18px;height:18px;min-height:18px;accent-color:#0f766e;margin:3px 0 0;padding:0}
+.dp-question .dp-quiet,.dp-question .dp-main{margin-block:6px}
+.dp-question .deck-step-solution{display:grid;gap:8px}
+.dp-question,.card-open-body{scroll-margin-top:85px;overflow-wrap:anywhere}
+.dp-question .deck-step-solution[hidden],.dp-question [hidden]{display:none!important}
+.dp-question .dp-feedback.is-bad{color:#99450b}
+.daily-points button:disabled{opacity:.55;cursor:not-allowed}
 .dp-warning{color:#b45309}
 .daily-points .dp-sketch{margin:0;padding:0;border:0;background:transparent}
 .daily-points summary{padding-block:6px;color:var(--dp-teal);font-weight:650;cursor:pointer}
