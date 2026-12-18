@@ -1,5 +1,5 @@
-import {resultStep} from './review-step.js?v=0.25.0';
-import {twoLoads} from './variant-bank.js?v=0.25.0';
+import {resultStep} from './review-step.js?v=0.26.0';
+import {twoLoads} from './variant-bank.js?v=0.26.0';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
@@ -10,7 +10,7 @@ export function followUp(c,scale=1){
  const rad=pi/180;
  function ask(base,text,label,unit,solve,method){
   const x=+((base*scale).toPrecision(4)),value=solve(x);
-  return {text:text.replaceAll('@',String(x)),label,unit,value,method};
+  return {datum:x,text:text.replaceAll('@',String(x)),label,unit,value,method};
  }
  switch(id){
  case 'udl':return ask(13,'再於跨中加向下 @ kN。以疊加法求控制截面彎矩，說明最大值位置。','合載最大彎矩絕對值','kN·m',x=>A+x*p.L/(h?2:4),h?'懸臂固定端取 M＝M原＋PL/2。':'對稱載重在跨中控制，M＝M原＋PL/4。');
@@ -18,7 +18,7 @@ export function followUp(c,scale=1){
  case 'stability':{
   const n=3+Math.round(9*(scale-.85));
   const r=p.r+Number(h);
-  return {text:'本架再加 '+n+' 層，每層增兩節點與三桿，均剛接，外約束不變，計入軸向變形。',label:'加層後自由度數',unit:'',value:3*(p.j+2*n)-r,integer:true,method:'各節點有兩平移與一轉角。自由度數＝3(j＋2N)−r。',extra:{label:'加層後靜不定度',unit:'',value:A+3*n,integer:true,method:'每層增加 3×3−3×2 個贅力，Ds新＝Ds原＋3N。'}};
+  return {datum:n,text:'本架再加 '+n+' 層，每層增兩節點與三桿，均剛接，外約束不變，計入軸向變形。',label:'加層後自由度數',unit:'',value:3*(p.j+2*n)-r,integer:true,method:'各節點有兩平移與一轉角。自由度數＝3(j＋2N)−r。',extra:{label:'加層後靜不定度',unit:'',value:A+3*n,integer:true,method:'每層增加 3×3−3×2 個贅力，Ds新＝Ds原＋3N。'}};
  }
  case 'truss':return ask(11,'節點再受水平向右 @ kN，保持兩桿受拉。畫節點受力圖。','較大桿拉力','kN',x=>A+x/(2*cos((h?60:p.theta)*rad)),'水平力使兩桿拉力一增一減，Nmax＝N原＋H/(2 cosθ)。');
  case 'frame':return ask(6.7,'柱頂另受 @ kN 水平力，對柱腳與原力同向轉動。檢核柱腳偏心。','總力矩除以柱軸力之偏心距大小','m',x=>(A+x*p.h)/p.P,'先累加柱腳矩，再除軸壓力。e＝(M原＋Hh)/P。');

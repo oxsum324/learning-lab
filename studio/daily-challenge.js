@@ -1,15 +1,17 @@
-import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.25.0';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.25.0';
-import {variant} from './variant-bank.js?v=0.25.0';
-import {morningExercise} from './morning.js?v=0.25.0';
-import {noonExercise} from './noon.js?v=0.25.0';
-import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.25.0';
-import {columnReference,lengthHint} from './column-reference.js?v=0.25.0';
-import {formulaNode} from './formula-notation.js?v=0.25.0';
-import {trendNumber} from './trends.js?v=0.25.0';
-import {problemDiagram} from './diagram.js?v=0.25.0';
-import {readDiagram} from './read-diagram.js?v=0.25.0';
-import {variationCount} from './variant-bank.js?v=0.25.0';
+import {stepRow,progressiveList} from './step-row.js?v=0.26.0';
+import {exampleSteps} from './worked-steps.js?v=0.26.0';
+import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.26.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.26.0';
+import {variant} from './variant-bank.js?v=0.26.0';
+import {morningExercise} from './morning.js?v=0.26.0';
+import {noonExercise} from './noon.js?v=0.26.0';
+import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.26.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.26.0';
+import {formulaNode} from './formula-notation.js?v=0.26.0';
+import {trendNumber} from './trends.js?v=0.26.0';
+import {problemDiagram} from './diagram.js?v=0.26.0';
+import {readDiagram} from './read-diagram.js?v=0.26.0';
+import {variationCount} from './variant-bank.js?v=0.26.0';
 
 const slots=['早','午','晚'];
 export function dailyTask(slot,plan,course,index){
@@ -212,6 +214,16 @@ export function mountChallenge(host,{slot,plan,course,store,today,formulaDetails
      solution.append(formulaNode('h3',card.name,'card-open-title'),formulaNode('div',card.formula,'formula-box dp-formula'));
     }
     if(slot!==0)solution.append(el('p',q.rule,'formula-note'));
+    const examples=task.examples??(task.item?[task.item]:[]);
+    function explanation(title,lines){
+     const details=el('details','','worked-example'),list=el('ol');
+     list.append(...lines.map(s=>stepRow(s,el)));
+     details.append(el('summary',title),list);
+     progressiveList(list,el);
+     solution.append(details);
+    }
+    if(task.derivation?.length)explanation('逐步推導與矩陣驗算',task.derivation);
+    examples.forEach((item,i)=>explanation((examples.length===2?(i?'變更':'原況')+' · ':'')+'選式理由與逐步推導',exampleSteps(item)));
     solution.append(...answerLines(q).map(workingLine));
     if(slot===0){
      solution.append(formulaNode('p',plan.card.note,'formula-note'));

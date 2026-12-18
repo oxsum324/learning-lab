@@ -1,12 +1,14 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.25.0';
-import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.25.0';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.25.0';
-import {trendNumber} from './trends.js?v=0.25.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.25.0';
-import {acceptsStep,answerLines} from './review-step.js?v=0.25.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.25.0';
-import {problemDiagram} from './diagram.js?v=0.25.0';
-import {readDiagram} from './read-diagram.js?v=0.25.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.26.0';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.26.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.26.0';
+import {trendNumber} from './trends.js?v=0.26.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.26.0';
+import {stepRow,progressiveList} from './step-row.js?v=0.26.0';
+import {workedSteps} from './worked-steps.js?v=0.26.0';
+import {acceptsStep} from './review-step.js?v=0.26.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.26.0';
+import {problemDiagram} from './diagram.js?v=0.26.0';
+import {readDiagram} from './read-diagram.js?v=0.26.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -62,23 +64,7 @@ export function mountPrimer(root,c,onHint){
 }
 
 // Reuse the list itself so equations and the ordered numbering remain intact.
-export function stepList(list,rest){
- const rows=[...list.children],old=list.nextElementSibling;
- if(old?.classList.contains('step-nav'))old.remove();
- const bar=node('div','','step-nav'),next=node('button','下一步'),all=node('button','顯示全部','secondary');
- const progress=node('span');progress.setAttribute('role','status');
- let count=1;
- function update(){
-  for(const [i,row] of rows.entries())row.hidden=i>=count;
-  const done=count>=rows.length;
-  if(rest)rest.hidden=!done;
-  bar.hidden=done;
-  progress.textContent=count+' / '+rows.length+' 步';
- }
- next.onclick=()=>{count++;update();rows[count-1].scrollIntoView({block:'nearest'});};
- all.onclick=()=>{count=rows.length;update();};
- bar.append(next,all,progress);list.after(bar);update();
-}
+export function stepList(list,rest){progressiveList(list,node,rest);}
 
 export function retryList(records){
  const days=new Map();
@@ -103,14 +89,7 @@ function buildRound(c,trendForm){
   if(wrong.some(f=>f.actual*f.expected<0))return '有分量的正負號相反，請再確認題設方向。';
   return '先核對「'+wrong[0].label+'」的單位與題設條件。';
  });
- const lines=c.steps.slice();
- if(c.model!=='two-loads'){
-  const q=firstStep(c);
-  if(!c.fields.some(f=>f.label===q.label&&f.value===q.value)){
-   lines.splice(c.condition?1:0,0,q.rule.replace(/。?$/,'。'),...answerLines(q));
-  }
- }
- steps.append(...lines.map(s=>node('li',s)));
+ steps.append(...workedSteps(c).map(s=>stepRow(s,node)));
  worked.append(readDiagram(problemDiagram(c,true),c));
  if(c.columnEnd)worked.append(columnReference(c));
  solution.append(node('summary','分步看變題詳解'),steps,worked);

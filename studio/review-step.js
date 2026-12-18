@@ -1,5 +1,5 @@
-import {MODELS,evaluate} from './models.js?v=0.25.0';
-import {beamResults,compact} from './variant-bank.js?v=0.25.0';
+import {MODELS,evaluate} from './models.js?v=0.26.0';
+import {beamResults,compact} from './variant-bank.js?v=0.26.0';
 
 // Use the course's own units and solution branch, including the drill's
 // non-third-point beam geometry. Never extract numbers from solution prose.

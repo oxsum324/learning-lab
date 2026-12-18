@@ -1,6 +1,6 @@
-import {MODELS,evaluate} from './models.js?v=0.25.0';
-import {beamResults} from './variant-bank.js?v=0.25.0';
-import {formulaNode} from './formula-notation.js?v=0.25.0';
+import {MODELS,evaluate} from './models.js?v=0.26.0';
+import {beamResults} from './variant-bank.js?v=0.26.0';
+import {formulaNode} from './formula-notation.js?v=0.26.0';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
