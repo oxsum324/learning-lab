@@ -1,7 +1,7 @@
-import {variant,compact} from './variant-bank.js?v=0.24.0';
-import {MODELS} from './models.js?v=0.24.0';
-import {REASONING} from './noon-reasoning.js?v=0.24.0';
-import {resultStep,compactionStep} from './review-step.js?v=0.24.0';
+import {variant,compact} from './variant-bank.js?v=0.25.0';
+import {MODELS} from './models.js?v=0.25.0';
+import {REASONING} from './noon-reasoning.js?v=0.25.0';
+import {resultStep,compactionStep} from './review-step.js?v=0.25.0';
 
 function comparison(item){
  const {model,params:p,condition}=item;
@@ -28,13 +28,16 @@ function comparison(item){
 export function noonExercise(plan,course,index=(plan.index+1)%4){
  const lesson=course?.lessons?.[plan.lessonDay-1];
  if(course?.topic!==plan.topic||lesson?.day!==plan.lessonDay)throw Error('課次不符');
- const base=variant(lesson.cases[0],index,false);
- const changed=variant(lesson.cases[0],index,true);
+ return compareCases(lesson.cases[0],plan.day,index);
+}
+export function compareCases(seed,day,index){
+ const base=variant(seed,index,false);
+ const changed=variant(seed,index,true);
  const id=base.model,model=MODELS[id];
  const a=comparison(base),b=comparison(changed);
  const [reason,...others]=REASONING[id];
- const options=(plan.day+index)%2?others.reverse():others;
- options.splice((plan.day+index)%3,0,reason);
+ const options=(day+index)%2?others.reverse():others;
+ options.splice((day+index)%3,0,reason);
  let label=(id==='pile'?'可供上部荷重的有號餘額':a.label)+'的變化量（新值減原值）';
  let unit=a.unit,value=b.value-a.value,expression=compact(b.value)+' − ('+compact(a.value)+')';
  // A single additional restraint or a given pore pressure can otherwise

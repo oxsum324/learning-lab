@@ -1,7 +1,7 @@
-import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.24.0';
-import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.24.0';
-import {cardId} from './formula-memory.js?v=0.24.0';
-import {TOPICS} from '../topics.js?v=0.24.0';
+import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.25.0';
+import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.25.0';
+import {cardId} from './formula-memory.js?v=0.25.0';
+import {TOPICS} from '../topics.js?v=0.25.0';
 
 const labels=['早 · 公式','午 · 觀念','晚 · 試算'];
 const shortNames={'structural-dynamics':'結構動力','soil-foundations':'大地工程'};
@@ -129,7 +129,7 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
  async function lessonFor(p){
   if(course?.topic===p.topic)return course;
   if(pending?.topic!==p.topic){
-   const url=new URL('./content/'+p.topic+'.json?v=0.24.0',import.meta.url);
+   const url=new URL('./content/'+p.topic+'.json?v=0.25.0',import.meta.url);
    const data=fetch(url).then(r=>{if(!r.ok)throw Error('課程尚未載入');return r.json();});
    pending={topic:p.topic,data};
   }
@@ -160,7 +160,8 @@ export function mountDailyPoints(root,{sandbox,course,pause,formulaDetails}){
    b.dataset.rate=key;results.append(b);
   }
   results.append(action(i<2?'下一則 →':'回到早卡','dp-inline',()=>go((i+1)%3)));
-  panel.replaceChildren(host,results);
+  const library=studyLink('複習公式與圖解 →',{topic:i===0?p.formulaTopic:p.topic,view:'formulas'});
+  panel.replaceChildren(host,results,library);
   mountChallenge(host,{slot:i,plan:p,course:loaded,store:recall,today:clock.day,formulaDetails,
    onChange(ok){passed[i]=ok;paint();},onExpired:refresh,
    appendLinks(solution){

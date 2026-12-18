@@ -1,10 +1,12 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.24.0';
-import {trendNumber} from './trends.js?v=0.24.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.24.0';
-import {acceptsStep,answerLines} from './review-step.js?v=0.24.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.24.0';
-import {problemDiagram} from './diagram.js?v=0.24.0';
-import {readDiagram} from './read-diagram.js?v=0.24.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.25.0';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.25.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.25.0';
+import {trendNumber} from './trends.js?v=0.25.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.25.0';
+import {acceptsStep,answerLines} from './review-step.js?v=0.25.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.25.0';
+import {problemDiagram} from './diagram.js?v=0.25.0';
+import {readDiagram} from './read-diagram.js?v=0.25.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -16,7 +18,7 @@ export function mountPrimer(root,c,onHint){
  root.replaceChildren();root.hidden=true;
  if(!c||!c.params||c.unknown&&!c.target)return;
  const q=firstStep(c);
- if(!q||!Number.isFinite(q.value))return;
+ if(!q||!independent(q,visibleNumbers(c.prompt)))return;
  root.hidden=false;
  const details=node('details','','primer'),form=node('form'),answer=node('input'),sign=node('button','±','secondary');
  const inverse=c.unknown&&!q.intermediate;
@@ -113,7 +115,7 @@ function buildRound(c,trendForm){
  if(c.columnEnd)worked.append(columnReference(c));
  solution.append(node('summary','分步看變題詳解'),steps,worked);
  stepList(steps,worked);
- round.append(node('p',c.prompt,'preserve-lines'),readDiagram(problemDiagram(c),c),primer,form,solution);
+ round.append(node('p',c.prompt,'preserve-lines'),readDiagram(problemDiagram(c),c),primer,form,formulaReview(c.title,relatedFormulas(c)),solution);
  return round;
 }
 
@@ -126,7 +128,7 @@ export function openLab(dialog,lesson,trendForm,startCondition=false){
  let index=0,condition=startCondition;
  function draw(){
   const key=index+'-'+condition;
-  if(!rounds.has(key))rounds.set(key,buildRound(variant(lesson.cases[0],index,condition),trendForm));
+  if(!rounds.has(key))rounds.set(key,buildRound(appliedCase(variant(lesson.cases[0],index,condition),lesson.day),trendForm));
   controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===condition)));
   next.textContent='換一題　'+(index+1)+' / '+variationCount;
   host.replaceChildren(rounds.get(key));dialog.scrollTop=0;

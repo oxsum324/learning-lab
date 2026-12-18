@@ -1,5 +1,5 @@
-import {columnEnd,columnLabel} from './column-length.js?v=0.24.0';
-import {MODELS,evaluate} from './models.js?v=0.24.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.25.0';
+import {MODELS,evaluate} from './models.js?v=0.25.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.

@@ -2,6 +2,26 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.25.0 課程延伸驗算、趨勢特訓與公式複習
+
+[練習五科題組](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=practice&day=1&release=0.25.0)　[趨勢複合特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=trends&release=0.25.0)　[公式與圖解](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=formulas&release=0.25.0)　以上為隔離試用入口。
+
+- **題組工作室**　五科各 30 課，每課 5 組與 8 組變題。暖身共 450 題，含 150 題機制判讀、298 題數值驗算與兩題柱端束制辨識。每組正式練習都有新的延伸條件。例如先解簡支梁，再加跨中點力求合載最大彎矩。反算組另訂目標，不沿用第一組的未知數值。
+- **特訓**　保留五科各 5 題技師模擬、5 題暖身及 1 題跨章整合。每題暖身增加反算或設計條件。模擬大題與整合題保留三小題、25 分紙筆任務，候選尺寸、題給量及重複數值改由詳解回驗。畫圖、推導與判斷仍須自行對照原卷與詳解。
+- **公式**　每日三卡可單獨展開公式，先查閱時列入「先看解答或公式」，換數值後可獨立再練。課內公式算列式提示，保留首次輸入。特訓及變題可單獨查閱。原版保留既有漸進教材與歷程，從「今日練習」或「30 天能力路線」可直接開啟同課新版及公式庫。
+- **相容**　由原教材產生工作室修訂 5 的題組，沿用原題識別碼。已作答的舊稿與提交快照不重算。未提交的舊稿請先保留原題提交，再切換修正版。空白預建欄位直接載入新題。
+- **複核範圍**　原版工作室 750 組中有 72 組、特訓 55 題中有 19 題，至少一個核對值與題幹或小題中的數字在允收範圍內重合，含反號、設計選值及巧合。另有暖身題直接問畫面已標明的單位。新版以 `tests/applied-practice.test.js` 檢查題面、計算、變題與舊稿，另以瀏覽器核對示意圖文字。這些檢查不能代替長期學習成效評量。
+
+以下為編題參考的考選部結構工程技師原卷。取其考點與推導要求自編，題中另訂的假設、係數與載重限用於該題。
+
+| 科目 | 練習考點舉例 | 民國年原卷 |
+|---|---|---|
+| 結構學 | 支承沉陷、內力重分配、移動載重 | [112](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0310&q=1)、[113](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0310&q=1)、[114](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0310&q=1) |
+| 鋼筋混凝土設計與預力混凝土設計 | 梁端剪力、壓力塊分區、預力損失 | [112](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0307&q=1)、[113](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0307&q=1)、[114](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0307&q=1) |
+| 鋼結構設計 | 側撐控制軸、偏心銲道、塑性機構 | [112](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0309&q=1)、[113](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0309&q=1)、[114](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0309&q=1) |
+| 結構動力分析與耐震設計 | 雙自由度振形、模態組合、樓層剪力 | [112](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0308&q=1)、[113](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0308&q=1)、[114](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0308&q=1) |
+| 土壤力學與基礎設計 | 分階段壓密、三軸有效應力、擋土牆平衡 | [112](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0311&q=1)、[113](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0311&q=1)、[114](https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0311&q=1) |
+
 ## v0.24.0 晨間公式應用與午間觀念判讀
 
 [試作每日三卡（沙盒）](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=daily&release=0.24.0)。兩個入口共用核對流程，原有公式圖卡、記憶盒編號與晚間複測紀錄保留。
