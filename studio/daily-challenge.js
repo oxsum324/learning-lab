@@ -1,13 +1,15 @@
-import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.24.0';
-import {morningExercise} from './morning.js?v=0.24.0';
-import {noonExercise} from './noon.js?v=0.24.0';
-import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.24.0';
-import {columnReference,lengthHint} from './column-reference.js?v=0.24.0';
-import {formulaNode} from './formula-notation.js?v=0.24.0';
-import {trendNumber} from './trends.js?v=0.24.0';
-import {problemDiagram} from './diagram.js?v=0.24.0';
-import {readDiagram} from './read-diagram.js?v=0.24.0';
-import {variationCount} from './variant-bank.js?v=0.24.0';
+import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.25.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.25.0';
+import {variant} from './variant-bank.js?v=0.25.0';
+import {morningExercise} from './morning.js?v=0.25.0';
+import {noonExercise} from './noon.js?v=0.25.0';
+import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.25.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.25.0';
+import {formulaNode} from './formula-notation.js?v=0.25.0';
+import {trendNumber} from './trends.js?v=0.25.0';
+import {problemDiagram} from './diagram.js?v=0.25.0';
+import {readDiagram} from './read-diagram.js?v=0.25.0';
+import {variationCount} from './variant-bank.js?v=0.25.0';
 
 const slots=['早','午','晚'];
 export function dailyTask(slot,plan,course,index){
@@ -60,8 +62,8 @@ export function recallStore(key,onError){
 }
 export function recallCaption({pass,miss,seen}){
  const total=pass+miss+seen;
- return total?'近七天跨日複測 · 首次答對 '+pass+' / '+total+'　答錯 '+miss+'　先看解答 '+seen:
-  '跨日複測 · 隔天換數值，只記每張卡第一次作答或看解答的結果。';
+ return total?'近七天跨日複測 · 首次答對 '+pass+' / '+total+'　答錯 '+miss+'　先看解答或公式 '+seen:
+  '跨日複測 · 隔天換數值，只記每張卡第一次作答或查看公式、解答的結果。';
 }
 export function pendingCaption(pending){
  const {slot,day}=pending[0];
@@ -183,7 +185,7 @@ export function mountChallenge(host,{slot,plan,course,store,today,formulaDetails
   const solution=el('div','','deck-step-solution dp-answer');
   solution.hidden=retry.hidden=true;
   let attempted=false,passed=false;
-  function respond(outcome){
+  function respond(outcome,formulaOnly=false){
    if(!valid())return false;
    if(!attempted){
     // A second tab may already have revealed this very set of numbers.
@@ -199,6 +201,10 @@ export function mountChallenge(host,{slot,plan,course,store,today,formulaDetails
      (outcome==='seen'?'已查看解答。':'首次未答對。')+'訂正後請換數值重算，或先標記「再複習」。';
     retry.hidden=false;
     if(passed)retry.textContent='再練一題';
+   }
+   if(formulaOnly){
+    if(!passed)guide.textContent='已複習公式。可繼續驗算，換數值後再獨立作答。';
+    return passed;
    }
    if(outcome!=='miss'&&solution.hidden){
     if(slot===0){
@@ -225,7 +231,12 @@ export function mountChallenge(host,{slot,plan,course,store,today,formulaDetails
    host.scrollIntoView({block:'start'});
   };
   const input=questionForm(host,slot,task,respond);
-  host.append(show,retry,solution);
+  const reference=slot===0?null:slot===1?variant(course.lessons[plan.lessonDay-1].cases[0],task.index,false):task.item;
+  const formulas=formulaReview(slot===0?plan.card.name:task.title,slot===0?[plan.card.formula,plan.card.note]:relatedFormulas(reference),()=>{
+   if(!attempted)respond('seen',true);
+   if(slot===0&&formulaDetails)formulas.append(formulaDetails(plan.card,plan.formulaTopic));
+  },'複習相關公式（先看算提示）');
+  host.append(formulas,show,retry,solution);
   onChange(false,task,stage);
   return input;
  }

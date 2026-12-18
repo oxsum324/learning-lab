@@ -1,4 +1,4 @@
-import {endCases,kText,kNote} from './column-length.js?v=0.24.0';
+import {endCases,kText,kNote} from './column-length.js?v=0.25.0';
 
 function el(tag,text){
  const n=document.createElement(tag);

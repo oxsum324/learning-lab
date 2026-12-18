@@ -1,8 +1,8 @@
-import analysis from './morning-analysis.js?v=0.24.0';
-import concrete from './morning-concrete.js?v=0.24.0';
-import steel from './morning-steel.js?v=0.24.0';
-import dynamics from './morning-dynamics.js?v=0.24.0';
-import soil from './morning-soil.js?v=0.24.0';
+import analysis from './morning-analysis.js?v=0.25.0';
+import concrete from './morning-concrete.js?v=0.25.0';
+import steel from './morning-steel.js?v=0.25.0';
+import dynamics from './morning-dynamics.js?v=0.25.0';
+import soil from './morning-soil.js?v=0.25.0';
 
 const applications={...analysis,...concrete,...steel,...dynamics,...soil};
 

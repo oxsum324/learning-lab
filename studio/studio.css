@@ -623,7 +623,12 @@ main{min-width:0;width:100%;max-width:none;margin:0;padding:14px 20px 36px}
   overflow-wrap:anywhere;
 }
 .warm-options label:has(input:checked){border-color:#0284c7;background:#f0f9ff;color:#0c4a6e;font-weight:650}
-.warm-options input{width:18px;height:18px;flex:none;padding:0;margin:0;accent-color:#0284c7}
+.warm-options input[type=radio]{width:18px;height:18px;flex:none;padding:0;margin:0;accent-color:#0284c7}
+.warm-options .signed-value{width:100%;max-width:390px;min-width:0}
+.warm-options .signed-value input{flex:1;min-width:0;height:44px;font-size:16px;padding:8px 10px;margin:0}
+.warm-options .signed-value button{height:44px}
+.warm-question{min-width:0}
+.warm-question legend,.warm-feedback{white-space:pre-line;overflow-wrap:anywhere}
 .warm-feedback{font-size:13px;color:var(--teal);white-space:pre-wrap;font-weight:600}
 
 /* Case Switcher Bar & 3-Column Engineering Workbench */

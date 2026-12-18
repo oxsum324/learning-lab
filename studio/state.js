@@ -1,4 +1,4 @@
-import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.24.0';
+import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.25.0';
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const str=(v,n=12000)=>typeof v==='string'&&v.length<=n;
 const stamp=v=>str(v,40)&&Number.isFinite(Date.parse(v));
@@ -19,10 +19,19 @@ export function prepareWork(studio,exercise,drawing){
  return studio.workspaces[exercise.id]??= {caseId:exercise.id,snapshot:structuredClone(exercise),reasoning:'',explanation:'',diagnostic:'',values:{},drawing,activeMs:0,hint:0,answerViewed:false,warmups:[]};
 }
 export function recordWarmup(work,q,choice,at){
- if(!q.options.includes(choice))throw Error('請先選擇答案。');
+ let correct;
+ if(q.numeric){
+  if(!Number.isFinite(choice))throw Error('請輸入有效數值。');
+  const f=q.numeric;
+  correct=f.integer?choice===f.value:Math.abs(choice-f.value)<=Math.max(1e-6,Math.abs(f.value)*.01);
+  choice=String(choice);
+ }else{
+  if(!q.options.includes(choice))throw Error('請先選擇答案。');
+  correct=choice===q.answer;
+ }
  if(work.warmups.length>=30)throw Error('本題暖身已保留 30 次作答，請先提交再重練。');
  if(Object.values(work.values).some(v=>v.trim()))freezeInitial(work);
- const a={id:q.id,prompt:q.prompt,choice,correct:choice===q.answer,at};work.warmups.push(a);work.hint=Math.max(work.hint,1);return a;
+ const a={id:q.id,prompt:q.prompt,choice,correct,at};work.warmups.push(a);work.hint=Math.max(work.hint,1);return a;
 }
 export function reveal(work){if(work.firstValues===undefined)work.firstValues=structuredClone(work.values);delete work.submittedId;work.hint=3;work.answerViewed=true;}
 export function freezeInitial(work){if(work.firstValues===undefined)work.firstValues=structuredClone(work.values);}

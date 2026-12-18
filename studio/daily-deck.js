@@ -1,11 +1,11 @@
-import {TOPICS} from '../topics.js?v=0.24.0';
-import {dayStatus,nextLesson} from '../learning-flow.js?v=0.24.0';
-import {todayRotation} from './helpers.js?v=0.24.0';
-import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.24.0';
-import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.24.0';
-import {allFormulaCards} from './formulas.js?v=0.24.0';
-import {formulaNode} from './formula-notation.js?v=0.24.0';
-import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.24.0';
+import {TOPICS} from '../topics.js?v=0.25.0';
+import {dayStatus,nextLesson} from '../learning-flow.js?v=0.25.0';
+import {todayRotation} from './helpers.js?v=0.25.0';
+import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.25.0';
+import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.25.0';
+import {allFormulaCards} from './formulas.js?v=0.25.0';
+import {formulaNode} from './formula-notation.js?v=0.25.0';
+import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.25.0';
 
 export const STUDIO_VIEWS=['daily','practice','corrections','route','trends','formulas','history','backup'];
 
@@ -155,7 +155,7 @@ export function mountDailyDeck(root,{
  heroCopy.append(
   topMeta,
   el('h1','每日必學三卡抽牌艙'),
-  el('p','早上列式，中午判讀條件變化，晚上獨立試算。首次答對才能標記「記住了」，先看解答可換題重算。')
+  el('p','早上列式，中午判讀條件變化，晚上獨立試算。首次答對才能標記「記住了」，先看公式或解答可換題重算。')
  );
 
  const gauge=el('div',undefined,'deck-gauge');
@@ -172,7 +172,9 @@ export function mountDailyDeck(root,{
  });
  const bonusTrigger=el('button','⚡ 隨機加抽跨科快閃卡','bonus-trigger-btn');
  bonusTrigger.id='bonus-draw-trigger';
- gauge.append(gaugeHead,pips,bonusTrigger);
+ const library=el('button','Σ 複習公式與圖解','bonus-trigger-btn');
+ library.onclick=()=>onNavigate({topic:plan.formulaTopic,view:'formulas'});
+ gauge.append(gaugeHead,pips,library,bonusTrigger);
  hero.append(heroCopy,gauge);
 
  const storageAlert=el('p',undefined,'notice');
@@ -259,7 +261,7 @@ export function mountDailyDeck(root,{
   const active=getCourse?.();
   if(active?.topic===topicId)return active;
   if(!courseCache.has(topicId)){
-   const url=new URL('./content/'+topicId+'.json?v=0.24.0',import.meta.url);
+   const url=new URL('./content/'+topicId+'.json?v=0.25.0',import.meta.url);
    courseCache.set(topicId,fetch(url).then(r=>{
     if(!r.ok)throw Error('課程尚未載入');
     return r.json();

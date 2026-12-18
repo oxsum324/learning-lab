@@ -1,5 +1,5 @@
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.24.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.25.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
