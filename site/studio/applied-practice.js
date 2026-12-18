@@ -1,7 +1,7 @@
-import {followUp} from './follow-up.js?v=0.25.0';
-import {variant,compact} from './variant-bank.js?v=0.25.0';
-import {compareCases} from './noon.js?v=0.25.0';
-import {MODELS,evaluate} from './models.js?v=0.25.0';
+import {followUp} from './follow-up.js?v=0.26.0';
+import {variant,compact} from './variant-bank.js?v=0.26.0';
+import {compareCases} from './noon.js?v=0.26.0';
+import {MODELS,evaluate} from './models.js?v=0.26.0';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.
@@ -112,7 +112,7 @@ export function appliedCase(c,day){
 
 function numericWarmup(c){
  const f=c.fields.at(-1);
- return {id:'application-5',prompt:'另案獨立驗算（與上題數據分開）。\n'+c.prompt+'\n本步只填「'+display(f)+'」。',numeric:f,explanation:c.steps.join('\n')};
+ return {id:'application-5',prompt:'另案獨立驗算（與上題數據分開）。\n'+c.prompt+'\n本步只填「'+display(f)+'」。',numeric:f,example:c,explanation:'可逐步核對本題推導。'};
 }
 
 function practiceLesson(l){
@@ -121,7 +121,7 @@ function practiceLesson(l){
  const n=compareCases(cases[0],day,index);
  const mechanism={id:'mechanism-5',prompt:n.givens+'\n哪一項能說明變更後的控制機制？',options:n.options,answer:n.reason,explanation:n.step.rule};
  const f=n.step;
- const comparison={id:'comparison-5',prompt:'沿用第一題的原況與變更，求'+display(f)+'。',numeric:f,
+ const comparison={id:'comparison-5',examples:n.examples,prompt:'沿用第一題的原況與變更，求'+display(f)+'。',numeric:f,
   explanation:[...f.working,f.expression,compact(f.value)+unit(f)].join('\n')};
  const independentCase=appliedCase(variant(cases[0],(index+2)%4,day%2===0),day);
  const third=base.model==='buckling'?l.warmups[2]:numericWarmup(independentCase);

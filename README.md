@@ -2,6 +2,16 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.26.0 逐步推導與矩陣驗算
+
+[動力第 9 天兩自由度題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-dynamics&day=9&view=practice&release=0.26.0)　[門架及柔度矩陣特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&release=0.26.0)　以上為隔離試用入口。
+
+- 五科 750 組正式練習與 1,200 組變題先說明選式理由及適用條件，再列代入、反算或分支檢查及延伸驗算。按「下一步」逐列看，也可以「顯示全部」。先看相關公式仍屬列式提示。展開課程詳解會記為已看答案，舊版作答保留當時的解法及單位。
+- 特訓 55 題補上選式依據。結構學可用不等剛度門架核對三列平衡、分段梁核對反矩陣。動力學可從彈簧方向列出質量及勁度矩陣，依序練習特徵根、振形、質量投影及阻尼矩陣左右乘法。
+- 早卡補強 12 種矩陣與相關題型，午卡可分別展開原況及變更，晚卡可核對本組模型。每日卡的詳細推導在答對或查看答案後才出現。
+- 動力學概念可對照 [MIT 振態分析課程](https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/72989f3a9a1dab020b4e33e0537c715f_OxcCPTc_bXw.pdf)、[OpenSees 振態參與及有效質量](https://opensees.github.io/OpenSeesDocumentation/user/manual/analysis/modalProperties.html)與[比例阻尼定義](https://opensees.github.io/OpenSeesDocumentation/user/manual/model/damping/rayleigh.html)。數值及邊界條件以平台自編題為準。
+- `node --test tests/worked-solutions.test.js` 檢查各組步驟、矩陣尺寸及歷史解答，另以平衡、虛功、壓力塊分區或矩陣乘法抽核代表題。此檢查未逐項獨立複算所有算式，亦未測量個人長期學習成效。
+
 ## v0.25.0 課程延伸驗算、趨勢特訓與公式複習
 
 [練習五科題組](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=practice&day=1&release=0.25.0)　[趨勢複合特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=trends&release=0.25.0)　[公式與圖解](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&view=formulas&release=0.25.0)　以上為隔離試用入口。

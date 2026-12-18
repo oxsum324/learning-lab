@@ -1,5 +1,5 @@
-import {independent,visibleNumbers} from './applied-practice.js?v=0.25.0';
-import {compact} from './variant-bank.js?v=0.25.0';
+import {independent,visibleNumbers} from './applied-practice.js?v=0.26.0';
+import {compact} from './variant-bank.js?v=0.26.0';
 
 // Independent design or verification step after the paper derivation.
 // The last entry is a symbolic reference, displayed only on request.

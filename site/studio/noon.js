@@ -1,7 +1,7 @@
-import {variant,compact} from './variant-bank.js?v=0.25.0';
-import {MODELS} from './models.js?v=0.25.0';
-import {REASONING} from './noon-reasoning.js?v=0.25.0';
-import {resultStep,compactionStep} from './review-step.js?v=0.25.0';
+import {variant,compact} from './variant-bank.js?v=0.26.0';
+import {MODELS} from './models.js?v=0.26.0';
+import {REASONING} from './noon-reasoning.js?v=0.26.0';
+import {resultStep,compactionStep} from './review-step.js?v=0.26.0';
 
 function comparison(item){
  const {model,params:p,condition}=item;
@@ -61,7 +61,7 @@ export function compareCases(seed,day,index){
  const result=(prefix,r)=>prefix+'　'+r.expression+' → '+compact(r.value)+(r.unit?' '+r.unit:'');
  const explain=id==='compaction'?'相對壓實度之差乘百分之百，以百分點表示。':
   id==='stability'?'節點位移自由度和靜不定次數是不同的計數。':model.formula;
- return {index,model:id,title:base.title,givens:'原況　'+base.givens+'\n變更　'+model.change,
+ return {index,examples:[base,changed],model:id,title:base.title,givens:'原況　'+base.givens+'\n變更　'+model.change,
   results:[a.value,b.value,value],
   options,reason,step:{label,unit,value,integer:a.integer,expression,
    rule:reason+'。'+explain,working:[result('原況',a),result('變更',b)]}};
