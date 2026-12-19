@@ -1,7 +1,8 @@
+import {legacyChecks,rcChecks} from '../scripts/recalc-classic.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {rcCurrentCourse,rcLegacyCourse} from '../site/rc-units.js';
+import {rcCurrentCourse,rcPreviousCourse,rcLegacyCourse} from '../site/rc-units.js';
 import {previousSteelCourse} from '../site/steel-previous.js';
 import {blockShear,beamColumn} from '../site/steel-strength.js';
 import {compression} from '../scripts/steel-exam-course.mjs';
@@ -34,25 +35,7 @@ function courseCheck(course,refs){
 }
 
 test('classic structure, dynamics and soil — recompute every numeric short exercise in its stated unit',()=>{
- const t=2*pi/20,delta=Math.log(20/14),amp=1/Math.hypot(1-.75**2,.075);
- courseCheck(read('curriculum'),{
-  1:[30,30,30*3-10*9/2,3],2:[8,4,8*2],4:[24,24,24*3/2],
-  5:[-5*Math.sqrt(13)/3,-5*Math.sqrt(13)/3,10/3],6:[10,10*4,-10],7:[24,24,24*4/2],
-  14:[5*4**3/120000,5000*4**4/160000,6,6,12000*6**3/(48*20000)],
-  23:[-6*4**2/8,9,48-2*9,9,9**2/12,8000*3**4/160000,1000*3**3/60000,8*3*3/8,24-9]
- });
- courseCheck(read('dynamics-curriculum'),{
-  2:[20,t,2000/40000],3:[20,t,0],4:[delta,delta/Math.hypot(delta,2*pi)],
-  5:[.75,amp,.05*amp],6:[.05,.05*(1-Math.cos(2)),.1],
-  7:[20,.05,40*Math.exp(-6*pi*.05/Math.sqrt(1-.05**2))],14:[20/15,Math.hypot(20,15),10,2*.05*10000*10],
-  23:[1,t,1200*.3**2,45/(2*pi*108)]
- });
- const gd=2.65*9.81/1.5,eff=36+2*(20-9.81),ic=20/9.81-1;
- courseCheck(read('soil-curriculum'),{
-  2:[gd,1.1*gd,.1*2.65/.5],3:[76,19.62,eff],4:[4/20,2e-5*3/5],5:[2e-5*10*4/20,ic,ic/.8],
-  6:[17.5/1.08,17.5/1.08/17],7:[eff,1.2e-5,18/1.1,18/1.1/17,1e-5*8*3/24],
-  14:[4,4*5,250,250-40,100-40]
- });
+ legacyChecks(courseCheck,read);
 });
 
 test('RC — all 28 short-answer keys in gravity units, including net compression steel and shear flow',()=>{
@@ -63,7 +46,7 @@ test('RC — all 28 short-answer keys in gravity units, including net compressio
  const beam=(A,b,d)=>{const a=A*420/(23.8*b),m=A*420*(d-a/2)/1e6/g;return [a,m,.9*m];};
  const a=500-Math.sqrt(500**2-2*220e6/(.9*23.8*300)),vs=142*420*500/150/1000;
  const torsion=2*102000/150*71*420/1e6/g,vc=1.06*Math.sqrt(2800/g)*180*20/1000;
- courseCheck(rc,{
+ courseCheck(rcPreviousCourse(raw),{
   2:beam(1500,300,500),3:beam(2000,900,600),4:column,5:[12/7,120*12/7/g],6:[vs/g,.75*(110+vs)/g],
   7:[a*23.8*300/420,a,...column],14:[torsion,torsion*.75,vc,vc*.75],
   23:[900/g,.75,100*1.3**2/2/g,84.5e6/(.9*420*.9*500)]
@@ -71,6 +54,7 @@ test('RC — all 28 short-answer keys in gravity units, including net compressio
  const past=rcLegacyCourse(raw);
  assert.equal(raw.days[3].fields[0].value,1618.4);
  near(past.days[3].fields[0].value,1618.4/g,'old RC');
+ rcChecks(courseCheck,rc);
  assert.match(rc.days[6].problem,/Cs=As′/);
  assert.match(rc.days[13].problem,/Ao=0.85Aoh/);
  assert.match(rc.days[13].problem,/Vc=1.06/);

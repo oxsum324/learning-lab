@@ -2,6 +2,13 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.27.0 五科逐題驗算與 RC 鋼筋強度
+
+[五科驗算紀錄](docs/recalculation-v027.md)　[逐欄驗算明細](docs/recalculation-v027.tsv)　[隔離試做 RC 第 7 天](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=7&view=practice&release=0.27.0)
+
+- RC 新題依題設使用 2,800、4,200 或 5,600 kgf/cm²。舊稿保留原材料、單位及作答數值。
+- 五科 750 題、1,200 組變題、55 題趨勢特訓、每日卡與原版短題依題設重算。執行 `node scripts/recalculate.mjs` 可複驗。
+
 ## v0.26.0 逐步推導與矩陣驗算
 
 [動力第 9 天兩自由度題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-dynamics&day=9&view=practice&release=0.26.0)　[門架及柔度矩陣特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&release=0.26.0)　以上為隔離試用入口。

@@ -1,7 +1,7 @@
-import {variant,compact} from './variant-bank.js?v=0.26.0';
-import {MODELS} from './models.js?v=0.26.0';
-import {REASONING} from './noon-reasoning.js?v=0.26.0';
-import {resultStep,compactionStep} from './review-step.js?v=0.26.0';
+import {variant,compact} from './variant-bank.js?v=0.27.0';
+import {MODELS} from './models.js?v=0.27.0';
+import {REASONING} from './noon-reasoning.js?v=0.27.0';
+import {resultStep,compactionStep} from './review-step.js?v=0.27.0';
 
 function comparison(item){
  const {model,params:p,condition}=item;
@@ -20,7 +20,7 @@ function comparison(item){
  }
  if(model==='two-dof'){
   const r=resultStep(item,1);
-  return {...r,label:'第二自然頻率',unit:'Hz',value:r.value/(2*Math.PI),expression:'f₂ = √[(3＋√5) k/(2m)] / (2π)'};
+  return {...r,label:'第二自然頻率',unit:'Hz',value:r.value/(2*Math.PI),expression:'f₂ = √[(3＋√5) '+(condition?'(2k)':'k')+'/(2m)] / (2π)'};
  }
  return resultStep(item);
 }

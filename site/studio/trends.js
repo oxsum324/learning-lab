@@ -1,4 +1,4 @@
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.26.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.27.0';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');
@@ -6,6 +6,21 @@ export function trendNumber(value){
  return Number(s.replaceAll(',',''));
 }
 
+// Intermediate values stay unrounded across subquestions. Round only in the worked text.
+const {PI:pi,sqrt,tan,log10}=Math;
+const pc=pi**2*(.4*12000*sqrt(280)*40**4/12/1.6)/(480**2*1000);
+const magnifier=.85/(1-180/(.75*pc));
+const pe=pi**2*2040*12000/400**2;
+const weldJ=2*(20**3/12+20*6**2);
+const weldR=Math.hypot(360*10/weldJ,.6+360*6/weldJ);
+const omega=20*sqrt((3-sqrt(5))/2);
+export const trendData={
+ mpr:105000*(54-105000/(.85*280*40)/2)/1e5,
+ b1:1.28/(1-60/pe)-.32,
+ weldStress:weldR/(.707*.8),
+ baseShear:8000*.6/2.4/(1.4*1.5),
+ thrust:12+(12+76.76/3)*4/2+9.81*4**2/2
+};
 // 五科歷屆考點的跨章節演練，自編明示模型。
 const BASE_TRENDS={
  'structural-analysis':[
@@ -15,7 +30,7 @@ const BASE_TRENDS={
    fields:[
     {id:'t0',label:'一階位移 Δ1',unit:'mm',value:20},
     {id:'t1',label:'穩定係數 θ',unit:'',value:0.125},
-    {id:'t2',label:'二階位移 Δ2',unit:'mm',value:22.86}
+    {id:'t2',label:'二階位移 Δ2',unit:'mm',value:20/(1-.125)}
    ],
    steps:[
     '1. 一階彈性側向位移：Δ1 = V / K = 120 / 6000 = 0.02 m = 20.00 mm。',
@@ -49,7 +64,7 @@ const BASE_TRENDS={
    id:'sa-t3',title:'簡支梁雙軸移動載重影響線包絡極值',trendTag:'影響線 × 輪位包絡',diff:'Lv.3 中階',relatedDays:[24,25],
    prompt:'簡支梁 AB 跨長 L = 12 m，檢核距 A 端 x = 4 m 處之 C 斷面。現有雙軸移動載重（前軸 P1 = 40 kN、後軸 P2 = 60 kN，軸距 d = 2 m）由左向右行駛通過全跨。利用 C 點彎矩影響線求：\n(1) C 點彎矩影響線尖峰值 yC（m）\n(2) 雙軸載重通過時 C 點可能發生之最大正彎矩 MC,max（kN·m）',
    fields:[
-    {id:'t0',label:'影響線尖峰 yC',unit:'m',value:2.667},
+    {id:'t0',label:'影響線尖峰 yC',unit:'m',value:4*8/12},
     {id:'t1',label:'最大正彎矩 MC,max',unit:'kN·m',value:240}
    ],
    steps:[
@@ -68,9 +83,9 @@ const BASE_TRENDS={
    id:'rc-t1',title:'長細柱二階彎矩放大（δns）與偏心矩複合檢核',trendTag:'柱穩定 × 偏心受壓',diff:'Lv.5 魔王',relatedDays:[7,8],
    prompt:'依 112 年版混凝土規範，常重混凝土無側移方柱斷面 b = 400 mm、h = 400 mm，fc\' = 280 kgf/cm²（Ec = 12000√fc\' kgf/cm²），無支撐長度 lu = 4800 mm，有效長度係數 k = 1.0。設計軸力 Pu = 180 tf、段內無橫載，單曲率端矩 M1 = −7.5 tf·m、M2 = 12 tf·m。βdns = 0.60，取 EIeff = 0.4·Ec·Ig/(1 + βdns)（Ig = bh³/12）。依規範求：\n(1) 臨界挫屈載重 Pc（tf）\n(2) 有側撐彎矩放大係數 δns（無因次）\n(3) 試算放大彎矩 Mc（tf·m），另依 §6.2.5.3 判斷是否超限',
    fields:[
-    {id:'t0',label:'臨界挫屈載重 Pc',unit:'tf',value:458.750193},
-    {id:'t1',label:'彎矩放大係數 δns',unit:'',value:1.782571},
-    {id:'t2',label:'試算放大彎矩 Mc',unit:'tf·m',value:21.390847}
+    {id:'t0',label:'臨界挫屈載重 Pc',unit:'tf',value:pc},
+    {id:'t1',label:'彎矩放大係數 δns',unit:'',value:magnifier},
+    {id:'t2',label:'試算放大彎矩 Mc',unit:'tf·m',value:12*magnifier}
    ],
    steps:[
     '1. 端矩比 m = M1/M2 = −0.625，單曲率取負。k·lu/r = 480/(40/√12) ≈ 41.57，大於 min(34 + 12m, 40) = 26.5。無柱間橫載，Cm = 0.6 − 0.4m = 0.85。',
@@ -86,8 +101,8 @@ const BASE_TRENDS={
    id:'rc-t2',title:'耐震特殊抗彎矩構架梁端 Mpr 與容量剪力設計',trendTag:'可能彎矩 × 容量剪力',diff:'Lv.4 進階',relatedDays:[11,18],
    prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、有效深度 d = 540 mm，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，拉筋面積均為 As = 20 cm²（頂底對稱，本題僅計各端拉筋貢獻，忽略壓筋與板筋）。梁上承受已含題設垂直地震效應的均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25、φ = 1.0 計算可能彎矩 Mpr），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）',
    fields:[
-    {id:'t0',label:'單端可能彎矩 Mpr',unit:'tf·m',value:50.91},
-    {id:'t1',label:'設計容量剪力 Ve',unit:'tf',value:25.97}
+    {id:'t0',label:'單端可能彎矩 Mpr',unit:'tf·m',value:trendData.mpr},
+    {id:'t1',label:'設計容量剪力 Ve',unit:'tf',value:9+trendData.mpr/3}
    ],
    steps:[
     '1. 計算可能應力塊深度：a = (1.25·As·fy) / (0.85·fc\'·b) = (1.25 × 20 × 4200) / (0.85 × 280 × 40) = 105000 / 9520 ≈ 11.029 cm。',
@@ -105,7 +120,7 @@ const BASE_TRENDS={
    fields:[
     {id:'t0',label:'有效預力 Pe',unit:'tf',value:96},
     {id:'t1',label:'跨中彎矩 Ms',unit:'tf·m',value:45},
-    {id:'t2',label:'底緣應力 fb',unit:'kgf/cm²',value:-116.67,signed:true}
+    {id:'t2',label:'底緣應力 fb',unit:'kgf/cm²',value:96000/1800+(96000*15-45e5)/18000,signed:true}
    ],
    steps:[
     '1. 斷面性質：A = 30 × 60 = 1800 cm²；斷面模數 S = b·h² / 6 = 30 × 3600 / 6 = 18000 cm³。',
@@ -123,9 +138,9 @@ const BASE_TRENDS={
    id:'st-t1',title:'鋼構梁柱 B1 二階放大與 LRFD 互制比複合檢核',trendTag:'彎矩放大 × 梁柱互制',diff:'Lv.5 魔王',relatedDays:[15,16],
    prompt:'有斜撐雙對稱鋼柱長 L = 400 cm（K = 1.0），採強軸受彎，斷面性質 Ix = 12000 cm⁴，E = 2040 tf/cm²。承受軸壓力 Pu = 60 tf、一階最大彎矩 Mnt = 18 tf·m，段內無橫載，端矩等大、單曲率，m = M1/M2 = −1，無側移彎矩以外的分量為零。已知軸壓設計強度 φcPn = 200 tf、彎矩設計強度 φbMn = 36 tf·m。依臺灣鋼結構極限設計法 §8.2 求：\n(1) 強軸彈性挫屈載重 Pe1（tf）\n(2) 彎矩放大係數 B1（無因次）\n(3) 梁柱互制檢核比值（無因次，≤1.0 為合格）',
    fields:[
-    {id:'t0',label:'彈性挫屈載重 Pe1',unit:'tf',value:1510.049473},
-    {id:'t1',label:'二階放大係數 B1',unit:'',value:1.012964},
-    {id:'t2',label:'LRFD 互制比值',unit:'',value:0.750206}
+    {id:'t0',label:'彈性挫屈載重 Pe1',unit:'tf',value:pe},
+    {id:'t1',label:'二階放大係數 B1',unit:'',value:trendData.b1},
+    {id:'t2',label:'LRFD 互制比值',unit:'',value:.3+8/9*trendData.b1*18/36}
    ],
    steps:[
     '1. 題給 K＝1.0，KL＝1.0 × 400＝400 cm。彈性挫屈載重 Pe1 = π²·E·Ix / (K·L)² = π² × 2040 × 12000 / 400² ≈ 1510.0495 tf。',
@@ -142,8 +157,8 @@ const BASE_TRENDS={
    prompt:'鋼板以左右兩條對稱鉛直填角銲道接合，每條長 d = 200 mm，兩銲道水平間距 b = 120 mm（即距形心 x = ±60 mm），銲腳尺寸 a = 8 mm（有效喉厚 te = 0.707a）。向下偏心載重 Pu = 24 tf 作用於銲道群形心右側偏心距 e = 150 mm 處。採彈性向量法求：\n(1) 單位長直接剪力 fv（tf/cm）\n(2) 右上角最不利端點之總合力剪力 fR（tf/cm）\n(3) 所需最小銲材設計強度 φFw（tf/cm²，採單位長強度 = φFw·te 換算）',
    fields:[
     {id:'t0',label:'直接剪力 fv',unit:'tf/cm',value:0.60},
-    {id:'t1',label:'端點合成剪力 fR',unit:'tf/cm',value:1.894},
-    {id:'t2',label:'需求強度 φFw',unit:'tf/cm²',value:3.348}
+    {id:'t1',label:'端點合成剪力 fR',unit:'tf/cm',value:weldR},
+    {id:'t2',label:'需求強度 φFw',unit:'tf/cm²',value:trendData.weldStress}
    ],
    steps:[
     '1. 換算為 cm 系計算：d = 20 cm、b = 12 cm、e = 15 cm；總銲長 Ltot = 2 × 20 = 40 cm。',
@@ -179,9 +194,9 @@ const BASE_TRENDS={
    id:'sd-t1',title:'二自由度剪力屋架特徵頻率與振態正交複合檢核',trendTag:'特徵值 × 振態',diff:'Lv.4 進階',relatedDays:[11,13],
    prompt:'二層均質剪力屋架，各層質量均為 m = 10000 kg，各層層間勁度均為 k = 4000 kN/m（即 4×10⁶ N/m）。由特徵方程式 det(K − ω²M) = 0 已知標準化特徵值 λ = ω²m/k 為 (3 − √5)/2 ≈ 0.38197 與 (3 + √5)/2 ≈ 2.61803。求：\n(1) 第一振態圓頻率 ω1（rad/s）\n(2) 第一振態自然週期 T1（s）\n(3) 第一振態頂層相對底層振形比 φ21 / φ11（無因次）',
    fields:[
-    {id:'t0',label:'第一振態頻率 ω1',unit:'rad/s',value:12.36},
-    {id:'t1',label:'第一振態週期 T1',unit:'s',value:0.508},
-    {id:'t2',label:'第一振形比 φ21/φ11',unit:'',value:1.618}
+    {id:'t0',label:'第一振態頻率 ω1',unit:'rad/s',value:omega},
+    {id:'t1',label:'第一振態週期 T1',unit:'s',value:2*pi/omega},
+    {id:'t2',label:'第一振形比 φ21/φ11',unit:'',value:(1+sqrt(5))/2}
    ],
    steps:[
     '1. 計算基本參數：k/m = 4×10⁶ / 10000 = 400 s⁻²（√(k/m) = 20 rad/s）。',
@@ -197,8 +212,8 @@ const BASE_TRENDS={
    id:'sd-t2',title:'建築耐震規範設計水平總橫力與豎向分配複合計算',trendTag:'基底剪力 × 樓層分配',diff:'Lv.4 進階',relatedDays:[18,19],
    prompt:'四層樓建物各層重量均為 W1 = W2 = W3 = W4 = 2000 kN（總重 W = 8000 kN），各層高度 h1 = 4 m、h2 = 8 m、h3 = 12 m、h4 = 16 m。已知工址設計譜加速度 SaD = 0.60、用途係數 I = 1.0、結構系統地震力折減係數 Fu = 2.4、起始降伏地震力放大倍數 αy = 1.5（假設此項控制，SaD/Fu ≤ 0.3 不需修正，採 V = (I / (1.4·αy)) · (SaD / Fu) · W，且本題 T ≤ 0.7 s，取 Ft = 0）。求：\n(1) 設計水平總橫力 V（kN）\n(2) 頂層分配水平地震力 F4（kN）',
    fields:[
-    {id:'t0',label:'設計總橫力 V',unit:'kN',value:952.38},
-    {id:'t1',label:'頂層水平力 F4',unit:'kN',value:380.95}
+    {id:'t0',label:'設計總橫力 V',unit:'kN',value:trendData.baseShear},
+    {id:'t1',label:'頂層水平力 F4',unit:'kN',value:.4*trendData.baseShear}
    ],
    steps:[
     '1. 計算正規化設計基底剪力係數：C = (I / (1.4·αy)) × (SaD / Fu) = (1.0 / (1.4 × 1.5)) × (0.60 / 2.4) = (1 / 2.1) × 0.25 ≈ 0.11905。',
@@ -214,13 +229,13 @@ const BASE_TRENDS={
    id:'sd-t3',title:'隔震系統有效週期與阻尼折減設計位移檢核',trendTag:'有效週期 × 阻尼修正',diff:'Lv.3 中階',relatedDays:[22,23],
    prompt:'隔震建築上部結構總重 W = 12000 kN（g = 9.81 m/s²），隔震層於設計位移處之有效水平勁度 Keff = 7500 kN/m。工址長週期設計譜加速度 SaD(Teff) = 0.35（g 單位），隔震層有效阻尼比對應之阻尼修正係數 BD = 1.40。求：\n(1) 隔震系統有效週期 Teff（s）\n(2) 經阻尼折減後之設計水平位移 DD（mm）',
    fields:[
-    {id:'t0',label:'有效週期 Teff',unit:'s',value:2.537},
+    {id:'t0',label:'有效週期 Teff',unit:'s',value:2*pi*sqrt(12000/(9.81*7500))},
     {id:'t1',label:'設計位移 DD',unit:'mm',value:400.0}
    ],
    steps:[
     '1. 上部結構質量：M = W / g = 12000 / 9.81 ≈ 1223.24 ton（1.22324×10⁶ kg）。',
-    '2. 有效圓頻率：ωeff = √(Keff / M) = √(7500 / 1223.24) ≈ 2.4761 rad/s。',
-    '3. 有效週期：Teff = 2π / ωeff = 2π / 2.4761 ≈ 2.537 s。',
+    '2. 有效圓頻率：ωeff = √(Keff / M) = √(7500 / 1223.24) ≈ 2.476136 rad/s。',
+    '3. 有效週期：Teff = 2π / ωeff = 2π / 2.476136 ≈ 2.537496 s。',
     '4. 有效譜加速度（計入阻尼折減）：Sa,eff = (SaD / BD)·g = (0.35 / 1.40) × 9.81 = 0.25 × 9.81 = 2.4525 m/s²。',
     '5. 設計位移：DD = Sa,eff / ωeff² = 2.4525 / 6.13125 = 0.4000 m = 400.0 mm（亦可由 (SaD/BD)·W/Keff = 0.25×12000/7500 = 0.40 m 直接核對）。'
    ],
@@ -233,7 +248,7 @@ const BASE_TRENDS={
    id:'sf-t1',title:'超壓密黏土跨 σ\'c 兩段沉陷與雙向排水壓密時間',trendTag:'分段壓密 × 排水時間',diff:'Lv.5 魔王',relatedDays:[11,12],
    prompt:'厚 H = 4 m 之雙向排水飽和超壓密黏土層，初始孔隙比 e0 = 1.0，壓縮指數 Cc = 0.40、回脹指數 Cs = 0.08，壓密係數 Cv = 2.0 m²/yr。土層中點初始有效覆土應力 σ\'0 = 80 kPa，預壓密壓力 σ\'c = 120 kPa，地表填土造成中點應力增量 Δσ = 120 kPa（最終應力 200 kPa）。已知達 50% 壓密之時間因數 T50 = 0.197，求：\n(1) 總主壓密沉陷量 Sc（mm）\n(2) 達 50% 壓密所需時間 t50（yr）',
    fields:[
-    {id:'t0',label:'總主壓密沉陷 Sc',unit:'mm',value:205.7},
+    {id:'t0',label:'總主壓密沉陷 Sc',unit:'mm',value:2000*(.08*log10(120/80)+.4*log10(200/120))},
     {id:'t1',label:'50% 壓密時間 t50',unit:'yr',value:0.394}
    ],
    steps:[
@@ -250,8 +265,8 @@ const BASE_TRENDS={
    id:'sf-t2',title:'背填含地下水位擋土牆主動土壓與抗滑動檢核',trendTag:'土水分算 × 抗滑',diff:'Lv.4 進階',relatedDays:[21,22],
    prompt:'高 H = 6 m 之鉛直光滑擋土牆，背填表面水平，牆已充分外移達主動狀態，背填無凝聚力砂土（c\' = 0、φ\' = 30°），地下水位位於地表下 2 m 處。水位以上乾單位重 γ = 18 kN/m³，水位以下飽和單位重 γsat = 20 kN/m³（γw = 9.81 kN/m³）。已知擋土牆自重 W = 280 kN/m，基底摩擦係數 μ = 0.55（常時，題設底面無上舉水壓，忽略被動土壓與黏著力）。求：\n(1) 總水平推力（有效主動土壓＋靜水壓）Ptotal（kN/m）\n(2) 抗滑動安全係數 FS,slide（無因次）',
    fields:[
-    {id:'t0',label:'總水平推力 Ptotal',unit:'kN/m',value:165.65},
-    {id:'t1',label:'抗滑動安全係數 FS',unit:'',value:0.930}
+    {id:'t0',label:'總水平推力 Ptotal',unit:'kN/m',value:trendData.thrust},
+    {id:'t1',label:'抗滑動安全係數 FS',unit:'',value:154/trendData.thrust}
    ],
    steps:[
     '1. 朗金主動土壓係數 Ka = tan²(45° − 30°/2) = 1/3。',
@@ -267,18 +282,18 @@ const BASE_TRENDS={
    id:'sf-t3',title:'深開挖抗上舉安全係數與平行滲流無限邊坡複合檢核',trendTag:'上舉水壓 × 邊坡滲流',diff:'Lv.4 進階',relatedDays:[23,24],
    prompt:'某工址分兩處檢核：\n(A) 深開挖底面下為厚 t = 5 m 之不透水黏土層（γsat = 19 kN/m³），下方承壓含水層水頭高出開挖底面 hw = 3 m（即距黏土底面總水頭 8 m，γw = 9.81 kN/m³）。\n(B) 旁側無凝聚力砂土無限邊坡傾角 β = 20°、有效摩擦角 φ\' = 34°、γsat = 20 kN/m³，發生平行坡面之滿水位滲流。\n求：\n(1) 開挖底面抗上舉安全係數 FS,uplift（無因次）\n(2) 平行滲流下無限邊坡安全係數 FS,slope（無因次）',
    fields:[
-    {id:'t0',label:'抗上舉安全係數 FS',unit:'',value:1.2105},
-    {id:'t1',label:'邊坡安全係數 FS',unit:'',value:0.944}
+    {id:'t0',label:'抗上舉安全係數 FS',unit:'',value:95/78.48},
+    {id:'t1',label:'邊坡安全係數 FS',unit:'',value:.5095*tan(34*pi/180)/tan(20*pi/180)}
    ],
    steps:[
     '1. 開挖底面黏土覆土總重壓力：σv = γsat·t = 19 × 5 = 95.0 kPa。',
     '2. 黏土底面承壓水頭上舉壓力：u = γw·(t + hw) = 9.81 × (5 + 3) = 78.48 kPa。',
     '3. 抗上舉安全係數：FS,uplift = σv / u = 95.0 / 78.48 ≈ 1.2105（基礎規範 §8.8.4 要求 ≥1.20，本項略高於門檻）。',
     '4. 平行滿水位滲流無限邊坡公式：FS,slope = (γ\' / γsat) × (tan φ\' / tan β)。',
-    '5. 代入計算：((20 − 9.81) / 20) × (tan 34° / tan 20°) = 0.5095 × (0.67451 / 0.36397) ≈ 0.944（＜1.0，不穩定！）。'
+    '5. 代入計算：((20 − 9.81) / 20) × (tan 34° / tan 20°) = 0.5095 × (0.67451 / 0.36397) ≈ 0.944，小於 1，題設抗力低於驅動力。'
    ],
    pitfall:'抗上舉水頭須由「黏土底面」起算（t + hw），不可只算開挖面以上水頭 hw；本題滿水位平行滲流乘 γ′/γsat = 0.5095，不能一概折半。',
-   plain:'深開挖抗上舉看覆土重量能否壓住底層承壓水；飽和平行滲流則靠浸水單位重折減，讓原本穩定的砂坡瞬間失穩。'
+   plain:'深開挖抗上舉看覆土重量能否壓住底層承壓水；飽和平行滲流則靠浸水單位重折減，本題在指定滲流條件下算得安全係數低於 1。'
   }
  ]
 };

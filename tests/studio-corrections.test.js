@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {rcPreviousDay,rcCurrentDay} from '../site/rc-units.js';
 import {TOPICS} from '../site/topics.js';
 import {TREND_CASES} from '../site/studio/trends.js';
 import {EXAM_CASES} from '../site/studio/exam-bank.js';
@@ -35,11 +36,22 @@ test('audit catalog maps all 71 changed fields to the actual published questions
     assert.ok(!seen.has(item.id));seen.add(item.id);
     assert.ok(group.keys.includes(item.id));
     if(group.model)assert.equal(item.model,group.model);
-    const changes=changedFields(item);
+    // The v0.18.1 ledger compares the same SI material data on both sides.
+    // Check the current deck with its new nominal grades separately.
+    let baseline=item;
+    if(group.topic===rc&&group.kind==='classic'){
+     const source=read('rc-curriculum.json').days[group.day-1];
+     baseline={...rcPreviousDay(source),id:item.id};
+     assert.deepEqual(item.fields,rcCurrentDay(source).fields);
+     assert.equal(item.problem,rcCurrentDay(source).problem);
+    }
+    const changes=changedFields(baseline);
     if(changes.length)changed.add(item.id);
     for(const f of changes){
      const check=assess([f],{[f.id]:f.before});
-     const match='| '+f.label+' | '+Number(f.before.toFixed(6))+' | '+Number(f.value.toFixed(6))+' | ';
+     // Printed precision of the archived ledger. New examples retain full precision.
+     const decimals=({'st-t2':3,'sf-t3':4})[item.id]??6;
+     const match='| '+f.label+' | '+Number(f.before.toFixed(6))+' | '+Number(f.value.toFixed(decimals))+' | ';
      const idx=table.findIndex(row=>row.includes(match)&&row.endsWith(check.correct?'仍符合 |':'需訂正 |'));
      assert.notEqual(idx,-1,item.id+match);
      table.splice(idx,1);

@@ -1,4 +1,5 @@
 import {columnEnd,columnLabel,columnSteps} from '../site/studio/column-length.js';
+import {studioBarGrade} from '../site/rc-units.js';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {MODELS,evaluate,invert} from '../site/studio/models.js';
@@ -46,6 +47,10 @@ for(const [topic,t] of Object.entries(TOPICS)){
   // Per-day authored instances stay within the declared branch. Counts remain integers.
   if(id!=='stability')for(const symbol of [model.vars[0].symbol,...(model.scaleWith??[])])params[symbol]*=1+(day.day-1)*.02;
   if(topic==='reinforced-concrete'&&day.day===28)params.As=5600;
+  // Keep the inverse As and the daily Vs outside the grading tolerance of the printed fy and θ.
+  if(id==='tbeam'&&day.day===3)params.As=4080;
+  if(id==='rc-shear'&&day.day===18)params.Av=220;
+  if(topic==='reinforced-concrete'&&Object.hasOwn(params,'fy'))params.fy=studioBarGrade(day.day);
   const base=evaluate(id,params),cases=names.map((type,index)=>{
    const p={...params};let condition=index===2;
    if(index===1)p[model.vars[0].symbol]=id==='stability'?p.r+1:p[model.vars[0].symbol]*(id==='buckling'?.9:1.15);
@@ -83,7 +88,7 @@ for(const [topic,t] of Object.entries(TOPICS)){
    if(id==='pile'&&condition)mechanics.push(results[0].value<0?'端承扣除負摩擦的有號餘額為負，表示抵抗缺額，無可加外壓力；不是負的承載容量。':'此值為端承扣除負摩擦後的有號餘額，尚未套用設計安全係數，不直接視為容許載重。');
    const steps=[`列出已知並統一單位：${given.join('；')}。`,...(condition?[`本組條件覆寫：${model.change}其餘已知維持題給值。`]:[]),model.formula,...(end?columnSteps(p,inverse):[]),...results.map(r=>`${r.formula} → ${r.label}＝${fmt(r.value)} ${r.unit}。`),...mechanics,...(inverse?[`反解得 ${unknown.symbol}＝${fmt(wanted[0].value)} ${unknown.unit}；以原關係式回代，${target.label}＝${fmt(target.value)} ${target.unit}。`]:[]),...(index===4?[`錯因核對：${model.pitfall}`]:[]),'檢查量綱、邊界條件與受力方向；數值一致仍需審閱推導及圖解。'];
    const text=`${model.title}｜${type}\n${model.assumptions}\n${end?given.slice(0,-1).join('；')+'。\n'+given.at(-1):given.join('；')}。\n${condition?model.change+'\n':''}${task}`;
-   return {id:`${topic}-d${String(day.day).padStart(2,'0')}-v${index}`,version:1,contentRevision:revision[topic]??2,...(gravityTopics[topic]?{revisedOriginal:true}:{}),...(model.unitSystem?{unitSystem:model.unitSystem}:{}),type,index,model:id,condition,...(end?{columnEnd:end.id}:{}),params:p,unknown:inverse?unknown.symbol:null,target:inverse?target:null,title:model.title,prompt:text,fields:wanted.map((r,i)=>({id:'s'+i,label:r.label,value:r.value,unit:r.unit,...(/靜不定計數|外部反力分量數|塑性鉸總數/.test(r.label)?{integer:true}:{})})),steps,plain:`先把「${model.title}」的已知與邊界說清楚，再用題設關係求 ${wanted[0].label}。${model.pitfall} 這裡只核對本題明示模型；完整工程設計還需其他檢核。`,drawing:{kind:model.kind,labels:given,task:'先畫題給幾何、受力方向及座標，再補內力、變形或應力分布；示意不按比例。'},source,digest:hash({id,p,condition,results})};
+   return {id:`${topic}-d${String(day.day).padStart(2,'0')}-v${index}`,version:1,contentRevision:revision[topic]??2,...(gravityTopics[topic]?{revisedOriginal:true}:{}),...(model.unitSystem?{unitSystem:model.unitSystem}:{}),...(topic==='reinforced-concrete'?{barGradeSet:true}:{}),type,index,model:id,condition,...(end?{columnEnd:end.id}:{}),params:p,unknown:inverse?unknown.symbol:null,target:inverse?target:null,title:model.title,prompt:text,fields:wanted.map((r,i)=>({id:'s'+i,label:r.label,value:r.value,unit:r.unit,...(/靜不定計數|外部反力分量數|塑性鉸總數/.test(r.label)?{integer:true}:{})})),steps,plain:`先把「${model.title}」的已知與邊界說清楚，再用題設關係求 ${wanted[0].label}。${model.pitfall} 這裡只核對本題明示模型；完整工程設計還需其他檢核。`,drawing:{kind:model.kind,labels:given,task:'先畫題給幾何、受力方向及座標，再補內力、變形或應力分布；示意不按比例。'},source,digest:hash({id,p,condition,results})};
   });
   const cond=cases[2].fields[0].value,answerDirection=cond>base[0].value+1e-9?'增加':cond<base[0].value-1e-9?'減少':'不變';
   const unit=base[0].unit||'無因次';const units=[...new Set([unit,'kN','kN·m','m','MPa','無因次'].map(u=>gravityTopics[topic]?gravityTopics[topic](u):u))].slice(0,4);

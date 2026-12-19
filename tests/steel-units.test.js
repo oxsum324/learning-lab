@@ -1,3 +1,4 @@
+import {steelReferences} from '../scripts/recalc-classic.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -74,18 +75,7 @@ test('the exam-unit course is rebuilt from the locked SI source with integer exa
  }
  // Independent recomputation from the stated exam givens, without the generator's helper functions.
  const f=day=>Object.fromEntries(exam.days[day-1].fields.map(x=>[x.id,x]));
- const lc=ratio=>ratio/Math.PI*Math.sqrt(2.5/2040),pn=(A,ratio)=>.85*A*2.5/Math.exp(.419*lc(ratio)**2);
- const Ix=(15*30**3-14.2*27.6**3)/12,An=1*(20-2*2.2+4**2/(4*6));
- const checks={
-  st_c02_area:[2*15*1.2+.8*27.6,'cm²'],st_c02_rx:[Math.sqrt(Ix/58.08),'cm'],st_c02_sx:[Ix/15,'cm³'],
-  st_c03_lrfd_strength:[36,'tf'],st_c03_asd_strength:[24,'tf'],
-  st_c04_an:[An,'cm²'],st_c04_ae:[.85*An,'cm²'],st_c04_yield_strength:[45,'tf'],st_c04_fracture_strength:[.75*4.1*.85*An,'tf'],
-  st_c05_path_a_strength:[.75*Math.min(.6*4.1*15+4.1*4,.6*4.1*15+2.5*4.5),'tf'],st_c05_path_b_strength:[.75*Math.min(.6*4.1*12+4.1*5.5,.6*4.1*12+2.5*6),'tf'],
-  st_c06_slenderness_x:[360/5.5,'—'],st_c06_slenderness_y:[360/3.5,'—'],st_c06_strength_x:[pn(60,360/5.5),'tf'],st_c06_strength_y:[pn(60,360/3.5),'tf'],
-  st_w07a_slenderness_y:[120,'—'],st_w07a_strength_y:[pn(60,120),'tf'],st_w07b_yield_strength:[40.5,'tf'],st_w07b_fracture_strength:[.75*4.1*.85*14.5,'tf'],
-  st_c07_mn:[20-10*2/6,'tf·m'],st_c07_design_strength:[15,'tf·m'],st_w23b_axial_ratio:[.5,'—'],st_w23b_moment_ratio:[.375,'—'],st_w23b_interaction:[5/6,'—'],
-  st_w23a_nominal_strength:[18,'tf·m'],st_w23a_strength:[16.2,'tf·m'],st_w14b_nominal_strength:[24,'tf'],st_w14b_strength:[18,'tf']
- };
+ const checks=steelReferences();
  for(const day of [2,3,4,5,6,7,11,14,23])for(const field of Object.values(f(day))){const [value,unit]=checks[field.id];assert.equal(field.unit,unit,field.id);near(field.value,value,`D${day} ${field.id}`,1e-6);}
  assert.match(exam.days[2].problem,/Ag=16 cm²、Fy=2\.5 tf\/cm²（SM400）、Pu=30 tf、Pa=19 tf/);
  assert.match(exam.days[3].problem,/b=20 cm、t=1 cm、兩孔 dh=2\.2 cm/);
@@ -94,7 +84,7 @@ test('the exam-unit course is rebuilt from the locked SI source with integer exa
  // D04 and D07-B fracture, D05 path B under §10.4(3), D06 y axis.
  assert.ok(f(4).st_c04_fracture_strength.value<f(4).st_c04_yield_strength.value);assert.ok(f(7).st_w07b_fracture_strength.value<f(7).st_w07b_yield_strength.value);
  assert.ok(f(5).st_c05_path_a_strength.value>f(5).st_c05_path_b_strength.value);assert.ok(f(6).st_c06_strength_y.value<f(6).st_c06_strength_x.value);
- for(const ratio of [360/5.5,360/3.5,120])assert.ok(lc(ratio)<=1.5,'λc 位於題設非彈性式範圍');
+ for(const ratio of [360/5.5,360/3.5,120])assert.ok(ratio/Math.PI*Math.sqrt(2.5/2040)<=1.5,'λc 位於題設非彈性式範圍');
 });
 
 test('classic recognition candidates follow the draft wording: cm for current lessons, mm for earlier drafts',()=>{

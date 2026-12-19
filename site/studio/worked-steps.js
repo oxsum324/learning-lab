@@ -1,6 +1,6 @@
-import {followUp} from './follow-up.js?v=0.26.0';
-import {MODELS,evaluate} from './models.js?v=0.26.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.26.0';
+import {followUp} from './follow-up.js?v=0.27.0';
+import {MODELS,evaluate} from './models.js?v=0.27.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.27.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -64,7 +64,7 @@ function derive(c,results){
   const K=k*twice;
   return ['兩樓透過層間彈簧互相牽動。用矩陣保留這個耦合，才能同時找出兩個自然頻率。',
    ['ω₁²＝λ₁k/m，兩側乘 m 再除以較小根，k＝mY²/λ₁。',eq`>k＝${m}×${A}²/0.381966…，單位 (kN·s²/m)×s⁻²＝kN/m。`],
-   ...shearModes(),
+   ...(h?[eq`本段矩陣的 k 代表補強後各層勁度。k＝2×${k}＝${K} kN/m。`]:[]),...shearModes(),
    eq`>k/m＝${K}/${m}＝${K/m} s⁻²。第一振態 ω₁＝√(0.381966…×${K/m}) ≈ ${A} rad/s。`,
    eq`>第二振態 ω₂＝√(2.618034…×${K/m}) ≈ ${B} rad/s。以 ω₁²＋ω₂²＝${3*K/m} s⁻² 核對。`];
  }
