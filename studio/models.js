@@ -1,8 +1,8 @@
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.26.0';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.26.0';
-import {rcUnit,rcDisplay,rcCanonical,rcText} from '../rc-units.js?v=0.26.0';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.26.0';
+import {columnChange} from './column-length.js?v=0.27.0';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.27.0';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.27.0';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.27.0';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
@@ -62,7 +62,7 @@ add('damping','對數遞減與阻尼',[v('ratio','相鄰同向峰值之比 x1/x2
 add('harmonic','諧和外力穩態振幅',[v('F','外力振幅','kN',10),v('k','系統勁度','kN/m',1000),v('r','激振頻率比 Ω/ωn','',0.7),v('z','阻尼比','',0.05)],(p,m)=>{let r=m?1:p.r,D=Math.sqrt((1-r*r)**2+(2*p.z*r)**2);return[out('穩態位移振幅',p.F/p.k/D,'m','U=(F0/k)/√[(1−r²)²+(2ζr)²]'),out('動力放大係數',1/D,'','D=U/(F0/k)')];},'先算靜位移 F0/k，再乘頻率反應放大；寫出阻尼在共振附近的控制作用。','線性黏滯阻尼系統，r=1 時 D=1/(2ζ)，0＜ζ＜1/√2 時位移峰在 r=√(1−2ζ²)。僅求穩態振幅，不含暫態初始條件。','激振頻率調到 r=1，阻尼不變。','只用靜位移 F0/k 當動位移，漏掉動力放大。','dynamic');
 add('impulse','理想脈衝反應',[v('I','脈衝量','kN·s',2),v('m','等效質量','kN·s²/m',10),v('omega','自然圓頻率','rad/s',10)],(p,m)=>[out('脈衝後最大位移',p.I/(p.m*p.omega)*(m?2:1),'m','umax=I/(mωn)'),out('脈衝後初始速度',p.I/p.m*(m?2:1),'m/s','v0=I/m')],'跨越脈衝瞬間積分運動方程得到 mΔv=I，再以無阻尼自由振動解求振幅。','初始靜止、理想瞬時脈衝、無阻尼；脈衝量不是力峰值。','同方向兩脈衝同時作用，總脈衝量為原兩倍。','將脈衝量 I 直接當外力 F，混淆 kN·s 與 kN。','dynamic');
 add('spectrum','擬加速度與位移譜',[v('Sa','題給擬加速度譜值','m/s²',3),v('T','自然週期','s',0.8)],(p,m)=>{let t=p.T*(m?2:1);return[out('位移譜值',p.Sa*(t/(2*pi))**2,'m','Sd=Sa/ωn²'),out('擬速度譜值',p.Sa*t/(2*pi),'m/s','Sv=ωn Sd')];},'先算 ωn=2π/T，再用擬譜定義換算；Sa 已用 m/s² 給定。','同一線性系統的擬譜三量；不是三個各自獨立最大值可同時發生。','在題給相同 Sa 的譜平台上，T 增為兩倍。','漏掉週期換算的平方，將 Sd 誤算成 Sa/ωn。','dynamic');
-add('two-dof','兩層等質量等勁度振態',[v('k','每層勁度','kN/m',10000),v('m','每層質量','kN·s²/m',20)],(p,m)=>{let a=(3-Math.sqrt(5))/2,b=(3+Math.sqrt(5))/2,kk=p.k*(m?2:1);return[out('第一自然圓頻率',Math.sqrt(a*kk/p.m),'rad/s','ω1²=[(3−√5)/2] k/m'),out('第二自然圓頻率',Math.sqrt(b*kk/p.m),'rad/s','ω2²=[(3+√5)/2] k/m')];},'組 M=mI、K=k[[2,−1],[−1,1]]，展開 det(K−ω²M)=0，確認兩個正根。','兩層剪力樓、每層 m 相同、每層 k 相同；忽略扭轉及基礎轉動。','兩層同時補強，每層勁度均增為原兩倍。','直接用單自由度 √(k/m) 當成兩個振態頻率。','dynamic');
+add('two-dof','兩層等質量等勁度振態',[v('k','每層勁度','kN/m',10000),v('m','每層質量','kN·s²/m',20)],(p,m)=>{let a=(3-Math.sqrt(5))/2,b=(3+Math.sqrt(5))/2,kk=p.k*(m?2:1);return[out('第一自然圓頻率',Math.sqrt(a*kk/p.m),'rad/s',m?'ω₁=√[(3−√5)×2k/(2m)]':'ω₁=√[(3−√5)k/(2m)]'),out('第二自然圓頻率',Math.sqrt(b*kk/p.m),'rad/s',m?'ω₂=√[(3＋√5)×2k/(2m)]':'ω₂=√[(3＋√5)k/(2m)]')];},'組 M=mI、K=k[[2,−1],[−1,1]]，展開 det(K−ω²M)=0，確認兩個正根。','兩層剪力樓、每層 m 相同、每層 k 相同；忽略扭轉及基礎轉動。','兩層同時補強，每層勁度均增為原兩倍。','直接用單自由度 √(k/m) 當成兩個振態頻率。','dynamic');
 add('rayleigh','Rayleigh 阻尼係數',[v('z','兩目標振態共同阻尼比','',0.05),v('w1','第一目標圓頻率','rad/s',5),v('w2','第二目標圓頻率','rad/s',20)],(p,m)=>[out('質量比例係數 α',2*p.z*p.w1*p.w2/(p.w1+p.w2)*(m?2:1),'1/s','α=2ζω1ω2/(ω1+ω2)'),out('勁度比例係數 β',2*p.z/(p.w1+p.w2)*(m?2:1),'s','β=2ζ/(ω1+ω2)')],'由 ζj=α/(2ωj)+βωj/2 聯立兩式，求係數後回代兩目標頻率。','C=αM+βK，兩個指定頻率不同，兩目標阻尼比相同；其他頻率阻尼不一定相同。','兩目標阻尼比均加倍，頻率不變。','把 Hz 頻率直接代入要求 rad/s 的式子而漏掉 2π。','dynamic');
 add('modal','單振態參與與有效質量',[v('m','每層質量','kN·s²/m',20),v('r','振型第二層分量（第一層為1）','',1.6)],(p,m)=>{let r=m?-p.r:p.r;return[out('有效振態質量',p.m*(1+r)**2/(1+r*r),'kN·s²/m','M*=(φᵀMι)²/(φᵀMφ)，ι=[1,1]ᵀ'),out('振態參與係數',(1+r)/(1+r*r),'','Γ=(1+r)/(1+r²)')];},'取一致地表加速度向量 [1,1]，先算廣義質量與參與係數，再求有效質量。','兩層等質量；題給振型僅為分析向量，不宣稱一定為特定 K 的本徵向量。','第二層振型分量反向；保留參與係數的正負號。','用兩層質量直接相加當有效振態質量，忽略振型抵銷。','dynamic');
 add('srss','振態峰值組合',[v('R1','第一振態反應絕對值','kN',100),v('R2','第二振態反應絕對值','kN',60),v('rho','題給互相關係數','',0.4)],(p,m)=>[out('組合反應',Math.sqrt(p.R1*p.R1+p.R2*p.R2+(m?2*p.rho*p.R1*p.R2:0)),'kN',m?'R=√(R1²+R2²+2ρR1R2)':'R=√(R1²+R2²)'),out('絕對值和上界',p.R1+p.R2,'kN','Rabs=|R1|+|R2|')],'分清各模態最大值並不同時發生，再依題設採 SRSS 或含相關項的二振態組合。','ρ 已由題設給定，基礎題採不相關 ρ=0，變式兩振態的帶號貢獻同向；不自行由阻尼估算 CQC 係數。','改採題給 ρ 的相關組合式。','把不同時發生的振態峰值直接相加，當成 SRSS 結果。','dynamic');
@@ -101,7 +101,7 @@ add('h-section','H 形斷面性質',[v('h','總深度','mm',300),v('b','翼板�
 add('asdlrfd','名義與可用強度',[v('Rn','名義容量','kN',1000),v('phi','題給 LRFD 折減因數','',0.9),v('Omega','題給 ASD 安全係數','',1.67)],(p,m)=>[out('題給 LRFD 可用容量',p.Rn*p.phi*(m?.8:1),'kN','φRn'),out('題給 ASD 可用容量',p.Rn/p.Omega,'kN','Rn/Ω')],'容量端各用 φRn 與 Rn/Ω；需求端必須各自配對正確的載重組合，不直接拿同一需求比結論。','φ、Ω 均為題設；未給服務或因數化載重，不判斷實際構件合格。','LRFD 題給 φ 降為原 80%，名義強度與 Ω 不變。','用 Rn/φ 當 LRFD 設計強度，方向顛倒。','section');
 add('classification','板件寬厚比與題給限值',[v('b','題給板件有效寬','mm',150),v('t','板厚','mm',10),v('limit','本題分類限值','',20)],(p,m)=>[out('寬厚比對限值之比',p.b/(p.t*(m?.5:1)*p.limit),'','η=(b/t)/λlim'),out('寬厚比',p.b/(p.t*(m?.5:1)),'','λ=b/t')],'依題設有效寬 b 而非構件總寬算 b/t，再與明示限值比較；指出兩側支承與受力狀態影響限值。','只比較題給單一分類界限；沒有提供所有緊密／非緊密／細長分界，不能過度分類。','局部腐蝕使有效厚度減為原一半，寬度不變。','外伸板件的 b 誤取整個翼板寬，未依題設有效寬。','section');
 add('torsional','理想柱純扭轉挫屈',[v('GJ','扭轉勁度','N·mm²',80000000000),v('ECw','翹曲勁度','N·mm⁴',20000000000000000),v('L','題給扭轉有效長','mm',3000),v('r0','極迴轉半徑','mm',100)],(p,m)=>[out('理想純扭轉臨界力',(p.GJ+pi*pi*p.ECw/(p.L*(m?2:1))**2)/(p.r0*p.r0)/1000,'kN','Pcr,t=[GJ+π²ECw/Lt²]/r0²'),out('翹曲項貢獻',pi*pi*p.ECw/(p.L*(m?2:1))**2/(p.r0*p.r0)/1000,'kN','Pwarp=π²ECw/(Lt² r0²)')],'以題給純扭轉特徵式分開聖維南扭轉與翹曲貢獻，另列彎曲挫屈須比較。','題設對稱柱、無彎扭耦合；Lt、r0 已給，不用此式代替非對稱斷面耦合分析。','扭轉有效長加倍，GJ 與 ECw 不變。','把純扭轉臨界力直接當所有非對稱柱的控制強度。','frame');
-add('bridge','橋柱等效週期',[v('EI','橋柱彎曲勁度','kN·m²',200000),v('L','固定基底柱高','m',6),v('m','柱頂集中等效質量','kN·s²/m',100)],(p,m)=>{let k=3*p.EI/p.L**3*(m?2:1);return[out('橋柱等效自然週期',2*pi*Math.sqrt(p.m/k),'s','T=2π√(m/k)，k=3EI/L³'),out('等效側向勁度',k,'kN/m','k=3EI/L³')];},'以柱頂施單位側力求柔度，再取倒數為勁度，組單自由度頻率。','理想懸臂柱、柱頂集中質量、基底固定；不含土壤互制、橋台、橋墩群及支承滑移。','增加同 EI、同高度並聯橋柱，柱頂位移一致，總勁度加倍。','直接用軸向勁度 EA/L 當橋柱側向勁度。','dynamic');
+add('bridge','橋柱等效週期',[v('EI','橋柱彎曲勁度','kN·m²',200000),v('L','固定基底柱高','m',6),v('m','柱頂集中等效質量','kN·s²/m',100)],(p,m)=>{let k=3*p.EI/p.L**3*(m?2:1);return[out('橋柱等效自然週期',2*pi*Math.sqrt(p.m/k),'s',m?'T=2π√(m/k)，k=6EI/L³':'T=2π√(m/k)，k=3EI/L³'),out('等效側向勁度',k,'kN/m',m?'k=6EI/L³':'k=3EI/L³')];},'以柱頂施單位側力求柔度，再取倒數為勁度，組單自由度頻率。','理想懸臂柱、柱頂集中質量、基底固定；不含土壤互制、橋台、橋墩群及支承滑移。','增加同 EI、同高度並聯橋柱，柱頂位移一致，總勁度加倍。','直接用軸向勁度 EA/L 當橋柱側向勁度。','dynamic');
 add('oc-consolidation','跨先期壓密壓力沉陷',[v('H','土層厚','m',4),v('Cr','再壓縮指數','',0.05),v('Cc','壓縮指數','',0.3),v('e','孔隙比','',0.8),v('s0','初始有效應力','kPa',100),v('pc','先期壓密壓力','kPa',150),v('sf','最終有效應力','kPa',220)],(p,m)=>{let sf=m?120:p.sf,term=sf<=p.pc?p.Cr*Math.log10(sf/p.s0):p.Cr*Math.log10(p.pc/p.s0)+p.Cc*Math.log10(sf/p.pc);return[out('主壓密沉陷',p.H*term/(1+p.e),'m',sf<=p.pc?'Sc=H Cr log10(σ′f/σ′0)/(1+e0)':'Sc=H/(1+e0)[Cr log10(pc/σ′0)+Cc log10(σ′f/pc)]'),out('超壓密比',p.pc/p.s0,'','OCR=pc/σ′0')];},'先在 e–logσ′ 圖標初始、先期與最終應力；未跨 pc 用 Cr，跨 pc 才分成再壓縮與原始壓縮兩段。','初始 s0<pc；最終應力大於初始；無次壓密與分層應力積分。','最終有效應力改為 120 kPa，重新判斷是否跨 pc。','全段都用 Cc，忽略先期壓密壓力之前的再壓縮段。','soil');
 add('elastic-settlement','彈性即時沉陷',[v('q','基底淨壓力','kPa',150),v('B','基礎寬','m',3),v('E','土彈性模數','kPa',20000),v('nu','泊松比','',0.3),v('I','題給沉陷影響係數','',1)],(p,m)=>[out('即時沉陷',p.q*p.B*(1-p.nu*p.nu)/p.E*p.I*(m?.8:1),'m','Se=q B(1−ν²) I/E'),out('無因次應力模數比',p.q/p.E,'','q/E')],'分清題給的淨應力、模數與影響係數，以量綱檢查結果應為長度。','線彈性半無限體簡化式；I 已含本題形狀與計算點，不混入主壓密沉陷。','基礎剛度與形狀情境改變，題給 I 降為原 0.80 倍。','把土模數 MPa 的數字直接配 kPa 壓力，漏一千倍換算。','soil');
 add('frame','剛接懸臂折架的受力傳遞',[v('P','水平臂端向下力','kN',20),v('a','水平臂長','m',3),v('h','豎桿高','m',4)],(p,m)=>[out('基底反力矩絕對值',p.P*p.a*(m?2:1),'kN·m','|MA|=P a'),out('基底向上反力',p.P,'kN','RAy=P'),out('豎桿軸壓力絕對值',p.P,'kN','|Ncolumn|=P')],'取整架自由體求基底反力，再切水平臂與豎桿，逐段辨認軸力、剪力與彎矩。','L 形折架，豎桿底固定，頂部剛接向右水平臂；臂端僅有向下載重，忽略自重。','水平臂長增為原兩倍，豎桿高度與荷重不變。','把豎桿高度 h 當成向下端力對基底的力臂。','frame');
@@ -124,9 +124,17 @@ const rcFormula={
  'prestress-range':()=>['e≤min(Z/A,[fallow−P×10⁵/A] Z/(P×10⁵))','σ0=P×10⁵/A']
 };
 MODELS['rc-capacity']={...MODELS.capacity,id:'rc-capacity'};
+// These are authored strengths for new exercises, not a change to the SI converter.
+// fc in prestress-range denotes an allowable stress, not concrete strength.
+function rcDefault(q){
+ if(q.symbol==='fy'||q.symbol==='fs')return barGrades[1];
+ if(q.symbol==='Es')return 2040000;
+ if(q.symbol==='fc'&&q.value===28)return 280;
+ return rcDisplay(q.value,q.unit);
+}
 for(const [id,formulas] of Object.entries(rcFormula)){
  const canonical=MODELS[id];
- MODELS[id]={...canonical,unitSystem:'taiwan-gravity',vars:canonical.vars.map(q=>({...q,value:rcDisplay(q.value,q.unit),unit:rcUnit(q.unit)})),
+ MODELS[id]={...canonical,unitSystem:'taiwan-gravity',vars:canonical.vars.map(q=>({...q,value:rcDefault(q),unit:rcUnit(q.unit)})),
   formula:rcText(canonical.formula)+' 本題應力採 kgf/cm²，力採 tf，彎矩採 tf·m；斷面尺寸採 mm，面積由 mm² 換成 cm² 須除以100。',
   assumptions:rcText(canonical.assumptions),change:rcText(canonical.change),pitfall:rcText(canonical.pitfall),
   solve:(p,condition)=>{const input=Object.fromEntries(canonical.vars.map(q=>[q.symbol,rcCanonical(p[q.symbol],q.unit)]));return canonical.solve(input,condition).map((r,i)=>({...r,value:rcDisplay(r.value,r.unit),unit:rcUnit(r.unit),formula:formulas(condition)[i]}));}

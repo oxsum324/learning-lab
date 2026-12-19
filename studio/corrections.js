@@ -1,9 +1,9 @@
-import {revisedDays,previousAnswers} from './correction-data.js?v=0.26.0';
-import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.26.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.26.0';
-import {rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.26.0';
-import {hasWorkContent} from './state.js?v=0.26.0';
-import {hasClassicWork} from '../learning-flow.js?v=0.26.0';
+import {revisedDays,previousAnswers} from './correction-data.js?v=0.27.0';
+import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.27.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.27.0';
+import {rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.27.0';
+import {hasWorkContent} from './state.js?v=0.27.0';
+import {hasClassicWork} from '../learning-flow.js?v=0.27.0';
 
 export const classicVersions={'reinforced-concrete':'reinforced-concrete-2026-09-v4','steel-structures':'steel-structures-2026-12-v6','structural-dynamics':'structural-dynamics-2026-12-v5'};
 export const correctionSet='audit-0181';
@@ -25,12 +25,12 @@ export function submittedKeys(topic,r){
 
 export async function revisedQuestion(group,item,record){
  if(item.id==='rc-d02-numeric'){
-  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.26.0');
+  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.27.0');
   const meta=attemptsFor(record,item.id).at(-1)?.question.numericMeta;
   return meta?numericQuestionFromParameters(group.topic,meta.parameters,meta.seed):numericQuestion(group.topic,'correction-review');
  }
  const rc=group.topic==='reinforced-concrete';
- const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.26.0'):await import('../graded-content/steel-structures-extra.js?v=0.26.0');
+ const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.27.0'):await import('../graded-content/steel-structures-extra.js?v=0.27.0');
  const q=bank.questions.find(q=>q.day===group.day&&q.id===item.id);
  if(!q)throw Error('找不到對應的原版小題');
  if(!rc)return q;
@@ -75,6 +75,7 @@ export function correctionCatalog(course,warmups,exams){
   if(g.kind==='classic'){
    const original=topic==='reinforced-concrete'?rcCurrentDay(lesson.original):lesson.examOriginal??lesson.original;
    [title,...notes]=classicNotes[topic][g.day];
+   if(topic==='reinforced-concrete'&&[4,7,14].includes(g.day))notes[1]+=' 本次新題另指定混凝土強度 280 與鋼筋應力 4200 kgf/cm²，與舊題的差額也包含材料變動。';
    items=[{...original,id:g.id}];
    label='原版短題 · '+dayName(g.day);
   }else if(g.kind==='studio'){
@@ -100,9 +101,9 @@ export function changedFields(item){
 
 // Only mark a current submission when the question version can be established.
 export function currentSubmission(group,item,record){
- if(record.correctionSet===correctionSet)return true;
+ if(record.correctionSet===correctionSet&&(group.topic!=='reinforced-concrete'||group.kind!=='classic'))return true;
  if(group.kind==='classic'){
-  if(group.topic==='reinforced-concrete')return record.rcUnitSystem==='kgf-tf-v2';
+  if(group.topic==='reinforced-concrete')return record.rcUnitSystem==='kgf-tf-v3'||(group.day===5&&record.rcUnitSystem==='kgf-tf-v2');
   if(group.topic==='steel-structures')return record.steelUnitSystem==='exam-cm-v3';
   return record.curriculumVersion==='structural-dynamics-2026-12-v5';
  }
@@ -137,6 +138,7 @@ export function personalFields(record,lesson){
  // Use the archived units, never append a current unit to a legacy SI value.
  let fields=snap?.fields??lesson.original.fields;
  if(!snap&&['kgf-tf-v1','kgf-tf-v2'].includes(record.rcUnitSystem))fields=rcLegacyDay(lesson.original).fields;
+ if(!snap&&record.rcUnitSystem==='kgf-tf-v3')fields=rcCurrentDay(lesson.original).fields;
  if(!snap&&record.steelUnitSystem==='tf-cm2-v1')fields=steelLegacyDay(lesson.original).fields;
  if(!snap&&lesson.examOriginal&&['exam-cm-v2','exam-cm-v3'].includes(record.steelUnitSystem))fields=lesson.examOriginal.fields;
  const checks=Array.isArray(record.assessment.checks)?record.assessment.checks:[];

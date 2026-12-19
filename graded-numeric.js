@@ -1,9 +1,10 @@
 // D02 variants use explicitly stated lesson models, not a design-code compliance check.
-import {rcDisplay,rcUnit} from './rc-units.js?v=0.26.0';
+import {STRESS} from './gravity-units.js?v=0.27.0';
+import {rcDisplay,rcUnit,barGrades} from './rc-units.js?v=0.27.0';
 const TOPICS=['structural-analysis','reinforced-concrete','steel-structures','structural-dynamics','soil-foundations'];
 const PARAMETER_AXES={
  'structural-analysis':{L:[6,8,10],ratio:[.2,.3,.4],P:[10,12,15,20]},
- 'reinforced-concrete':{b:[300,350],d:[500,550],As:[1000,1200,1500],fc:[28,35],fy:[420],Es:[200000]},
+ 'reinforced-concrete':{b:[300,350],d:[500,550],As:[1000,1200,1500],fc:[28,35],fy:[barGrades[1]*STRESS],Es:[200000]},
  'steel-structures':{H:[300,350,400],bf:[150,180,200],tw:[8,10],tf:[12,16]},
  'structural-dynamics':{m:[800,1000,1200,1600],k:[320000,400000,600000,800000]},
  'soil-foundations':{Gs:[2.6,2.65,2.7],e:[.5,.6,.7],w:[.1,.12,.15],gw:[9.81]}

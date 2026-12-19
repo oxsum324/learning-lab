@@ -1,4 +1,4 @@
-import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.26.0';
+import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.27.0';
 
 function areas(svg){
  for(const [i,area] of ['0.7133','1.267','1.986','2.865','3.871','5.067','6.469','8.143'].entries()){

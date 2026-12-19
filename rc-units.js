@@ -1,5 +1,5 @@
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.26.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.27.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -36,7 +36,7 @@ export const rcLegacyCourse=rc.legacyCourse;
 
 // Keep the SI course and its first gravity-unit rendering available to existing drafts.
 // New questions use the same source givens except where the current code specifies a coefficient.
-export function rcCurrentDay(source){
+export function rcPreviousDay(source){
  const day=rcLegacyDay(source);
  function amend(from,to){
   if(!day.problem.includes(from))throw Error('RC 短題與校訂來源不符 D'+day.day);
@@ -68,6 +68,79 @@ export function rcCurrentDay(source){
   amend('此縮減題指定 Vc=1.053788857','常重非預力板，無剪力筋，d=20 cm 得 λs=1。題設已核對 §22.6.5.2 另兩式不控制，取 Vc=1.06');
   const tn=rcDisplay(2*.85*120000*71*420/150/1e6,'kN·m'),vc=1.06*Math.sqrt(rcDisplay(28,'MPa'))*180*20/1000;
   key({tn,phi_tn:.75*tn,vc,phi_vc:.75*vc});
+ }
+ return day;
+}
+export function rcPreviousCourse(source){
+ return {...rcLegacyCourse(source),days:source.days.map(rcPreviousDay)};
+}
+
+// New exercises specify reinforcement grades directly. The physical SI converter
+// stays exact for imported examples and the v1/v2 draft readers.
+export const barGrades=Object.freeze([2800,4200,5600]);
+export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
+export function rcCurrentDay(source){
+ const day=rcPreviousDay(source);
+ if(![2,3,4,5,6,7,14,23].includes(day.day))return day;
+ for(const f of day.fields){
+  if(f.unit==='mm2')f.unit='mm²';
+  if(f.unit==='ratio')f.unit='無因次';
+ }
+ const fy=barGrades[1],fc=280,s=.85*fc;
+ const factor=v=>Number(rcDisplay(v,'MPa').toPrecision(10));
+ day.problem=day.problem.replaceAll(factor(420)+' kgf/cm²',fy+' kgf/cm²')
+  .replaceAll(factor(28)+' kgf/cm²',fc+' kgf/cm²');
+ const set=values=>{
+  for(const [key,value] of Object.entries(values)){
+   const field=day.fields.find(f=>f.id===key);
+   if(!field||!Number.isFinite(value))throw Error('RC 材料重算失敗 D'+day.day+' '+key);
+   field.value=value;
+  }
+ };
+ const explain=line=>day.guide.worked.splice(-1,0,line);
+ const n=x=>Number(x.toPrecision(8));
+ if(day.day===5){
+  explain('無側移且柱間無橫載，按端矩比求 Cm＝0.6−0.4×(−0.5)＝0.8。Pu/Pc＝0.4，低於 0.75，分母為正。');
+  explain('δ＝max[1,0.8/(1−0.4/0.75)]＝12/7。Mu＝(12/7)×12.23659456 ≈ 20.977019 tf·m。δ 超過 1.4，這是試算值，須調整設計。');
+ }
+ if(day.day===2||day.day===3){
+  const [As,b,d]=day.day===2?[1500,300,500]:[2000,900,600];
+  const T=As*fy/100,a=As*fy/(s*b),mn=T*(d-a/2)/1e6;
+  set({a,mn,phi_mn:.9*mn});
+  explain('拉力 T＝'+As+'×'+fy+'/100＝'+T+' kgf。C＝T 得 a＝'+n(a)+' mm。'+(day.day===3?'未超過 100 mm 翼厚，可用全翼寬。':''));
+  explain('以拉筋取矩，Mn＝'+T+'×('+d+'−'+n(a)+'/2)/10⁶＝'+n(mn)+' tf·m，φMn＝'+n(.9*mn)+' tf·m。');
+ }
+ if(day.day===7){
+  const Mu=rcDisplay(220,'kN·m'),a=500-Math.sqrt(500**2-2*Mu*1e8/(.9*s*300));
+  const As=s*300*a/fy;
+  set({as_req:As,a});
+  explain('梁依題設假定拉筋降伏。把 C＝0.85f′c ba/100 kgf 代入 φMn＝φC(d−a/2)/10⁶，得 0.90×238×300a(500−a/2)/10⁸＝'+n(Mu)+' tf·m。');
+  explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，(500−a)²＝500²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
+ }
+ if(day.day===4||day.day===7){
+  const Cc=s*400*170/100,Cs=12*(fy-s),Ts=-12*fy;
+  const pn=(Cc+Cs+Ts)/1000,mn=(Cc*115+Cs*150-Ts*150)/1e6;
+  set({pn,mn,phi_pn:.65*pn,phi_mn:.65*mn});
+  explain('柱以壓為正。壓筋置換混凝土，故 Cc＝'+Cc+'、Cs＝12(4200−238)＝'+Cs+'、Ts＝'+Ts+' kgf。');
+  explain('軸力平衡 Pn＝(Cc＋Cs＋Ts)/1000＝'+n(pn)+' tf。對形心取矩，Mn＝(115Cc＋150Cs−150Ts)/10⁶＝'+n(mn)+' tf·m。各乘 0.65 得 '+n(.65*pn)+' tf、'+n(.65*mn)+' tf·m。');
+ }
+ if(day.day===6){
+  const vs=142*fy*500/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
+  set({vs,phi_vn:phi});
+  explain('Av 已含兩肢。Vs＝142×4200×500/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
+ }
+ if(day.day===14){
+  const tn=2*.85*120000*71*fy/(150*1e8),vc=1.06*Math.sqrt(fc)*180*20/1000;
+  set({tn,phi_tn:.75*tn,vc,phi_vc:.75*vc});
+  explain('Ao＝0.85×120000＝102000 mm²。45° 時 cotθ＝1，Tn＝2×102000×71×4200/(150×10⁸)＝'+n(tn)+' tf·m。');
+  explain('穿孔剪力改用 cm，Vc＝1.06√280×180×20/1000＝'+n(vc)+' tf。乘 0.75 得 φTn＝'+n(.75*tn)+' tf·m，φVc＝'+n(.75*vc)+' tf。');
+ }
+ if(day.day===23){
+  const mu=rcDisplay(100*1.3**2/2,'kN·m');
+  const area=mu*1e8/(.9*fy*.9*500);
+  set({mu,as_req:area});
+  explain('各階段損失由同一初始預力逐項扣除。Pe＝122.3659456−9.177445917−8.157729704−7.138013491−6.118297278 ≈ '+n(rcDisplay(900,'kN'))+' tf，保留率 Pe/Pi＝0.75。');
+  explain('一公尺帶均佈反力在半臂長處取矩，Mu＝'+n(mu)+' tf·m。As＝Mu×10⁸/(0.90×4200×0.90×500)＝'+n(area)+' mm²。');
  }
  return day;
 }

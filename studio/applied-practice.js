@@ -1,7 +1,7 @@
-import {followUp} from './follow-up.js?v=0.26.0';
-import {variant,compact} from './variant-bank.js?v=0.26.0';
-import {compareCases} from './noon.js?v=0.26.0';
-import {MODELS,evaluate} from './models.js?v=0.26.0';
+import {followUp} from './follow-up.js?v=0.27.0';
+import {variant,compact} from './variant-bank.js?v=0.27.0';
+import {compareCases} from './noon.js?v=0.27.0';
+import {MODELS,evaluate} from './models.js?v=0.27.0';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.
