@@ -1,6 +1,6 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {CASE_GUIDES} from './case-guides.js?v=0.32.0';
-import {TREND_LESSONS} from './trend-lessons.js?v=0.32.0';
+import {CASE_GUIDES} from './case-guides.js?v=0.33.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.33.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
@@ -140,7 +140,7 @@ export const DEEP_GUIDES={
  },
  'torsion':{
   concept:'扭力與剪力於梁斷面外圍形成空間桁架剪力流，須先檢核能否忽略扭力（Tu＜φTth），並區分平衡扭力與相容扭力。',
-  workflow:['1. 計算實心非預力、無軸力斷面的 Acp、pcp 與 Tth＝0.265λ√fc\'·(Acp²/pcp)。','2. 若達門檻，依實心或空心斷面檢核剪扭交互上限避免斜壓碎裂。','3. 計算閉合箍筋需求 At/s＝Tn/(2·A0·fyt·cotθ) 與縱向抗扭鋼筋 Al。','4. 閉合箍筋與剪力箍筋疊加（Av/s＋2At/s），縱向抗扭筋均佈於斷面四周。'],
+  workflow:['1. 計算實心非預力、無軸力斷面的 Acp、pcp 與 Tth＝0.265λ√fc\'·(Acp²/pcp)。','2. 若達門檻，依實心或空心斷面檢核剪扭交互上限避免斜壓碎裂。','3. 由外輪廓每側扣保護層及半根箍筋直徑，求 Aoh、ph。Ao 可取 0.85Aoh。At 用單肢，Al 用有效縱筋總面積。同一 θ 下比較 2Ao At fyt cotθ/s 與 2Ao Al fy tanθ/ph，取小值求 Tn，再乘 φ。','4. 閉合箍筋與剪力箍筋疊加（Av/s＋2At/s），縱向抗扭筋均佈於斷面四周。'],
   checkpoints:['相容扭力可重分配時得減至 φTcr 並核對鄰構材，平衡扭力不可折減','Ao 是剪流面積，可取 0.85Aoh，另驗箍筋與縱筋兩式較小值','抗扭箍筋須採閉合箍筋且錨定於核心混凝土'],
   extensions:'高剪力配高扭力時，常由斷面斜壓上限直接控制斷面尺寸，須優先檢核。'
  },

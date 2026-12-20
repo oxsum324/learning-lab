@@ -1,9 +1,10 @@
-import {shearAssumptions,shearResults,shearSteps} from './rc-shear.js?v=0.32.0';
-import {sectionFactors,shearRule} from './rc-strength.js?v=0.32.0';
-import {beamSection} from './beam-depth.js?v=0.32.0';
-import {bars} from './rebar.js?v=0.32.0';
+import {torsionAssumptions,torsionResults,torsionSteps} from './rc-torsion.js?v=0.33.0';
+import {shearAssumptions,shearResults,shearSteps} from './rc-shear.js?v=0.33.0';
+import {sectionFactors,shearRule} from './rc-strength.js?v=0.33.0';
+import {beamSection} from './beam-depth.js?v=0.33.0';
+import {bars} from './rebar.js?v=0.33.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.32.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.33.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -83,7 +84,7 @@ export function rcPreviousCourse(source){
 // stays exact for imported examples and the v1/v2 draft readers.
 export const barGrades=Object.freeze([2800,4200,5600]);
 export const concreteGrades=Object.freeze([210,280,350,420]);
-export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.32.0';
+export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.33.0';
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
 // Keep the v3 grade-only questions and their stored SI predecessors reproducible.
 export const rcGradeDay=source=>materialDay(source,false);
@@ -94,7 +95,22 @@ export const rcDepthDay=source=>materialDay(source,true,true);
 export const rcDepthCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcDepthDay)});
 export const rcStrengthDay=source=>materialDay(source,true,true,true);
 export const rcStrengthCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcStrengthDay)});
+export const rcShearCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcShearDay)});
 export function rcCurrentDay(source){
+ if(source.day!==14)return rcShearDay(source);
+ const day=rcStrengthDay(source),p={T:3.8,b:320,h:580,cover:40,tieSize:10,s:150,fc:280,fy:4200};
+ const ids=['at','aoh','ao','ph','tn','phi_tn'];
+ const punch=day.fields.slice(2);
+ day.fields=[...torsionResults(p).slice(1).map(({label,unit,value},i)=>({id:ids[i],label,unit,value})),...punch];
+ day.problem=['D14-A｜矩形梁抗扭設計',torsionAssumptions,
+  '梁寬 b＝320 mm，梁深 h＝580 mm，保護層 40 mm，封閉箍筋 D10，間距 s＝150 mm。f′c＝280 kgf/cm²，fy＝4200 kgf/cm²，Tu＝3.8 tf·m。',
+  '畫剪流路徑，求 At、Aoh、Ao（cm²）、ph（cm）、Tn 與 φTn（tf·m），指出控制鋼筋並與需求比較。',
+  day.problem.slice(day.problem.indexOf('D14-B'))].join('\n\n');
+ day.check='先畫箍筋中心線，分別核對抗扭與穿孔剪力。';
+ day.guide.worked=[...torsionSteps(p),'內柱穿孔剪力另算。臨界周界 b0＝180 cm，d＝20 cm。依題設其他兩式不控制，Vc＝1.06√280×180×20/1000＝'+punch[0].value.toFixed(6)+' tf。φVc＝0.75Vc＝'+punch[1].value.toFixed(6)+' tf，大於需求。'];
+ return day;
+}
+export function rcShearDay(source){
  if(source.day!==6)return rcStrengthDay(source);
  const day=rcLegacyDay(source);
  const section=beamSection(560,40,10,[[4,25]]),tie=bars(2,10);

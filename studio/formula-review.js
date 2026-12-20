@@ -1,17 +1,20 @@
-import {shearRule as beamShearRule} from '../rc-shear.js?v=0.32.0';
-import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.32.0';
-import {depthRule} from '../beam-depth.js?v=0.32.0';
-import {barTable} from '../rebar.js?v=0.32.0';
-import {MODELS,evaluate} from './models.js?v=0.32.0';
-import {beamResults} from './variant-bank.js?v=0.32.0';
-import {formulaNode} from './formula-notation.js?v=0.32.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.33.0';
+import {torsionRule} from '../rc-torsion.js?v=0.33.0';
+import {shearRule as beamShearRule} from '../rc-shear.js?v=0.33.0';
+import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.33.0';
+import {depthRule} from '../beam-depth.js?v=0.33.0';
+import {barTable} from '../rebar.js?v=0.33.0';
+import {MODELS,evaluate} from './models.js?v=0.33.0';
+import {beamResults} from './variant-bank.js?v=0.33.0';
+import {formulaNode} from './formula-notation.js?v=0.33.0';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
  if(!m)return [];
+ if(c.model==='torsion'&&!c.params.tieSize)return c.steps?.filter(s=>s.includes('Ao'))??[];
  const results=c.model==='two-loads'?beamResults(c.params,c.condition):evaluate(c.model,c.params,!!c.condition);
  const rules=results.map(r=>r.formula);
- return [...new Set([m.formula,...rules,c.application,...barReference(c.prompt)].filter(Boolean))];
+ return [...new Set([engineeringInput(c.model,c.params)?.rule,m.formula,...rules,c.application,...barReference(c.prompt)].filter(Boolean))];
 }
 
 export function barReference(text){
@@ -19,6 +22,7 @@ export function barReference(text){
  // A mode shape φ in a shear building is unrelated to an RC strength factor.
  if(!hasBars&&!/f[′']c|箍筋|牛腿/.test(text))return [];
  const lines=[];
+ if(/抗扭|§22\.7\.6/.test(text))lines.push(torsionRule);
  if(/保護層至箍筋外緣/.test(text))lines.push(depthRule);
  if(/β[₁1]|控制區/.test(text))lines.push(betaRule,phiRule);
  else if(/一般橫箍筋柱/.test(text))lines.push(phiRule);

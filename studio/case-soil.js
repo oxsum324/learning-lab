@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.32.0';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.33.0';
 
 function drainage({alt,box,arrow,depth,path,text,val}){
  box(55,49,171,112,sand);
@@ -55,9 +55,9 @@ export const soil={
   depth(203,95,180,'固體 1');
   return val('Gs')+'，'+(saturated?'飽和 S = 1':p.w?val('w') :val('S'));
  },
- effective({alt,box,uniform,text,dot,depth,val}){
+ effective({p,alt,box,uniform,text,dot,depth,val}){
   box(33,76,195,105,sand);box(33,76,195,6,water,blue);
-  uniform(33,228,40,74);text(130,26,val('q'),rust);text(285,76,'地下水位',blue);
+  uniform(33,228,40,74);text(130,26,p.blanket?'填土厚 '+p.blanket+' m':val('q'),rust);text(285,76,'地下水位',blue);
   dot(125,154);depth(244,76,154,val('z'));text(125,123,alt?'抽水後 u = 0':'靜水壓 u',blue);
   return alt?'總應力不變，指定點表壓歸零':'超載與土重共同形成總應力';
  },
