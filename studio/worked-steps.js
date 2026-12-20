@@ -1,6 +1,7 @@
-import {followUp} from './follow-up.js?v=0.27.0';
-import {MODELS,evaluate} from './models.js?v=0.27.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.27.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.28.0';
+import {followUp} from './follow-up.js?v=0.28.0';
+import {MODELS,evaluate} from './models.js?v=0.28.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.28.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -187,7 +188,7 @@ function derive(c,results){
   const t=id==='tbeam',b=t?p.bf:p.b*twice,hf=t?p.hf*half:0;
   const stress=.85*fc/100,T=As*fy/100,trial=T/(stress*b),wide=t&&trial>hf;
   const Cf=wide?stress*(b-p.bw)*hf:0,Cw=T-Cf,x=B/p.beta1,eps=p.ecu*(d-x)/x;
-  const inverse=['先令 s＝0.85fc/100（kgf/mm²），壓力塊寬 b。以拉筋取矩，sba(d−a/2)＝Y×10⁶ kgf·mm。'];
+  const inverse=['先令 s＝0.85f′c/100（kgf/mm²），壓力塊寬 b。以拉筋取矩，sba(d−a/2)＝Y×10⁶ kgf·mm。'];
   const target=c.target?.value;
   if(c.unknown){
    const rem=target*1e6-Cf*(d-hf/2),width=wide?p.bw:b;
@@ -201,13 +202,14 @@ function derive(c,results){
    eq`>所需面積 T/s＝${T/stress} mm²。試算深度＝${T/stress}/${b}＝${trial} mm。`,
    ...(wide?[eq`超過翼厚 ${hf} mm。兩側外伸翼板 Cf＝${stress}×(${b}−${p.bw})×${hf}＝${Cf} kgf。`,
     eq`>中央 Cw＝${T}−${Cf}＝${Cw} kgf，a＝${Cw}/(${stress}×${p.bw})＝${B} mm。`]:[t?eq`未超過翼厚 ${hf} mm，整個壓力塊都在翼板內。`:'矩形壓力塊寬度全深一致，直接採用試算深度。']),
+   ...(concreteGrades.includes(fc)&&p.beta1===concreteBeta1Kgf(fc)?[betaDerivation(fc)]:[]),
    eq`>中性軸 c＝a/β₁＝${B}/${p.beta1}＝${x} mm。由平截面相似三角形，εs＝${p.ecu}×(${d}−${x})/${x}＝${eps}。`,
    eq`降伏應變 fy/Es＝${fy}/${p.Es}＝${fy/p.Es}。`+(eps>=fy/p.Es?'拉筋達降伏，可用前述拉力。':'拉筋未降伏，須改以 Esεs 重列平衡，以下試算不可採用。'),
    eq`>Mn＝[${Cw}×(${d}−${B}/2)`+(wide?eq`＋${Cf}×(${d}−${hf}/2)`:'')+eq`]/10⁶＝${A} tf·m。kgf 和 mm 各除以 1,000。`];
  }
  case 'rc-column':{
   const a=h?.8:p.alpha;
-  return ['混凝土與縱筋共同承壓，鋼筋佔去的面積要先扣除，避免重算。','先扣鋼筋力再除混凝土應力，Ag＝Ast＋(10⁵Y−fy Ast)/(αfc)。',
+  return ['混凝土與縱筋共同承壓，鋼筋佔去的面積要先扣除，避免重算。','先扣鋼筋力再除混凝土應力，Ag＝Ast＋(10⁵Y−fy Ast)/(αf′c)。',
    eq`>Ac＝${p.Ag}−${p.Ast}＝${B} mm²。面積換 cm² 除以 100，kgf 換 tf 再除以 1,000。`,
    eq`>Pc＝${a}×${fc}×${B}/10⁵＝${a*fc*B/1e5} tf，Ps＝${fy}×${p.Ast}/10⁵＝${fy*p.Ast/1e5} tf。合計 ${A} tf。`];
  }
@@ -242,7 +244,7 @@ function derive(c,results){
   eq`>指定方向 V＝${B}${h?'−':'＋'}${q*L/2}＝${A} ${results[0].unit}。`];
  case 'prestress':case 'prestress-range':{
   const s=P*1e5/p.A,limit=fc*half;
-  return ['把偏心壓力移到形心，保留同心壓力與等效力偶 Pe。線彈性下兩項應力可疊加。',id==='prestress'?'下緣應力 Y＝P×10⁵(1/A＋e/Z)，將 Y 除以整個係數即得 P。':'兩界限都正比於 Z。令 s＝P×10⁵/A，則 Z＝Y/min(1/A, (fc−s)/(P×10⁵))。',
+  return ['把偏心壓力移到形心，保留同心壓力與等效力偶 Pe。線彈性下兩項應力可疊加。',id==='prestress'?'下緣應力 Y＝P×10⁵(1/A＋e/Z)，將 Y 除以整個係數即得 P。':'兩界限都正比於 Z。令 s＝P×10⁵/A，則 Z＝Y/min(1/A, (fallow−s)/(P×10⁵))。',
    eq`>均勻壓應力 σ₀＝${P}×10⁵/${p.A}＝${s} kgf/cm²。此處 tf 換 kgf 乘 1,000，每 mm² 換每 cm² 再乘 100。`,
    ...(id==='prestress'?[eq`>偏心應力大小＝${P}×10⁵×${p.e}/${p.Z}＝${P*1e5*p.e/p.Z} kgf/cm²。`,
     eq`預力線在形心${h?'上':'下'}方，靠近的一緣加壓、遠側減壓。下緣 ${A}、上緣 ${B} kgf/cm²，平均應回到 σ₀。`]:

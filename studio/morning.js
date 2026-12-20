@@ -1,9 +1,9 @@
-import {matrixReview} from './matrix-review.js?v=0.27.0';
-import analysis from './morning-analysis.js?v=0.27.0';
-import concrete from './morning-concrete.js?v=0.27.0';
-import steel from './morning-steel.js?v=0.27.0';
-import dynamics from './morning-dynamics.js?v=0.27.0';
-import soil from './morning-soil.js?v=0.27.0';
+import {matrixReview} from './matrix-review.js?v=0.28.0';
+import analysis from './morning-analysis.js?v=0.28.0';
+import concrete from './morning-concrete.js?v=0.28.0';
+import steel from './morning-steel.js?v=0.28.0';
+import dynamics from './morning-dynamics.js?v=0.28.0';
+import soil from './morning-soil.js?v=0.28.0';
 
 const applications={...analysis,...concrete,...steel,...dynamics,...soil};
 
@@ -16,6 +16,6 @@ export function morningExercise(plan,index=plan.index){
  const fill=text=>text.replaceAll('@',String(x));
  return {index,derivation:matrixReview(card.diag,x),givens:fill(question),step:{
   label:fill(target),unit:'',integer:card.diag==='st-composite'||card.diag==='sa-count',
-  value:solve(x),expression:fill(working),rule:'先辨認適用條件，確認係數、符號與單位後再代入。'
+  value:solve(x),expression:fill(typeof working==='function'?working(x):working),rule:'先辨認適用條件，確認係數、符號與單位後再代入。'
  }};
 }
