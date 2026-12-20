@@ -1,5 +1,5 @@
-import {fy} from './bar-envelope.js?v=0.42.0';
-import {bars} from '../rebar.js?v=0.42.0';
+import {fy} from './bar-envelope.js?v=0.43.0';
+import {bars} from '../rebar.js?v=0.43.0';
 
 // Hypothetical test certificates, never a catalogue of commercial anchors.
 // The group pitch and edge requirements already include the device envelope.
@@ -9,8 +9,9 @@ export const devices={
  MX:{rated:38,depth:240,pitch:64,approved:false}
 };
 export const endings={straight:'直筋',hook:'90° 標準彎鉤',M1:'機錨 M1',M2:'機錨 M2',MX:'機錨 MX'};
-export const connections={through:'同位直通',left:'搭入左跨',right:'搭入右跨',split:'兩側各自機錨 M2'};
-export const lapMode=mode=>mode==='left'||mode==='right';
+export const connections={through:'同位直通',left:'搭入左跨',right:'搭入右跨',batchLeft:'分批搭入左跨',batchRight:'分批搭入右跨',split:'兩側各自機錨 M2'};
+export const batched=mode=>mode==='batchLeft'||mode==='batchRight';
+export const lapMode=mode=>mode==='left'||mode==='right'||batched(mode);
 
 export function rowGrid(m){
  const {dev:v,s}=m;
@@ -59,5 +60,5 @@ export function spliceLengths(a,b,fc,top){
  const [small,large]=[a,b].sort((p,q)=>p.db-q.db);
  const raw=v=>fy*(top?1.3:1)*v.db/((v.size<=19?4.4:3.5)*Math.sqrt(fc));
  const ld=raw(large),st=1.3*raw(small);
- return {ld,st,required:Math.max(300,ld,st)};
+ return {ld,st,classA:Math.max(300,ld,raw(small)),required:Math.max(300,ld,st)};
 }

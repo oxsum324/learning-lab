@@ -1,4 +1,4 @@
-import {bars} from './rebar.js?v=0.42.0';
+import {bars} from './rebar.js?v=0.43.0';
 
 export const depthRule='有效深度 d 從受壓最外緣量至受拉鋼筋面積形心。從受拉面量，首排中心 y₁＝淨保護層＋箍筋標稱直徑＋主筋標稱直徑/2。相鄰排中心距＝兩排各半徑之和＋排間淨距。d＝h−Σ(Aᵢ yᵢ)/ΣAᵢ。';
 const show=x=>Number(x.toFixed(6));

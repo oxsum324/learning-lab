@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.43.0　連續梁分批錯開搭接
+
+[試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.43.0)　[分段計算與分級假設](docs/recalculation-v043.md)　[五科驗算表](docs/recalculation-v043.tsv)
+
+五題新增分批示例。選擇內柱頂筋或底筋「分批搭入左跨／右跨」，安排各批支數、全梁起點或起點錯開量、實配長度。依各段彎矩需求及搭接面積比例逐批判斷甲乙級，再核對整梁。適用題設的一般梁受拉接觸搭接。
+
 ## v0.42.0　整支連續梁配筋
 
 [直接試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.42.0)　[公式推導與適用條件](docs/recalculation-v042.md)　[五科驗算表](docs/recalculation-v042.tsv)

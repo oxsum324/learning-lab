@@ -1,5 +1,6 @@
 // Independent control calculation. Global stations in mm, tensile
 // stresses in kgf/mm². No imports from the learning application.
+import {independentBatches} from './recalc-batches.mjs';
 import {branches,nominal,separateDetail} from './recalc-bars.mjs';
 const cert={M1:[28,240,60],M2:[36,260,62],MX:[38,240,64]};
 const score=b=>b?1:2;
@@ -26,7 +27,9 @@ function anchorage(p,width,mode,fc,inside=false){
 }
 
 function lap(tc,ref,axis,grid,i,link,top){
- const {mode,length,start}=link,j=mode==='left'?i:i+1;
+ const j=['left','batchLeft'].includes(link.mode)?i:i+1;
+ const start=link.batches?link.batches[0].start:link.start;
+ const length=link.batches?Math.max(...link.batches.map(p=>(p.start-start)*1000+p.length)):link.length;
  const h=grid[j],other=grid[i+i+1-j],big=Math.max(h.db,other.db),small=Math.min(h.db,other.db);
  const finish=start+length*.001;
  const largest=big/(big<20?4.4:3.5),smallest=small/(small<20?4.4:3.5);
@@ -57,7 +60,7 @@ function lap(tc,ref,axis,grid,i,link,top){
  const minimum=Math.max(.8*Math.sqrt(tc.fc),14)*h.s.b*d/4200;
  const c=a/({280:.85,350:.8,420:.75})[tc.fc];
  const cap=net>=minimum&&.003*(d/c-1)>=.003+42/20400 ? .9*net*42*(d-a/2)/1e6:0;
- const ok=fit&&reach&&clear>=Math.max(big,80/3)&&length>=required-1e-8&&cap>0&&cap+1e-8>=demand&&h.quota<=other.area+1e-7;
+ const ok=fit&&reach&&clear>=Math.max(big,80/3)&&(link.batches||length>=required-1e-8)&&cap>0&&cap+1e-8>=demand&&h.quota<=other.area+1e-7;
  return {i:j,ld,st,required,clear,shift,dz,start,finish,ok,zone:{envelope,d:d/10,a:a/10,net:net/100,minimum:minimum/100,demand,cap,lo,hi}};
 }
 
@@ -110,6 +113,7 @@ export function separateWhole(tc,plans,ref,input){
     return {ok:same&&gap<1e-8&&a.size===b.size};
    }
    const v=lap(tc,ref,axis,grid,i,l,top);
+   if(l.batches)independentBatches(tc,ref,axis,grid,i,top,l,id,values,v);
    values[id+'len']=v.required;
    values[id+'end']=v.finish;
    values[id+'cap']=v.zone.cap;

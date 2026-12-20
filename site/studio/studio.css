@@ -1999,6 +1999,10 @@ body:has(#practice-lab[open]){overflow:hidden}
 .whole .beam-choices label{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .whole .beam-choices input{min-width:0;width:100%;min-height:44px}
 .whole h4{margin-top:1.5rem}
+.batch-plan{border-left:3px solid #0f766e;padding:2px 0 4px 10px;margin-bottom:1.2rem}
+.batch-plan strong{display:block;margin:14px 0 4px;font-size:.94rem;color:#164e63}
+.batch-plan .beam-choices{margin:6px 0}
+.batch-plan[hidden]{display:none}
 .continuous>.beam-tabs button:last-child{grid-column:1/-1}
 @media(max-width:640px){.whole .beam-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.whole .beam-choices label:first-child{grid-column:1/-1}}
 .continuous .exam-part>select+select{margin-top:8px}
