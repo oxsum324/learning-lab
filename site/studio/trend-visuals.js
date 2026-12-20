@@ -1,4 +1,4 @@
-import {TREND_LESSONS} from './trend-lessons.js?v=0.44.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.45.0';
 
 const teal='#19675e',rust='#a44822',ink='#243f50',grey='#829893';
 const charts={

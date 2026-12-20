@@ -2011,3 +2011,14 @@ body:has(#practice-lab[open]){overflow:hidden}
 .beam-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px;padding:6px}
 .continuous .beam-figures .case-art{background:white;border:1px solid var(--line);border-radius:8px}
 .continuous .case-art[data-model="support-cuts"]{margin:12px auto}
+.whole .stock-start{margin:8px 0}
+.stock-lab{border-top:3px solid var(--teal,#00796b);margin-top:1rem;scroll-margin-top:70px;overflow-wrap:anywhere}
+.stock-lab>label{display:block;font-weight:700;margin-bottom:.6rem}
+.stock-lab>label input{margin-left:8px;width:6rem;min-height:44px}
+.stock-manual{margin:1rem 0}
+.stock-manual summary{font-weight:700;cursor:pointer;color:#006b85}
+.stock-strips{grid-column:1/-1;min-width:0;width:100%;padding:8px 0}
+.stock-strips strong,.stock-strips small{display:block;margin:10px 0 5px}
+.stock-band{height:24px;background:repeating-linear-gradient(135deg,#eee7de,#eee7de 4px,#fbfaf7 4px,#fbfaf7 8px);border-radius:4px;overflow:hidden;display:flex}
+.stock-band span{display:block;box-sizing:border-box;color:white;background:#08695e;text-align:center;font:600 13px/24px system-ui}
+.stock-band span:nth-child(even){background:#215787}

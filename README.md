@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.45.0　連續梁縱筋定尺、裁切與損耗
+
+[試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.45.0)　[裁切公式與核對表](docs/recalculation-v045.md)　[五科驗算表](docs/recalculation-v045.tsv)
+
+自選接頭位置後，按「依我的接頭練習定尺裁切」。預設 12 m，逐支計入截點、搭接、套筒、彎鉤與錨定，分號試排原材，核對最少支數及長度、重量損耗。題設未計鋸縫及車牙耗長。
+
 ## v0.44.0　連續梁逐支選配搭接及機械式續接
 
 [試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.44.0)　[試驗判讀與公式](docs/recalculation-v044.md)　[五科驗算表](docs/recalculation-v044.tsv)

@@ -1,3 +1,5 @@
+import {stockExample} from '../site/studio/stock-exercise.js';
+import {auditStock} from './audit-stock.mjs';
 import assert from 'node:assert/strict';
 import {separateWhole} from './recalc-whole.mjs';
 import {exampleWhole,wholeFields,wholeSteps,rowSteps} from '../site/studio/whole-exercise.js';
@@ -17,12 +19,14 @@ export function auditWhole(tc,plans,beam,ref,log,prose,sample){
   const hybrid=hybridPlans(tc),sleeves=analyseBeam(hybrid);
   assert.deepEqual(sleeves.cases,beam.cases);
   auditWhole(tc,hybrid,sleeves,ref,log,prose,'mixed');
+  auditWhole(tc,hybrid,sleeves,ref,log,prose,'stock');
  }
- const groupName=sample==='mixed'?'機續':sample==='batches'?'分批':'整梁';
+ const groupName=sample==='stock'?'定尺配置':sample==='mixed'?'機續':sample==='batches'?'分批':'整梁';
  const full=()=>({cuts:plans.map(()=>({cut:0,points:[]})),links:plans.slice(1).map(()=>({mode:'through'})),ends:['straight','straight']});
  const basic={top:full(),bottom:full()};
- const {input,result}=sample?exampleWhole(tc,beam,plans,sample==='mixed'?'mixed':sample==='batches'):{input:basic,result:wholeBeam(tc,beam,plans,basic)};
+ const {input,result}=sample==='stock'?stockExample(tc):sample?exampleWhole(tc,beam,plans,sample==='mixed'?'mixed':sample==='batches'):{input:basic,result:wholeBeam(tc,beam,plans,basic)};
  if(sample)assert.ok(result.ok,tc.id+' '+result.issues.join(','));
+ if(sample)auditStock(tc,plans,input,result,log,prose,groupName);
  const expected=separateWhole(tc,plans,ref,input);
  const fields=wholeFields(result);
  assert.equal(new Set(fields.map(v=>v.id)).size,fields.length);

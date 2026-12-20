@@ -1,16 +1,16 @@
-import {wholePanel} from './whole-panel.js?v=0.44.0';
-import {rootFields,rootSteps,barRules,detailPlans,exampleDetail} from './bar-practice.js?v=0.44.0';
-import {barPlot} from './bar-plot.js?v=0.44.0';
-import {detailPanel} from './bar-panel.js?v=0.44.0';
-import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.44.0';
-import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.44.0';
-import {supportSketch,momentSketch} from './critical-art.js?v=0.44.0';
-import {analyseBeam,name,spanName} from './continuous.js?v=0.44.0';
-import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.44.0';
-import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.44.0';
-import {sectionOptions,options} from '../rc-redesign.js?v=0.44.0';
-import {formulaReview} from './formula-review.js?v=0.44.0';
-import {canvas,teal,blue} from './case-art.js?v=0.44.0';
+import {wholePanel} from './whole-panel.js?v=0.45.0';
+import {rootFields,rootSteps,barRules,detailPlans,exampleDetail} from './bar-practice.js?v=0.45.0';
+import {barPlot} from './bar-plot.js?v=0.45.0';
+import {detailPanel} from './bar-panel.js?v=0.45.0';
+import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.45.0';
+import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.45.0';
+import {supportSketch,momentSketch} from './critical-art.js?v=0.45.0';
+import {analyseBeam,name,spanName} from './continuous.js?v=0.45.0';
+import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.45.0';
+import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.45.0';
+import {sectionOptions,options} from '../rc-redesign.js?v=0.45.0';
+import {formulaReview} from './formula-review.js?v=0.45.0';
+import {canvas,teal,blue} from './case-art.js?v=0.45.0';
 
 function diagram(plans,pattern){
  const g=canvas({model:'continuous',title:'連續梁整跨活載配置'});
@@ -311,11 +311,13 @@ export function continuousCard(tc,idx,total,node,trendForm){
   }));
   body.append(ref);
  }
+ let wholeSeed;
  function whole(){
   if(!forms.has('whole')){
    const mark=done=>{if(done)passed.add('whole');else passed.delete('whole');progress();};
-   const replace=p=>{plans.splice(0,n,...p);compare=false;recalc();};
-   forms.set('whole',wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,mark,replace}));
+   const replace=(p,seed)=>{plans.splice(0,n,...p);compare=false;wholeSeed=seed;recalc();};
+   forms.set('whole',wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,mark,replace,seed:wholeSeed}));
+   wholeSeed=null;
   }
   body.append(forms.get('whole'));
  }
