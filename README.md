@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.37.0　彎剪扭聯合設計與梁斷面重設
+
+[試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=resize&release=0.37.0)　[標準解與設計假設](docs/recalculation-v037.md)　[五科驗算表](docs/recalculation-v037.tsv)
+
+先判斷梁尺寸，再自訂梁寬、梁深、縱筋、箍筋號數、肢數及間距。兩階段核對新斷面與配筋，分別驗算外圍抗扭肢、橫向肢距及沿梁長間距。固定設計內力供練習。
+
 ## v0.36.0　RC 梁重新選配與驗算
 
 [試作五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=combined&release=0.36.0)　[可行配置、公式與標準解](docs/recalculation-v036.md)　[五科逐欄驗算](docs/recalculation-v036.tsv)

@@ -1,3 +1,4 @@
+import {resizeCases} from '../site/studio/resize-bank.js';
 import {reference,planLabel} from '../site/studio/redesign-bank.js';
 import {solvePrintedPlan} from './recalc-redesign.mjs';
 import {combinedCases} from '../site/studio/combined-bank.js';
@@ -512,8 +513,20 @@ for(const c of combinedCases){
  }
 }
 assert.equal(counts['彎剪扭聯合'],85);
-for(const c of combinedCases){
- const {fields,q,steps,x}=reference(c);
+for(const c of resizeCases){
+ const original=solvePrintedPlan(c.prompt,null,true);
+ inspect(c.id,c.parts[0].steps.join('\n'));
+ assert.equal(assess(c.fields,original).correct,6);
+ for(const f of c.fields)record('原梁尺寸',c.id,f,original[f.id],1e-9);
+}
+for(const c of [...combinedCases,...resizeCases]){
+ const {fields,q,steps,x,check}=reference(c);
+ if(c.resize){
+  const geometry=solvePrintedPlan(c.prompt,planLabel(c.params,q),true);
+  assert.equal(geometry.section,1);
+  assert.equal(assess(check.fields,geometry).correct,6);
+  for(const f of check.fields)record('斷面重設',c.id,f,geometry[f.id],1e-9);
+ }
  const {values,capacity,al,stress,vc}=solvePrintedPlan(c.prompt,planLabel(c.params,q));
  const solution=steps.join('\n');
  inspect(c.id+'-design',solution);
@@ -522,10 +535,13 @@ for(const c of combinedCases){
  for(const [amount,unit] of [[capacity,' tf·m'],[al,' cm²'],[stress,' kgf/cm²'],[vc,' tf']]){
   assert.ok(solution.includes(compact(amount)+unit),c.id+' '+amount);
  }
- for(const field of fields)record('重新選配',c.id,field,values[field.id],1e-9);
- record('重新選配',c.id,{label:'扣筋後 φMn',unit:'tf·m',value:x.capacity},capacity,1e-9);
+ const group=c.resize?'斷面重設':'重新選配';
+ for(const field of fields)if(!c.resize||field.id!=='d')record(group,c.id,field,values[field.id],1e-9);
+ record(group,c.id,{label:'扣筋後 φMn',unit:'tf·m',value:x.capacity},capacity,1e-9);
 }
 assert.equal(counts['重新選配'],51);
+assert.equal(counts['原梁尺寸'],30);
+assert.equal(counts['斷面重設'],82);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];

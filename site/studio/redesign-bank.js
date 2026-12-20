@@ -1,27 +1,35 @@
-import {initialPlan,designLayout} from '../rc-redesign.js?v=0.36.0';
-import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.36.0';
-import {barTable} from '../rebar.js?v=0.36.0';
-import {betaRule} from '../rc-strength.js?v=0.36.0';
+import {sectionCheck} from './resize-bank.js?v=0.37.0';
+import {initialPlan,designLayout,selectedBeam} from '../rc-redesign.js?v=0.37.0';
+import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.37.0';
+import {barTable} from '../rebar.js?v=0.37.0';
+import {betaRule} from '../rc-strength.js?v=0.37.0';
 
 const f=x=>Number(x.toPrecision(7));
 const examples={
+ 'rc-size-1':{b:360,h:640,tieSize:13,legs:2,spacing:110},
+ 'rc-size-2':{b:400,h:690,tieSize:13,legs:3,spacing:120,tSize:29},
+ 'rc-size-3':{b:460,h:630,tieSize:13,legs:4,spacing:120,outer:4,tSize:29,sideSize:19},
+ 'rc-size-4':{b:370,h:700,tieSize:16,legs:3,spacing:140,outer:3,inner:2,sideSize:19,sides:2},
+ 'rc-size-5':{tieSize:16,legs:2,spacing:100,outer:4,tSize:29},
  'rc-mvt-1':{},'rc-mvt-2':{tSize:29},'rc-mvt-3':{spacing:200},
  'rc-mvt-4':{tSize:25,outer:3,inner:2,gap:30,spacing:120},'rc-mvt-5':{sides:2}
 };
 export const redesignRules=[
- '§25.2 同排淨距至少 max(25 mm, db, 4dagg/3)，兩排上下對齊，垂直淨距至少 25 mm。水平可用淨寬＝b−2(保護層＋箍筋直徑)。',
+ '§25.2 同排淨距至少 max(25 mm, db, 4dagg/3)，兩排上下對齊，垂直淨距至少 25 mm。水平可用淨寬＝b−2(保護層＋箍筋直徑)。本練習另留受拉最內排至鄰近側筋的垂直淨距 25 mm。',
  '自受拉面量 y₁＝保護層＋箍筋直徑＋主筋半徑。雙排同徑時 y₂＝y₁＋主筋直徑＋排間淨距。由壓緣量 dᵢ＝h−yᵢ，dt＝d₁，d＝Σ(Aᵢdᵢ)/ΣAᵢ。',
- '沿用原題剪扭公式，按新 d 計算剪扭應力、Vc、Av/s、R 及間距限制。雙肢實配量＝2Ab/s，s 用 cm。實際選配間距須同時符合用量及構造上限。',
+ '沿用原題剪扭公式，按新 d 計算剪扭應力、Vc、Av/s、R 及間距限制。保守保留剪力最低量，令 V筋＝max(Av/s, max(0.2√f′c,3.5)bw/fyt)。合計需求 R＝V筋＋2At/s。此為本題配置約定。',
+ 'R9.5.4.3 內肢只分擔剪力，兩側封閉外肢另負擔扭力。n 肢總量 nAb/s ≥ R，每一外肢 Ab/s ≥ At/s。兩者都須滿足，s 以 cm 計。橫向肢距按等分 bo/(n−1) 檢核。',
  '令每側中間筋有 n 支，直邊分段 H＝ho/(n＋1)。沿封閉箍筋中心線分配 Al，受拉外排負擔 F＝Al(bo＋H)/ph，每支側筋負擔 Al H/ph。內排只供彎曲。',
  '受拉面餘額 An＝ΣAᵢ−F，彎曲形心 df＝(ΣAᵢdᵢ−F dt)/An。按 df 反求彎曲需筋量，最小量仍用 d。各排降伏且拉力控制時，a＝An fy/(0.85f′c bw)，φMn＝0.90 An fy(df−a/2)。',
  betaRule,'由 c＝a/β₁，εt＝0.003(dt−c)/c。整排與扣筋後均須滿足 εt ≥ fy/Es＋0.003 及最內層 εi ≥ fy/Es。',barTable
 ];
 
-export function planLabel(p,q){
+export function planLabel(original,q){
+ const p=selectedBeam(original,q);
  const face=p.Mu<0?'頂':'底';
  const layout=q.inner?'（外 '+q.outer+'、內 '+q.inner+'，淨距 '+q.gap+' mm）':' 單排';
- return face+'筋 '+(q.outer+q.inner)+'-D'+q.tSize+layout+'，對面 '+q.opp+'-D'+q.oppSize+
-  '，每側 '+q.sides+'-D'+q.sideSize+'，封閉 D'+p.tieSize+' @ '+q.spacing+' mm';
+ return p.b+' × '+p.h+' mm，'+face+'筋 '+(q.outer+q.inner)+'-D'+q.tSize+layout+'，對面 '+q.opp+'-D'+q.oppSize+
+  '，每側 '+q.sides+'-D'+q.sideSize+'，'+p.legs+' 肢 D'+p.tieSize+' @ '+q.spacing+' mm';
 }
 export function reference(c){
  const q={...initialPlan(c.params),...examples[c.id]};
@@ -29,9 +37,10 @@ export function reference(c){
  if(!answer.x.ok)throw Error('範例未通過 '+c.id);
  return {q,...answer};
 }
-export function redesignAnswer(p,q){
- const x=designLayout(p,q);
- if(x.errors.length)return {x};
+export function redesignAnswer(original,q){
+ const p=selectedBeam(original,q),x=designLayout(original,q);
+ const check=sectionCheck(p,x.g);
+ if(x.errors.length)return {x,check};
  const {g,m,main,back,mid,front,rear,layout,net,edge,df,dt,di,face,vertical,side,flex,gross,residual}=x;
  const {fy,fc}=p;
  const field=(id,label,unit,value,extra)=>({id,label,unit,value,...extra});
@@ -43,14 +52,16 @@ export function redesignAnswer(p,q){
   ...(q.inner?[field('df','扣筋後彎曲形心 df','cm',df,precision)]:[]),
   field('as','彎曲所需 As（含最小量）','cm²',flex.as),
   field('et','整排最外層應變 εt','‰',gross.et*1000),
-  field('rate','雙肢需求 R','cm²/cm',m.rate),
+  field('rate','箍筋總需求 R','cm²/cm',m.rate),
   field('limit','間距上限（取整前）','mm',m.ceiling*10,precision),
-  field('supply','選配雙肢量','cm²/cm',x.supply),
+  field('supply','實配全部肢量','cm²/cm',x.supply),
+  ...(p.legs>2?[field('wall','每壁可供抗扭量（可為負）','cm²/cm',x.available),
+   field('cross','相鄰橫向肢距','cm',x.cross,{absoluteTolerance:.00500001})]:[]),
   field('ok','選配後綜合判斷','',x.ok?1:2,{integer:true,choices:['足夠','不足，須再調整']})
  ];
  const steps=[
-  planLabel(p,q).replace(' @ ','，間距 ')+'。固定斷面、內力和箍筋號數。先查 CNS 560，縱筋號數須換成標稱直徑與面積。',
-  `箍內淨寬＝${p.b}−2×(${p.cover}＋${g.tie.diameter})＝${f(x.inside)} mm。受拉外排淨距＝(${f(x.inside)}−${q.outer}×${main.diameter})/(${q.outer}−1)＝${f(x.frontFit.clear)} mm ≥ ${f(x.frontFit.min)} mm。對面淨距 ${f(x.backFit.clear)} mm ≥ ${f(x.backFit.min)} mm。`,
+  planLabel(p,q).replace(' @ ','，間距 ')+'。依新斷面及配筋重算，題設內力不變。先查 CNS 560，縱筋號數須換成標稱直徑與面積。',
+  `箍內淨寬＝${p.b}−2×(${p.cover}＋${g.tie.diameter})＝${f(x.inside)} mm。受拉外排淨距＝(${f(x.inside)}−${q.outer}×${main.diameter})/(${q.outer}−1)＝${f(x.frontFit.clear)} mm ≥ ${f(x.frontFit.min)} mm。對面淨距 ${f(x.backFit.clear)} mm ≥ ${f(x.backFit.min)} mm。至鄰近側筋垂直淨距 ${f(x.sideClear)} mm，符合題設。`,
   `外排與內排同號時可按支數加權。受拉面 ${main.mark}，總面積＝${main.count}×${main.one}＝${main.cm2} cm²。`,
   ...layout.steps,
   `d 供剪力與最小量計算。應變另用最外層 dt＝${f(dt)} cm。${q.inner?'內排深度 d₂＝'+f(di)+' cm。':'單排 d＝dt。'}`,
@@ -68,10 +79,12 @@ export function redesignAnswer(p,q){
   ]),
   x.capacity==null?'扣筋後不滿足拉力控制或內排降伏，不能套用此彎矩強度簡式。':
    `扣筋後 φMn＝0.90×${f(net)}×${fy}×(${f(df)}−${f(residual.a)}/2)/10⁵＝${f(x.capacity)} tf·m，${x.capacity>=Math.abs(p.Mu)?'達到':'低於'} |Mu|＝${Math.abs(p.Mu)} tf·m。整排應變亦須通過。`,
-  `用量限距＝2×${g.tie.one}/${f(m.rate)}×10＝${f(10*m.quantityMax)} mm。Vs 與 1.06√f′c bw d＝${f(2*g.Vc)} kgf 比較，剪力限距取 ${m.high?'d/4':'d/2'}＝${f(m.shearMax*10)} mm。橫向肢距 ${f(g.bo)} cm，限 ${f(m.crossMax)} cm。`,
-  `扭力限距 min(ph/8,30 cm)＝${f(g.sMax*10)} mm。三限取小得 ${f(m.ceiling*10)} mm，與自選 ${q.spacing} mm 比較。實配雙肢量＝2×${g.tie.one}/${q.spacing/10}＝${f(x.supply)} cm²/cm，須達 R＝${f(m.rate)} cm²/cm。`,
-  `按需求保留剪力 Av/s，已達最小量 ${f(m.minRate)} cm²/cm。每壁可供扭力 (${f(x.supply)}−${f(m.av)})/2＝${f(x.available)} cm²/cm，須達 ${f(m.at)} cm²/cm。若為負值，連剪力需求都不足。`,
+  `每肢 D${p.tieSize} 的 Ab＝${g.tie.one} cm²。全部 ${p.legs} 肢合計須滿足 R。總量限距＝${p.legs}×${g.tie.one}/${f(m.rate)}×10＝${f(10*m.totalMax)} mm。另核外肢可否承受扭力，單壁限距＝${g.tie.one}/${f(m.at)}×10＝${f(m.wallMax*10)} mm。`,
+  `比較 Vs 與 1.06√f′c bw d＝${f(2*g.Vc)} kgf，依表 9.7.6.2.2 取 ${m.high?'min(d/4,30 cm)':'min(d/2,60 cm)'}＝${f(m.shearMax*10)} mm。等分橫向肢距＝${f(g.bo)}/(${p.legs}−1)＝${f(x.cross)} cm，限 ${f(m.crossMax)} cm。橫向超限須改肢數或幾何。`,
+  `扭力限距 min(ph/8,30 cm)＝${f(g.sMax*10)} mm。沿梁長四限取小得 ${f(m.ceiling*10)} mm，與自選 ${q.spacing} mm 比較。實配量＝${p.legs}×${g.tie.one}/${q.spacing/10}＝${f(x.supply)} cm²/cm，須達 R＝${f(m.rate)} cm²/cm。`,
+  `每肢提供 u＝${g.tie.one}/${q.spacing/10}＝${f(x.wall)} cm²/cm。剪力預留 ${f(m.shearRate)} cm²/cm（含題設最低量）。先用 ${p.legs-2} 個內肢，兩外肢須另分擔 max(0, ${f(m.shearRate)}−${p.legs-2}×${f(x.wall)})＝${f(x.outerShear)} cm²/cm。`,
+  `每壁可供抗扭量＝${f(x.wall)}−${f(x.outerShear)}/2＝${f(x.available)} cm²/cm，須達 ${f(m.at)} cm²/cm。負值代表連剪力份額都不足。增加內肢無法提高單一外肢本身的供給量。`,
   x.ok?'此配置通過題設檢核。其他滿足同樣限制的配置也可採用。':'此配置不足。'+x.issues.join('。')+'。'
  ];
- return {x,fields,steps};
+ return {x,fields,steps,check};
 }

@@ -1,17 +1,22 @@
-import {initialPlan,options,innerOptions} from '../rc-redesign.js?v=0.36.0';
-import {bars} from '../rebar.js?v=0.36.0';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.36.0';
-import {examSolution} from './exam-bank.js?v=0.36.0';
-import {formulaReview} from './formula-review.js?v=0.36.0';
-import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.36.0';
+import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.37.0';
+import {bars} from '../rebar.js?v=0.37.0';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.37.0';
+import {examSolution} from './exam-bank.js?v=0.37.0';
+import {formulaReview} from './formula-review.js?v=0.37.0';
+import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.37.0';
 
 function layoutFigure(c,q){
- const {box,dot,text,finish,p}=canvas(c);
+ const {box,dot,text,finish,path}=canvas(c);
+ const p=selectedBeam(c.params,q);
  const scale=175/p.h,w=p.b*scale,center=85,top=10,bottom=185;
  const diameter=n=>bars(1,n).diameter*scale;
  const tie=diameter(p.tieSize),inset=p.cover*scale+tie/2;
  box(center-w/2,top,w,175);
  box(center-w/2+inset,top+inset,w-2*inset,175-2*inset,'none',teal);
+ for(let j=1;j<p.legs-1;j++){
+  const x=center-w/2+inset+j*(w-2*inset)/(p.legs-1);
+  path('M'+x+' '+(top+inset)+'V'+(bottom-inset),teal,1.7);
+ }
  const reverse=p.Mu<0;
  function group(n,size,atTop,count=0){
   const r=diameter(size)/2,offset=inset+tie/2+r;
@@ -34,13 +39,13 @@ function layoutFigure(c,q){
  if(q.inner)text(248,reverse?51:152,'內排 '+q.inner+'-D'+q.tSize,rust);
  text(248,reverse?177:26,(reverse?'底':'頂')+'排 '+q.opp+'-D'+q.oppSize,teal);
  text(248,94,'每側 '+q.sides+'-D'+q.sideSize,blue);
- text(248,118,'D'+p.tieSize+' @ '+q.spacing+' mm',teal);
- return finish(q.inner?'雙排對齊，排間淨距 '+q.gap+' mm':'受拉筋單排');
+ text(250,118,p.legs+'肢 D'+p.tieSize+' @ '+q.spacing+' mm',teal);
+ return finish(p.b+' × '+p.h+' mm，'+(q.inner?'淨距 '+q.gap+' mm':'受拉筋單排'));
 }
 
 export function redesignPanel(c,node,trendForm){
  const root=node('details',undefined,'redesign');
- root.append(node('summary','延伸練習｜重新選配與驗算'));
+ root.append(node('summary',c.resize?'第 2 小題　15 分｜重設梁斷面與配筋':'延伸練習｜調整斷面、重新選配與驗算'));
  root.addEventListener('toggle',()=>{
   if(!root.open||root.childElementCount>1)return;
   const p=c.params,start=initialPlan(p),q={...start},top=p.Mu<0;
@@ -54,7 +59,7 @@ export function redesignPanel(c,node,trendForm){
    const label=node('label',title),control=node('select');
    control.dataset.plan=name;
    label.append(control);grid.append(label);controls[name]=control;
-   choices(name,options[name]??innerOptions(q.outer));
+   choices(name,sectionOptions[name]??options[name]??innerOptions(q.outer));
    control.onchange=()=>{
     q[name]=Number(control.value);
     if(name==='outer'){
@@ -64,6 +69,10 @@ export function redesignPanel(c,node,trendForm){
     refresh();
    };
   }
+  pick('b','梁寬 b（mm）');
+  pick('h','梁深 h（mm）');
+  pick('tieSize','箍筋號數');
+  pick('legs','箍筋總肢數');
   pick('tSize',(top?'頂':'底')+'筋號數（受拉面）');
   pick('outer','外排支數（含角筋）');
   pick('inner','排列與內排支數');
@@ -74,10 +83,9 @@ export function redesignPanel(c,node,trendForm){
   pick('sides','每側中間筋支數');
   pick('spacing','封閉箍筋間距 mm');
   const figure=node('figure'),actions=node('div',undefined,'trend-actions');
-  const begin=node('button','依此配置開始驗算'),reset=node('button','還原原配筋','secondary');
+  const begin=node('button','依此配置開始驗算'),reset=node('button','還原原梁與配筋','secondary');
   begin.type=reset.type='button';actions.append(begin,reset);
-  const work=node('div',undefined,'redesign-work'),status=node('p',undefined,'trend-result');
-  status.setAttribute('role','status');
+  const work=node('div',undefined,'redesign-work');
   const panes=node('div',undefined,'redesign-layout');
   panes.append(figure,grid);
   const history=node('ol',undefined,'redesign-history');
@@ -85,7 +93,7 @@ export function redesignPanel(c,node,trendForm){
    controls.gap.disabled=!q.inner;
    controls.gap.closest('label').hidden=!q.inner;
    figure.replaceChildren(layoutFigure(c,q));
-   status.textContent='';work.replaceChildren();begin.disabled=false;
+   work.replaceChildren();begin.disabled=false;
   }
   reset.onclick=()=>{
    Object.assign(q,start);
@@ -94,28 +102,48 @@ export function redesignPanel(c,node,trendForm){
    refresh();
   };
   begin.onclick=()=>{
-   const {x,fields,steps}=redesignAnswer(p,q);
-   if(x.errors.length){
-    status.textContent=x.errors.join('。')+'。請重新選配。';
-    return;
-   }
+   const {x,fields,steps,check}=redesignAnswer(p,q);
    begin.disabled=true;
-   const heading=node('h4','驗算選配斷面');
+   const heading=node('h4','① 重算斷面與剪扭應力');
    heading.tabIndex=-1;
-   const solution=examSolution({steps},'只檢核本題同一斷面。全梁錨定、延伸與耐震細節另核。',node,null,c).det;
-   solution.querySelector('summary').textContent='查看這組配置的逐步詳解';
-   const form=trendForm({fields,practice:true},(_,res)=>{
-    const verdict=x.ok?'配置符合題設':'配置不足。'+x.issues.join('。');
-    if(res.correct!==fields.length)return '先訂正標示欄位，或展開本方案詳解。';
-    const record=planLabel(p,q)+'。'+verdict+'。';
-    if(history.firstElementChild?.textContent!==record){
-     history.prepend(node('li',record));
-     if(history.children.length>3)history.lastElementChild.remove();
-    }
-    return verdict+'。';
+   const next=node('div');
+   const details=(rows,title)=>{
+    const det=examSolution({steps:rows},null,node,null,c).det;
+    det.querySelector('summary').textContent=title;
+    return det;
+   };
+   const geometry=trendForm({fields:check.fields,practice:true},(_,res)=>{
+    if(res.correct!==check.fields.length)return '請訂正標示的斷面欄位。';
+    if(!x.g.ok)return '剪扭合成應力超限。請調整斷面再驗，單靠加密箍筋無法解決。';
+    if(x.errors.length)return x.errors.join('。')+'。請重新選配。';
+    if(next.childElementCount)return '請繼續驗算下方配筋。';
+    const steel=fields.filter(f=>f.id!=='d');
+    const form=trendForm({fields:steel,practice:true},(_,grade)=>{
+     if(grade.correct!==steel.length)return '請先訂正標示欄位，或展開本方案詳解。';
+     const verdict=x.ok?'配置符合題設':'配置不足。'+x.issues.join('。');
+     const record=planLabel(p,q)+'。'+verdict+'。';
+     if(history.firstElementChild?.textContent!==record){
+      history.prepend(node('li',record));
+      if(history.children.length>3)history.lastElementChild.remove();
+     }
+     return verdict+'。';
+    });
+    form.setAttribute('aria-label',c.title+' 選配驗算');
+    next.append(node('h4','② 核對縱筋、箍筋與間距'),
+     node('p','應變用千分率。形心深度、間距上限與橫向肢距算至小數第 2 位。其他數值容許誤差 1%。請用未捨入的數值判斷。'),
+     form,details(steps,'查看這組配置的逐步詳解'));
+    return '斷面尺寸通過，請繼續驗算下方配筋。';
    });
-   form.setAttribute('aria-label',c.title+' 選配驗算');
-   work.replaceChildren(heading,node('p',planLabel(p,q)+'。深度與間距上限請算至小數第 2 位，其餘數值容許誤差 1%。應變以千分率填答。'),form,solution);
+   geometry.setAttribute('aria-label',c.title+' 斷面重算');
+   geometry.addEventListener('input',()=>next.replaceChildren());
+   const back=node('button','返回調整斷面與配筋','secondary');
+   back.type='button';
+   back.onclick=()=>{
+    controls.b.focus({preventScroll:true});
+    controls.b.closest('label').scrollIntoView({block:'center'});
+   };
+   work.replaceChildren(heading,node('p',planLabel(p,q)+'。d 算至小數第 2 位，其他數值容許誤差 1%。'),
+    geometry,details(check.steps,'查看斷面檢核推導'),next,back);
    heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
   };
   const sample=node('details',undefined,'redesign-example');
@@ -126,10 +154,11 @@ export function redesignPanel(c,node,trendForm){
    const example=examSolution(ref,'本組僅供對照。可嘗試其他符合條件的排法。',node,null,c);
    sample.append(node('p',planLabel(p,ref.q)),layoutFigure(c,ref.q),example.det);
   });
-  root.append(node('p','若原配筋不足，請提出修正方案。原配筋足夠時也能試配。下方先帶入原配置，斷面、保護層、材料、內力與箍筋號數固定。'),
+  root.append(node('p','從原梁開始調整梁寬、梁深及配筋。保護層、材料與設計內力固定。先檢核斷面尺寸，再核對配筋。實務上改斷面須重評自重與內力。'),
+   node('p','外圍為垂直封閉箍筋，內肢假設各自有效錨定且等距，只承擔剪力。保留平衡扭矩全值，剪力另預留最低量。計算限本斷面，錨定與耐震細節另核。'),
    node('p','粗粒料標稱最大粒徑 20 mm。受拉筋同徑，內排與外排垂直對齊。兩支內排對齊兩端，其餘對稱置中。對面單排，兩側各自等分。箍距採 10 mm 整倍數。'),
    node('p','剪力及最小配筋用全受拉筋形心 d。僅外排分攤該面抗扭縱筋，彎曲改用扣筋後形心 df。整排與扣筋後均需拉力控制且各排降伏。'),
-   formulaReview('重新配筋',redesignRules,null,'複習選配公式與鋼筋表'),panes,actions,status,work,history,sample);
+   formulaReview('重新配筋',redesignRules,null,'複習選配公式與鋼筋表'),panes,actions,work,history,sample);
   refresh();
  });
  return root;
