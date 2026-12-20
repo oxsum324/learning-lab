@@ -1,4 +1,4 @@
-import {beamLayout} from './beam-depth.js?v=0.41.0';
+import {beamLayout} from './beam-depth.js?v=0.42.0';
 
 // 表 22.2.2.4.3 的 kgf/cm² 欄。係數分界依題設單位，不能先轉為 MPa 再套另一欄。
 export function concreteBeta1Kgf(fc){
