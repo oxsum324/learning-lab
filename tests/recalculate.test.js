@@ -12,12 +12,12 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,16580);
+ assert.equal(summary.fields,17024);
  assert.equal(summary.matrices,670);
  assert.equal(summary.counts['彎曲控制'],350);
- assert.equal(summary.arithmetic,11219);
- assert.equal(summary.counts['課程'],2104);
- assert.equal(summary.counts['變題'],3557);
+ assert.equal(summary.arithmetic,12381);
+ assert.equal(summary.counts['課程'],2215);
+ assert.equal(summary.counts['變題'],3725);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
  assert.ok(!/undefined|NaN|Infinity/.test(ledger));
  assert.equal(evaluateText('4(6²＋8²)'),400);
@@ -40,7 +40,7 @@ test('concrete strength, compression block and allowable stress stay distinct in
    }
    seen.add(fc);
    assert.ok(c.prompt.includes('f′c＝'+fc+' kgf/cm²'));
-   if(c.model==='rc-column'||c.model==='rc-shear')continue;
+   if(['rc-column','rc-shear','torsion'].includes(c.model))continue;
    assert.equal(beta1,beta.get(fc));
    const steps=c.id?workedSteps(c):exampleSteps(c);
    assert.ok(steps.some(s=>s.includes('表 22.2.2.4.3')&&s.includes('＝'+beta1.toFixed(2))));
@@ -81,7 +81,8 @@ test('nominal reinforcement inputs survive every variant while SI and earlier dr
   assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v2',correctionSet:'audit-0181'}));
   assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v3'}));
   for(const v of [4,5])assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v'+v}));
-  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v6'}));
+  for(const v of [6,7])assert.equal(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v'+v}),day!==14);
+  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v8'}));
  }
  const course=practiceCourse(read('studio/content/'+topic)),grades=new Set();
  for(const l of course.lessons){

@@ -1,6 +1,6 @@
-import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.32.0';
+import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.33.0';
 
-function oscillator({id,alt,worked,path,box,arrow,text,support,val}){
+function oscillator({p,id,alt,worked,path,box,arrow,text,support,val}){
  const forced=id==='harmonic',impulse=id==='impulse',iso=id==='isolation';
  support(39,107,'fixed-left');path('M39 53V161',ink,4);
  const y=forced?86:107;
@@ -19,7 +19,7 @@ function oscillator({id,alt,worked,path,box,arrow,text,support,val}){
   if(iso&&worked)arrow(228,162,156,162,'restoring');
  }
  if(id==='period'){
-  text(180,179,val('k'));return val('m',alt?'2m':'m',alt?2:1);
+  text(180,179,val('k'));return p.weight?'原重 W＝'+p.weight+' kN':val('m',alt?'2m':'m',alt?2:1);
  }
  if(iso)return val('D')+'，'+val('k','k',alt?.5:1);
  return forced?(alt?'簡諧激振，r = 1':val('r','激振頻率比 r')):val('I','總衝量',alt?2:1);

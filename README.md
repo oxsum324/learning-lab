@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.33.0　梁抗扭設計與五科實算
+
+[試做 D08](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=8&view=practice&release=0.33.0)　[試做 D26](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=26&view=practice&release=0.33.0)　[選式、例題與四科入口](docs/recalculation-v033.md)　[五科驗算明細](docs/recalculation-v033.tsv)
+
+從梁外尺寸、保護層與封閉箍筋算 At、Aoh、Ao、ph、Tn、φTn。比較縱橫筋控制與間距上限。其他四科新增彎曲勁度、螺栓單剪面強度、樓層振動質量與填土超載的計分欄位。
+
 ## v0.32.0　梁剪力設計
 
 [試做 D06](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=6&view=practice&release=0.32.0)　[規範依據與計算例](docs/recalculation-v032.md)　[五科逐欄明細](docs/recalculation-v032.tsv)

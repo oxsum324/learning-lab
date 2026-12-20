@@ -42,7 +42,7 @@ test('nominal areas, not rounded diameter circles, and archived v3 answers',()=>
  assert.equal(JSON.stringify(source),snapshot);
  assert.match(old.days[1].problem,/As=1,500 mm²/);
  near(old.days[1].fields.find(f=>f.id==='mn').value,28.720588235294116);
- for(const [day,mark] of [[2,'3-D25'],[3,'4-D25'],[4,'3-D22'],[6,'2-D10'],[7,'3-D22'],[14,'1-D10']]){
+ for(const [day,mark] of [[2,'3-D25'],[3,'4-D25'],[4,'3-D22'],[6,'2-D10'],[7,'3-D22'],[14,'D10']]){
   const d=current.days[day-1];
   assert.ok(d.problem.includes(mark));assert.doesNotMatch(d.problem,leak);
   assert.ok(d.guide.worked.join(' ').includes(mark));

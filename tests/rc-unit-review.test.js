@@ -111,11 +111,13 @@ test('displayed torsion and T-beam gravity-unit formulas reproduce their answer 
   for(const c of studio.lessons.flatMap(l=>l.cases)){
     const p=c.params;
     if(c.model==='torsion'){
-      const area=p.Ao*(c.condition?.75:1),flow=p.T*1e7/(2*area),steelArea=10*flow*p.s/p.fy;
-      assert.match(c.steps.join('\n'),/q=T×10⁷\/\(2Ao\)/,c.id+' 剪流公式');
-      assert.match(c.steps.join('\n'),/At=10 q s\/fy/,c.id+' 箍筋mm²公式');
-      if(c.index===3)near(c.target.value,flow,c.id+' inverse q');
-      else{near(c.fields[0].value,flow,c.id+' kgf/cm');near(c.fields[1].value,steelArea,c.id+' mm²');}
+      const one=p.tieSize===10?.7133:1.267,db=p.tieSize===10?9.53:12.7;
+      const lost=2*(p.cover+(c.condition?20:0))+db;
+      const area=(p.b-lost)*(p.h-lost)/100,ph=(p.b+p.h-2*lost)/5;
+      const tn=1.7*area*p.fy*Math.min(one*10/p.s,6*1.986/ph)/1e5;
+      assert.match(c.steps.join(' '),/Tn＝min\(2Ao At fyt cotθ\/s, 2Ao Al fy tanθ\/ph\)/);
+      near(c.index===3?c.target.value:c.fields[0].value,.75*tn-p.T,c.id+' margin');
+      if(c.index!==3)[one,area,.85*area,ph,tn,.75*tn].forEach((n,i)=>near(c.fields[i+1].value,n,c.id));
     }
     if(c.model==='tbeam'){
       const hf=p.hf*(c.condition?.5:1),pressure=.85*p.fc,T=p.As*p.fy/100;

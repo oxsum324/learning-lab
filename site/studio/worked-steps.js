@@ -1,11 +1,13 @@
-import {shearSteps} from '../rc-shear.js?v=0.32.0';
-import {beamFactors} from '../rc-strength.js?v=0.32.0';
-import {beamLayout} from '../beam-depth.js?v=0.32.0';
-import {reinforcement} from '../rebar.js?v=0.32.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.32.0';
-import {followUp} from './follow-up.js?v=0.32.0';
-import {MODELS,evaluate} from './models.js?v=0.32.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.32.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.33.0';
+import {torsionSteps} from '../rc-torsion.js?v=0.33.0';
+import {shearSteps} from '../rc-shear.js?v=0.33.0';
+import {beamFactors} from '../rc-strength.js?v=0.33.0';
+import {beamLayout} from '../beam-depth.js?v=0.33.0';
+import {reinforcement} from '../rebar.js?v=0.33.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.33.0';
+import {followUp} from './follow-up.js?v=0.33.0';
+import {MODELS,evaluate} from './models.js?v=0.33.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.33.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -172,9 +174,10 @@ function derive(c,results){
  case 'beam-deflection':case 'service':{
   const e=EI*(id==='service'?half:twice);
   return ['全跨均佈且兩端簡支，左右對稱。由彎矩積分求轉角與位移，用支點及跨中條件定積分常數。','384EI·Y＝5qL⁴，故 q＝384EI·Y/(5L⁴)。',
-   '取撓度向上為正，左反力 qL/2，EI v″＝M＝q(Lx−x²)/2。',
-   '>積分一次得 EI v′＝q(Lx²/4−x³/6)＋C。跨中 v′(L/2)＝0，故 C＝−qL³/24。',
-   '>再積分得 EI v＝q(Lx³/12−x⁴/24)＋Cx。左端 v(0)＝0，常數為零。',
+   '取撓度向下為正，左反力 qL/2，正彎矩使下緣受拉。EI v″＝−M＝−q(Lx−x²)/2。',
+   '>積分一次得 EI v′＝−q(Lx²/4−x³/6)＋C。跨中 v′(L/2)＝0，故 C＝qL³/24。',
+   '>再積分得 EI v＝−q(Lx³/12−x⁴/24)＋Cx。左端 v(0)＝0，常數為零。',
+   ...(id==='beam-deflection'?[eq`>令 x＝0，端轉角大小＝C/EI＝${q}×${L}³/(24×${e})＝${B} rad。`]:[]),
    eq`>令 x＝L/2，取下撓大小 |v|＝5×${q}×${L}⁴/(384×${e})＝${A} m。`];
  }
  case 'force-flexibility':case 'propped':case 'settlement':{
@@ -228,12 +231,7 @@ function derive(c,results){
  }
  case 'rc-shear':return ['先依配箍量判別混凝土剪力式，再從斜裂縫傳力求箍筋貢獻，兩者合計後才折減。',
   'ΔV＝φVn−Vu。先由配筋獨立求 φVn，再以 Vu＝φVn−ΔV 反算需求。',...shearSteps(p,h)];
- case 'torsion':{
-  const area=p.Ao*(h?.75:1)/100;
-  return ['封閉薄壁剪流沿周界取矩，微段力矩為 q 乘兩倍微三角形面積，積分即 T＝2Ao q。','將 Ao 換成 cm²，T＝2(Ao/100)Y/10⁵ tf·m。',
-   eq`>面積換成 ${area} cm²，扭矩換成 ${p.T*1e5} kgf·cm，q＝${p.T*1e5}/(2×${area})＝${A} kgf/cm。`,
-   eq`45° 桁架每段橫筋拉力為 q s。At＝${A}×${p.s/10}/${fy} cm²，乘 100 得 ${B} mm²。`];
- }
+ case 'torsion':return ['以封閉剪流與空間桁架分別核算橫筋和縱筋能承擔的扭矩，再取控制值。','先求不依賴需求的 φTn，再用 Tu＝φTn−ΔT 反算。',...torsionSteps(p,h)];
  case 'development':if(p.barSize){
   const bar=reinforcement(id,p),tau=p.tau*(h?.8:1);
   return ['鋼筋的拉力由埋入段黏結傳遞。用標稱面積求拉力，黏結面積取圓周乘埋長。','',
@@ -450,7 +448,7 @@ function extraWork(c,results){
   case 'rc-column':return ['同心受壓無縱筋受拉。一般橫箍筋柱依表 21.2.2 為壓力控制，φ＝0.65。軸力上限 0.80 是另一項限制。',eq`>軸力上限＝0.80×0.65×${A}＝${.52*A} tf。1.6L ≤ ${.52*A}−${1.2*x}。`];
   case 'magnify':return [eq`>未放大容許彎矩＝${x}/${B}＝${x/B} tf·m，再扣原需求 ${p.M2} tf·m。`];
   case 'rc-shear':return [eq`>距支承面 ${p.d/1000} m 的臨界截面，剪力為 wu×(${x}/2−${p.d/1000})。令其等於 ${results[4].value} tf，wu＝${results[4].value}/${x/2-p.d/1000} tf/m。`];
-  case 'torsion':return [eq`>橫筋每單位長度需求＝${B}/${p.s}＝${B/p.s} mm²/mm。新間距＝${x}/${B/p.s} mm。`];
+  case 'torsion':return [eq`>P＝${results[6].value}/${x}＝${results[6].value/x} tf。`];
   case 'development':return [eq`>埋長比＝${x}/${A}＝${x/A}。可傳力為 ${B*x/A} tf，再扣需求 ${B} tf。`];
   case 'slab':return [eq`>As＝126.7×1000/${x}＝${126700/x} mm²/m。實配減需求＝${126700/x}×${p.fy}×${p.z}/10⁸−${A}。`];
   case 'punch':return [eq`>淨穿孔力＝${p.Vu}−18×${x}＝${p.Vu-18*x} tf。乘 10⁵ 再除 ${B} mm²，得到 kgf/cm²。`];
@@ -535,26 +533,30 @@ function extraWork(c,results){
 
 export function workedSteps(c){
  // Old work can use a different force system. Its recorded solution wins.
- if(c.contentRevision!==5||(c.model==='rc-shear'&&!c.params.fc))return c.steps;
+ if(c.contentRevision!==5||(c.model==='torsion'&&!c.params.tieSize)||(c.model==='rc-shear'&&!c.params.fc))return c.steps;
  const {model:id,params:p,condition:h,unknown:key,target}=c;
  const model=MODELS[id],custom=id==='two-loads'&&p.x1!=null;
  const results=custom?beamResults(p,h):evaluate(id,p,h);
  const guide=derive(c,results);
  if(!guide)return c.steps;
  const [why,inverse,...steps]=guide;
+ const symbol=id==='torsion'?'Tu':key;
  const conditions=custom?'簡支梁，以 A 為距離原點，採題給兩個位置。':model.assumptions;
  const rows=['選式理由　'+why,'適用條件　'+(h?'原況為下列假設。':'')+conditions,...(h?['本組改用　'+model.change]:[])];
  if(c.id)rows.push(c.steps[0]);
+ const input=engineeringInput(id,p);
+ if(input)rows.push(input.rule,input.expression,input.label+'＝'+compact(input.value)+' '+input.unit+'。');
  const rebar=reinforcement(id,p);
  if(rebar)rows.push(rebar.work);
  if(p.mainSize)rows.push(...beamLayout(p).steps);
  if(key){
-  rows.push(eq`反算　令 Y 代表指定的${target.label}，Y＝${target.value} ${target.unit}。本題要反求 ${key}。`);
+  rows.push(eq`反算　令 Y 代表指定的${target.label}，Y＝${target.value} ${target.unit}。本題要反求 ${symbol}。`);
   if(id==='two-dof')rows.push(...steps.splice(0,shearModes().length));
   if(!['two-dof','tbeam','rc-flexure','h-section'].includes(id))rows.push('原式　'+target.formula+'。');
   rows.push(...[inverse].flat());
+  if(id==='torsion')rows.push(...steps.splice(0,steps.length-1),eq`>Tu＝${results[6].value}−(${target.value})＝${p.T} tf·m。`);
   if(id==='rc-shear')rows.push(...steps.splice(0,steps.length-3),eq`>Vu＝${results[4].value}−(${target.value})＝${p.Vu} tf。`);
-  rows.push(eq`>解得 ${key}＝${p[key]} ${c.units[key]}。以下代回原式，核對指定值。`);
+  rows.push(eq`>解得 ${symbol}＝${p[key]} ${c.units[key]}。以下代回原式，核對指定值。`);
  }
  rows.push(...steps);
  for(const [i,r] of results.entries()){
@@ -581,6 +583,7 @@ export function exampleSteps(c){
  const [why,,...steps]=derive(c,results);
  const model=MODELS[c.model];
  const condition=c.model==='two-loads'?'依圖示的載重位置，從 A 端量距。':model.assumptions;
+ const input=engineeringInput(c.model,c.params);
  const rebar=reinforcement(c.model,c.params);
- return ['選式理由　'+why,'適用條件　'+condition,...(rebar?[rebar.work]:[]),...(beamLayout(c.params)?.steps??[]),...(c.condition?['本組改用　'+model.change]:[]),...steps];
+ return ['選式理由　'+why,'適用條件　'+condition,...(input?[input.rule,input.expression]:[]),...(rebar?[rebar.work]:[]),...(beamLayout(c.params)?.steps??[]),...(c.condition?['本組改用　'+model.change]:[]),...steps];
 }

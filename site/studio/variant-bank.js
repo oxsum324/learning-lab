@@ -1,7 +1,9 @@
-import {assignDepth} from '../beam-depth.js?v=0.32.0';
-import {assignBars,reinforcement} from '../rebar.js?v=0.32.0';
-import {columnEnd,columnLabel} from './column-length.js?v=0.32.0';
-import {MODELS,evaluate} from './models.js?v=0.32.0';
+import {assignInputs} from './engineering-inputs.js?v=0.33.0';
+import {torsionSteps} from '../rc-torsion.js?v=0.33.0';
+import {assignDepth} from '../beam-depth.js?v=0.33.0';
+import {assignBars,reinforcement} from '../rebar.js?v=0.33.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.33.0';
+import {MODELS,evaluate} from './models.js?v=0.33.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -11,7 +13,7 @@ const pairs={
  propped:'q L','force-flexibility':'q L',settlement:'delta L',joint:'M k1',influence:'P r',
  'two-loads':'P1 L',axial:'P L',
  'rc-flexure':'As d',tbeam:'As d','rc-column':'Ag Ast',magnify:'M2 r','rc-shear':'Vu s',
- torsion:'T Ao',development:'db tau',service:'q L',slab:'q L',punch:'Vu d','rc-capacity':'M L',
+ torsion:'T s',development:'db tau',service:'q L',slab:'q L',punch:'Vu d','rc-capacity':'M L',
  prestress:'P e',loss:'P0 ri','prestress-range':'Z P',
  asdlrfd:'Rn Omega','h-section':'h b','steel-tension':'Ag An',block:'Av At',
  buckling:'L I',torsional:'L GJ',classification:'b t','steel-bending':'Z S',ltb:'Lb Iy',
@@ -68,6 +70,8 @@ export function variant(base,index,condition=false){
    p.L=[6,8,10,12][i];p.x1=[2,2,3,4][i];p.x2=[5,5,8,10][i];
    p.P1=[14.8,12,18,25][i];p.P2=[20,24,15,16][i];break;
   }
+  case 'torsion':
+   p.s=[135,105,155,180][i];p.b=[320,350,340,360][i];break;
   case 'rc-shear':
    p.s=[140,155,145,180][i];
    p.Vu=[17,27,33,41][i];break;
@@ -89,6 +93,7 @@ export function variant(base,index,condition=false){
   case 'eccentric':p.e=[10,11,13,14][i];break;
   case 'h-section':p.h=Math.round(p.h);p.b=Math.round(p.b);break;
  }
+ const input=assignInputs(id,p,i+1);
  assignBars(id,p,i);
  const section=assignDepth(id,p,i);
  const steel=reinforcement(id,p);
@@ -97,7 +102,7 @@ export function variant(base,index,condition=false){
  const custom=id==='two-loads';
  const results=custom?beamResults(p,condition):evaluate(id,p,condition);
  if(!results.every(r=>Number.isFinite(r.value)))throw Error('題設參數超出模型範圍 '+id);
- const labels=m.vars.filter(v=>!(id==='rc-shear'&&v.symbol==='b')&&v.symbol!=='beta1').map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
+ const labels=m.vars.filter(v=>!(id==='rc-shear'&&v.symbol==='b')&&v.symbol!=='beta1').map(v=>input?.key===v.symbol?input.given:id==='torsion'&&v.symbol==='tieSize'?'封閉箍筋 D'+p.tieSize:section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));
@@ -105,7 +110,8 @@ export function variant(base,index,condition=false){
  return {model:id,title:m.title,index:i,params:p,condition,...(end?{columnEnd:end.id}:{}),fields,unitSystem:base.unitSystem,givens,
   prompt:givens+'\n求'+fields.map(f=>f.label+(f.unit?'（'+f.unit+'）':'')).join('、')+'。',
   drawing:{labels},steps:custom?beamSteps(p,condition,results):[
-   ...(condition?[conditionText]:[]),...(steel?[steel.work]:[]),...(section?[section.work]:[]),m.formula,
+   ...(condition?[conditionText]:[]),...(steel?[steel.work]:[]),...(section?[section.work]:[]),...(input?[input.rule,input.expression]:[]),m.formula,
+   ...(id==='torsion'?[torsionSteps(p,condition).join('')]:[]),
    ...results.map(r=>r.formula+' → '+r.label+'＝'+fmt(r.value,r.unit))]};
 }
 export const variationCount=scale.length;

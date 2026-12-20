@@ -1,8 +1,10 @@
-import {bars} from '../rebar.js?v=0.32.0';
-import {beamShear,shearAssumptions,shearSteps} from '../rc-shear.js?v=0.32.0';
-import {sectionFactors} from '../rc-strength.js?v=0.32.0';
-import {beamSection} from '../beam-depth.js?v=0.32.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.32.0';
+import {torsionSteps,beamTorsion,torsionAssumptions} from '../rc-torsion.js?v=0.33.0';
+const torsionBeam=s=>({b:340,h:600,cover:40,tieSize:13,s,fc:280,fy:4200});
+import {bars} from '../rebar.js?v=0.33.0';
+import {beamShear,shearAssumptions,shearSteps} from '../rc-shear.js?v=0.33.0';
+import {sectionFactors} from '../rc-strength.js?v=0.33.0';
+import {beamSection} from '../beam-depth.js?v=0.33.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.33.0';
 const {min,max,sqrt,exp}=Math;
 
 const single=h=>beamSection(h,40,10,[[4,25]]);
@@ -44,7 +46,7 @@ export default {
  'rc-ie-bischoff': [[16,21,26,31],'梁毛斷面慣性矩 180000、開裂慣性矩 55000 cm⁴。開裂彎矩 19 tf·m，服務彎矩 @ tf·m。採 112 版有效慣性矩。','有效慣性矩（cm⁴）',x=>55000/(1-(38/(3*x))**2*(1-55/180)),'@ 超過 2Mcr/3，Ie＝55000/[1−(38/(3×@))²(1−55/180)]'],
  'rc-col-pm': [[42,48,54,60],'箍筋柱最外層拉筋距壓緣 @ cm，fy＝4200、Es＝2040000 kgf/cm²，εcu＝0.003，f′c＝350 kgf/cm²。依 fy/Es 定降伏應變，自求 β₁。','平衡破壞時等值壓力塊深度（cm）',x=>concreteBeta1Kgf(350)*6120*x/10320,x=>betaDerivation(350)+'先由應變相容求 cb＝6120×@/(6120＋4200)，再乘 β₁'],
  'rc-nonsway': [[180,225,270,315],'無側移柱，無柱間橫載，Pc＝680 tf，Pu＝@ tf。按本題端矩比 M₁/M₂＝−0.75，M₂＝22 tf·m。','放大後彎矩（tf·m）',x=>22*.9/(1-x/510),'Cm＝0.6−0.4(−0.75)，Mc＝22×max[1,Cm/(1−@/(0.75×680))]'],
- 'rc-torsion': [[11,13,15,17],'封閉箍筋抗扭，Ao＝1800 cm²，每道箍筋按單肢 1-D13，fyt＝4200 kgf/cm²，θ＝45°，間距 @ cm；縱筋可供 19 tf·m。','取兩途徑較小的名義扭矩（tf·m）',x=>min(19,2*1800*1.267*4200/x/1e5),'單肢 At＝1.267 cm²。橫筋貢獻＝2×1800×1.267×4200/(@×10⁵)。與縱筋上限比較'],
+ 'rc-torsion': [[110,170,180,200],torsionAssumptions+'梁寬 340 mm、梁深 600 mm、保護層 40 mm、封閉箍筋 D13，間距 @ mm，f′c＝280 kgf/cm²、fy＝4200 kgf/cm²。先求 At、Aoh、Ao、ph 與 Tn。','設計扭矩強度 φTn（tf·m）',x=>beamTorsion(torsionBeam(x)).design,x=>torsionSteps(torsionBeam(x)).join('')],
  'rc-capacity': [[68,83,98,113],'特殊梁淨跨 7 m，兩端反曲率可能彎矩為 @ 與 72 tf·m。均佈重力 4 tf/m，考慮地震反向。','端剪力絕對值包絡（tf）',x=>(x+72)/7+14,'先由機構平衡得 (@＋72)/7，再與 ±4×7/2 疊加取包絡'],
  'rc-seismic-joint': [[75,90,107,120],'特殊梁柱接頭同一側移方向，左右梁名義強度 @、65 tf·m，下柱名義強度 92 tf·m。採 112 版強柱弱梁比。','上柱名義彎矩強度至少需（tf·m）',x=>1.2*(x+65)-92,'以同一接頭面、同一方向組合，1.2×(@＋65)−92'],
  'rc-confinement': [[550,630,710,790],'特殊柱 Ag＝3600、Ach＝2700 cm²，Pu＝@ tf，f′c＝420 kgf/cm²、fyt＝4200 kgf/cm²。kf＝1、kn＝1.2、s＝10、bc＝52 cm。','僅計高軸壓第三式所需 Ash（cm²）',x=>.2*1.2*x*1000*520/(4200*2700),'先確認 Pu＞0.3Ag f′c。第三式＝0.2×1.2×@×1000×10×52/(4200×2700)，仍須比較其餘各式'],

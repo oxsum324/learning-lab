@@ -135,7 +135,7 @@ test('independent mechanics spot checks on changes in all five subjects',()=>{
  const rc=cases.find(c=>c.model==='prestress').params;
  near(result('prestress').value,rc.P*1000/(rc.A/100)+(rc.P*rc.e/1000-9.3)*1e5/(rc.Z/1000));
  near(result('buckling').value,Math.PI**2*2040*(800-480)/330**2);
- near(result('period',true).value,2*.041*Math.sqrt(8000*40));
+ near(result('period',true).value,2*.041*Math.sqrt(8000*2*186.39/9.81));
  near(result('darcy').value,5*.32/(.000106*2/5)/3600);
  for(const h of [false,true]){
   const t=cases.find(c=>c.model==='triaxial'&&c.condition===h);

@@ -16,7 +16,7 @@ const integrate = (f, length, count = 4000) => {
 
 const rcStressKeys={
   'rc-flexure':['fy','fc','Es'],'rc-column':['fc','fy'],'rc-shear':['fy'],
-  torsion:['fy'],development:['fs','tau'],slab:['fy'],tbeam:['fy','fc','Es'],
+  torsion:['fy','fc'],development:['fs','tau'],slab:['fy'],tbeam:['fy','fc','Es'],
   'prestress-range':['fc']
 };
 const rcForceKeys={
@@ -118,8 +118,11 @@ function independent(c) {
       return [R-9.80665*p.Vu,p.Av,C,S,R];
     }
     case 'torsion': {
-      const flow = p.T * 1e6 / (2 * p.Ao * (changed ? .75 : 1));
-      return [flow, flow * p.s / p.fy];
+      const db=p.tieSize===10?9.53:12.7,at=p.tieSize===10?71.33:126.7;
+      const c=p.cover+(changed?20:0)+db/2;
+      const a=(p.b-2*c)*(p.h-2*c),perimeter=2*(p.b+p.h-4*c);
+      const t=2*.85*a*p.fy*Math.min(at/p.s,6*198.6/perimeter)/1e6;
+      return [.75*t-p.T,at/100,a/100,.0085*a,perimeter/10,t,.75*t];
     }
     case 'development': {
       const area=p.barSize?({13:126.7,16:198.6,19:286.5,22:387.1,25:506.7,29:646.9,32:814.3})[p.barSize]:Math.PI*p.db**2/4;

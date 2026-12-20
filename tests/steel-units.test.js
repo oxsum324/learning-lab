@@ -169,7 +169,8 @@ test('150 studio steel cases carry revision 4 with the exam-unit lesson beside t
   for(const option of unitWarmup.options)assert.doesNotMatch(option,SI,`D${l.day} 暖身干擾單位`);
   for(const c of l.cases){
    assert.equal(c.contentRevision,4,c.id);assert.equal(c.unitSystem,'taiwan-gravity',c.id);assert.match(c.model,/^(steel-|h-section|asdlrfd|block|buckling|torsional|classification|ltb|bolt|weld|eccentric|plastic|fatigue)/,c.id);
-   if(!['h-section','classification','weld'].includes(c.model))assert.doesNotMatch(c.prompt,MM,`${c.id} 斷面性質與長度應為 cm`);
+   if(c.model==='bolt')assert.match(c.prompt,/栓徑 \d+ mm，剪面通過光桿/);
+   else if(!['h-section','classification','weld'].includes(c.model))assert.doesNotMatch(c.prompt,MM,`${c.id} 斷面性質與長度應為 cm`);
    if(c.model==='steel-bending')assert.ok(c.params.S<c.params.Z,`${c.id} S<Z（My<Mp）`);
   }
  }

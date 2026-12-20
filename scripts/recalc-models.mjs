@@ -100,7 +100,14 @@ export function calc({model,condition:h,params:p}){
   const C=coeff*f*b*d/1e5,S=A*fy*d/s/1e5,V=.75*(S+C);
   return [V-p.Vu,A,C,S,V];
  }
- case 'torsion':{const v=T*1e5/(2*p.Ao*(h?.75:1)/100);return [v,v*p.s/10/fy*100];}
+ case 'torsion':{
+  const [db,one]=({10:[9.53,71.33],13:[12.7,126.7]})[p.tieSize];
+  const offset=2*p.cover+(h?40:0)+db,w=p.b-offset,d=p.h-offset;
+  const area=w*d,perimeter=2*(w+d);
+  const stress=Math.min(one/p.s,6*198.6/perimeter)*fy/100;
+  const nominal=1.7*area*stress/1e6;
+  return [.75*nominal-T,one/100,area/100,area*.0085,perimeter/10,nominal,.75*nominal];
+ }
  case 'development':{
   const kg=(p.barSize?({13:1.267,16:1.986,19:2.865,22:3.871,25:5.067,29:6.469,32:8.143})[p.barSize]:pi*(p.db/20)**2)*p.fs;
   return [10*kg/(pi*p.db/10*p.tau*(h?.8:1)),kg/1000];
@@ -226,7 +233,7 @@ export function follow(c,x,[a,b,z]=calc(c)){
  case 'rc-column':return (.52*a-1.2*x)/1.6;
  case 'magnify':return (x-a)/b;
  case 'rc-shear':return 2*(p.Vu+a)/(x-.002*p.d);
- case 'torsion':return p.fy*x/(10*a);
+ case 'torsion':return (a+p.T)/x;
  case 'development':return pi*p.db*x*p.tau*(h?.8:1)/1e5-b;
  case 'service':return (a-L/360+x*L**3/(48*b))*1000;
  case 'slab':return 126.7*p.fy*p.z/x/1e5-a;

@@ -1,14 +1,17 @@
-import {reinforcement} from '../rebar.js?v=0.32.0';
-import {columnData,kText} from './column-length.js?v=0.32.0';
-import {compact} from './variant-bank.js?v=0.32.0';
-import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.32.0';
-import {evaluate} from './models.js?v=0.32.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.33.0';
+import {reinforcement} from '../rebar.js?v=0.33.0';
+import {columnData,kText} from './column-length.js?v=0.33.0';
+import {compact} from './variant-bank.js?v=0.33.0';
+import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.33.0';
+import {evaluate} from './models.js?v=0.33.0';
 
 // Use a meaningful intermediate quantity where possible. When a change
 // reduces it to a given or zero, ask for a derived result instead.
 export function firstStep(c){
  const p=c.params,h=c.condition,id=c.model;
  const q=(label,unit,value,rule,expression)=>({label,unit,value,rule,expression});
+ const input=engineeringInput(id,p);
+ if(input)return {...input,intermediate:true};
  if(c.unknown&&id==='slab'&&c.unitSystem==='taiwan-gravity'){
   const M=c.target.value;
   return {intermediate:true,...q('由指定彎矩求每公尺帶受拉鋼筋需求','mm²/m',M*1e8/(p.fy*p.z),
@@ -38,6 +41,7 @@ export function firstStep(c){
  case 'cantilever':return prod(p.P,p.L,'固定端彎矩大小','對固定端取矩，力乘垂直力臂','kN·m');
  case 'point-deflection':case 'truss':case 'truss-displacement':return ratio(p.P,2,'對稱分攤的鉛直力大小','取對稱模型的一半，注意這是鉛直分量','kN');
  case 'rc-flexure':return ratio(p.As,100,'受拉鋼筋面積換算','100 mm² 等於 1 cm²','cm²');
+ case 'torsion':return resultStep(c,1);
  case 'tbeam':return resultStep(c,1);
  case 'rc-column':return q('混凝土淨面積','mm²',p.Ag-p.Ast,'從毛面積扣除全部縱筋',f(p.Ag)+' − '+f(p.Ast));
  case 'development':return prod(Math.PI,p.db,'每根圓筋周長','黏結作用沿周面，先查標稱直徑，再乘 π。','mm');

@@ -1,9 +1,9 @@
-import {revisedDays,previousAnswers} from './correction-data.js?v=0.32.0';
-import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.32.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.32.0';
-import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.32.0';
-import {hasWorkContent} from './state.js?v=0.32.0';
-import {hasClassicWork} from '../learning-flow.js?v=0.32.0';
+import {revisedDays,previousAnswers} from './correction-data.js?v=0.33.0';
+import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.33.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.33.0';
+import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.33.0';
+import {hasWorkContent} from './state.js?v=0.33.0';
+import {hasClassicWork} from '../learning-flow.js?v=0.33.0';
 
 export const classicVersions={'reinforced-concrete':'reinforced-concrete-2026-09-v4','steel-structures':'steel-structures-2026-12-v6','structural-dynamics':'structural-dynamics-2026-12-v5'};
 export const correctionSet='audit-0181';
@@ -25,12 +25,12 @@ export function submittedKeys(topic,r){
 
 export async function revisedQuestion(group,item,record){
  if(item.id==='rc-d02-numeric'){
-  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.32.0');
+  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.33.0');
   const meta=attemptsFor(record,item.id).at(-1)?.question.numericMeta;
   return meta?numericQuestionFromParameters(group.topic,meta.parameters,meta.seed):numericQuestion(group.topic,'correction-review');
  }
  const rc=group.topic==='reinforced-concrete';
- const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.32.0'):await import('../graded-content/steel-structures-extra.js?v=0.32.0');
+ const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.33.0'):await import('../graded-content/steel-structures-extra.js?v=0.33.0');
  const q=bank.questions.find(q=>q.day===group.day&&q.id===item.id);
  if(!q)throw Error('找不到對應的原版小題');
  if(!rc)return q;
@@ -101,9 +101,15 @@ export function changedFields(item){
 
 // Only mark a current submission when the question version can be established.
 export function currentSubmission(group,item,record){
+ if(group.kind==='studio'&&(item.model==='torsion'||item.fields?.some(f=>f.id==='s5'))){
+  const snapshot=record.studio?.workspaces?.[item.id]?.snapshot;
+  return !!snapshot&&snapshot.prompt===item.prompt&&JSON.stringify(snapshot.fields)===JSON.stringify(item.fields);
+ }
  if(record.correctionSet===correctionSet&&(group.topic!=='reinforced-concrete'||group.kind!=='classic'))return true;
  if(group.kind==='classic'){
   if(group.topic==='reinforced-concrete'){
+   if(record.rcUnitSystem==='kgf-tf-v8')return true;
+   if(group.day===14)return false;
    if(record.rcUnitSystem==='kgf-tf-v7')return true;
    if(record.rcUnitSystem==='kgf-tf-v6')return group.day!==6;
    if([2,3,4,6,7,14,23].includes(group.day))return false;
@@ -147,7 +153,8 @@ export function personalFields(record,lesson){
  if(!snap&&record.rcUnitSystem==='kgf-tf-v4')fields=rcBarDay(lesson.original).fields;
  if(!snap&&record.rcUnitSystem==='kgf-tf-v5')fields=rcDepthDay(lesson.original).fields;
  if(!snap&&record.rcUnitSystem==='kgf-tf-v6')fields=rcStrengthDay(lesson.original).fields;
- if(!snap&&record.rcUnitSystem==='kgf-tf-v7')fields=rcCurrentDay(lesson.original).fields;
+ if(!snap&&record.rcUnitSystem==='kgf-tf-v7')fields=rcShearDay(lesson.original).fields;
+ if(!snap&&record.rcUnitSystem==='kgf-tf-v8')fields=rcCurrentDay(lesson.original).fields;
  if(!snap&&record.steelUnitSystem==='tf-cm2-v1')fields=steelLegacyDay(lesson.original).fields;
  if(!snap&&lesson.examOriginal&&['exam-cm-v2','exam-cm-v3'].includes(record.steelUnitSystem))fields=lesson.examOriginal.fields;
  const checks=Array.isArray(record.assessment.checks)?record.assessment.checks:[];

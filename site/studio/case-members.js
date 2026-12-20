@@ -1,6 +1,6 @@
-import {beamLayout} from '../beam-depth.js?v=0.32.0';
-import {kText} from './column-length.js?v=0.32.0';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.32.0';
+import {beamLayout} from '../beam-depth.js?v=0.33.0';
+import {kText} from './column-length.js?v=0.33.0';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.33.0';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
@@ -179,7 +179,23 @@ export const members={
   text(277,186,'底筋 '+p.outerCount+'-D'+p.mainSize,ink,14);
   return (alt?'2s = '+(2*p.s)+' mm':val('s'))+'　'+(worked?'d = '+p.d+' mm':'h = '+p.h+' mm');
  },
- torsion({alt,box,arrow,text,val}){
+ torsion({p,alt,box,arrow,text,val,dot,dim,depth,path}){
+  if(p.tieSize){
+   box(69,36,100,152);
+   const d=alt?20:14,x=69+d,y=36+d,u=169-d,v=188-d;
+   box(x,y,u-x,v-y,'none',teal);
+   for(const a of [[x+4,y,u-4,y],[u,y+6,u,v-5],[u-4,v,x+4,v],[x,v-6,x,y+5]])arrow(...a,'shear-flow');
+   for(const i of [x+8,u-8])for(const j of [y+8,112,v-8])dot(i,j,4,blue);
+   dim(69,169,30,'b＝'+p.b);
+   depth(58,36,188,'h',-1);
+   text(263,44,'梁深 '+p.h+' mm',blue);
+   path('M'+u+' '+y+' L199 73 H210',teal,1.2);
+   text(272,79,'封閉 D'+p.tieSize,teal);
+   text(263,115,'縱筋 6-D16',blue);
+   text(263,150,'保護層 '+p.cover+' mm');
+   if(alt)text(263,174,'再增加 20 mm',rust);
+   return '箭頭示剪流方向，'+val('s');
+  }
   box(72,27,216,152);box(99,53,162,100,'none',teal);
   for(const a of [[111,53,246,53],[261,62,261,141],[246,153,111,153],[99,141,99,62]])arrow(...a,'shear-flow');
   text(180,110,val('Ao','Ao',alt?.75:1),blue,15);

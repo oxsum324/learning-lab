@@ -82,12 +82,12 @@ test('the compaction example needs dry weight and relative compaction, including
  }
 });
 
-test('force per bolt accepts decimals and a count of redundants requires an integer',()=>{
+test('bolt group shear capacity accepts decimals and a count of redundants requires an integer',()=>{
  for(let i=0;i<150;i++){
   const p=dailyPlan(start+i),{item,step}=dailyExercise(p,courses[p.topic]);
   if(item.model==='bolt'){
-   const {V,n}=item.params;
-   assert.ok(acceptsStep(step,V/n/(item.condition?2:1)));
+   const {diameter,n}=item.params;
+   assert.ok(acceptsStep(step,1.8*Math.PI*(diameter/20)**2*n*(item.condition?2:1)));
    assert.ok(!step.integer);
   }
   if(item.model==='stability'){

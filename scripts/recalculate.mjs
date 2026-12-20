@@ -69,7 +69,7 @@ tbeam tf·m mm tf/m
 rc-column tf mm² tf
 magnify tf·m - tf·m
 rc-shear tf mm² tf tf tf tf/m
-torsion kgf/cm mm² mm
+torsion tf·m cm² cm² cm² cm tf·m tf·m tf
 development mm tf tf
 service m tf·m² mm
 slab tf·m/m mm²/m tf·m/m
@@ -196,11 +196,15 @@ function checkDepth(prompt,p,key,rows){
 }
 function first(c,[a,b],inverse){
  const {params:p,condition:h,model:id}=c;
+ if(p.modulus)return p.modulus*1000*(p.width/1000)*(p.depth/1000)**3/12;
+ if(id==='bolt'&&p.diameter)return Math.PI*(p.diameter/20)**2*p.shearStress;
+ if(id==='period'&&p.weight)return p.weight/9.81;
+ if(id==='effective'&&p.blanket)return p.blanket*p.density;
  if(c.unknown)return ({stability:3*p.j,slab:b,prestress:1e5*p.P/p.A})[id]??inverse;
  if(p.barCount&&id!=='development')return p.barCount*barMM[p.barSize]/100;
  if(['udl','beam-deflection','propped','force-flexibility','service'].includes(id))return p.q*p.L;
  if(['truss','truss-displacement','point-deflection'].includes(id))return p.P/2;
- if(['tbeam','rc-column','rc-shear','punch','prestress-range','steel-capacity','rc-capacity','capacity','period','axial','impulse','seepage','wall','uplift','consolidation','bearing','darcy','weld','block','steel-shear','asdlrfd','mohr','compaction'].includes(id))return b;
+ if(['tbeam','rc-column','rc-shear','torsion','punch','prestress-range','steel-capacity','rc-capacity','capacity','period','axial','impulse','seepage','wall','uplift','consolidation','bearing','darcy','weld','block','steel-shear','asdlrfd','mohr','compaction'].includes(id))return b;
  return ({
   stability:3*p.j,cantilever:p.P*p.L,'rc-flexure':p.As/100,development:Math.PI*p.db,loss:p.P0*p.ri,
   'h-section':.1*(p.h-2*p.tf),'steel-bending':p.Z/p.S,'steel-interaction':p.Pu/p.Pc,interaction:p.Pu/p.Pc,
@@ -220,7 +224,7 @@ function check(c,key,group){
  if(['rc-flexure','tbeam','rc-shear'].includes(id))checkDepth(c.prompt,p,key,rows);
  assert.doesNotMatch(rows,/NaN|undefined|Infinity/);
  inspect(key,rows);
- const [a,b,z,s3,s4]=base(c,key,rows);
+ const [a,b,z,s3,s4,s5,s6]=base(c,key,rows);
  if(id==='rc-flexure'||id==='tbeam'){
   const expected=strengthCheck(p,b),actual=beamFactors(p,resultStep(c,1).value,resultStep(c).value);
   for(const [k,label,unit] of [['beta','β₁',''],['dt','dt','mm'],['et','εt',''],['phi','φ',''],['design','φMn','tf·m']]){
@@ -230,7 +234,7 @@ function check(c,key,group){
  }
  const x=datum(c),extra=follow(c,x,[a,b,z]);
  matrices(id,rows,[a,b,z],p,c.condition,x);
- const answers={s0:a,s1:b,s2:z,s3,s4,s6:p.Pu/p.Pc,s7:extra};
+ const answers={s0:a,s1:b,s2:z,s3,s4,s5,s6:id==='torsion'?s6:p.Pu/p.Pc,s7:extra};
  if(id==='stability')answers.s8=p.r+Number(c.condition)+3*(p.m+3*x-p.j-2*x);
  if(id==='prestress')answers.s8=2*p.P*1e5/p.A-extra;
  if(unknown){
@@ -238,11 +242,13 @@ function check(c,key,group){
   answers.s0=reverse(c);
   assert.equal(c.target.unit,units[id][0]);
  }
+ const inputUnit=({'beam-deflection':'kN·m²','point-deflection':'kN·m²',period:'kN·s²/m',bolt:'tf',effective:'kPa'})[id];
+ if(inputUnit)answers.s5=first(c,[a,b],answers.s0);
  const submission={};
  if(group!=='暖身詳解')record('第一步',key,firstStep(c),first(c,[a,b],answers.s0));
  for(const f of c.fields){
   const i=Number(f.id.slice(1)),ref=answers[f.id];
-  const unit=i===0&&unknown?MODELS[id].vars.find(v=>v.symbol===unknown).unit:i===6?'':i>=7?units[id].at(-1):units[id][i];
+  const unit=i===0&&unknown?MODELS[id].vars.find(v=>v.symbol===unknown).unit:i===5&&inputUnit?inputUnit:i===6&&id!=='torsion'?'':i>=7?units[id].at(-1):units[id][i];
   assert.equal(f.unit,unit,key+' '+f.id);
   record(group,key,f,ref);
   const token=compact(f.value)+(f.unit?' '+f.unit:'');
@@ -260,21 +266,22 @@ function compare(cases,q,key,group){
   const v=base(c,key);
   matrices(id,derivation,v,c.params,c.condition);
   if(id==='rc-flexure'||id==='tbeam')return strengthCheck(c.params,v[1]).phi*v[0];
+  if(id==='torsion')return v[6];
   if(id==='rc-shear')return v[4];
   if(id==='stability')return 3*c.params.j-v[1];
   if(id==='two-dof')return v[1]/(2*Math.PI);
   if(id==='punch')return v[0]*10;
-  if(id==='period')return v[1];
+  if(id==='period'||id==='bolt')return v[1];
   return v[0];
  });
- const ref=({stability:b,block:100*b/a,triaxial:100*(b-a)/a,compaction:100*(b-a)})[id]??(b-a);
- assert.equal(q.unit,({punch:'tf/m²',block:'%',period:'s','two-dof':'Hz',compaction:'百分點',triaxial:'%'})[id]??units[id][0],key);
+ const ref=({effective:100*(b-a)/a,stability:b,block:100*b/a,triaxial:100*(b-a)/a,compaction:100*(b-a)})[id]??(b-a);
+ assert.equal(q.unit,({punch:'tf/m²',effective:'%',block:'%',period:'s','two-dof':'Hz',compaction:'百分點',triaxial:'%'})[id]??units[id][0],key);
  record(group,key,q,ref);
  assert.ok(acceptsStep(q,Number(compact(ref))),key);
 }
 function evening(c,q,key){
  const [a,b,z]=base(c,key),p=c.params;
- const ref=['rc-flexure','tbeam'].includes(c.model)?strengthCheck(p,b).phi*a:({'rc-shear':a+p.Vu,compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
+ const ref=['rc-flexure','tbeam'].includes(c.model)?strengthCheck(p,b).phi*a:({bolt:b,torsion:a+p.T,'rc-shear':a+p.Vu,compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
   propped:c.condition?z:a,'base-shear':b,uplift:b,asdlrfd:a/b,'steel-interaction':1-a,seepage:100/a})[c.model]??a;
  const changed=c.condition?{propped:'kN·m',buckling:'cm',free:'m/s²'}:{};
  assert.equal(q.unit,({...changed,asdlrfd:'',compaction:'%',seepage:'%',uplift:'kN'})[c.model]??units[c.model][0],key);
@@ -463,7 +470,7 @@ for(const condition of [false,true]){
  const data={model:'layer-k',condition,params:{k1:.008,k2:.0002},fields:[]};
  calc(data).forEach((v,i)=>close(resultStep(data,i).value,v,'layer-k',1e-12));
 }
-assert.equal(counts['原版短題'],141);
+assert.equal(counts['原版短題'],145);
 assert.equal(counts['分級'],163);
 assert.equal(counts['早晨'],800);
 assert.equal(counts['午間'],600);

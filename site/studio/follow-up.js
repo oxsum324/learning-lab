@@ -1,7 +1,6 @@
-import {beamFactors} from '../rc-strength.js?v=0.32.0';
-import {bars} from '../rebar.js?v=0.32.0';
-import {resultStep} from './review-step.js?v=0.32.0';
-import {twoLoads} from './variant-bank.js?v=0.32.0';
+import {beamFactors} from '../rc-strength.js?v=0.33.0';
+import {resultStep} from './review-step.js?v=0.33.0';
+import {twoLoads} from './variant-bank.js?v=0.33.0';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
@@ -43,11 +42,7 @@ export function followUp(c,scale=1){
  case 'rc-column':return ask(84,'一般橫箍筋柱，同心壓力上限為名義值的 80%，另判定 φ。需求採 1.2D＋1.6L，D＝@ tf。','可承受活載上限','tf',x=>(.8*.65*A-1.2*x)/1.6,'先取 0.80φPn，扣除 1.2D，餘量除以 1.6。');
  case 'magnify':return ask(24,'端矩比與軸力比不變，放大後彎矩上限 @ tf·m。','原未放大大端矩尚可增加量','tf·m',x=>x/B-p.M2,'逐項核對放大係數下限，M₂可增＝M限/δns−M₂。');
  case 'rc-shear':return ask(6,'另案取相同配箍與斷面。簡支梁支承面淨跨 @ m，均佈設計載重含自重，准以距支承面 d 處為臨界截面。只按 φVn 反求載重，不採原案 Vu。','按強度試算均佈設計載重','tf/m',x=>resultStep(c,4).value/(x/2-p.d/1000),'半跨反力扣除支承面至臨界截面的均佈力，wu＝φVn/(L/2−d)。若構造不合，強度試算不能當作可用載重。');
- case 'torsion':{
-  const bar=bars(1,scale<1?10:scale<1.18?13:16);
-  return {datum:bar.mm2,text:'改用單肢 '+bar.mark+' 的封閉箍筋，剪流不變。只按單胞平衡。',label:'由剪流控制的間距上限',unit:'mm',value:p.s*bar.mm2/B,
-   method:'抗扭取單肢，At＝'+bar.one+' cm²＝'+bar.mm2+' mm²。令 At/s 不變，以新面積乘原間距再除原需求面積。'};
- }
+ case 'torsion':return ask(.8,'另案僅有一偏心力，對梁軸垂直力臂 @ m。僅按相同抗扭強度試算。','偏心設計力上限','tf',x=>resultStep(c,6).value/x,'以偏心力矩 Pe＝φTn 反解 P，尚須另核剪扭交互及配筋細節。');
  case 'development':return ask(820,'可用直線埋長 @ mm。僅依本題均勻黏結模型求取拉力差。','可傳遞拉力減鋼筋需求','tf',x=>B*(x/A-1),'同一周長與黏結應力時，傳力與長度成正比。ΔT＝T(可用長度/需求長度−1)。');
  case 'service':return ask(1.6,'跨中再加集中力 @ tf，按本組同一有效勁度疊加。','總撓度超過 L/360 的有號差值','mm',x=>1000*(A+x*p.L**3/(48*B)-p.L/360),'δ合＝δ原＋PL³/(48EI有效)，減 L/360，m 換 mm。');
  case 'slab':return ask(200,'改用 D13 底筋，間距 @ mm。按同一內力偶臂計算。','實配名義彎矩減題設需求','tf·m/m',x=>126.7*1000/x*p.fy*p.z/1e8-A,'D13 單支 1.267 cm²＝126.7 mm²。每米帶 As＝126.7×1000/s，ΔM＝As fy z/10⁸−M。');

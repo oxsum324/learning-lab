@@ -1,11 +1,12 @@
-import {shearAssumptions,shearChange,shearResults,shearRule} from '../rc-shear.js?v=0.32.0';
-import {factorTask} from '../rc-strength.js?v=0.32.0';
-import {bars} from '../rebar.js?v=0.32.0';
+import {torsionAssumptions,torsionResults,torsionRule,torsionChange} from '../rc-torsion.js?v=0.33.0';
+import {shearAssumptions,shearChange,shearResults,shearRule} from '../rc-shear.js?v=0.33.0';
+import {factorTask} from '../rc-strength.js?v=0.33.0';
+import {bars} from '../rebar.js?v=0.33.0';
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.32.0';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.32.0';
-import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.32.0';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.32.0';
+import {columnChange} from './column-length.js?v=0.33.0';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.33.0';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.33.0';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.33.0';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
@@ -33,7 +34,6 @@ add('magnify','無側移柱的彎矩放大',[v('M2','較大一階端矩','kN·m'
  const delta=Math.max(1,cm/(1-ratio/.75));
  return [out('放大彎矩 Mc',p.M2*delta,'kN·m','Mc=δns M2'),out('放大係數 δns',delta,'','δns=max(1,Cm/(1−r/0.75))')];
 },'無柱間橫載，Cm=0.6−0.4m。先驗 Pu＜0.75Pc，計 δns 後依 §6.2.5.3 檢查二階彎矩不得超過一階的 1.4 倍。','112 年版 §6.6.4.5，無側移、柱間無橫載，M2 已滿足最小偏心彎矩。m 單曲率負、雙曲率正，|m|≤1。','軸力增為原 1.5 倍，即 r 乘 1.5，端矩與 Pc 不變。','單曲率的 m 為負，Cm 用減號。分母須用 Pu/(0.75Pc)，放大係數至少取 1。','frame');
-add('torsion','封閉薄壁扭轉力流',[v('T','扭矩','kN·m',80),v('Ao','題給剪流包圍面積','mm²',120000),v('s','箍筋間距','mm',100),v('fy','箍筋強度','MPa',420)],(p,m)=>{const a=p.Ao*(m?.75:1),q=p.T*1e6/(2*a);return[out('單位長度剪流',q,'N/mm','q=T/(2Ao)'),out('所需橫向拉桿面積',q*p.s/p.fy,'mm²','At=q s/fy，θ=45°')];},'將扭矩換成 N·mm；畫封閉剪流並取 Bredt 平衡，再以題設 45° 桁架求橫筋。','單一封閉薄壁胞，Ao 已是剪流面積；忽略混凝土抗拉、強度折減、縱筋需求與尺寸限制，非完整剪扭設計。','受力中心線包圍面積因幾何改變縮為原 75%。','把混凝土外緣面積當成 Ao；採題給剪流面積，勿與箍筋中心線面積 Aoh 混用。','section');
 add('development','鋼筋黏結平衡',[v('db','鋼筋直徑','mm',25),v('fs','待發展鋼筋應力','MPa',420),v('tau','題給平均黏結應力','MPa',2.5)],(p,m)=>[out('平衡所需埋入長度',p.db*p.fs/(4*p.tau*(m?.8:1)),'mm','ld=db fs/(4τ)'),out('每根鋼筋拉力',pi*p.db**2/4*p.fs/1000,'kN','T=πdb² fs/4')],'用鋼筋拉力 As fs 等於黏結周長 πdb 乘埋入長度與平均應力。','均勻黏結教學模型；非規範伸展長度或搭接長度，未包含保護層、箍筋、頂層及彎鉤修正。','黏結條件降低，使平均可用黏結應力取原值 80%。','用鋼筋面積代替黏結周長，會破壞力與長度的量綱。','section');
 add('service','RC 有效勁度撓度',[v('q','服務均佈載重','kN/m',12),v('L','簡支跨度','m',5),v('EI','題給有效彎曲勁度','kN·m²',20000)],(p,m)=>[out('服務跨中撓度',5*p.q*p.L**4/(384*p.EI)*(m?2:1),'m','δ=5qL⁴/(384EIeff)'),out('有效彎曲勁度',p.EI/(m?2:1),'kN·m²','EIeff 依題給')],'以服務載重與題給有效 EI 算即時位移，再標記哪些開裂或長期因素尚未納入。','簡支梁線性有效勁度模型；不由本題推定裂縫寬度、潛變或規範撓度限值。','開裂使有效 EI 降為原值一半。','用未開裂毛斷面勁度代替題給有效勁度，可能低估撓度。');
 add('slab','單向板一公尺帶',[v('q','面載重','kN/m²',8),v('L','簡支跨度','m',4),v('z','題給內力偶臂','mm',140),v('fy','鋼筋強度','MPa',420)],(p,m)=>{let M=p.q*p.L**2/(m?12:8);return[out('每公尺帶彎矩',M,'kN·m/m',m?'題給連續帶係數 M=qL²/12':'M=qL²/8'),out('每公尺帶受拉鋼筋需求',M*1e6/(p.fy*p.z),'mm²/m','As=M/(fy z)')];},'先將面載重乘一公尺帶寬成線載重，再算彎矩與鋼筋拉力。','題給 z 為常數，忽略 φ 與最小配筋；本題不代替雙向板或規範係數法。','改為本題指定連續板帶，其正彎矩係數明定為 1/12。','把面載重當線載重使用卻未交代帶寬，導致單位不完整。','section');
@@ -52,13 +52,13 @@ add('steel-bending','充分支撐梁的彈塑性彎矩',[v('Fy','鋼材降伏強
 add('ltb','梁側扭挫屈的題給彈性模型',[v('Lb','無側向支撐長度','mm',3000),v('E','彈性模數','MPa',200000),v('Iy','弱軸慣性矩','mm⁴',4000000),v('GJ','扭轉勁度','N·mm²',80000000000)],(p,m)=>[out('題給模型彈性臨界彎矩',pi/(p.Lb*(m?2:1))*Math.sqrt(p.E*p.Iy*p.GJ)/1e6,'kN·m','Mcr=(π/Lb)√(EIy GJ)'),out('無側向支撐長度',p.Lb*(m?2:1),'mm','Lb 依邊界情境')],'先標示受壓翼板支撐點，再依題給無翹曲項之理想式計算；說明增加支撐的影響。','雙對稱、等彎矩教學模型，翹曲貢獻在本題假設忽略；不是一般鋼規範 Lp/Lr 分支公式。','移除一道中間側向支撐，Lb 加倍。','以構件總長直接替代未支撐長，忽略有效側向約束位置。','beam');
 add('steel-shear','鋼梁腹板剪力',[v('Aw','腹板有效剪力面積','mm²',3000),v('Fy','鋼材降伏強度','MPa',325),v('Cv','題給剪力折減係數','',1)],(p,m)=>[out('腹板名義剪力',.6*p.Fy*p.Aw*p.Cv*(m?.8:1)/1000,'kN','Vn=0.6Fy Aw Cv'),out('未折減剪力降伏值',.6*p.Fy*p.Aw/1000,'kN','Vy=0.6Fy Aw')],'畫腹板剪應力分布，用題給 Cv 表示穩定效應，容量與需求分開。','Cv 為題設已知；不自行推定腹板分類、張力場與加勁板適用性。','腹板穩定性降低，Cv 為原題給值的 0.80 倍。','把整個 H 形斷面面積當成 Aw，會高估剪力貢獻。','section');
 add('interaction','軸力與彎矩互制',[v('Pu','軸力需求','kN',300),v('Pc','題給可用軸力','kN',1000),v('Mr','彎矩需求容量比','',0.4)],(p,m)=>[out('題設線性互制值',p.Pu/p.Pc+p.Mr*(m?1.5:1),'','η=Pu/Pc+Mu/Mc'),out('剩餘彎矩比額度',1-p.Pu/p.Pc,'','Mu/Mc≤1−Pu/Pc')],'先把需求與可用強度置於同一設計層級，再檢查題給 η≤1。','明示線性互制教學式；不代替鋼規範不同軸力比分支式或二階分析。','彎矩需求增為原 1.5 倍，可用容量不變。','直接加 kN 與 kN·m，而不是無因次需求容量比。','frame');
-add('bolt','螺栓直接剪力分攤',[v('V','接合剪力','kN',200),v('n','螺栓數','',4),v('Rn','單剪面題給可用剪力','kN',60)],(p,m)=>[out('每栓每剪面需求',p.V/(p.n*(m?2:1)),'kN','v=V/(n ns)'),out('接合可用剪力',p.n*p.Rn*(m?2:1),'kN','Vcap=n ns Rn')],'畫剪切面，數清每支栓的剪面數，均分外力後比較題給可用強度。','螺栓對稱、同勁度、荷重通過群形心；忽略承壓、滑移及偏心。','改為對稱雙剪接合，每支螺栓有效剪面由一個變兩個。','將螺栓數當剪面數，漏計雙剪接合第二個有效剪面。','connection');
+add('bolt','螺栓直接剪力分攤',[v('V','接合剪力','kN',200),v('n','螺栓數','',4),v('Rn','單剪面題給可用剪力','kN',60)],(p,m)=>[out('每栓每剪面需求',p.V/(p.n*(m?2:1)),'kN','v=V/(n ns)'),out('接合可用剪力',p.n*p.Rn*(m?2:1),'kN','Vcap=n ns Rn')],'畫剪切面，數清每支栓的剪面數，均分外力後比較有效剪面總強度。','螺栓對稱、同勁度、荷重通過群形心；忽略承壓、滑移及偏心。','改為對稱雙剪接合，每支螺栓有效剪面由一個變兩個。','將螺栓數當剪面數，漏計雙剪接合第二個有效剪面。','connection');
 add('weld','角銲有效喉厚與容量',[v('w','角銲腳長','mm',6),v('L','每道有效銲長','mm',200),v('F','題給有效喉面可用剪應力','MPa',140)],(p,m)=>[out('銲道可用剪力',.707*p.w*p.L*p.F*(m?2:1)/1000,'kN','R=0.707 w Le F'),out('有效喉厚',.707*p.w,'mm','te=0.707w')],'畫等腳角銲截面，由幾何取得喉厚，再乘有效長度及題給應力。','等腳、荷重方向與可用應力已由題設決定；Le 不含端部無效長，未檢查母材。','增設相同長度的對稱第二道銲，兩道共同受力。','把銲腳長 w 當成有效喉厚 te，漏乘 0.707。','connection');
 add('eccentric','四栓群偏心剪力',[v('V','鉛直剪力','kN',100),v('e','水平偏心距','mm',120),v('a','每栓相對形心的水平座標絕對值','mm',60),v('b','每栓相對形心的鉛直座標絕對值','mm',80)],(p,m)=>{let moment=p.V*p.e*(m?-1:1),j=4*(p.a*p.a+p.b*p.b),fx=moment*p.b/j,fy=p.V/4+moment*p.a/j;return[out('指定上右栓合剪力',Math.hypot(fx,fy),'kN','R=√[(M b/Jg)²+(V/4+M a/Jg)²]'),out('群極慣性量',j,'mm²','Jg=Σri²=4(a²+b²)')];},'先將外力移至群形心，分成直接剪力與力矩；對指定上右栓作向量相加，不能直接加絕對值。','四支同勁度螺栓位於 (±a,±b)，彈性法，指定方向依題給公式。','偏心距移至形心另一側，偏心力矩符號反轉。','將正交剪力分量直接算術相加，未求向量合力。','connection');
 add('plastic','塑性機構虛功',[v('Mp','各塑性鉸彎矩','kN·m',100),v('L','梁跨長','m',6)],(p,m)=>[out('集中力崩塌值',p.Mp/p.L*(m?8:4),'kN',m?'固定兩端跨中荷重 Pc=8Mp/L':'簡支跨中荷重 Pc=4Mp/L'),out('形成崩塌機構的塑性鉸總數',m?3:1,'','足以形成機構的鉸數')],'畫微小轉角機構，以外力位移功等於各塑性鉸 Mpθ 的內功。','理想剛塑性等 Mp 梁，跨中集中力；無軸力、硬化或穩定失效。','邊界由簡支改為兩端固定，形成三個塑性鉸。','把局部出現第一個塑性鉸直接判成所有邊界條件的崩塌。','beam');
 add('fatigue','疲勞應力範圍',[v('dF','軸力範圍','kN',100),v('A','有效斷面積','mm²',2500),v('allow','題給容許應力範圍','MPa',60)],(p,m)=>[out('應力範圍',p.dF*1000/(p.A*(m?.8:1)),'MPa','Δσ=ΔF/A'),out('需求容許比',p.dF*1000/(p.A*(m?.8:1)*p.allow),'','η=Δσ/Δσallow')],'用最大與最小應力之差定義範圍，與題給細節類別的可用範圍比較。','容許範圍已包含題給循環數及細節類別；本題不自行選用疲勞曲線。','局部有效面積縮減至原 80%，外力範圍不變。','以單一最大拉力代替最大與最小值之差，混淆平均應力與範圍。','connection');
 
-add('period','單自由度自然頻率',[v('k','側向勁度','kN/m',8000),v('m','等效質量','kN·s²/m',20)],(p,z)=>[out('自然圓頻率',Math.sqrt(p.k/(p.m*(z?2:1))),'rad/s','ωn=√(k/m)'),out('自然週期',2*pi*Math.sqrt(p.m*(z?2:1)/p.k),'s','Tn=2π/ωn')],'由 m u″+ku=0 尋找簡諧解，分清質量 m 與重量 W=mg。','線彈性單自由度、無阻尼、小變形；質量單位已為一致力學單位。','增加相同樓層附加質量，m 加倍，k 不變。','將重量當質量而漏除重力加速度。','dynamic');
+add('period','單自由度自然頻率',[v('k','側向勁度','kN/m',8000),v('m','等效質量','kN·s²/m',20)],(p,z)=>[out('自然圓頻率',Math.sqrt(p.k/(p.m*(z?2:1))),'rad/s','ωn=√(k/m)'),out('自然週期',2*pi*Math.sqrt(p.m*(z?2:1)/p.k),'s','Tn=2π/ωn')],'由 m u″+ku=0 尋找簡諧解，分清質量 m 與重量 W=mg。','線彈性單自由度、無阻尼、小變形；採基準樓層質量與勁度的一致單位。','增加相同樓層附加質量，m 加倍，k 不變。','將重量當質量而漏除重力加速度。','dynamic');
 add('free','初始條件與自由振動峰值',[v('u0','初始位移','m',0.02),v('v0','初始速度','m/s',0.1),v('omega','自然圓頻率','rad/s',10)],(p,m)=>[out('無阻尼位移振幅',Math.hypot(p.u0,m?0:p.v0/p.omega),'m','A=√[u0²+(v0/ωn)²]'),out('週期',2*pi/p.omega,'s','T=2π/ωn')],'寫 u=u0 cosωt+(v0/ω)sinωt，以初始位移與初速核對 t=0。','無外力、無阻尼、線彈性；兩個初始條件均不可漏列。','改為靜止釋放，初始速度取零。','將 v0 直接與 u0 平方相加，漏掉除以 ω 的單位轉換。','dynamic');
 add('damping','對數遞減與阻尼',[v('ratio','相鄰同向峰值之比 x1/x2','',1.4),v('omega','無阻尼自然圓頻率','rad/s',10)],(p,m)=>{let d=Math.log(p.ratio)/(m?2:1),z=d/Math.sqrt(4*pi*pi+d*d);return[out('黏滯阻尼比',z,'','ζ=δ/√(4π²+δ²)'),out('阻尼圓頻率',p.omega*Math.sqrt(1-z*z),'rad/s','ωd=ωn√(1−ζ²)')];},'先確認同方向峰值相隔週期數 n；δ=ln(x1/x2)/n，再解精確阻尼比。','欠阻尼自由振動，峰值取同方向；不得把半週期峰值混用。','兩峰值改為相隔兩個完整週期，峰值比相同。','峰值相隔兩週期卻未把對數比除以二。','dynamic');
 add('harmonic','諧和外力穩態振幅',[v('F','外力振幅','kN',10),v('k','系統勁度','kN/m',1000),v('r','激振頻率比 Ω/ωn','',0.7),v('z','阻尼比','',0.05)],(p,m)=>{let r=m?1:p.r,D=Math.sqrt((1-r*r)**2+(2*p.z*r)**2);return[out('穩態位移振幅',p.F/p.k/D,'m','U=(F0/k)/√[(1−r²)²+(2ζr)²]'),out('動力放大係數',1/D,'','D=U/(F0/k)')];},'先算靜位移 F0/k，再乘頻率反應放大；寫出阻尼在共振附近的控制作用。','線性黏滯阻尼系統，r=1 時 D=1/(2ζ)，0＜ζ＜1/√2 時位移峰在 r=√(1−2ζ²)。僅求穩態振幅，不含暫態初始條件。','激振頻率調到 r=1，阻尼不變。','只用靜位移 F0/k 當動位移，漏掉動力放大。','dynamic');
@@ -74,7 +74,7 @@ add('drift','層間位移與二階指標',[v('delta','層間相對位移','m',0.
 add('isolation','隔震等效勁度與週期',[v('k','總有效隔震勁度','kN/m',2000),v('m','上部等效質量','kN·s²/m',200),v('D','題給設計位移','m',0.2)],(p,m)=>[out('隔震等效週期',2*pi*Math.sqrt(p.m/(p.k*(m?.5:1))),'s','Teff=2π√(m/keff)'),out('設計位移處恢復力',p.k*(m?.5:1)*p.D,'kN','F=keff D')],'把隔震層等效為一個水平彈簧，先求週期，再用指定設計位移求恢復力。','只做等效線性教學；設計位移為題給，未分析滯回、穩定、碰撞及速度相關阻尼。','有效隔震勁度降為原一半，質量與位移不變。','以初始切線勁度取代指定振幅的有效勁度。','dynamic');
 
 add('phase','土壤三相關係',[v('e','孔隙比','',0.7),v('Gs','土粒比重','',2.7),v('S','飽和度','',0.8)],(p,m)=>{let s=m?1:p.S;return[out('含水量',s*p.e/p.Gs,'','w=S e/Gs'),out('總單位重',9.81*(p.Gs+s*p.e)/(1+p.e),'kN/m³','γ=γw(Gs+S e)/(1+e)')];},'畫三相體積重量圖，以 Vs=1 正規化，先算 Vv、Vw，再由重量與體積求關係。','水單位重取 9.81 kN/m³；e 為孔隙比，不是孔隙率；含水量報小數。','孔隙比不變，土層完全飽和 S=1。','把孔隙比 e 當成孔隙率 n，混淆分母為固體體積或總體積。','soil');
-add('effective','飽和土有效應力',[v('z','地下水位以下深度','m',5),v('gamma','飽和總單位重','kN/m³',20),v('q','地表均佈超載','kPa',30)],(p,m)=>{let u=m?0:9.81*p.z;return[out('鉛直有效應力',p.gamma*p.z+p.q-u,'kPa','σ′v=γsat z+q−u'),out('孔隙水壓',u,'kPa',m?'題設降壓至 u=0':'u=γw z')];},'分別列總應力、孔隙壓，再相減；先明示排水邊界與地下水條件。','均質土柱，上方無額外非均勻荷重；γw=9.81 kN/m³，基礎題地下水位在地表且靜水分布。','題設保持總應力不變並以抽水將該點表壓 u 降為零。僅消散超額孔壓並不會消除靜水壓。','直接用總應力作有效應力，漏扣孔隙水壓。','soil');
+add('effective','飽和土有效應力',[v('z','地下水位以下深度','m',5),v('gamma','飽和總單位重','kN/m³',20),v('q','地表均佈超載','kPa',30)],(p,m)=>{let u=m?0:9.81*p.z;return[out('鉛直有效應力',p.gamma*p.z+p.q-u,'kPa','σ′v=γsat z+q−u'),out('孔隙水壓',u,'kPa',m?'題設降壓至 u=0':'u=γw z')];},'分別列總應力、孔隙壓，再相減；先明示排水邊界與地下水條件。','均質土柱，上方無額外非均勻荷重；γw=9.81 kN/m³，原況水位在原地面且靜水分布。','題設保持總應力不變並以抽水將該點表壓 u 降為零。僅消散超額孔壓並不會消除靜水壓。','直接用總應力作有效應力，漏扣孔隙水壓。','soil');
 add('darcy','Darcy 滲流',[v('k','透水係數','m/s',0.0001),v('dh','總水頭差','m',2),v('L','滲流長度','m',5),v('A','通水截面積','m²',3)],(p,m)=>[out('流量',p.k*p.dh/p.L*p.A*(m?2:1),'m³/s','Q=k i A'),out('水力坡降',p.dh/p.L,'','i=Δh/L')],'用總水頭差除以滲流路徑長度；Darcy 流速是對全斷面積計算。','飽和均質土、定常層流；不將 Darcy 流速直接視為孔隙內真實流速。','增加一條相同平行通水路徑，總面積加倍。','把水頭差直接當水力坡降，漏除滲流長度。','soil');
 add('layer-k','等厚兩層透水性',[v('k1','第一層透水係數','m/s',0.0001),v('k2','第二層透水係數','m/s',0.00001)],(p,m)=>[out('等效透水係數',m?2*p.k1*p.k2/(p.k1+p.k2):(p.k1+p.k2)/2,'m/s',m?'kv=2/(1/k1+1/k2)':'kh=(k1+k2)/2'),out('kh/kv 比值',(p.k1+p.k2)**2/(4*p.k1*p.k2),'','kh/kv=(k1+k2)²/(4k1k2)≥1')],'畫等厚層；平行層面為相同坡降，垂直層面為相同流量，據以選算術或調和平均。','兩層厚度相同、各向同性、完全飽和。','流向由平行層面改成垂直穿越兩土層。','垂直滲流誤用算術平均，忽略低透水層控制。','soil');
 add('seepage','臨界水力坡降與砂湧',[v('Gs','土粒比重','',2.65),v('e','孔隙比','',0.65),v('i','實際向上水力坡降','',0.6)],(p,m)=>[out('砂湧安全係數',((p.Gs-1)/(1+p.e))/(p.i*(m?1.5:1)),'','FS=ic/i'),out('臨界水力坡降',(p.Gs-1)/(1+p.e),'','ic=(Gs−1)/(1+e)')],'對土柱列浮重與向上滲透力平衡，先求 ic，再與實際出口坡降比較。','無黏性土、向上均勻滲流；不將全場平均坡降替代局部出口坡降。','出口水頭梯度增為原 1.5 倍。','用總單位重而不是浮重平衡滲透力，高估 ic。','soil');
@@ -113,7 +113,6 @@ const rcFormula={
  'rc-flexure':()=>['Mn=As fy(d−a/2)/10⁸','a=As fy/(0.85 f′c b)'],
  'rc-column':()=>['Pn=[α f′c(Ag−Ast)+fy Ast]/10⁵','Ac=Ag−Ast'],
  magnify:()=>['Mc=δns M2','δns=max[1,(0.6−0.4m)/(1−r/0.75)]'],
- torsion:()=>['q=T×10⁷/(2Ao)','At=10 q s/fy，θ=45°'],
  development:()=>['ld=db fs/(4τ)','T=πdb² fs/(4×10⁵)'],
  service:()=>['δ=5qL⁴/(384EIeff)','EIeff 依題給'],
  slab:condition=>[condition?'M=qL²/12（題給連續帶係數）':'M=qL²/8','As=M×10⁸/(fy z)'],
@@ -159,6 +158,12 @@ add('rc-shear','矩形梁單向剪力設計',[
  v('b','梁寬','mm',350),v('d','有效深度','mm',500),v('s','箍筋間距','mm',150)
 ],shearResults,shearRule,shearAssumptions,shearChange,'先按有效肢數合計 Av，勿再重複乘肢數。間距變動後還要重新判斷最小量與 Vc 分支。','section');
 MODELS['rc-shear'].unitSystem='taiwan-gravity';
+add('torsion','矩形梁封閉箍筋抗扭設計',[
+ {...v('T','因數化扭矩需求','tf·m',2.7),displaySymbol:'Tu'},v('b','梁寬','mm',340),v('h','梁深','mm',600),
+ v('cover','四面保護層','mm',40),v('tieSize','封閉箍筋號數','',10),v('s','間距','mm',150),
+ {...v('fc','混凝土抗壓強度','kgf/cm²',280),displaySymbol:'f′c'},v('fy','縱筋與箍筋降伏強度','kgf/cm²',4200)
+],torsionResults,torsionRule,torsionAssumptions,torsionChange,'剪力與扭力的有效肢數不同。以箍筋中心線定幾何，再比較縱、橫向兩式。','section');
+MODELS.torsion.unitSystem='taiwan-gravity';
 // Steel lessons use exam-paper units: tf, tf/cm², tf·m with mm geometry. Defaults follow the 110–114 年原卷 common values.
 // Exam papers: stresses and E in tf/cm², forces tf, moments tf·m; section properties and member lengths in cm.
 // Shape designations, plate widths/thicknesses and weld sizes stay in mm as printed on the papers (listed in mm).

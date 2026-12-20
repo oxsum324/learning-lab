@@ -57,7 +57,7 @@ test('RC — all 30 short-answer keys in gravity units, including net compressio
  rcChecks(courseCheck,rc);
  assert.match(rc.days[6].problem,/扣除壓力塊內鋼筋排開的混凝土/);
  assert.match(rc.days[6].guide.worked.join(' '),/Cs＝11.613×\(4200−238\)/);
- assert.match(rc.days[13].problem,/Ao=0.85Aoh/);
+ assert.match(rc.days[13].problem,/封閉箍筋 D10/);
  assert.match(rc.days[13].problem,/Vc=1.06/);
  const c={b:300,fc:28,d:500,fy:420,Es:200000};
  const mid=500*.003/(.003+.00505);
@@ -75,7 +75,7 @@ test('every published Studio answer key passes the actual grader, including exac
    fields+=c.fields.length;
   }
  }
- assert.equal(fields,1422);
+ assert.equal(fields,1462);
 });
 
 test('all dynamics variants — 240 forward fields and 30 inverse targets from stated conditions',()=>{

@@ -1,8 +1,9 @@
-import {beamLayout} from '../beam-depth.js?v=0.32.0';
-import {followUp} from './follow-up.js?v=0.32.0';
-import {variant,compact} from './variant-bank.js?v=0.32.0';
-import {compareCases} from './noon.js?v=0.32.0';
-import {MODELS,evaluate} from './models.js?v=0.32.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.33.0';
+import {beamLayout} from '../beam-depth.js?v=0.33.0';
+import {followUp} from './follow-up.js?v=0.33.0';
+import {variant,compact} from './variant-bank.js?v=0.33.0';
+import {compareCases} from './noon.js?v=0.33.0';
+import {MODELS,evaluate} from './models.js?v=0.33.0';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.
@@ -61,7 +62,7 @@ function separateInverse(c,day){
  const ratio=id==='compaction'?.883:id==='seepage'?(day===5?2.74:2.64)/p.Gs:id==='steel-bending'?1.06:id==='stability'?1.5:.88+(day%6)*.01;
  p[key]=Number((p[key]*ratio).toPrecision(6));
  const results=evaluate(id,p),target=results[0],f={...c.fields[0],value:p[key]};
- const prompt=c.prompt.replace(/已量得[\s\S]+$/,'指定 '+target.label+'＝'+compact(target.value)+' '+target.unit+'，反算 '+f.label+' '+key+'，並回代驗證。');
+ const prompt=c.prompt.replace(/已量得[\s\S]+$/,'指定 '+target.label+'＝'+compact(target.value)+' '+target.unit+'，反算 '+f.label+' '+(id==='torsion'?'Tu':key)+'，並回代驗證。');
  const steps=[c.steps[0],...(p.mainSize?[beamLayout(p).work]:[]),model.formula,'將指定的 '+target.label+' 代入 '+target.formula+'，保留 '+key+' 為未知數。'];
  if(id==='buckling')steps.push('反算 L＝π√(EI/Pcr)/K，K 取本題理論值。');
  if(id==='rc-flexure'||id==='tbeam'){
@@ -69,9 +70,9 @@ function separateInverse(c,day){
   steps.push('由力平衡及彎矩聯立，取受拉筋降伏的根。c＝'+compact(depth)+' mm，εs＝'+compact(p.ecu*(p.d-depth)/depth)+'，與 fy/Es＝'+compact(p.fy/p.Es)+' 比較。');
  }
  steps.push('反解 '+key+'＝'+compact(f.value)+' '+f.unit+'，以下逐項回代。',...results.map(r=>r.formula+' → '+r.label+'＝'+compact(r.value)+' '+r.unit+'。'));
- if(id==='rc-shear'){
-  const shear=results.slice(1).map(({label,value,unit},i)=>({id:'s'+(i+1),label,value,unit}));
-  return {...c,params:p,steps,fields:[f,...shear],prompt:prompt+'另逐項填入 '+shear.map(display).join('、')+'。',target};
+ if(['rc-shear','torsion'].includes(id)){
+  const additional=results.slice(1).map(({label,value,unit},i)=>({id:'s'+(i+1),label,value,unit}));
+  return {...c,params:p,steps,fields:[f,...additional],prompt:prompt+'另逐項填入 '+additional.map(display).join('、')+'。',target};
  }
  return {...c,params:p,steps,fields:[f],prompt,target};
 }
@@ -89,12 +90,18 @@ export function appliedCase(c,day){
  const sketch=c.condition&&c.model==='steel-interaction'?[c.params.Mr*1.5]:
   c.condition&&c.model==='seepage'?[c.params.i*1.5]:[];
  const interaction=c.model==='steel-interaction'&&c.condition;
- const base=paperTask(c).replaceAll('（）','（無因次）')+(interaction?' 另求軸力比 Pu/Pc。':''),known=[...visibleNumbers(base),...sketch],original=[];
+ const input=engineeringInput(c.model,c.params);
+ const base=paperTask(c).replaceAll('（）','（無因次）')+(interaction?' 另求軸力比 Pu/Pc。':'')+(input?' 另填'+display(input)+'。':''),known=[...visibleNumbers(base),...sketch],original=[];
  for(const [i,f] of c.fields.entries()){
   if(!derived(c,i)||!independent(f,known))continue;
   original.push(f);known.push(f.value);
  }
  const axial={id:'s6',label:'軸力比 Pu/Pc',unit:'',value:interaction?c.params.Pu/c.params.Pc:0};
+ if(input){
+  const {label,unit,value}=input;
+  if(!independent(input,known))throw Error('中間量數值重疊 '+c.model+' '+day+' '+c.index);
+  original.splice(c.unknown?1:0,0,{id:'s5',label,unit,value});
+ }
  if(interaction&&independent(axial,known))original.push(axial);
  // Only vary the additional load / geometry. The five original cases,
  // their inverse diagrams and all previous saved work remain reproducible.
@@ -106,13 +113,14 @@ export function appliedCase(c,day){
   if(!extra.every(f=>independent(f,seen)))continue;
   const kept=original.filter(f=>independent(f,seen)&&independent(f,extra.map(a=>a.value)));
   const fields=kept.concat(extra.map(({label,unit,value,integer},j)=>({id:'s'+(7+j),label,unit,value,...(integer?{integer:true}:{})})));
-  if(c.model==='rc-shear'){
-   // Keep all four shear answers, even if a follow-up happens to share a number.
-   if(fields.length<6)continue;
-   if(!c.unknown)fields.splice(4,0,fields.shift());
+  if(input&&kept.length!==original.length)continue;
+  if(['rc-shear','torsion'].includes(c.model)){
+   const count=c.model==='torsion'?6:4;
+   if(fields.length<count+2)continue;
+   if(!c.unknown)fields.splice(count,0,fields.shift());
   }
   if(fields.length<2)continue;
-  const steps=[...c.steps,...(interaction?['軸力比 Pu/Pc＝'+compact(axial.value)+'。']:[]),'延伸驗算　'+r.text,...extra.map(worked)];
+  const steps=[...c.steps,...(input&&c.unknown?[input.rule,input.expression]:[]),...(interaction?['軸力比 Pu/Pc＝'+compact(axial.value)+'。']:[]),'延伸驗算　'+r.text,...extra.map(worked)];
   const units=c.unknown?{[c.unknown]:c.fields[0].unit}:undefined;
   return {...c,contentRevision:5,prompt,fields,steps,...(units?{units}:{}),
    application:r.method};
