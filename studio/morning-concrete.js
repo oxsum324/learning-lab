@@ -1,16 +1,25 @@
-import {sectionFactors} from '../rc-strength.js?v=0.31.1';
-import {beamSection} from '../beam-depth.js?v=0.31.1';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.31.1';
+import {bars} from '../rebar.js?v=0.32.0';
+import {beamShear,shearAssumptions,shearSteps} from '../rc-shear.js?v=0.32.0';
+import {sectionFactors} from '../rc-strength.js?v=0.32.0';
+import {beamSection} from '../beam-depth.js?v=0.32.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.32.0';
 const {min,max,sqrt,exp}=Math;
 
-const shearLimit=d=>1.06*sqrt(420)*30*d/1000;
-const highShear=d=>40>shearLimit(d);
 const single=h=>beamSection(h,40,10,[[4,25]]);
 const flex=x=>beamSection(660,40,13,x<=4?[[x,25]]:[[3,25],[x-3,25]],30);
 const mixed=x=>beamSection(710,40,10,[[x,25],[2,19]],35);
 const cover=h=>beamSection(h,40,10,[[4,25],[3,25]],30);
 const given=(h,b)=>'梁寬 '+b+' cm，'+single(h).label+'，梁底 4-D25 單排，先求 d。';
 
+function shearCard(h,spacing){
+ const g=single(h),count=spacing?4:2;
+ const p={b:spacing?300:320,fc:spacing?420:350,fy:spacing?4200:2800,Vu:24,
+  Av:bars(count,10).mm2,s:spacing?(h<700?150:200):350,d:g.d,outerCount:4,mainSize:25};
+ const r=beamShear(p);
+ const text=shearAssumptions+' '+given(h,p.b/10)+'垂直箍筋 '+count+'-D10（每組 '+count+' 肢），s＝'+p.s+' mm，fyt＝'+p.fy+' kgf/cm²，f′c＝'+p.fc+' kgf/cm²，Vu＝24 tf。先算 Av、Vc、Vs、φVn。';
+ const work=g.work+'D10 每肢 0.7133 cm²，Av＝'+count+'×0.7133＝'+r.av+' cm²。'+shearSteps(p).join('');
+ return {text,work,value:spacing?r.sMax:r.design};
+}
 const material={fc:350,fy:4200,Es:2040000};
 const interaction=a=>sectionFactors(material,a,45,'cm');
 function singly(x){
@@ -29,14 +38,8 @@ export default {
  'rc-singly': [[3,4,5,6],x=>'單筋梁寬 35 cm，'+flex(x).label+'，梁底受拉筋 @-D25 '+(x<=4?'單排':'兩排，由下往上 3、'+(x-3)+' 支，排間淨距 30 mm')+'。先求 d。fy＝4200、f′c＝350 kgf/cm²，Es＝2040000 kgf/cm²，εcu＝0.003。先試降伏，回驗最內排，再求 β₁ 與最外排 εt，依 fy/Es 判定 φ。','設計彎矩（tf·m）',x=>singly(x).value,x=>singly(x).work],
  'rc-doubly': [[10,12,14,16],'雙筋梁 c＝@ cm，壓筋 3-D19，距壓緣 6 cm，自求 β₁ 並判斷壓筋是否在壓力塊內。Es＝2040000、fy＝4200、f′c＝350 kgf/cm²，εcu＝0.003。','扣除取代混凝土後的壓筋淨貢獻（tf）',x=>8.595*(min(4200,6120*(x-6)/x)-297.5)/1000,x=>betaDerivation(350)+'As′＝3×2.865＝8.595 cm²。a＝0.8×@ ≥ 6 cm，壓筋在壓力塊內。fs′＝min[4200,6120(@−6)/@]，淨力＝8.595(fs′−0.85×350)/1000'],
  'rc-tbeam': [[220,245,270,295],'T 梁翼板受壓，bf＝85、bw＝30、hf＝8 cm，f′c＝350 kgf/cm²。拉力 @ tf，採 0.85f′c 壓力塊。','自頂面量壓力塊總深（cm）',x=>(x*1000/297.5-55*8)/30,'先比較 @×1000 與 297.5×85×8。進入腹板後 a＝[@×1000/297.5−(85−30)×8]/30'],
- 'rc-size-effect': [[510,610,710,810],x=>'常重非預力梁無軸力，箍筋未達最小量。'+given(x,32)+'f′c＝350 kgf/cm²。依 112 版含尺寸效應式。','混凝土剪力貢獻（tf）',x=>{
-  const d=single(x).d/10,rho=4*5.067/(32*d);
-  return 2.12*min(1,sqrt(2/(1+.04*d)))*Math.cbrt(rho)*sqrt(350)*32*d/1000;
- },x=>single(x).work+'長度用 cm。ρw＝4×5.067/(32d)，λs＝min[1,√(2/(1＋0.04d))]。Vc＝2.12λs×ρw^(1/3)×√350×32d/1000'],
- 'rc-stirrup-ladder': [[540,620,700,780],x=>'非預力梁無扭力。'+given(x,30)+'f′c＝420 kgf/cm²，Vs＝40 tf。只檢核 112 版剪力筋沿梁長間距上限。','允許最大間距（cm）',x=>{
-  const d=single(x).d/10;
-  return highShear(d)?min(d/4,30):min(d/2,60);
- },x=>{const d=single(x).d/10;return single(x).work+'依表 9.7.6.2.2，分界剪力為 1.06×√420×30×d/1000 ≈ '+shearLimit(d).toFixed(2)+' tf。Vs＝40 tf '+(highShear(d)?'大於分界，取 min(d/4,30) cm':'未超過分界，取 min(d/2,60) cm');}],
+ 'rc-size-effect': [[510,610,710,810],x=>shearCard(x,false).text,'設計剪力強度試算 φVn（tf）',x=>shearCard(x,false).value,x=>shearCard(x,false).work],
+ 'rc-stirrup-ladder': [[540,620,700,780],x=>shearCard(x,true).text,'沿梁長允許最大間距（cm）',x=>shearCard(x,true).value,x=>shearCard(x,true).work],
  'rc-punch': [[31,36,41,46],'正方形內柱邊 50 cm，常重非預力板無剪力筋，d＝@ cm，f′c＝350 kgf/cm²。臨界周界距柱面 d/2。','僅計含尺寸效應的穿孔剪力基準式（tf）',x=>1.06*sqrt(2/(1+.04*x))*sqrt(350)*4*(50+x)*x/1000,'b₀＝4(50＋@)，λs＝√[2/(1＋0.04×@)]。基準值＝1.06λs√350 b₀d/1000，另兩式仍須比較'],
  'rc-ie-bischoff': [[16,21,26,31],'梁毛斷面慣性矩 180000、開裂慣性矩 55000 cm⁴。開裂彎矩 19 tf·m，服務彎矩 @ tf·m。採 112 版有效慣性矩。','有效慣性矩（cm⁴）',x=>55000/(1-(38/(3*x))**2*(1-55/180)),'@ 超過 2Mcr/3，Ie＝55000/[1−(38/(3×@))²(1−55/180)]'],
  'rc-col-pm': [[42,48,54,60],'箍筋柱最外層拉筋距壓緣 @ cm，fy＝4200、Es＝2040000 kgf/cm²，εcu＝0.003，f′c＝350 kgf/cm²。依 fy/Es 定降伏應變，自求 β₁。','平衡破壞時等值壓力塊深度（cm）',x=>concreteBeta1Kgf(350)*6120*x/10320,x=>betaDerivation(350)+'先由應變相容求 cb＝6120×@/(6120＋4200)，再乘 β₁'],

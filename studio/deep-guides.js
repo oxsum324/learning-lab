@@ -1,6 +1,6 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {CASE_GUIDES} from './case-guides.js?v=0.31.1';
-import {TREND_LESSONS} from './trend-lessons.js?v=0.31.1';
+import {CASE_GUIDES} from './case-guides.js?v=0.32.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.32.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
@@ -134,7 +134,7 @@ export const DEEP_GUIDES={
  },
  'rc-shear':{
   concept:'RC 梁剪力強度由混凝土貢獻 Vc 與腹筋貢獻 Vs 疊加，為防止斜壓脆性破壞，須檢查斷面需求上限及箍筋間距。',
-  workflow:['1. 從受壓緣量到受拉主筋形心求 d，箍筋肢數只影響 Av。一般非預力梁取 σu＝Nu/(6Ag)，壓正拉負，最高 0.05f′c。ρw＝As/(bw·d)，d 用 cm，應力用 kgf/cm²。','2. Av≥Av,min 可取 Vc＝(0.53λ√f′c＋σu)bw·d 或 (2.12λρw^(1/3)√f′c＋σu)bw·d。未達門檻只用後式，2.12 項另乘 λs＝min(1,√[2/(1+d/25)])。限制 0≤Vc≤1.33λ√f′c·bw·d。','3. 一般梁 Vu＞φ·0.265λ√f′c·bw·d 須查最小剪力筋及例外。無扭力時另驗 Vu≤φ(Vc＋2.12√f′c·bw·d)。','4. 所需 Vs＝max(0,Vu/φ−Vc)，垂直箍筋依 Av·fyt·d/s 檢核，並驗最小量、沿長及沿寬間距。'],
+  workflow:['1. 從受壓緣量到受拉主筋形心求 d，箍筋肢數只影響 Av。一般非預力梁取 σu＝Nu/(6Ag)，壓正拉負，最高 0.05f′c。ρw＝As/(bw·d)，d 用 cm，應力用 kgf/cm²。','2. 先查單肢面積，乘有效肢數得每組 Av。無扭力時 Av,min＝max(0.2√f′c, 3.5)bw s/fyt。Av≥Av,min 可取 Vc＝(0.53λ√f′c＋σu)bw·d 或 (2.12λρw^(1/3)√f′c＋σu)bw·d。未達門檻只用後式，2.12 項另乘 λs＝min(1,√[2/(1+d/25)])。限制 0≤Vc≤1.33λ√f′c·bw·d。','3. 一般梁 Vu＞φ·0.265λ√f′c·bw·d 須查最小剪力筋及例外。無扭力時另驗 Vu≤φ(Vc＋2.12√f′c·bw·d)。','4. 以 kgf 計，所需 Vs＝max(0,Vu/φ−Vc)。實配垂直箍筋 Vs＝Av·fyt·d/s，先合計再折減，φVn＝φ(Vc＋Vs)。與 Vu 比較，並驗最小量、沿長及沿寬間距。'],
   checkpoints:['台灣重力制係數 0.53√fc\' 對應 kgf/cm²','Vs 超過 1.06√f′c·bw·d 時沿長 s≤min(d/4,30 cm)，沿寬≤d/2。其餘沿長 s≤min(d/2,60 cm)，沿寬≤d','檢核最小剪力筋面積 Av,min'],
   extensions:'承受軸壓力之柱構件可放大 Vc；承受軸拉力時 Vc 須顯著折減。'
  },

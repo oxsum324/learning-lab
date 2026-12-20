@@ -1,6 +1,6 @@
-import {beamLayout} from '../beam-depth.js?v=0.31.1';
-import {kText} from './column-length.js?v=0.31.1';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.31.1';
+import {beamLayout} from '../beam-depth.js?v=0.32.0';
+import {kText} from './column-length.js?v=0.32.0';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.32.0';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
@@ -150,15 +150,34 @@ export const members={
  'rc-flexure':flexure,tbeam:flexure,'rc-column':column,magnify:column,buckling:column,
  'steel-interaction':column,interaction:column,prestress,'prestress-range':prestress,
  'h-section':steelH,weld,eccentric,
- 'rc-shear'({p,alt,worked,box,path,text,dim,depth,val}){
-  const dx=alt?90*Math.sqrt(3):90;
-  box(33,51,245,112);
-  for(let x=48;x<=264;x+=36)path('M'+x+' 55v100',teal,2.5);
-  path(`M48 147l${dx} -90`,rust,5);path('M48 147H253',ink);
-  text(174,128,alt?'θ = 30°':'θ = 45°',rust);
-  if(p.barCount)text(181,186,'每組有效肢 '+p.barCount+'-D'+p.barSize,teal,14);
-  dim(156,192,38,'s');depth(291,57,147,'d');
-  return val('s')+'　'+(p.mainSize?(worked?'d = '+p.d+' mm':'h = '+p.h+' mm'):val('d'));
+ 'rc-shear'({p,alt,worked,box,path,text,dot,dim,depth,val}){
+  if(!p.fc){
+   box(33,51,245,112);
+   for(let x=48;x<=264;x+=36)path('M'+x+' 55v100',teal,2.5);
+   path('M48 147l'+(alt?90*Math.sqrt(3):90)+' -90',rust,5);
+   path('M48 147H253',ink);
+   text(174,128,alt?'θ = 30°':'θ = 45°',rust);
+   if(p.barCount)text(181,186,'每組有效肢 '+p.barCount+'-D'+p.barSize,teal,14);
+   dim(156,192,38,'s');depth(291,57,147,'d');
+   return val('s')+'　'+(p.mainSize?(worked?'d = '+p.d+' mm':'h = '+p.h+' mm'):val('d'));
+  }
+  const top=49,H=116,by=top+H*p.d/p.h,pitch=alt?60:30;
+  box(14,top,178,H);
+  for(let x=26;x<=181;x+=pitch)path('M'+x+' 54V158',teal,2.3);
+  path('M20 '+by+'H186',ink,2.7);
+  path('M33 '+by+'L'+(33+by-top)+' '+top,rust,4);
+  text(137,127,'斜裂縫',rust,14);
+  dim(86,86+pitch,34,alt?'2s':'s');
+  depth(205,top,by,'d');
+  text(100,186,'每組有效肢 '+p.barCount+'-D'+p.barSize,teal,14);
+  const w=H*p.b/p.h,left=277-w/2,cover=(p.cover+beamLayout(p).tieDiameter/2)*H/p.h;
+  dim(left,left+w,34,'b');depth(333,top,top+H,'h');
+  box(left,top,w,H);
+  box(left+cover,top+cover,w-2*cover,H-2*cover,'none',teal);
+  if(p.barCount===4)box(277-w*.19,top+cover+2,w*.38,H-2*cover-4,'none',teal);
+  for(let i=0;i<p.outerCount;i++)dot(277+(i-1.5)*w*.19,by,3.1,ink);
+  text(277,186,'底筋 '+p.outerCount+'-D'+p.mainSize,ink,14);
+  return (alt?'2s = '+(2*p.s)+' mm':val('s'))+'　'+(worked?'d = '+p.d+' mm':'h = '+p.h+' mm');
  },
  torsion({alt,box,arrow,text,val}){
   box(72,27,216,152);box(99,53,162,100,'none',teal);

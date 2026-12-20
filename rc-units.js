@@ -1,8 +1,9 @@
-import {sectionFactors,shearRule} from './rc-strength.js?v=0.31.1';
-import {beamSection} from './beam-depth.js?v=0.31.1';
-import {bars} from './rebar.js?v=0.31.1';
+import {shearAssumptions,shearResults,shearSteps} from './rc-shear.js?v=0.32.0';
+import {sectionFactors,shearRule} from './rc-strength.js?v=0.32.0';
+import {beamSection} from './beam-depth.js?v=0.32.0';
+import {bars} from './rebar.js?v=0.32.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.31.1';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.32.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -82,7 +83,7 @@ export function rcPreviousCourse(source){
 // stays exact for imported examples and the v1/v2 draft readers.
 export const barGrades=Object.freeze([2800,4200,5600]);
 export const concreteGrades=Object.freeze([210,280,350,420]);
-export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.31.1';
+export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.32.0';
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
 // Keep the v3 grade-only questions and their stored SI predecessors reproducible.
 export const rcGradeDay=source=>materialDay(source,false);
@@ -91,7 +92,23 @@ export const rcBarDay=source=>materialDay(source,true);
 export const rcBarCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcBarDay)});
 export const rcDepthDay=source=>materialDay(source,true,true);
 export const rcDepthCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcDepthDay)});
-export const rcCurrentDay=source=>materialDay(source,true,true,true);
+export const rcStrengthDay=source=>materialDay(source,true,true,true);
+export const rcStrengthCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcStrengthDay)});
+export function rcCurrentDay(source){
+ if(source.day!==6)return rcStrengthDay(source);
+ const day=rcLegacyDay(source);
+ const section=beamSection(560,40,10,[[4,25]]),tie=bars(2,10);
+ const p={Vu:22,b:300,d:section.d,fc:280,fy:4200,Av:tie.mm2,s:150,outerCount:4,mainSize:25};
+ const ids=['margin','av','vc','vs','phi_vn'];
+ day.fields=shearResults(p).map(({label,unit,value},i)=>({id:ids[i],label,unit,value})).slice(1);
+ day.problem=['D06-A｜RC 梁剪力筋核對',shearAssumptions,
+  '梁寬 b＝300 mm，'+section.label+'，每組 2-D10（兩有效肢），間距 s＝150 mm。梁底受拉主筋 4-D25 單排。f′c＝280 kgf/cm²，箍筋 fyt＝4200 kgf/cm²，Vu＝22 tf。',
+  '畫臨界截面及箍筋配置，自求 d、Av（mm²）、Vc、Vs、φVn（tf），與 Vu 比較。'].join('\n\n');
+ day.check='先核最小配箍量再選 Vc，強度與間距分開檢查。';
+ day.guide.worked=['有效肢數決定抗剪面積。2-D10 查得 D10 單肢面積 0.7133 cm²，Av＝2×0.7133＝1.4266 cm²＝142.66 mm²。',
+  ...section.steps,...shearSteps(p)];
+ return day;
+}
 function materialDay(source,schedule,depth=false,strength=false){
  const day=rcPreviousDay(source);
  if(![2,3,4,5,6,7,14,23].includes(day.day))return day;

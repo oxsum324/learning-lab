@@ -34,7 +34,7 @@ export function assignBars(id,p,index,day){
  const choice=day==null?practice[id][index]:lessons[day][index===1?1:0];
  const r=bars(...choice);
  p[key]=r.mm2;
- if(index===3&&day!=null&&key!=='Ast')return;
+ if(index===3&&day!=null&&key==='As')return;
  p.barCount=r.count;p.barSize=r.size;
 }
 export function reinforcement(id,p){
@@ -48,7 +48,7 @@ export function reinforcement(id,p){
  const r=bars(p.barCount,p.barSize),key=keys[id];
  if(p[key]!==r.mm2)throw Error('配筋與面積不符 '+id+' '+r.mark);
  const name=key==='Av'?'每組箍筋':key==='Ast'?'全柱縱筋':'受拉筋';
- const detail=key==='Av'?'（支數按跨越斜裂縫的有效肢數計）':id==='tbeam'?'（分層配置，d 量至合力點）':'';
+ const detail=key==='Av'?'（每組 '+r.count+' 肢，按有效肢數計）':id==='tbeam'?'（分層配置，d 量至合力點）':'';
  return {...r,key,label:name+' '+r.mark+detail+'，先查表求 '+key,
   work:r.mark+' 的 D'+r.size+' 單'+(key==='Av'?'肢':'支')+'標稱面積為 '+r.one+' cm²。'+key+'＝'+r.count+'×'+r.one+'＝'+r.cm2+' cm²＝'+r.mm2+' mm²。'};
 }

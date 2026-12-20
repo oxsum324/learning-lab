@@ -1,8 +1,8 @@
-import {beamLayout} from '../beam-depth.js?v=0.31.1';
-import {followUp} from './follow-up.js?v=0.31.1';
-import {variant,compact} from './variant-bank.js?v=0.31.1';
-import {compareCases} from './noon.js?v=0.31.1';
-import {MODELS,evaluate} from './models.js?v=0.31.1';
+import {beamLayout} from '../beam-depth.js?v=0.32.0';
+import {followUp} from './follow-up.js?v=0.32.0';
+import {variant,compact} from './variant-bank.js?v=0.32.0';
+import {compareCases} from './noon.js?v=0.32.0';
+import {MODELS,evaluate} from './models.js?v=0.32.0';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.
@@ -69,6 +69,10 @@ function separateInverse(c,day){
   steps.push('由力平衡及彎矩聯立，取受拉筋降伏的根。c＝'+compact(depth)+' mm，εs＝'+compact(p.ecu*(p.d-depth)/depth)+'，與 fy/Es＝'+compact(p.fy/p.Es)+' 比較。');
  }
  steps.push('反解 '+key+'＝'+compact(f.value)+' '+f.unit+'，以下逐項回代。',...results.map(r=>r.formula+' → '+r.label+'＝'+compact(r.value)+' '+r.unit+'。'));
+ if(id==='rc-shear'){
+  const shear=results.slice(1).map(({label,value,unit},i)=>({id:'s'+(i+1),label,value,unit}));
+  return {...c,params:p,steps,fields:[f,...shear],prompt:prompt+'另逐項填入 '+shear.map(display).join('、')+'。',target};
+ }
  return {...c,params:p,steps,fields:[f],prompt,target};
 }
 function paperTask(c){
@@ -102,6 +106,11 @@ export function appliedCase(c,day){
   if(!extra.every(f=>independent(f,seen)))continue;
   const kept=original.filter(f=>independent(f,seen)&&independent(f,extra.map(a=>a.value)));
   const fields=kept.concat(extra.map(({label,unit,value,integer},j)=>({id:'s'+(7+j),label,unit,value,...(integer?{integer:true}:{})})));
+  if(c.model==='rc-shear'){
+   // Keep all four shear answers, even if a follow-up happens to share a number.
+   if(fields.length<6)continue;
+   if(!c.unknown)fields.splice(4,0,fields.shift());
+  }
   if(fields.length<2)continue;
   const steps=[...c.steps,...(interaction?['軸力比 Pu/Pc＝'+compact(axial.value)+'。']:[]),'延伸驗算　'+r.text,...extra.map(worked)];
   const units=c.unknown?{[c.unknown]:c.fields[0].unit}:undefined;

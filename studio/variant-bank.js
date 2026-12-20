@@ -1,7 +1,7 @@
-import {assignDepth} from '../beam-depth.js?v=0.31.1';
-import {assignBars,reinforcement} from '../rebar.js?v=0.31.1';
-import {columnEnd,columnLabel} from './column-length.js?v=0.31.1';
-import {MODELS,evaluate} from './models.js?v=0.31.1';
+import {assignDepth} from '../beam-depth.js?v=0.32.0';
+import {assignBars,reinforcement} from '../rebar.js?v=0.32.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.32.0';
+import {MODELS,evaluate} from './models.js?v=0.32.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -10,7 +10,7 @@ const pairs={
  'beam-deflection':'q L','point-deflection':'P L','truss-displacement':'P L',
  propped:'q L','force-flexibility':'q L',settlement:'delta L',joint:'M k1',influence:'P r',
  'two-loads':'P1 L',axial:'P L',
- 'rc-flexure':'As d',tbeam:'As d','rc-column':'Ag Ast',magnify:'M2 r','rc-shear':'Av s',
+ 'rc-flexure':'As d',tbeam:'As d','rc-column':'Ag Ast',magnify:'M2 r','rc-shear':'Vu s',
  torsion:'T Ao',development:'db tau',service:'q L',slab:'q L',punch:'Vu d','rc-capacity':'M L',
  prestress:'P e',loss:'P0 ri','prestress-range':'Z P',
  asdlrfd:'Rn Omega','h-section':'h b','steel-tension':'Ag An',block:'Av At',
@@ -68,6 +68,9 @@ export function variant(base,index,condition=false){
    p.L=[6,8,10,12][i];p.x1=[2,2,3,4][i];p.x2=[5,5,8,10][i];
    p.P1=[14.8,12,18,25][i];p.P2=[20,24,15,16][i];break;
   }
+  case 'rc-shear':
+   p.s=[140,155,145,180][i];
+   p.Vu=[17,27,33,41][i];break;
   case 'tbeam':case 'rc-flexure':
    if(id==='tbeam')p.bf=[940,960,980,1020][i]+(p.barCount===7?100:0);
    else p.b=[310,340,360,380][i]+(p.barSize===29?10:0);
@@ -94,7 +97,7 @@ export function variant(base,index,condition=false){
  const custom=id==='two-loads';
  const results=custom?beamResults(p,condition):evaluate(id,p,condition);
  if(!results.every(r=>Number.isFinite(r.value)))throw Error('題設參數超出模型範圍 '+id);
- const labels=m.vars.filter(v=>v.symbol!=='beta1').map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
+ const labels=m.vars.filter(v=>!(id==='rc-shear'&&v.symbol==='b')&&v.symbol!=='beta1').map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));

@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,grey,water,pale,sand} from './case-art.js?v=0.31.1';
+import {ink,teal,rust,blue,grey,water,pale,sand} from './case-art.js?v=0.32.0';
 
 function beam(g){
  const {id,p,alt,worked,guide,path,dot,text,arrow,moment,support,uniform,dim,val}=g;

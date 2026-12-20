@@ -1,10 +1,11 @@
-import {factorTask} from '../rc-strength.js?v=0.31.1';
-import {bars} from '../rebar.js?v=0.31.1';
+import {shearAssumptions,shearChange,shearResults,shearRule} from '../rc-shear.js?v=0.32.0';
+import {factorTask} from '../rc-strength.js?v=0.32.0';
+import {bars} from '../rebar.js?v=0.32.0';
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.31.1';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.31.1';
-import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.31.1';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.31.1';
+import {columnChange} from './column-length.js?v=0.32.0';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.32.0';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.32.0';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.32.0';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
@@ -32,7 +33,6 @@ add('magnify','無側移柱的彎矩放大',[v('M2','較大一階端矩','kN·m'
  const delta=Math.max(1,cm/(1-ratio/.75));
  return [out('放大彎矩 Mc',p.M2*delta,'kN·m','Mc=δns M2'),out('放大係數 δns',delta,'','δns=max(1,Cm/(1−r/0.75))')];
 },'無柱間橫載，Cm=0.6−0.4m。先驗 Pu＜0.75Pc，計 δns 後依 §6.2.5.3 檢查二階彎矩不得超過一階的 1.4 倍。','112 年版 §6.6.4.5，無側移、柱間無橫載，M2 已滿足最小偏心彎矩。m 單曲率負、雙曲率正，|m|≤1。','軸力增為原 1.5 倍，即 r 乘 1.5，端矩與 Pc 不變。','單曲率的 m 為負，Cm 用減號。分母須用 Pu/(0.75Pc)，放大係數至少取 1。','frame');
-add('rc-shear','箍筋桁架模型',[v('Av','有效箍筋面積','mm²',160),v('fy','箍筋降伏強度','MPa',420),v('d','有效深度','mm',500),v('s','箍筋間距','mm',150)],(p,m)=>[out('箍筋剪力貢獻',p.Av*p.fy*p.d/p.s*(m?1/Math.tan(pi/6):1)/1000,'kN','Vs=Av fy d cotθ/s/1000'),out('每單位長度箍筋面積',p.Av/p.s,'mm²/mm','Av/s')],'畫斜壓桿與橫向拉桿，列垂直剪力平衡；標示箍筋有效肢數。','本題先忽略混凝土剪力，壓桿 θ=45°；不含折減、上限及最小配筋檢查。','僅就變角桁架教學模型，斜壓桿角改為 30°，其餘條件保持。','只算單肢而漏掉另一有效肢，Av 誤減半。','section');
 add('torsion','封閉薄壁扭轉力流',[v('T','扭矩','kN·m',80),v('Ao','題給剪流包圍面積','mm²',120000),v('s','箍筋間距','mm',100),v('fy','箍筋強度','MPa',420)],(p,m)=>{const a=p.Ao*(m?.75:1),q=p.T*1e6/(2*a);return[out('單位長度剪流',q,'N/mm','q=T/(2Ao)'),out('所需橫向拉桿面積',q*p.s/p.fy,'mm²','At=q s/fy，θ=45°')];},'將扭矩換成 N·mm；畫封閉剪流並取 Bredt 平衡，再以題設 45° 桁架求橫筋。','單一封閉薄壁胞，Ao 已是剪流面積；忽略混凝土抗拉、強度折減、縱筋需求與尺寸限制，非完整剪扭設計。','受力中心線包圍面積因幾何改變縮為原 75%。','把混凝土外緣面積當成 Ao；採題給剪流面積，勿與箍筋中心線面積 Aoh 混用。','section');
 add('development','鋼筋黏結平衡',[v('db','鋼筋直徑','mm',25),v('fs','待發展鋼筋應力','MPa',420),v('tau','題給平均黏結應力','MPa',2.5)],(p,m)=>[out('平衡所需埋入長度',p.db*p.fs/(4*p.tau*(m?.8:1)),'mm','ld=db fs/(4τ)'),out('每根鋼筋拉力',pi*p.db**2/4*p.fs/1000,'kN','T=πdb² fs/4')],'用鋼筋拉力 As fs 等於黏結周長 πdb 乘埋入長度與平均應力。','均勻黏結教學模型；非規範伸展長度或搭接長度，未包含保護層、箍筋、頂層及彎鉤修正。','黏結條件降低，使平均可用黏結應力取原值 80%。','用鋼筋面積代替黏結周長，會破壞力與長度的量綱。','section');
 add('service','RC 有效勁度撓度',[v('q','服務均佈載重','kN/m',12),v('L','簡支跨度','m',5),v('EI','題給有效彎曲勁度','kN·m²',20000)],(p,m)=>[out('服務跨中撓度',5*p.q*p.L**4/(384*p.EI)*(m?2:1),'m','δ=5qL⁴/(384EIeff)'),out('有效彎曲勁度',p.EI/(m?2:1),'kN·m²','EIeff 依題給')],'以服務載重與題給有效 EI 算即時位移，再標記哪些開裂或長期因素尚未納入。','簡支梁線性有效勁度模型；不由本題推定裂縫寬度、潛變或規範撓度限值。','開裂使有效 EI 降為原值一半。','用未開裂毛斷面勁度代替題給有效勁度，可能低估撓度。');
@@ -113,7 +113,6 @@ const rcFormula={
  'rc-flexure':()=>['Mn=As fy(d−a/2)/10⁸','a=As fy/(0.85 f′c b)'],
  'rc-column':()=>['Pn=[α f′c(Ag−Ast)+fy Ast]/10⁵','Ac=Ag−Ast'],
  magnify:()=>['Mc=δns M2','δns=max[1,(0.6−0.4m)/(1−r/0.75)]'],
- 'rc-shear':()=>['Vs=Av fy d cotθ/(s×10⁵)','Av/s'],
  torsion:()=>['q=T×10⁷/(2Ao)','At=10 q s/fy，θ=45°'],
  development:()=>['ld=db fs/(4τ)','T=πdb² fs/(4×10⁵)'],
  service:()=>['δ=5qL⁴/(384EIeff)','EIeff 依題給'],
@@ -153,7 +152,13 @@ for(const [id,formulas] of Object.entries(rcFormula)){
 }
 MODELS.tbeam.formula+=' 壓力合力統一採 kgf：T=As fy/100；壓力塊各區亦以 mm²÷100 成 cm² 後乘壓應力。';
 MODELS.punch.pitfall='漏做 tf、kgf 與 mm²、cm² 的換算；剪應力應以 kgf/cm² 回報。';
-MODELS['rc-shear'].assumptions='本題先忽略混凝土剪力，壓桿 θ=45°；不含折減、上限及最小配筋檢查。';
+add('rc-shear','矩形梁單向剪力設計',[
+ v('Vu','因數化剪力需求','tf',22),v('Av','每組有效箍筋面積','mm²',142.66),
+ {...v('fy','箍筋降伏強度','kgf/cm²',4200),displaySymbol:'fyt'},
+ {...v('fc','混凝土抗壓強度','kgf/cm²',280),displaySymbol:'f′c'},
+ v('b','梁寬','mm',350),v('d','有效深度','mm',500),v('s','箍筋間距','mm',150)
+],shearResults,shearRule,shearAssumptions,shearChange,'先按有效肢數合計 Av，勿再重複乘肢數。間距變動後還要重新判斷最小量與 Vc 分支。','section');
+MODELS['rc-shear'].unitSystem='taiwan-gravity';
 // Steel lessons use exam-paper units: tf, tf/cm², tf·m with mm geometry. Defaults follow the 110–114 年原卷 common values.
 // Exam papers: stresses and E in tf/cm², forces tf, moments tf·m; section properties and member lengths in cm.
 // Shape designations, plate widths/thicknesses and weld sizes stay in mm as printed on the papers (listed in mm).
