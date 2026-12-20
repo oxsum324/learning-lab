@@ -1,9 +1,10 @@
-import {name,spanName,atSection} from './continuous.js?v=0.42.0';
-import {checkSpan} from './continuous-bank.js?v=0.42.0';
-import {barEnvelope,fy} from './bar-envelope.js?v=0.42.0';
-import {checkDetail} from './bar-check.js?v=0.42.0';
-import {anchor,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.42.0';
-import {sectionFactors} from '../rc-strength.js?v=0.42.0';
+import {name,spanName,atSection} from './continuous.js?v=0.43.0';
+import {checkSpan} from './continuous-bank.js?v=0.43.0';
+import {barEnvelope,fy} from './bar-envelope.js?v=0.43.0';
+import {checkDetail} from './bar-check.js?v=0.43.0';
+import {readBatches,gradeBatches} from './lap-batches.js?v=0.43.0';
+import {anchor,batched,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.43.0';
+import {sectionFactors} from '../rc-strength.js?v=0.43.0';
 
 const eps=1e-8;
 export const faces=['top','bottom'];
@@ -55,18 +56,21 @@ function joint(a,b,choice,width,label){
   if(a.m.dev.size!==b.m.dev.size||distances.some(v=>v>eps))issues.push('號數或筋心不合，不能直通');
   return {...base,distances};
  }
- const {start,length}=choice;
- if(!Number.isFinite(start)||!Number.isFinite(length)||length<=0||length>1e5||Math.abs(start)>1e3)
-  throw Error(label+' 請輸入搭接起點及正的實配長度');
- const end=Number(mode==='left'),host=end?a:b,source=end?b:a;
+ const end=Number(mode==='left'||mode==='batchLeft'),host=end?a:b,source=end?b:a;
  const {m,grid,points}=host,{tc,top,dev,i,cut}=m;
  const inc=source.m.dev;
- const finish=start+length/1000;
+ if(batched(mode)&&!equal)throw Error(label+' 分批須逐支配對，兩側柱邊支數不同，請重配或分側機錨');
+ const batches=batched(mode)?readBatches(host,choice,label):null;
+ const start=batches?batches[0].start:choice.start;
+ const length=batches?null:choice.length;
+ if(!batches&&(!Number.isFinite(start)||!Number.isFinite(length)||length<=0||length>1e5||Math.abs(start)>1e3))
+  throw Error(label+' 請輸入搭接起點及正的實配長度');
+ const finish=batches?Math.max(...batches.map(p=>p.finish)):start+length/1000;
  const lo=start-host.origin,hi=finish-host.origin;
  if(lo<m.left-eps||hi>m.right+eps)issues.push('搭接未完全落在指定淨跨');
  if(cut&&(end?lo<=points[1]+eps:hi>=points[0]-eps))issues.push('從支承至搭接遠端跨過或碰到截點');
  const lengths=spliceLengths(dev,inc,tc.fc,top);
- if(length+eps<lengths.required)issues.push('乙級搭接長度不足');
+ if(!batches&&length+eps<lengths.required)issues.push('乙級搭接長度不足');
  // Contact pairs. Shift larger incoming bars laterally only as needed to
  // clear the outer tie. Place them one layer inward, tangent to the host.
  const shift=Math.max(0,(inc.db-dev.db)/2);
@@ -78,7 +82,8 @@ function joint(a,b,choice,width,label){
  if(clear+eps<Math.max(25,diameter,80/3))issues.push('相鄰搭接組淨距不足');
  const zone=transfer(host,inc,end,end?lo:hi);
  if(!zone.cap||zone.cap+eps<zone.demand||m.rem.quota>inc.bar.one+eps)issues.push('傳力區較弱排的彎扭容量、最小量或應變不足');
- return {...base,...lengths,i,start,length,finish,distances,clear,shift,dz,zone};
+ const grading=batches?gradeBatches(batches,host,inc,!!end,zone,lengths,issues):null;
+ return {...base,...lengths,i,start,length,finish,distances,clear,shift,dz,zone,...grading};
 }
 
 // Follow each actual slot, including added negative bars that stop
