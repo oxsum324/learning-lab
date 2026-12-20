@@ -1,6 +1,6 @@
-import {beamSection} from './beam-depth.js?v=0.36.0';
-import {closedSection} from './rc-torsion.js?v=0.36.0';
-import {bars} from './rebar.js?v=0.36.0';
+import {beamSection} from './beam-depth.js?v=0.37.0';
+import {closedSection} from './rc-torsion.js?v=0.37.0';
+import {bars} from './rebar.js?v=0.37.0';
 
 // 112 年版，常重實心非預力矩形梁，無軸力。圖面尺寸 mm，內部 kgf、cm。
 // 這組練習採表 22.5.5.1(a)。選定間距後須回驗最小量、周邊縱筋與肢距。
@@ -17,27 +17,34 @@ export function interactionSection(p,layout){
  return {...g,bw,d,section,V,T,Vc,shear,torsion,demand,limit,ok:demand<=limit};
 }
 
-export function interactionRequirements(p,layout){
+export function interactionRequirements(p,layout,redesign=false){
  const g=interactionSection(p,layout);
- if(p.Tu<g.threshold)throw Error('本組限須考慮扭力的區段，低於門檻應另採剪力設計');
+ if(!redesign&&p.Tu<g.threshold)throw Error('本組限須考慮扭力的區段，低於門檻應另採剪力設計');
  if(!g.ok)return {section:g,design:null};
  const {fy,fc}=p,{V,T,Vc,d,bw,Ao,ph,tie,Acp}=g;
  const Vs=Math.max(0,V/phi-Vc);
  const av=Vs/(fy*d),at=T/(phi*2*Ao*fy);
  const minRate=Math.max(.2*Math.sqrt(fc),3.5)*bw/fy;
- const rate=Math.max(av+2*at,minRate);
+ // For resized beams the exercise retains the full equilibrium torque and
+ // separately reserves minimum shear steel for the chosen Vc expression.
+ const legs=redesign?p.legs:2;
+ const shearRate=redesign?Math.max(av,minRate):av;
+ const rate=Math.max(shearRate+2*at,minRate);
  const high=Vs>1.06*Math.sqrt(fc)*bw*d;
  const shearMax=high?Math.min(d/4,30):Math.min(d/2,60);
  const crossMax=high?Math.min(d/2,30):Math.min(d,60);
- const quantityMax=2*tie.one/rate,detailMax=Math.min(shearMax,g.sMax);
+ // Interior legs can carry shear only. Both the complete set and each
+ // outer wall must have enough area per length.
+ const totalMax=legs*tie.one/rate,wallMax=tie.one/at;
+ const quantityMax=Math.min(totalMax,wallMax),detailMax=Math.min(shearMax,g.sMax);
  const ceiling=Math.min(quantityMax,detailMax);
  const control=ceiling===quantityMax?'quantity':ceiling===shearMax?'shear':'torsion';
  // Largest whole cm allowed by the three bounds. Never round the raw limit up.
- const s=Math.floor(ceiling),supply=2*tie.one/s;
+ const s=Math.floor(ceiling),supply=s>0?legs*tie.one/s:0;
  const al0=1.33*Math.sqrt(fc)*Acp/fy;
  const alMin=al0-Math.max(at,1.75*bw/fy)*ph;
  const al=Math.max(at*ph,alMin);
- return {section:g,design:{Vs,av,at,minRate,rate,high,shearMax,crossMax,quantityMax,detailMax,
+ return {section:g,design:{Vs,av,at,minRate,shearRate,rate,legs,totalMax,wallMax,high,shearMax,crossMax,quantityMax,detailMax,
   ceiling,control,s,supply,al0,alMin,al}};
 }
 
