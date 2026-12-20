@@ -1,10 +1,10 @@
-import {torsionSteps,beamTorsion,torsionAssumptions} from '../rc-torsion.js?v=0.34.0';
+import {torsionSteps,beamTorsion,torsionAssumptions} from '../rc-torsion.js?v=0.35.0';
 const torsionBeam=s=>({b:340,h:600,cover:40,tieSize:13,s,fc:280,fy:4200});
-import {bars} from '../rebar.js?v=0.34.0';
-import {beamShear,shearAssumptions,shearSteps} from '../rc-shear.js?v=0.34.0';
-import {sectionFactors} from '../rc-strength.js?v=0.34.0';
-import {beamSection} from '../beam-depth.js?v=0.34.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.34.0';
+import {bars} from '../rebar.js?v=0.35.0';
+import {beamShear,shearAssumptions,shearSteps} from '../rc-shear.js?v=0.35.0';
+import {sectionFactors} from '../rc-strength.js?v=0.35.0';
+import {beamSection} from '../beam-depth.js?v=0.35.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.35.0';
 const {min,max,sqrt,exp}=Math;
 
 const single=h=>beamSection(h,40,10,[[4,25]]);
