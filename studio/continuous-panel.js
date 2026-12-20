@@ -1,12 +1,15 @@
-import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.40.0';
-import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.40.0';
-import {supportSketch,momentSketch} from './critical-art.js?v=0.40.0';
-import {analyseBeam,name,spanName} from './continuous.js?v=0.40.0';
-import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.40.0';
-import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.40.0';
-import {sectionOptions,options} from '../rc-redesign.js?v=0.40.0';
-import {formulaReview} from './formula-review.js?v=0.40.0';
-import {canvas,teal,blue} from './case-art.js?v=0.40.0';
+import {rootFields,rootSteps,barRules,detailPlans,exampleDetail} from './bar-practice.js?v=0.41.0';
+import {barPlot} from './bar-plot.js?v=0.41.0';
+import {detailPanel} from './bar-panel.js?v=0.41.0';
+import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.41.0';
+import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.41.0';
+import {supportSketch,momentSketch} from './critical-art.js?v=0.41.0';
+import {analyseBeam,name,spanName} from './continuous.js?v=0.41.0';
+import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.41.0';
+import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.41.0';
+import {sectionOptions,options} from '../rc-redesign.js?v=0.41.0';
+import {formulaReview} from './formula-review.js?v=0.41.0';
+import {canvas,teal,blue} from './case-art.js?v=0.41.0';
 
 function diagram(plans,pattern){
  const g=canvas({model:'continuous',title:'連續梁整跨活載配置'});
@@ -71,14 +74,14 @@ export function continuousCard(tc,idx,total,node,trendForm){
  const status=node('p',undefined,'beam-status');
  status.setAttribute('role','status');
  card.append(node('p',`連續梁包絡　${idx+1} / ${total}`,'eyebrow'),title,intro,note,original,
-  formulaReview('連續梁分析與配筋檢核',[...continuousRules.slice(0,6),...criticalRules,...continuousRules.slice(6)]),tabs,status,body);
- let beam,stage=0,caseIndex=0,station=0,span=0,side=0,compare=false;
+  formulaReview('連續梁分析與配筋檢核',[...continuousRules.slice(0,6),...criticalRules,...continuousRules.slice(6),...barRules]),tabs,status,body);
+ let beam,stage=0,caseIndex=0,station=0,span=0,side=0,compare=false,upper=false;
  const forms=new Map(),passed=new Set(),judgments=new Map();
- const keys=['斷面','載重','軸線包絡','正彎矩','支承剪扭','配筋'];
+ const keys=['斷面','載重','軸線包絡','正彎矩','支承剪扭','配筋','反曲點','鋼筋截斷'];
  const progress=()=>{
   const count=group=>[...passed].filter(k=>k.startsWith(group)).length;
   const full=judgments.size===n;
-  const verdict=full?(Array.from(judgments.values()).every(Boolean)?'　全梁指定切面通過':'　全梁尚須調整'):'';
+  const verdict=full?(Array.from(judgments.values()).every(Boolean)?'　第 6 步指定切面通過':'　第 6 步尚須調整'):'';
   body.querySelectorAll('[data-answer-key]').forEach(b=>{
    b.textContent=b.dataset.title+(passed.has(b.dataset.answerKey)?' ✓':'');
   });
@@ -89,7 +92,7 @@ export function continuousCard(tc,idx,total,node,trendForm){
   }
   const cuts=body.querySelector('[aria-label="包絡切面"]');
   if(cuts)beam.stations.forEach((s,i)=>{cuts.options[i].textContent=s.label+(passed.has('cut'+i)?' ✓':'');});
-  status.textContent=`核對正確　斷面 ${count('geo')}/1　載重 ${count('case')}/${beam.cases.length}　切面 ${count('cut')}/${n*3}　極值 ${count('peak')}/${beam.cases.length+1}　支承 ${count('end')}/${2*n*beam.cases.length}　配筋 ${count('bar')}/${n}${verdict}`;
+  status.textContent=`核對正確　斷面 ${count('geo')}/1　載重 ${count('case')}/${beam.cases.length}　切面 ${count('cut')}/${n*3}　極值 ${count('peak')}/${beam.cases.length+1}　支承 ${count('end')}/${2*n*beam.cases.length}　配筋 ${count('bar')}/${n}　反曲點 ${count('root')}/${beam.cases.length}　截斷 ${count('detail')}/${n*2}${verdict}`;
  };
  function invalidate(key){
   forms.delete(key);passed.delete(key);
@@ -100,10 +103,10 @@ export function continuousCard(tc,idx,total,node,trendForm){
   draw();
  }
  function draw(){
-  figure.replaceChildren(diagram(plans,stage===3&&compare?'':beam.cases[caseIndex].code));
+  figure.replaceChildren(diagram(plans,stage===7||stage===3&&compare?'':beam.cases[caseIndex].code));
   for(const [i,b] of [...tabs.children].entries())b.setAttribute('aria-pressed',String(i===stage));
   body.replaceChildren();
-  [dimensions,loading,envelopes,maxima,supports,reinforce][stage]();
+  [dimensions,loading,envelopes,maxima,supports,reinforce,roots,curtailment][stage]();
   progress();
  }
  function exercise(key,fields,title,steps,submit,plots){
@@ -134,6 +137,7 @@ export function continuousCard(tc,idx,total,node,trendForm){
    if(key==='b'||key==='h')recalc();
    else{
     invalidate('bar'+i);
+    invalidate('detail'+i+'T');invalidate('detail'+i+'B');
     judgments.delete(i);
     if(['topSize','bottomSize','tieSize'].includes(key))
      for(const id of forms.keys())if(id.startsWith('end'+i+'-'))invalidate(id);
@@ -272,6 +276,39 @@ export function continuousCard(tc,idx,total,node,trendForm){
    plans.splice(0,n,...referencePlans(tc));stage=0;compare=false;recalc();
   }));
   body.append(detail,reference);
+ }
+ function roots(){
+  const c=beam.cases[caseIndex];
+  body.append(node('h3','7　各組反曲點的位置與數量'),
+   node('p','從每跨左支承中心量 x。求 M＝0 的判別式 Δ＝VL²＋2w ML，檢查淨跨內是否變號。位置由小到大填，沒有的欄位填 0，支承軸線與淨跨端點不計。'));
+  patternPicker('root');
+  exercise('root'+caseIndex,rootFields(tc,beam,c),'查看 '+c.code+' 組求根與各跨反曲點圖',()=>rootSteps(tc,beam,c),
+   null,()=>beam.spans.map((_,i)=>barPlot(tc,beam,i,c)));
+ }
+ function curtailment(){
+  const i=span,s=plans[i],id='detail'+i+(upper?'T':'B');
+  body.append(node('h3','8　依包絡線選截點，檢核伸展及錨定'),
+   node('p','各跨頂、底單排分別練習，未截面維持第 6 步配筋。僅截純彎曲加筋，角筋、側筋及抗扭配筋全程保留。配筋和截斷分開評分。'),
+   node('p','非主要抗側力梁，未塗層直筋，Ktr 取零。端支承從支承面直伸至外緣前 40 mm，內支承假設可直通並越過另一面 2400 mm。無額外截斷箍筋。僅核單跨單面，鄰跨對筋、接頭、抗拔與耐震另核。'),
+   pick('截斷跨別',plans.map((_,j)=>j),i,v=>{span=+v;draw();},j=>spanName(j)+'　'+plans[j].b+' × '+plans[j].h+' mm'),
+   pick('截斷受拉面',[0,1],Number(upper),v=>{upper=!!Number(v);draw();},v=>v?'負彎矩頂筋':'正彎矩底筋'));
+  if(!forms.has(id)){
+   const mark=done=>{if(done)passed.add(id);else passed.delete(id);progress();};
+   forms.set(id,detailPanel({tc,beam,i,s,top:upper,node,pick,solution,button,trendForm,mark}));
+  }
+  body.append(forms.get(id));
+  const ref=solution('查看參考選配與截斷示例',()=>{
+   const plans=detailPlans(tc),b=analyseBeam(plans);
+   return plans.flatMap((p,j)=>[spanName(j)+'　'+schedule(p),...[false,true].map(top=>{
+    const {model,points,result}=exampleDetail(tc,b,j,p,top);
+    const action=model.cut?'截 '+model.cut+' 支，左右 x 為 '+points.map(x=>x.toFixed(3)).join('、')+' m':'全長續通';
+    return (top?'頂筋':'底筋')+action+'。'+(result.ok?'此面符合題設。':result.issues.join('。'));
+   })]);
+  });
+  ref.append(button('套用示例斷面與配筋，清空本題作答',()=>{
+   plans.splice(0,n,...detailPlans(tc));compare=false;recalc();
+  }));
+  body.append(ref);
  }
  keys.forEach((label,i)=>tabs.append(button((i+1)+' '+label,()=>{stage=i;draw();})));
  recalc();
