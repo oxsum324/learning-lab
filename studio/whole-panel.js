@@ -1,17 +1,19 @@
-import {name,spanName,analyseBeam} from './continuous.js?v=0.44.0';
-import {schedule} from './continuous-bank.js?v=0.44.0';
-import {detailPlans} from './bar-practice.js?v=0.44.0';
-import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.44.0';
-import {mixed} from './couplers.js?v=0.44.0';
-import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.44.0';
-import {rodPicker,rodPlot} from './coupler-panel.js?v=0.44.0';
-import {batchPlans,batchRules} from './batch-exercise.js?v=0.44.0';
-import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.44.0';
-import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.44.0';
-import {barTable} from '../rebar.js?v=0.44.0';
-import {trendNumber} from './trends.js?v=0.44.0';
-import {formulaReview} from './formula-review.js?v=0.44.0';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.44.0';
+import {stockRules,stockExample,stockSteps} from './stock-exercise.js?v=0.45.0';
+import {stockPanel,strips} from './stock-panel.js?v=0.45.0';
+import {name,spanName,analyseBeam} from './continuous.js?v=0.45.0';
+import {schedule} from './continuous-bank.js?v=0.45.0';
+import {detailPlans} from './bar-practice.js?v=0.45.0';
+import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.45.0';
+import {mixed} from './couplers.js?v=0.45.0';
+import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.45.0';
+import {rodPicker,rodPlot} from './coupler-panel.js?v=0.45.0';
+import {batchPlans,batchRules} from './batch-exercise.js?v=0.45.0';
+import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.45.0';
+import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.45.0';
+import {barTable} from '../rebar.js?v=0.45.0';
+import {trendNumber} from './trends.js?v=0.45.0';
+import {formulaReview} from './formula-review.js?v=0.45.0';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.45.0';
 
 function elevation({groups,x}){
  const g=canvas({model:'whole-beam',title:'全梁筋線及搭接示意'},true);
@@ -133,22 +135,29 @@ function batchPicker(node,pick,tag,title,box,reset){
  };
 }
 
-export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,mark,replace}){
+export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,mark,replace,seed}){
  const root=node('div',undefined,'whole'),form=node('form'),report=node('div'),info=node('p');
- const n=plans.length,readers={};
+ const n=plans.length,readers={},stock=node('div');
+ let current,sampleStock;
+ const reference=()=>sampleStock??=stockExample(tc);
  info.setAttribute('role','status');
  root.append(node('h3','9　整梁配筋與端部錨定'),
   node('p','沿用第 1、6 步目前的斷面與配筋，在這裡一起安排各跨頂底筋。第 8 步是獨立試算。改斷面或配筋會清空本步。'),
   ...plans.map((s,i)=>node('p',spanName(i)+'　'+schedule(s))),
+  node('p','定尺挑戰　預設 12 m。自行選接頭型式與位置，再按「依我的接頭練習定尺裁切」。頂底筋及兩側縱筋分號排料，彎鉤按中心線展開，側筋依各跨獨立端錨估料。假設不計鋸縫、車牙及端隙。'),
+  formulaReview('定尺裁切、彎鉤及損耗',[barTable,...stockRules]),
+  button('套用定尺練習配筋、截點及端錨，清空本題並自選接頭',()=>{
+   const {plans:p,input}=reference();replace(p.map(s=>({...s})),input);
+  }),
   ...conditions.map(t=>node('p',t)),formulaReview('整支梁傳力、搭接與端錨',[barTable,...wholeRules,...batchRules,...couplerRules]),
   node('p','搭接放不下時，改選「逐支選配於左跨／右跨」。可帶入自己的分批資料，再把個別筋位換成機械式續接器。請展開下方試驗資料及上方公式，自行判斷類別與位置。'),
   formulaReview('虛構試件 · D19 至 D32',reportData,null,'查看套筒尺寸與試驗資料'),
   node('p','截點用各跨左軸起算的 x（m）。頂筋截去兩點之間，底筋只在兩點之間加筋。內柱可直通、整排或分批向一側接觸搭接，亦可分側機錨。搭接起點 X（m）一律自 A 軸向右量至搭接區左端，長度填 mm。'),
   node('p','選「分批搭入左跨」或「分批搭入右跨」。分 2 至 6 批，合計須與該面柱邊支數相符。依 X 由小到大填，第二批起可改填與前批起點的錯開量。各批須落在受接淨跨內，傳力區不得跨越截點。'),
   node('p','先自行安排，再分段核對。切換步驟可保留輸入。調整任一處，整支梁的舊判斷會清空。'));
- function reset(){report.replaceChildren();info.textContent='';mark(false);}
+ function reset(){current=null;stock.replaceChildren();report.replaceChildren();info.textContent='';mark(false);}
  form.oninput=reset;
- function choose(grid,id,title,options,conditional,labels=[],changed){
+ function choose(grid,id,title,options,conditional,labels=[],changed,initial){
   const label=node('label',title);
   const inputs=labels.map(t=>{
    const wrap=node('label',t),el=node('input');
@@ -161,6 +170,13 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
    for(const {wrap} of inputs)wrap.hidden=!conditional(v);
    changed?.(v);
   },k=>options[k]??'請選擇');
+  if(initial){
+   select.value=initial[0];
+   inputs.forEach(({el,wrap},k)=>{
+    wrap.hidden=!conditional(select.value);
+    if(!wrap.hidden)el.value=initial[k+1];
+   });
+  }
   select.dataset.run=id;
   label.append(select);grid.append(label,...inputs.map(q=>q.wrap));
   return ()=>{
@@ -182,7 +198,8 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
    const grid=node('div',undefined,'beam-choices');
    form.append(grid);
    const options=Object.fromEntries(Array.from({length:s[face]-1},(_,k)=>[k,k?'截 '+k+' 支':'淨跨不截']));
-   return choose(grid,tag+'c'+i,spanName(i)+prefix,options,v=>+v>0,['左截點 x（m）','右截點 x（m）']);
+   const given=seed?.[face].cuts[i];
+   return choose(grid,tag+'c'+i,spanName(i)+prefix,options,v=>+v>0,['左截點 x（m）','右截點 x（m）'],null,given?[given.cut,...given.points]:null);
   });
   const links=plans.slice(1).map((s,i)=>{
    const grid=node('div',undefined,'beam-choices'),box=node('div',undefined,'batch-plan');
@@ -203,20 +220,26 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
   });
   const grid=node('div',undefined,'beam-choices');
   form.append(grid);
-  const ends=[0,n].map((i,k)=>choose(grid,tag+'e'+k,name(i)+prefix+'端錨',endings));
+  const ends=[0,n].map((i,k)=>choose(grid,tag+'e'+k,name(i)+prefix+'端錨',endings,null,[],null,seed?[seed[face].ends[k]]:null));
   readers[face]=()=>({
    cuts:cuts.map(read=>{const [v,...points]=read();return {cut:+v,points:+v?points:[]};}),
    links:links.map(read=>read()),
    ends:ends.map(read=>read()[0])
   });
  }
- form.append(button('依我的整梁配置出題',()=>form.requestSubmit()),info);
+ const start=button('依我的接頭練習定尺裁切',()=>{
+  if(!current)form.requestSubmit();
+  if(current&&!stock.childElementCount)stock.append(stockPanel({node,button,trendForm,solution,result:current}));
+  if(current)stock.scrollIntoView({block:'start'});
+ });
+ start.classList.add('stock-start');
+ form.append(button('依我的整梁配置出題',()=>form.requestSubmit()),start,info);
  form.onsubmit=ev=>{
   ev.preventDefault();reset();
   let result;
   try{
    const input=Object.fromEntries(faces.map(face=>[face,readers[face]()]));
-   result=wholeBeam(tc,beam,plans,input);
+   current=result=wholeBeam(tc,beam,plans,input);
   }catch(e){info.textContent=e.message;return;}
   info.textContent='已依本次配置重算。請填至小數 3 位。無法採用的傳力區容量記 0，越界區間僅計淨跨內段。';
   const fields=wholeFields(result),done=new Set();
@@ -279,6 +302,13 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
  }
  const ref=solution('查看一組可行的整梁選配、截點、接續與錨定',()=>wholeSteps(example()),()=>[elevation(example())]);
  ref.append(button('只套用示例斷面及配筋，清空本題作答',()=>replace(detailPlans(tc))));
- root.append(form,report,mixRef,batchRef,ref);
+ const stockRef=solution('查看一組 12 m 定尺可行配置、逐支詳解與排料圖',()=>{
+  const {result,plan}=reference();
+  return [...wholeSteps(result),...stockSteps(plan)];
+ },()=>{
+  const {result,plan}=reference();
+  return [elevation(result),strips(node,plan.groups,plan.stock)];
+ });
+ root.append(form,stock,report,stockRef,mixRef,batchRef,ref);
  return root;
 }

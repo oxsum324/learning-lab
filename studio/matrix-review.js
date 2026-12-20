@@ -1,5 +1,5 @@
-import {compact as f} from './variant-bank.js?v=0.44.0';
-import {dampingSystem,shearModes} from './worked-steps.js?v=0.44.0';
+import {compact as f} from './variant-bank.js?v=0.45.0';
+import {dampingSystem,shearModes} from './worked-steps.js?v=0.45.0';
 
 // These are morning-card data, not the values in today's course.
 export function matrixReview(id,x){
