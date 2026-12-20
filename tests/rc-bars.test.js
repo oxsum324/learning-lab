@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {bars,barTable} from '../site/rebar.js';
-import {rcGradeCourse,rcCurrentCourse} from '../site/rc-units.js';
+import {beamSection,depthRule} from '../site/beam-depth.js';
+import {rcGradeCourse,rcBarCourse,rcCurrentCourse} from '../site/rc-units.js';
 import {numericModel,numericParameterSets,numericQuestionFromParameters} from '../site/graded-numeric.js';
 import {practiceCourse,visibleNumbers,independent} from '../site/studio/applied-practice.js';
 import {variant} from '../site/studio/variant-bank.js';
@@ -57,7 +58,10 @@ test('all RC bar schedules agree with the independent first step and the unrevea
    const givens=c.prompt+' '+c.drawing.labels.join(' ');
    assert.doesNotMatch(givens,leak);
    if(['As','Av','db'].includes(c.unknown)){
-    assert.doesNotMatch(givens,/\d+-D\d+/);assert.ok(!c.params.barCount);inverses++;continue;
+    if(c.unknown==='Av'){
+     assert.match(givens,/梁底受拉主筋 4-D25/);assert.doesNotMatch(givens,/\d+-D(?:10|13)\b/);
+    }else assert.doesNotMatch(givens,/\d+-D\d+/);
+    assert.ok(!c.params.barCount);inverses++;continue;
    }
    const area=fromPrompt(c.prompt),steps=c.id?workedSteps(c):exampleSteps(c);
    const mm=Number(area.toFixed(2)),cm=Number((area/100).toFixed(4));
@@ -76,7 +80,7 @@ test('all RC bar schedules agree with the independent first step and the unrevea
  assert.equal(inverses,10);assert.equal(schedules,146);
  const c=lessons[0].cases[0];
  assert.match(c.prompt,/4-D25/);near(firstStep(c).value,20.268);
- near(c.fields[0].value,37.48831276235294);
+ near(c.fields[0].value,37.29848267435294);
 });
 test('all D02 grade combinations calculate As from marks and reject mismatched imports',()=>{
  for(const p of numericParameterSets(topic)){
@@ -85,6 +89,8 @@ test('all D02 grade combinations calculate As from marks and reject mismatched i
    assert.doesNotMatch(r.prompt,leak);near(fromPrompt(r.prompt),p.As);
   }
   assert.throws(()=>numericQuestionFromParameters(topic,{...p,As:p.As+1}),/配筋/);
+  assert.throws(()=>numericQuestionFromParameters(topic,{...p,d:p.d+1}),/有效深度/);
+  assert.throws(()=>numericModel(topic,{...p,tieSize:13}),/配筋/);
   const tension=42*fromPrompt(q.prompt),a=tension/(.85*p.fcGrade*p.b/100);
   near(q.numericMeta.correct,tension*(p.d-a/2)/1e6);
  }
@@ -95,7 +101,8 @@ test('morning and trend questions hide bar areas, including individual stirrup l
   assert.doesNotMatch(givens,leak);
   if(diag==='rc-singly'){
    const T=fromPrompt(givens)*42;
-   near(step.value,T*(60-T/(2*.85*350*35))/1e5);
+   const n=i+3,d=66-4-1.27-1.27-(n>4?5.54*(n-3)/n:0);
+   near(step.value,T*(d-T/(2*.85*350*35))/1e5);
   }
  }
  const printed={};
@@ -105,6 +112,49 @@ test('morning and trend questions hide bar areas, including individual stirrup l
   const marks=s.match(/(?:\d+-)?D\d{2}/g);
   if(marks)printed[c.id]=marks;
  }
- assert.deepEqual(printed,{'rc-e1':['6-D32','4-D22'],'rc-e2':['4-D22','2-D22','4-D22'],
-  'rc-e3':['5-D29','4-D25','2-D13'],'rc-e5':['D19'],'rc-t2':['4-D25'],'rc-t4':['5-D32'],'rc-t5':['4-D25'],'rc-x1':['4-D25']});
+ assert.deepEqual(printed,{'rc-e1':['D13','6-D32','4-D22'],'rc-e2':['4-D22','2-D22','4-D22'],
+  'rc-e3':['5-D29','4-D25','2-D13'],'rc-e5':['D19'],'rc-t2':['D13','4-D25'],'rc-t4':['D13','5-D32'],'rc-t5':['4-D25'],'rc-x1':['4-D25','D10','D25']});
+});
+test('beam depth is area weighted, measured to the centroid, and independent of the face in symmetric sections',()=>{
+ const g=beamSection(710,40,10,[[4,25],[2,19]],35);
+ const first=710-40-9.53-12.7,second=first-12.7-35-9.55;
+ near(g.d,(first*4*506.7+second*2*286.5)/(4*506.7+2*286.5));near(g.inner,second);
+ assert.ok(g.d>g.inner&&g.d<first&&g.d!==(first+second)/2);
+ near(beamSection(600,40,13,[[4,25]],0,'頂').d,534.6);
+ assert.throws(()=>beamSection(600,40,13,[[3,25],[2,25]],20));
+});
+test('classic v4 drafts retain specified d, v5 derives it for the four beam problems',()=>{
+ const source=read('rc-curriculum'),old=rcBarCourse(source),current=rcCurrentCourse(source);
+ for(const day of current.days){
+  const prev=old.days[day.day-1];
+  if(![2,3,6,7].includes(day.day)){assert.deepEqual(day,prev);continue;}
+  assert.match(prev.problem,/d=[56]00 mm/);
+  assert.doesNotMatch(day.problem,/\bd\s*[=＝]\s*\d/);
+  assert.match(day.problem,/保護層至箍筋外緣/);
+  assert.ok(day.guide.worked.join(' ').includes((day.day===3?'597.77':'497.77')+' mm'));
+  assert.notDeepEqual(prev.fields,day.fields);
+ }
+ near(old.days[2].fields.find(f=>f.id==='mn').value,85125.6*(600-2026.8*4200/(2*238*900))/1e6);
+});
+test('morning, warmup and trend beam prompts leave the depth calculation to the learner',()=>{
+ const check=text=>{
+  assert.doesNotMatch(text,/(\bd\s*[=＝]|有效深度(?:為|取)?)\s*\d/);
+  assert.match(text,/梁總深 h＝\d+/);assert.match(text,/箍筋.*D1[03]/);
+  assert.ok(barReference(text).includes(depthRule));
+ };
+ for(const diag of ['rc-singly','rc-size-effect','rc-stirrup-ladder','rc-areas','rc-cover','rc-hinge']){
+  for(let i=0;i<4;i++){
+   const t=morningExercise({card:{diag}},i);
+   check(t.givens);assert.match(t.step.expression,/d＝h−/);
+  }
+ }
+ for(const l of lessons)if(l.cases[0].params.mainSize){
+  check(l.warmups[0].prompt);check(l.warmups[2].prompt);
+  for(const q of l.cases){
+   check(q.prompt);
+   if(q.params.gap)assert.ok(workedSteps(q).some(s=>s.includes('εmin')));
+  }
+ }
+ for(const item of [...TREND_CASES[topic],...EXAM_CASES[topic],...EXTRA_CASES[topic]])
+  if(['rc-e1','rc-e3','rc-t2','rc-t4','rc-x1'].includes(item.id))check(item.prompt);
 });

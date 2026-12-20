@@ -12,10 +12,10 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,15804);
+ assert.equal(summary.fields,15965);
  assert.equal(summary.matrices,670);
- assert.equal(summary.arithmetic,9492);
- assert.equal(summary.counts['課程'],2055);
+ assert.equal(summary.arithmetic,10050);
+ assert.equal(summary.counts['課程'],2056);
  assert.equal(summary.counts['變題'],3485);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
  assert.ok(!/undefined|NaN|Infinity/.test(ledger));
@@ -57,7 +57,7 @@ test('concrete strength, compression block and allowable stress stay distinct in
   if(['rc-fr-beta1','rc-ec-curve'].includes(diag))assert.equal(fc,grades[i]);
   if(diag==='rc-fr-beta1')assert.ok(step.expression.includes('＝'+beta.get(fc).toFixed(2)));
   if(diag==='rc-stirrup-ladder'){
-   assert.equal(step.value,[12,14,32,36][i]);
+   assert.ok(Math.abs(step.value-([540,620,700,780][i]-62.23)/(i<2?40:20))<1e-10);
    assert.ok(step.expression.includes(i<2?'大於分界':'未超過分界'));
   }
   if(diag==='rc-crack-moment')assert.match(step.expression,/2√420/);
@@ -79,7 +79,8 @@ test('nominal reinforcement inputs survive every variant while SI and earlier dr
   const group={topic,kind:'classic',day};
   assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v2',correctionSet:'audit-0181'}));
   assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v3'}));
-  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v4'}));
+  assert.equal(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v4'}),day!==7);
+  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v5'}));
  }
  const course=practiceCourse(read('studio/content/'+topic)),grades=new Set();
  for(const l of course.lessons){

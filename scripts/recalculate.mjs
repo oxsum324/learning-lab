@@ -171,6 +171,28 @@ function checkBars(prompt,p,area){
  close(value,p[area],prompt);
  return value;
 }
+// Independent check from the printed dimensions. Compute each ordinate
+// from the compression face, then average the individual bar ordinates.
+function checkDepth(prompt,p,key,rows){
+ const m=prompt.match(/梁總深 h＝(\d+) mm，保護層至箍筋外緣 (\d+) mm，箍筋 D(\d+)，梁底受拉主筋 (?:(\d+)-)?D(\d+) (單排|兩排，(?:由下往上 (\d+)、(\d+) 支|各排等面積)，排間淨距 (\d+) mm)/);
+ assert.ok(m,prompt);assert.doesNotMatch(prompt,/(\bd\s*[=＝]|有效深度(?:為|取)?\s*)\d/);
+ const [,h,cover,tie,longitudinal,size,,outer,inner,gap]=m;
+ const diameter={10:9.53,13:12.7,16:15.9,19:19.1,22:22.2,25:25.4,29:28.7,32:32.2};
+ const db=diameter[size],side=Number(cover)+diameter[tie],d1=Number(h)-side-db/2;
+ const n1=outer?+outer:gap?1:p.As&&p.barCount?p.barCount:+longitudinal||1;
+ const n2=inner?+inner:gap?1:0;
+ const d2=gap?d1-db-Number(gap):d1;
+ if(p.As&&p.barCount){assert.equal(n1+n2,p.barCount);assert.equal(+size,p.barSize);}
+ if(p.Av){
+  assert.equal(+longitudinal,p.outerCount);
+  if(p.barSize)assert.equal(+tie,p.barSize);
+ }
+ assert.ok((p.bw??p.b)-2*side>=n1*db+(n1-1)*Math.max(db,25,4*19/3),key+' row width');
+ assert.ok(!gap||(+gap>=25&&n2<=n1),key+' row spacing');
+ const d=(d1*n1+d2*n2)/(n1+n2);
+ assert.ok(rows.includes('≈ '+Number(d.toFixed(6))+' mm'),key+' worked effective depth');
+ record('梁有效深度',key,{label:'d',unit:'mm',value:p.d},d,1e-8);
+}
 function first(c,[a,b],inverse){
  const {params:p,condition:h,model:id}=c;
  if(c.unknown)return ({stability:3*p.j,slab:b,prestress:1e5*p.P/p.A})[id]??inverse;
@@ -192,8 +214,9 @@ function check(c,key,group){
  const {params:p,model:id,unknown}=c;
  const barKey=({'rc-flexure':'As',tbeam:'As','rc-column':'Ast','rc-shear':'Av'})[id];
  if(barKey&&barKey!==unknown)checkBars(c.prompt,p,barKey);
- if(barKey===unknown&&barKey)assert.doesNotMatch(c.prompt,/\d+-D\d+/);
+ if(barKey===unknown&&barKey)assert.doesNotMatch(c.prompt,barKey==='Av'?/\d+-D(?:10|13)\b/:/\d+-D\d+/);
  const rows=workedSteps(c).join('\n');
+ if(['rc-flexure','tbeam','rc-shear'].includes(id))checkDepth(c.prompt,p,key,rows);
  assert.doesNotMatch(rows,/NaN|undefined|Infinity/);
  inspect(key,rows);
  const [a,b,z]=base(c,key,rows);
@@ -382,6 +405,7 @@ for(const t of topics)for(const [i,p] of numericParameterSets(t).entries()){
   const fc=v.fcGrade,beta=({210:.85,280:.85,350:.80,420:.75})[fc];
   assert.ok(beta&&q.prompt.includes("f'c="+fc+" kgf/cm²"));
   close(v.fc,fc*.0980665);close(v.beta,beta);close(v.Es,2040000*.0980665);
+  checkDepth(q.prompt,v,t+'-graded-'+i,q.explanation);
   const T=4200*checkBars(q.prompt,v,'As')/100,width=v.b/10,block=T/(.85*fc*width);
   const c=block/beta,eps=.003*(v.d/10/c-1);
   assert.ok(eps>=4200/2040000+.003);
@@ -435,6 +459,7 @@ assert.equal(counts['晚間'],1200);
 assert.equal(counts['第一步'],1950);
 assert.equal(counts['暖身'],298);
 assert.equal(trendFields,326);
+assert.equal(counts['梁有效深度'],160);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
 export const ledger=tbody.map(row=>row.join('\t')).join('\n')+'\n';
 const [arithmetic,errors,details]=totals();

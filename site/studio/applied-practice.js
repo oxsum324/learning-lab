@@ -1,7 +1,8 @@
-import {followUp} from './follow-up.js?v=0.29.0';
-import {variant,compact} from './variant-bank.js?v=0.29.0';
-import {compareCases} from './noon.js?v=0.29.0';
-import {MODELS,evaluate} from './models.js?v=0.29.0';
+import {beamLayout} from '../beam-depth.js?v=0.30.0';
+import {followUp} from './follow-up.js?v=0.30.0';
+import {variant,compact} from './variant-bank.js?v=0.30.0';
+import {compareCases} from './noon.js?v=0.30.0';
+import {MODELS,evaluate} from './models.js?v=0.30.0';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.
@@ -61,7 +62,7 @@ function separateInverse(c,day){
  p[key]=Number((p[key]*ratio).toPrecision(6));
  const results=evaluate(id,p),target=results[0],f={...c.fields[0],value:p[key]};
  const prompt=c.prompt.replace(/已量得[\s\S]+$/,'指定 '+target.label+'＝'+compact(target.value)+' '+target.unit+'，反算 '+f.label+' '+key+'，並回代驗證。');
- const steps=[c.steps[0],model.formula,'將指定的 '+target.label+' 代入 '+target.formula+'，保留 '+key+' 為未知數。'];
+ const steps=[c.steps[0],...(p.mainSize?[beamLayout(p).work]:[]),model.formula,'將指定的 '+target.label+' 代入 '+target.formula+'，保留 '+key+' 為未知數。'];
  if(id==='buckling')steps.push('反算 L＝π√(EI/Pcr)/K，K 取本題理論值。');
  if(id==='rc-flexure'||id==='tbeam'){
   const depth=results[1].value/p.beta1;

@@ -1,7 +1,7 @@
-import {variant,compact} from './variant-bank.js?v=0.29.0';
-import {MODELS} from './models.js?v=0.29.0';
-import {REASONING} from './noon-reasoning.js?v=0.29.0';
-import {resultStep,compactionStep} from './review-step.js?v=0.29.0';
+import {variant,compact} from './variant-bank.js?v=0.30.0';
+import {MODELS} from './models.js?v=0.30.0';
+import {REASONING} from './noon-reasoning.js?v=0.30.0';
+import {resultStep,compactionStep} from './review-step.js?v=0.30.0';
 
 function comparison(item){
  const {model,params:p,condition}=item;

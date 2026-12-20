@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TOPICS} from '../site/topics.js';
+import {variant} from '../site/studio/variant-bank.js';
 import {MODELS} from '../site/studio/models.js';
 import {problemDiagram,numericDiagram,CASE_ART} from '../site/studio/diagram.js';
 import {numericParameterSets,numericQuestionFromParameters} from '../site/graded-numeric.js';
@@ -119,7 +120,11 @@ test('All classic numeric combinations retain prompt dimensions irrespective of 
   const svg=numericDiagram(q);valid(svg,t);valid(numericDiagram(q,true),t);n++;
   if(p.a){assert.ok(Math.abs(arrow(svg,'P').x1-42-276*p.a/p.L)<1e-8);assert.deepEqual(support(svg),['pin','roller']);}
   if(p.H)assert.ok(labels(svg).includes('H = '+p.H+' mm'));
-  if(p.As)assert.ok(labels(svg).includes('d = '+p.d+' mm'));
+  if(p.As){
+   assert.ok(labels(svg).includes('h = '+p.h+' mm'));
+   assert.ok(!labels(svg).includes('d = '+p.d+' mm'));
+   assert.ok(labels(numericDiagram(q,true)).includes('d = '+p.d+' mm'));
+  }
   if(p.k)assert.ok(labels(svg).includes('k = '+p.k+' N/m'));
   assert.deepEqual(svg,numericDiagram(numericQuestionFromParameters(t,p,'old',{rcUnits:'si'})));
  }
@@ -158,4 +163,24 @@ test('T-section diagram options preserve the intended distractors and keep bars 
   const bars=shapes.filter(s=>s.type==='circle');
   assert.equal(bars.length,3);assert.ok(bars.every(s=>s.x2<610&&s.x1>390&&(i===2?s.y2<130:s.y1>190)));
  }
+});
+test('beam sketches show total depth first, align layers, and disclose effective depth only in solutions',()=>{
+ let count=0;
+ for(const {cases} of lessons){
+  if(!cases[0].params.mainSize)continue;
+  for(const c of [...cases,...Array.from({length:8},(_,i)=>variant(cases[0],i%4,i>=4))]){
+   const p=c.params,pre=problemDiagram(c),post=problemDiagram(c,true);
+   assert.ok(labels(pre).includes('h = '+p.h+' mm'));
+   assert.doesNotMatch(labels(pre),/\bd\s*[=＝]\s*\d/);
+   assert.ok(labels(post).includes('d = '+Number(p.d.toFixed(3))+' mm'));
+   if(c.model!=='rc-shear'){
+    const dots=pre.children.filter(e=>e.tag==='circle');
+    assert.equal(dots.length,p.barCount??0);
+    if(p.innerCount)for(const dot of dots.slice(p.outerCount))
+     assert.ok(dots.slice(0,p.outerCount).some(other=>other.attrs.cx===dot.attrs.cx&&+other.attrs.cy>+dot.attrs.cy));
+   }
+   count++;
+  }
+ }
+ assert.equal(count,104);
 });

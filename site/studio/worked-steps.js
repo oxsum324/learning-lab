@@ -1,8 +1,9 @@
-import {reinforcement} from '../rebar.js?v=0.29.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.29.0';
-import {followUp} from './follow-up.js?v=0.29.0';
-import {MODELS,evaluate} from './models.js?v=0.29.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.29.0';
+import {beamLayout} from '../beam-depth.js?v=0.30.0';
+import {reinforcement} from '../rebar.js?v=0.30.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.30.0';
+import {followUp} from './follow-up.js?v=0.30.0';
+import {MODELS,evaluate} from './models.js?v=0.30.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.30.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -189,6 +190,7 @@ function derive(c,results){
   const t=id==='tbeam',b=t?p.bf:p.b*twice,hf=t?p.hf*half:0;
   const stress=.85*fc/100,T=As*fy/100,trial=T/(stress*b),wide=t&&trial>hf;
   const Cf=wide?stress*(b-p.bw)*hf:0,Cw=T-Cf,x=B/p.beta1,eps=p.ecu*(d-x)/x;
+  const nearest=beamLayout(p)?.inner??d,epsMin=p.ecu*(nearest-x)/x;
   const inverse=['先令 s＝0.85f′c/100（kgf/mm²），壓力塊寬 b。以拉筋取矩，sba(d−a/2)＝Y×10⁶ kgf·mm。'];
   const target=c.target?.value;
   if(c.unknown){
@@ -205,7 +207,8 @@ function derive(c,results){
     eq`>中央 Cw＝${T}−${Cf}＝${Cw} kgf，a＝${Cw}/(${stress}×${p.bw})＝${B} mm。`]:[t?eq`未超過翼厚 ${hf} mm，整個壓力塊都在翼板內。`:'矩形壓力塊寬度全深一致，直接採用試算深度。']),
    ...(concreteGrades.includes(fc)&&p.beta1===concreteBeta1Kgf(fc)?[betaDerivation(fc)]:[]),
    eq`>中性軸 c＝a/β₁＝${B}/${p.beta1}＝${x} mm。由平截面相似三角形，εs＝${p.ecu}×(${d}−${x})/${x}＝${eps}。`,
-   eq`降伏應變 fy/Es＝${fy}/${p.Es}＝${fy/p.Es}。`+(eps>=fy/p.Es?'拉筋達降伏，可用前述拉力。':'拉筋未降伏，須改以 Esεs 重列平衡，以下試算不可採用。'),
+   ...(p.gap?[eq`最靠近受壓緣的拉筋應變最小。該排深度為 ${nearest} mm，εmin＝${p.ecu}×(${nearest}−${x})/${x}＝${epsMin}。須逐排達降伏，才能用 As fy 及面積形心取矩。`]:[]),
+     eq`降伏應變 fy/Es＝${fy}/${p.Es}＝${fy/p.Es}。`+(epsMin>=fy/p.Es?'拉筋達降伏，可用前述拉力。':'拉筋未降伏，須改以 Esεs 重列平衡，以下試算不可採用。'),
    eq`>Mn＝[${Cw}×(${d}−${B}/2)`+(wide?eq`＋${Cf}×(${d}−${hf}/2)`:'')+eq`]/10⁶＝${A} tf·m。kgf 和 mm 各除以 1,000。`];
  }
  case 'rc-column':{
@@ -545,6 +548,7 @@ export function workedSteps(c){
  if(c.id)rows.push(c.steps[0]);
  const rebar=reinforcement(id,p);
  if(rebar)rows.push(rebar.work);
+ if(p.mainSize)rows.push(...beamLayout(p).steps);
  if(key){
   rows.push(eq`反算　令 Y 代表指定的${target.label}，Y＝${target.value} ${target.unit}。本題要反求 ${key}。`);
   if(id==='two-dof')rows.push(...steps.splice(0,shearModes().length));
@@ -577,5 +581,5 @@ export function exampleSteps(c){
  const model=MODELS[c.model];
  const condition=c.model==='two-loads'?'依圖示的載重位置，從 A 端量距。':model.assumptions;
  const rebar=reinforcement(c.model,c.params);
- return ['選式理由　'+why,'適用條件　'+condition,...(rebar?[rebar.work]:[]),...(c.condition?['本組改用　'+model.change]:[]),...steps];
+ return ['選式理由　'+why,'適用條件　'+condition,...(rebar?[rebar.work]:[]),...(beamLayout(c.params)?.steps??[]),...(c.condition?['本組改用　'+model.change]:[]),...steps];
 }

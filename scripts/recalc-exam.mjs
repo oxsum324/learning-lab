@@ -46,11 +46,12 @@ export function analysis(check){
 
 export function concrete(check){
  const q=.85*280,stress=(c,y)=>Math.max(-4200,Math.min(4200,6300*(1-y/c)));
- const comp=4*3.871,force=c=>q*(640+30*(.85*c-8)-comp)+comp*stress(c,7);
+ const cover=4+1.27,dp=cover+2.22/2,d=65-cover-3.22-1.5;
+ const comp=4*3.871,force=c=>q*(640+30*(.85*c-8)-comp)+comp*stress(c,dp);
  const c=zero(x=>force(x)-6*8.143*4200,8/.85,21);
- const h=.85*c-8,cs=comp*(stress(c,7)-q);
- const mn=(q*(640*50+30*h*(46-h/2))+cs*47)/1e5;
- check('rc-e1',force(8/.85)/1000,7/(1-4200/6300),c,stress(c,7),3*(54/c-1),cs/1000,mn);
+ const h=.85*c-8,cs=comp*(stress(c,dp)-q);
+ const mn=(q*(640*(d-4)+30*h*(d-8-h/2))+cs*(d-dp))/1e5;
+ check('rc-e1',force(8/.85)/1000,dp/(1-4200/6300),c,stress(c,dp),3*(d/c-1),cs/1000,mn);
  function point(c){
   const block=.85*c,loads=[[block/2,q*40*block]];
   for(const [y,A] of [[5,comp],[25,2*3.871],[45,comp]])loads.push([y,A*(stress(c,y)-(y<block?q:0))]);
@@ -60,10 +61,11 @@ export function concrete(check){
  const cb=45/(1+4200/6300),[p1,m1]=point(cb),[p2,m2]=point(18);
  const slope=(m1-m2)/(p1-p2),P=(m1-p1*slope)/(.32-slope);
  check('rc-e2',cb,p1,m1,2*3.871*stress(18,25)/1000,p2,m2,P,.32*P);
- const beam=A=>{const T=5.25*A;return T*(.55-T/(2*.238*40*100));};
- const V=(beam(5*6.469)+beam(4*5.067)+5.8*6*3)/6,cap=s=>.75*2*1.267*2.8*55/s;
+ const neg=62-cover-2.87/2,pos=62-cover-2.54/2;
+ const beam=(A,y)=>{const T=5.25*A;return T*(y/100-T/(2*.238*40*100));};
+ const V=(beam(5*6.469,neg)+beam(4*5.067,pos)+5.8*6*3)/6,cap=s=>.75*2*1.267*2.8*Math.min(neg,pos)/s;
  const maxS=cap(1)/V,s=Math.floor(maxS*2)/2;
- check('rc-e3',beam(5*6.469),beam(4*5.067),V,34.8-V,V,maxS,s,cap(s));
+ check('rc-e3',beam(5*6.469,neg),beam(4*5.067,pos),V,34.8-V,V,maxS,s,cap(s));
  assert.ok(cap(s+.5)<V);
  const fibre=(r,e,M,y)=>240000*r/4000+(M*1e5-240000*r*e)*y/(40*100**3/12);
  const ratio=zero(r=>fibre(r,26,80,-50),0,1);

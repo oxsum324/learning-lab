@@ -1,6 +1,7 @@
-import {assignBars,reinforcement} from '../rebar.js?v=0.29.0';
-import {columnEnd,columnLabel} from './column-length.js?v=0.29.0';
-import {MODELS,evaluate} from './models.js?v=0.29.0';
+import {assignDepth} from '../beam-depth.js?v=0.30.0';
+import {assignBars,reinforcement} from '../rebar.js?v=0.30.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.30.0';
+import {MODELS,evaluate} from './models.js?v=0.30.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -68,11 +69,9 @@ export function variant(base,index,condition=false){
    p.P1=[14.8,12,18,25][i];p.P2=[20,24,15,16][i];break;
   }
   case 'tbeam':case 'rc-flexure':
-   p.d=[530,560,600,550][i];
    if(id==='tbeam')p.bf=[940,960,980,1020][i]+(p.barCount===7?100:0);
    else p.b=[310,340,360,380][i]+(p.barSize===29?10:0);
    break;
-  case 'rc-shear':p.d=[450,510,520,570][i]+(p.barSize===13?20:0);break;
   case 'prestress-range':p.P=Number((base.params.P*[.8,.9,.95,.85][i]).toPrecision(5));break;
   case 'steel-bending':case 'steel-tension':
    p[b]=Number((base.params[b]*s).toPrecision(6));break;
@@ -88,13 +87,14 @@ export function variant(base,index,condition=false){
   case 'h-section':p.h=Math.round(p.h);p.b=Math.round(p.b);break;
  }
  assignBars(id,p,i);
+ const section=assignDepth(id,p,i);
  const steel=reinforcement(id,p);
  const end=id==='buckling'?columnEnd(condition):null;
  if(end)p.K=end.theory;
  const custom=id==='two-loads';
  const results=custom?beamResults(p,condition):evaluate(id,p,condition);
  if(!results.every(r=>Number.isFinite(r.value)))throw Error('題設參數超出模型範圍 '+id);
- const labels=m.vars.map(v=>steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
+ const labels=m.vars.map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));
@@ -102,7 +102,7 @@ export function variant(base,index,condition=false){
  return {model:id,title:m.title,index:i,params:p,condition,...(end?{columnEnd:end.id}:{}),fields,unitSystem:base.unitSystem,givens,
   prompt:givens+'\n求'+fields.map(f=>f.label+(f.unit?'（'+f.unit+'）':'')).join('、')+'。',
   drawing:{labels},steps:custom?beamSteps(p,condition,results):[
-   ...(condition?[conditionText]:[]),...(steel?[steel.work]:[]),m.formula,
+   ...(condition?[conditionText]:[]),...(steel?[steel.work]:[]),...(section?[section.work]:[]),m.formula,
    ...results.map(r=>r.formula+' → '+r.label+'＝'+fmt(r.value,r.unit))]};
 }
 export const variationCount=scale.length;

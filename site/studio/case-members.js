@@ -1,22 +1,36 @@
-import {kText} from './column-length.js?v=0.29.0';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.29.0';
+import {beamLayout} from '../beam-depth.js?v=0.30.0';
+import {kText} from './column-length.js?v=0.30.0';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.30.0';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
  const left=145-w/2,hf=t?p.hf*(alt?.5:1):0,web=t?w*p.bw/b:w;
- const top=54,bar=161,h=t?Math.max(11,Math.round(107*hf/p.d)):0;
+ const layout=beamLayout(p),top=54,scale=layout?127/p.h:107/p.d,bar=top+scale*p.d,h=t?Math.max(11,Math.round(scale*hf)):0;
  if(t){
   box(145-web/2,top+h,web,127-h);
   box(left,top,w,h);
-  text(295,38,val('hf','hf',alt?.5:1),blue,14);
-  path(`M${145+w/2} ${top+h/2}h11V49`,blue,1.5);
-  text(76,125,val('bw'),blue,14);
+  text(301,22,val('hf','hf',alt?.5:1),blue,14);
+  path(`M${145+w/2} ${top+h/2}h13V33`,blue,1.5);
+  text(145,124,val('bw'),blue,14);
  }else box(left,top,w,127);
  dim(left,left+w,34,val(t?'bf':'b',t?'bf':alt?'2b':'b',!t&&alt?2:1));
+ if(layout)depth(17,top,181,'h');
  depth(t?266:249,top,bar,'d');
- text(271,185,val('d'),blue,14);
- // A withheld area must not be recoverable by counting dots.
- if(!p.As||(!p.barCount&&worked))path('M'+(145-web*.31)+' '+bar+'h'+web*.62,teal,3);
+ text(278,184,layout?(worked?'d = '+Number(p.d.toFixed(3))+' mm':'h = '+p.h+' mm'):val('d'),blue,14);
+ if(layout){
+  const inset=(p.cover+layout.tieDiameter/2)*scale;
+  box(145-web*.41,top+inset,web*.82,127-2*inset,'none',grey);
+  const slots=layout.layers[0].count-1;
+  for(const r of layout.layers){
+   const y=top+127-scale*r.y;
+   if(!p.outerCount)path('M'+(145-web*.31)+' '+y+'h'+web*.62,teal,3);
+   else for(let i=0;i<r.count;i++){
+    // Place upper bars directly above bars in the row below.
+    const slot=Math.round(i*slots/Math.max(1,r.count-1));
+    dot(145+(slot-slots/2)*web*.62/Math.max(1,slots),y,4,teal);
+   }
+  }
+ }else if(!p.As||(!p.barCount&&worked))path('M'+(145-web*.31)+' '+bar+'h'+web*.62,teal,3);
  else{
   const n=p.barCount??3,per=t?3:4,rows=Math.ceil(n/per),last=n-(rows-1)*per;
   for(let j=0;j<rows;j++){
@@ -28,7 +42,7 @@ function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
   // Calculate block location from this instance, including the flange branch.
   const area=p.As*p.fy/(.85*p.fc),a=t&&area>b*hf?hf+(area-b*hf)/p.bw:area/b;
   if(Number.isFinite(a)){
-   const y=107*a/p.d;
+   const y=scale*a;
    box(left,top,w,t?Math.min(y,h):y,sand,rust);
    if(t&&y>h)box(145-web/2,top+h,web,y-h,sand,rust);
   }
@@ -136,7 +150,7 @@ export const members={
  'rc-flexure':flexure,tbeam:flexure,'rc-column':column,magnify:column,buckling:column,
  'steel-interaction':column,interaction:column,prestress,'prestress-range':prestress,
  'h-section':steelH,weld,eccentric,
- 'rc-shear'({p,alt,box,path,text,dim,depth,val}){
+ 'rc-shear'({p,alt,worked,box,path,text,dim,depth,val}){
   const dx=alt?90*Math.sqrt(3):90;
   box(33,51,245,112);
   for(let x=48;x<=264;x+=36)path('M'+x+' 55v100',teal,2.5);
@@ -144,7 +158,7 @@ export const members={
   text(174,128,alt?'θ = 30°':'θ = 45°',rust);
   if(p.barCount)text(181,186,'每組有效肢 '+p.barCount+'-D'+p.barSize,teal,14);
   dim(156,192,38,'s');depth(291,57,147,'d');
-  return val('s')+'　'+val('d');
+  return val('s')+'　'+(p.mainSize?(worked?'d = '+p.d+' mm':'h = '+p.h+' mm'):val('d'));
  },
  torsion({alt,box,arrow,text,val}){
   box(72,27,216,152);box(99,53,162,100,'none',teal);

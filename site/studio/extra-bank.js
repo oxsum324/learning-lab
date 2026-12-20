@@ -1,3 +1,4 @@
+import {beamLayout} from '../beam-depth.js?v=0.30.0';
 // Additional self-checks use the same diagram renderer and 25-point rubric
 // as the daily lessons and the existing multi-part practice.
 function challenge(id,title,relatedDays,model,params,units,prompt,check,rows){
@@ -5,6 +6,7 @@ function challenge(id,title,relatedDays,model,params,units,prompt,check,rows){
  const fields=parts.flatMap(({answers},i)=>answers.map(([label,unit,value],j)=>({id:'p'+i+'_'+j,label,unit,value,signed:true,part:i})));
  return {id,title,relatedDays,trendTag:'跨章整合',sketch:{title,model,params,units},prompt,check,parts,fields};
 }
+const rect={h:560,cover:40,tieSize:10,outerCount:4,mainSize:25},section=beamLayout(rect),depth=section.d/10;
 const T=4*5.067*4200,a=T/(.85*280*30),c=a/.85;
 const Qb=Math.PI*.8**2*3000/4,side=Math.PI*.8*12,Qs=side*30;
 export const EXTRA_CASES={
@@ -20,13 +22,13 @@ export const EXTRA_CASES={
     ['兩反力均為總力的一半。','>Rᵦ = 34.8 / 2 = 17.4 kN','>x = (6 × 17.4 − 14.8 × 2) / 20 = 3.74 m','P₂ 仍在切面右側，左段只扣 P₁。','>M(3) = 17.4 × 3 − 14.8 × 1 = 37.4 kN·m']]
   ])],
  'reinforced-concrete':[challenge('rc-x1','單筋梁 · 降伏檢核與有效深度反算',[1,2,7],
-  'rc-flexure',{As:2026.8,barCount:4,barSize:25,b:300,d:500,fy:4200,fc:280,beta1:.85,ecu:.003,Es:2040000},{As:'mm²',b:'mm',d:'mm'},
-  '單筋矩形梁，b＝300 mm、d＝500 mm、受拉筋 4-D25，先查表求 Aₛ。題給 fᵧ＝4200、f′c＝280、Eₛ＝2,040,000，應力單位均為 kgf/cm²。採平面保持平面，εcu＝0.003，矩形壓力塊應力為 0.85 f′c、a＝0.85 c。先假設受拉筋降伏，忽略拉力混凝土，不乘 φ。',
+  'rc-flexure',{As:2026.8,barCount:4,barSize:25,b:300,...rect,d:section.d,fy:4200,fc:280,beta1:.85,ecu:.003,Es:2040000},{As:'mm²',b:'mm',d:'mm'},
+  '單筋矩形梁，b＝300 mm、受拉筋 4-D25，先查表求 Aₛ。'+section.label+'。題給 fᵧ＝4200、f′c＝280、Eₛ＝2,040,000，應力單位均為 kgf/cm²。採平面保持平面，εcu＝0.003，矩形壓力塊應力為 0.85 f′c、a＝0.85 c。先假設受拉筋降伏，忽略拉力混凝土，不乘 φ。',
   '增加 d 而鋼筋量不變，降伏時 T、a、c 不變，受拉應變增加。反求 d 後仍符合降伏假設。',[
    ['以 cm 和 kgf 列平衡，求拉力 T、壓力塊深度 a 和中性軸深度 c。',[['拉力 T','kgf',T],['壓力塊深度 a','cm',a],['中性軸深度 c','cm',c]],
-    ['查 D25 單支標稱面積 5.067 cm²。長度由 mm 除以 10 換為 cm。','>Aₛ = 4 × 5.067 = 20.268 cm²，b = 30 cm，d = 50 cm','>T = 20.268 × 4200 = 85125.6 kgf','>a = 85125.6 / (0.85 × 280 × 30) ≈ 11.92235 cm','>c = a / 0.85 ≈ 14.02630 cm']],
-   ['以應變相容檢查受拉筋是否降伏，求名義彎矩。應變請填小數。',[['鋼筋拉應變','',.003*(50-c)/c],['降伏應變','',4200/2040000],['名義彎矩','tf·m',T*(50-a/2)/1e5]],
-    ['應變三角形以中性軸為零，彎矩力臂則量至壓力塊形心。','>εₛ = 0.003 (50 − c) / c ≈ 0.0076942','>εᵧ = 4200 / 2040000 ≈ 0.002059','受拉應變超過降伏應變，可沿用 T。','>Mₙ = 85125.6 (50 − a/2) / 100000 ≈ 37.48831 tf·m']],
+    ['查 D25 單支標稱面積 5.067 cm²。長度由 mm 除以 10 換為 cm。','>Aₛ = 4 × 5.067 = 20.268 cm²，b = 30 cm',...section.steps,'>T = 20.268 × 4200 = 85125.6 kgf','>a = 85125.6 / (0.85 × 280 × 30) ≈ 11.92235 cm','>c = a / 0.85 ≈ 14.02630 cm']],
+   ['以應變相容檢查受拉筋是否降伏，求名義彎矩。應變請填小數。',[['鋼筋拉應變','',.003*(depth-c)/c],['降伏應變','',4200/2040000],['名義彎矩','tf·m',T*(depth-a/2)/1e5]],
+    ['應變三角形以中性軸為零，彎矩力臂則量至壓力塊形心。','>εₛ = 0.003 (49.777 − c) / c ≈ 0.0076465','>εᵧ = 4200 / 2040000 ≈ 0.002059','受拉應變超過降伏應變，可沿用 T。','>Mₙ = 85125.6 (49.777 − a/2) / 100000 ≈ 37.29848 tf·m']],
    ['維持材料、梁寬與鋼筋量，若名義彎矩需達 40 tf·m，連續取值的最小有效深度為何？',[['最小有效深度','mm',(4e6/T+a/2)*10]],
     ['維持降伏時壓力塊深度不變。','>40 tf·m = 4000000 kgf·cm','>d = 4000000 / 85125.6 + a/2 ≈ 52.95057 cm','>d ≈ 529.506 mm']]
   ])],
