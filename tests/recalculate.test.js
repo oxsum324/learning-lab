@@ -12,7 +12,8 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,80230);
+ assert.equal(summary.fields,80309);
+ assert.equal(summary.counts['歷屆試題'],79);
  assert.equal(summary.matrices,767);
  assert.equal(summary.continuousMatrices,97);
  assert.equal(summary.counts['連續梁同時內力'],2394);

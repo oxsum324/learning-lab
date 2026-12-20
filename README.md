@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.47.0　歷屆試題與考試詳解
+
+[試做 114 年整卷，可切換五科](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=past&release=0.47.0)　[108 年結構學第三題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=settlement&release=0.47.0)　[原卷、解題假設與驗算](docs/recalculation-v047.md)
+
+優先按考選部原卷題序與配分練習，先作答再展開非官方參考解。114 年五科 20 題，另加三跨連續梁沉陷 1 題。105～114 年共 50 份原卷索引。自編模擬與工程選修分列，原有連結保留。
+
 ## v0.46.0　連續梁鋸縫、車牙、餘料與成本比選
 
 [試做第 9 步比價題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&cost=1&release=0.46.0)　[公式與驗算說明](docs/recalculation-v046.md)　[五科逐欄驗算表](docs/recalculation-v046.tsv)

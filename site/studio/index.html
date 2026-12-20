@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.46.0"><link rel="stylesheet" href="studio.css?v=0.46.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.47.0"><link rel="stylesheet" href="studio.css?v=0.47.0"></head>
 <body class="studio is-loading"><a class="skip-link" href="#content">跳至練習內容</a>
 <header class="studio-header">
   <a id="classic-link" href="../" class="studio-brand">
@@ -29,13 +29,13 @@
       <label class="sr-label" for="topic">選擇科目</label>
       <select id="topic" aria-label="選擇科目"></select>
       <div class="subject-picture" id="subject-picture" aria-hidden="true"></div>
-      <p class="subject-summary">條件建模 · 連續圖解 · 推導驗收</p>
+      <p class="subject-summary">考選部原卷 · 閉卷演練 · 詳解自評</p>
     </div>
     <nav aria-label="工作室主要功能">
       <span class="nav-group-title">單科演練模組</span>
+      <button data-view="trends"><span class="nav-icon" aria-hidden="true">★</span><span>歷屆試題與詳解</span></button>
       <button data-view="practice"><span class="nav-icon" aria-hidden="true">✎</span><span>單科課次演算</span></button>
       <button data-view="route"><span class="nav-icon" aria-hidden="true">▤</span><span>30 天路線</span></button>
-      <button data-view="trends"><span class="nav-icon" aria-hidden="true">★</span><span>趨勢複合特訓</span></button>
       <button data-view="formulas"><span class="nav-icon" aria-hidden="true">Σ</span><span>公式與記憶抽考</span><span id="formula-due-badge" class="nav-count" hidden></span></button>
       <span class="nav-group-title">複核與資料</span>
       <button data-view="corrections"><span class="nav-icon" aria-hidden="true">↻</span><span>題目修正</span></button>
@@ -83,8 +83,9 @@
         </div>
         <div class="cockpit-subbar">
           <div class="rotation-bar" id="rotation-bar"><span id="rotation-text"></span><button type="button" id="rotation-switch" class="secondary"></button></div>
-          <button id="combined-link" type="button" class="secondary" hidden>彎剪扭聯合設計 →</button>
-          <button id="interaction-link" type="button" class="secondary" hidden>剪扭交互特訓 →</button>
+          <button id="past-link" type="button">歷屆試題與詳解 →</button>
+          <button id="combined-link" type="button" class="secondary" hidden>選修 · 彎剪扭聯合設計 →</button>
+          <button id="interaction-link" type="button" class="secondary" hidden>選修 · 剪扭交互特訓 →</button>
           <p id="budget-note" class="budget-note"></p>
         </div>
       </header>
@@ -193,12 +194,12 @@
     <section id="trends" class="view" hidden>
       <header class="view-banner">
         <p class="eyebrow">105～114 年結構工程技師考點</p>
-        <h1>趨勢複合特訓</h1>
-        <p id="exam-intro">每科 5 題，每題 25 分，建議限時 30 分鐘。先在紙上畫圖、列式，再分小題核對。數值容許誤差 1%，指定整數須相符，推導與配分請對照詳解自評。</p>
+        <h1>歷屆試題與詳解</h1>
+        <p id="exam-intro"></p>
       </header>
       <div class="trend-choices paper-bar">
-        <label>練習類型<select id="trend-mode"><option value="exam">技師模擬大題</option><option value="warmup">暖身例題</option><option value="challenge">跨章整合挑戰</option></select></label>
-        <label class="trend-picker">跳至例題<select id="trend-jump"></select></label>
+        <label>練習類型<select id="trend-mode"><option value="past">114 年歷屆試題｜全卷詳解</option><option value="exam">自編｜技師模擬大題</option><option value="warmup">自編｜暖身例題</option><option value="challenge">自編｜跨章整合挑戰</option></select></label>
+        <label class="trend-picker">跳至題目<select id="trend-jump"></select></label>
       </div>
       <p class="trend-disclosure">依歷屆考點自編，配分供練習參考。原卷連結可回查相關題型。換科或重新整理會清除本頁試算。</p>
       <div id="trends-list"></div>
@@ -292,8 +293,8 @@
         <button id="cloud-more" hidden>更多歷史</button>
       </article>
     </section>
-    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.46.0</span></footer>
+    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.47.0</span></footer>
   </main>
 </div>
-<script type="module" src="app.js?v=0.46.0"></script>
+<script type="module" src="app.js?v=0.47.0"></script>
 </body></html>

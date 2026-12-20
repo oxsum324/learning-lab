@@ -2039,3 +2039,47 @@ body:has(#practice-lab[open]){overflow:hidden}
 .cost-lab .price-table td,.cost-lab .price-table th{text-align:right;padding:6px 4px;border-bottom:1px solid #d9e3ea;min-width:0}
 .cost-lab .price-table :is(td,th):first-child{text-align:left}
 .cost-lab .price-best{background:#dbf4eb;color:#134c3c;font-weight:700}
+
+/* Past papers */
+.past-overview.paper{padding:14px 18px}
+.past-overview details{padding-bottom:0;margin-bottom:0}
+.past-overview details summary{margin:0}
+.past-card .past-solution[open]{margin-bottom:0}
+@media(max-width:600px){
+ #trends:has(.past-card) .view-banner{padding:10px 14px}
+ #trends:has(.past-card) .view-banner .eyebrow{display:none}
+ #trends:has(.past-card) .trend-choices{margin-block:10px;padding:10px;gap:8px}
+ #trends:has(.past-card) .trend-choices label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+ #trends:has(.past-card) .trend-choices select{min-width:0;flex:1;margin:0}
+ #trends:has(.past-card) .trend-disclosure{margin:6px 0}
+ .past-meta{font-size:.88rem}
+ .past-card{scroll-margin-top:70px}
+}
+.past-overview,.past-card{line-height:1.75;overflow-wrap:anywhere}
+.past-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;color:#105b74;font-size:.94rem}
+.past-overview .secondary,.past-overview details,.past-solution{margin-top:14px}
+.past-years{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:10px}
+.past-card h2{margin:10px 0;font-size:1.23rem}
+.past-card p{margin:.55rem 0}
+.past-stem{margin-bottom:16px}
+.past-stem svg.case-art{max-width:360px}
+.past-ask{color:#0d3e61;font-weight:700}
+.past-note{font-size:.94rem;color:#42526b;padding:9px 12px;background:#f0f6fa;border-left:3px solid #5793ba}
+.past-card textarea{display:block;margin-top:5px;width:100%;resize:vertical;min-height:80px}
+.past-solution{padding:14px;border-radius:10px;border:1px solid #b5d9d6;background:#f7fcfb}
+.past-solution summary,.past-overview summary,.cost-elective summary{cursor:pointer;font-weight:700;color:#115e59}
+.past-matrix{display:inline-grid;position:relative;vertical-align:middle;gap:0 .65em;padding:.12em .55em;margin:.25em .2em;text-align:center;line-height:1.45;color:#103e58;background:#eaf3f7;font-variant-numeric:tabular-nums}
+.past-matrix::before,.past-matrix::after{content:"";position:absolute;top:0;bottom:0;width:.28em;border:1.5px solid currentColor}
+.past-matrix::before{left:0;border-right:0}
+.past-matrix::after{right:0;border-left:0}
+.past-solution h3{font-size:1.02rem;color:#135950;margin:18px 0 6px}
+.past-solution section+section{border-top:1px solid #cde1df;margin-top:16px}
+.past-answers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff;padding:6px 12px;font-variant-numeric:tabular-nums}
+.past-answers>*{margin:0;padding:6px;border-bottom:1px solid #d6e5e0}
+.past-answers dd{text-align:right;font-weight:700}
+.past-check{color:#624113;background:#fff5d9;border-radius:6px;padding:10px}
+.past-mark{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.past-mark input{width:90px}
+.view-banner #exam-intro a{color:#a5f3fc}
+@media(min-width:950px){.past-stem:has(svg){display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:20px;align-items:center}}
+@media(max-width:510px){.past-solution{padding:10px}.past-answers{font-size:.93rem;padding:4px}.past-card .trend-fields{grid-template-columns:1fr}}
