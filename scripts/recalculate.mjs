@@ -1,3 +1,5 @@
+import {reference,planLabel} from '../site/studio/redesign-bank.js';
+import {solvePrintedPlan} from './recalc-redesign.mjs';
 import {combinedCases} from '../site/studio/combined-bank.js';
 import {solvePrintedCombined} from './recalc-combined.mjs';
 import {interactionCases} from '../site/studio/interaction-bank.js';
@@ -510,6 +512,20 @@ for(const c of combinedCases){
  }
 }
 assert.equal(counts['彎剪扭聯合'],85);
+for(const c of combinedCases){
+ const {fields,q,steps,x}=reference(c);
+ const {values,capacity,al,stress,vc}=solvePrintedPlan(c.prompt,planLabel(c.params,q));
+ const solution=steps.join('\n');
+ inspect(c.id+'-design',solution);
+ assert.equal(values.ok,1);
+ assert.equal(assess(fields,values).correct,fields.length);
+ for(const [amount,unit] of [[capacity,' tf·m'],[al,' cm²'],[stress,' kgf/cm²'],[vc,' tf']]){
+  assert.ok(solution.includes(compact(amount)+unit),c.id+' '+amount);
+ }
+ for(const field of fields)record('重新選配',c.id,field,values[field.id],1e-9);
+ record('重新選配',c.id,{label:'扣筋後 φMn',unit:'tf·m',value:x.capacity},capacity,1e-9);
+}
+assert.equal(counts['重新選配'],51);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];

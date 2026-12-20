@@ -958,6 +958,22 @@ svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#ff
 .trend-disclosure{color:var(--muted);font-size:12.5px;margin:8px 0 14px}
 .trend-picker{max-width:100%;min-width:0}
 .trend-picker select{width:100%;min-width:0;text-overflow:ellipsis}
+.redesign{border:1px solid #95c9c2;border-radius:12px;margin:18px 0;background:#f5fbfa;padding:12px;min-width:0}
+.redesign>summary,.redesign-example>summary{font-weight:750;color:var(--teal);cursor:pointer;padding:4px 0}
+.redesign>p,.redesign-work>p,.redesign-example>p{font-size:14px;line-height:1.75;margin:10px 0}
+.redesign-layout{display:grid;align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
+.redesign figure{margin:0}
+.redesign svg.case-art{display:block;max-width:375px;width:100%;height:auto;margin:0 auto}
+.redesign-layout .trend-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}
+.redesign-layout label{font-size:13px}
+.redesign-layout select{padding:10px 6px}
+.redesign-work h4{scroll-margin-top:85px;color:var(--teal);margin:14px 0 8px}
+.redesign-work form{background:white;padding:10px;border:1px solid var(--line);border-radius:10px}
+.redesign-history{font-size:13px;padding-left:22px}
+.redesign-history:empty{display:none}
+.redesign-history:not(:empty)::before{content:"最近完成的配置";font-weight:700}
+.redesign-history li{margin-top:6px}
+.redesign-example{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
 .trend-card{margin:16px 0;scroll-margin-top:80px;overflow-wrap:anywhere;box-shadow:inset 0 3px 0 #0284c7,0 4px 16px rgba(15,23,42,.045)}
 .trend-stem:has(.exam-sketch){display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,34%);align-items:center;gap:16px;margin:12px 0}
 .trend-stem p{margin:0;line-height:1.85}
