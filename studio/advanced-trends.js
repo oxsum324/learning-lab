@@ -1,4 +1,4 @@
-import {beamSection} from '../beam-depth.js?v=0.46.0';
+import {beamSection} from '../beam-depth.js?v=0.47.0';
 // 原卷只標示相關考點。題設、參數、解法與圖解均為自編。
 const fields=(...items)=>items.map(([label,unit,value,signed=false],i)=>({id:'t'+i,label,unit,value,signed}));
 const flange=beamSection(650,40,13,[[3,32],[2,32]],30);
@@ -169,15 +169,17 @@ export const ADVANCED_TRENDS={
  ]
 };
 
-// 依考選部原卷清冊，僅列本次引用的考試碼與科目碼。
-const examCodes={106:'106180',107:'107180',108:'108180',110:'110180',111:'111180',112:'112190',113:'113190',114:'114180'};
+// 民國 105 至 114 年。年度及科目代碼均以各年考選部試題清冊為準。
+const exams=[105170,106180,107180,108180,109180,110180,111180,112190,113190,114180];
+const codes={
+ 'structural-analysis':[18,18,16,16,20,10,10,10,10,10],
+ 'reinforced-concrete':[13,13,13,13,17,7,7,7,7,7],
+ 'steel-structures':[14,14,14,14,18,8,8,9,9,9],
+ 'structural-dynamics':[15,15,15,15,19,9,9,8,8,8],
+ 'soil-foundations':[17,17,17,17,21,11,11,11,11,11]
+};
 export function examLink(topic,year){
- const subject={
-  'structural-analysis':'0310',
-  'reinforced-concrete':year===108?'0313':'0307',
-  'steel-structures':year===106?'0314':year<=111?'0308':'0309',
-  'structural-dynamics':year===106?'0315':year<=111?'0309':'0308',
-  'soil-foundations':year===107?'0317':'0311'
- }[topic];
- return 'https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code='+examCodes[year]+'&c=003&s='+subject+'&q=1';
+ const i=Number(year)-105,n=codes[topic]?.[i];
+ if(!n)throw new RangeError('查無該科年度原卷');
+ return 'https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code='+exams[i]+'&c=003&s=03'+String(n).padStart(2,'0')+'&q=1';
 }
