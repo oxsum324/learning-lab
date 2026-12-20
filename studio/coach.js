@@ -1,14 +1,16 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.30.0';
-import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.30.0';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.30.0';
-import {trendNumber} from './trends.js?v=0.30.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.30.0';
-import {stepRow,progressiveList} from './step-row.js?v=0.30.0';
-import {workedSteps} from './worked-steps.js?v=0.30.0';
-import {acceptsStep} from './review-step.js?v=0.30.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.30.0';
-import {problemDiagram} from './diagram.js?v=0.30.0';
-import {readDiagram} from './read-diagram.js?v=0.30.0';
+import {evaluate} from './models.js?v=0.31.0';
+import {beamFactors} from '../rc-strength.js?v=0.31.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.31.0';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.31.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.31.0';
+import {trendNumber} from './trends.js?v=0.31.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.31.0';
+import {stepRow,progressiveList} from './step-row.js?v=0.31.0';
+import {workedSteps} from './worked-steps.js?v=0.31.0';
+import {acceptsStep} from './review-step.js?v=0.31.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.31.0';
+import {problemDiagram} from './diagram.js?v=0.31.0';
+import {readDiagram} from './read-diagram.js?v=0.31.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -33,10 +35,49 @@ function depthTrial(root,p,onHint){
  details.append(node('summary','試算有效深度 d'),node('small','取至 0.1 mm。'+(onHint?'核對記協助 1，不代填正式答案。':'')),form);
  root.append(details);root.hidden=false;
 }
+function strengthTrial(root,c,onHint){
+ const details=node('details','','primer strength-trial'),form=node('form'),feedback=node('p','','primer-result');
+ const [mn,a]=evaluate(c.model,c.params,c.condition);
+ const r=beamFactors(c.params,a.value,mn.value);
+ const label=node('label','斷面控制區'),zone=node('select'),submit=node('button','核對 β₁、應變與 φ');
+ const blank=node('option','請選擇');blank.value='';zone.append(blank);
+ for(const name of ['壓力控制','過渡區','拉力控制'])zone.append(node('option',name));
+ label.append(zone);
+ const entries=[];
+ function add(name,value,tolerance,hint){
+  const l=node('label',name),input=node('input');
+  input.inputMode='decimal';input.maxLength=32;
+  entries.push({input,value,tolerance,hint});
+  l.append(input);form.append(l);
+ }
+ add('壓力塊深度比 β₁',r.beta,.0005,'請依 f′c 的單位及區間查 β₁。');
+ add('最外排深度 dt（mm）',r.dt,.05,'從受壓緣量至最外排拉筋中心。');
+ add('最外排淨拉應變 εt（‰）',1000*r.et,.005,'用 c＝a/β₁ 與 dt 檢查應變，換成千分率。');
+ form.append(label);
+ add('強度折減係數 φ',r.phi,.0005,'檢查兩個應變門檻，過渡區用未捨入應變內插。');
+ add('折減彎矩試算 φMn（tf·m）',r.design,.005,'請以未捨入的 φ 乘名義彎矩，核對單位。');
+ submit.type='submit';feedback.setAttribute('role','status');
+ form.append(submit,feedback);
+ form.oninput=()=>feedback.textContent='';
+ form.onsubmit=e=>{
+  e.preventDefault();
+  const values=entries.map(({input})=>trendNumber(input.value));
+  if(!zone.value||!values.every(Number.isFinite)){feedback.textContent='請填妥各欄數值並選擇控制區。';return;}
+  onHint?.(1);
+  const i=entries.findIndex(({value,tolerance},j)=>Math.abs(values[j]-value)>tolerance+1e-9);
+  if(i>=0&&i<3)feedback.textContent=entries[i].hint;
+  else if(zone.value!==r.zone)feedback.textContent='請比較 εt 與 εty、εty＋0.003，判定控制區。';
+  else feedback.textContent=i>=0?entries[i].hint:'全部正確。'+r.work.at(-1);
+ };
+ details.append(node('summary','試算 β₁、最外排應變與 φ'),
+  node('small','dt 取至 0.1 mm，β₁ 與 φ 取三位小數，其餘取兩位。中途保留精度。'+(onHint?'核對記協助 1。':'')),form);
+ root.append(details);root.hidden=false;
+}
 export function mountPrimer(root,c,onHint){
  root.replaceChildren();root.hidden=true;
  if(!c||!c.params||c.unknown&&!c.target)return;
  if(c.params.mainSize)depthTrial(root,c.params,onHint);
+ if(c.params.mainSize&&c.params.beta1)strengthTrial(root,c,onHint);
  const q=firstStep(c);
  if(!q||!independent(q,visibleNumbers(c.prompt)))return;
  root.hidden=false;

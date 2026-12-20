@@ -1,4 +1,4 @@
-import {bars} from './rebar.js?v=0.30.0';
+import {bars} from './rebar.js?v=0.31.0';
 
 export const depthRule='有效深度 d 從受壓最外緣量至受拉鋼筋面積形心。從受拉面量，首排中心 y₁＝淨保護層＋箍筋標稱直徑＋主筋標稱直徑/2。相鄰排中心距＝兩排各半徑之和＋排間淨距。d＝h−Σ(Aᵢ yᵢ)/ΣAᵢ。';
 const show=x=>Number(x.toFixed(6));
@@ -43,7 +43,7 @@ export function assignDepth(id,p,index,day){
  const web=id==='tbeam',shear=id==='rc-shear',inverse=day!=null&&index===3;
  const alt=day!=null&&index===1,practice=day==null;
  const tieSize=shear?(p.barSize??(day===18?13:10)):(alt||practice&&index%2?13:10);
- const h=practice?[590,630,660,610][index]+(web?60:shear?(p.h??600)-600:0):
+ const h=practice?(web?[650,710,720,670][index]:[570,630,660,610][index]+(shear?(p.h??600)-600:0)):
   ({1:560,2:600,3:670,6:550,7:650,18:600,22:650,28:750})[day]+(alt?40:0);
  const mainSize=shear?25:p.barSize??(web?32:day===2?29:25);
  const count=shear?4:p.barCount;

@@ -1,7 +1,8 @@
-import {beamSection} from './beam-depth.js?v=0.30.0';
-import {bars} from './rebar.js?v=0.30.0';
+import {sectionFactors,shearRule} from './rc-strength.js?v=0.31.0';
+import {beamSection} from './beam-depth.js?v=0.31.0';
+import {bars} from './rebar.js?v=0.31.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.30.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.31.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -81,25 +82,17 @@ export function rcPreviousCourse(source){
 // stays exact for imported examples and the v1/v2 draft readers.
 export const barGrades=Object.freeze([2800,4200,5600]);
 export const concreteGrades=Object.freeze([210,280,350,420]);
-// 表 22.2.2.4.3 的 kgf/cm² 欄。係數分界依題設單位，不能先轉為 MPa 再套另一欄。
-export function concreteBeta1Kgf(fc){
- if(!Number.isFinite(fc)||fc<175)throw Error('混凝土強度須為至少 175 kgf/cm² 的有限數值');
- return fc<=280?.85:fc>=560?.65:Number((.85-.05*(fc-280)/70).toPrecision(12));
-}
-export function betaDerivation(fc){
- const value=concreteBeta1Kgf(fc),beta=concreteGrades.includes(fc)?value.toFixed(2):String(value);
- const rule=fc<=280?'175 ≤ '+fc+' ≤ 280':fc>=560?fc+' ≥ 560':'280 < '+fc+' < 560';
- const slope=fc>280&&fc<560?'0.85−0.05×('+fc+'−280)/70＝':'';
- return '依表 22.2.2.4.3（kgf/cm²），'+rule+'，取 β₁＝'+slope+beta+'。';
-}
+export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.31.0';
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
 // Keep the v3 grade-only questions and their stored SI predecessors reproducible.
 export const rcGradeDay=source=>materialDay(source,false);
 export const rcGradeCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcGradeDay)});
 export const rcBarDay=source=>materialDay(source,true);
 export const rcBarCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcBarDay)});
-export const rcCurrentDay=source=>materialDay(source,true,true);
-function materialDay(source,schedule,depth=false){
+export const rcDepthDay=source=>materialDay(source,true,true);
+export const rcDepthCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcDepthDay)});
+export const rcCurrentDay=source=>materialDay(source,true,true,true);
+function materialDay(source,schedule,depth=false,strength=false){
  const day=rcPreviousDay(source);
  if(![2,3,4,5,6,7,14,23].includes(day.day))return day;
  for(const f of day.fields){
@@ -119,6 +112,23 @@ function materialDay(source,schedule,depth=false){
  };
  const explain=line=>day.guide.worked.splice(-1,0,line);
  const n=x=>Number(x.toPrecision(8));
+ const material={fc,fy,Es:2040000},strainData='Es＝2040000 kgf/cm²、εcu＝0.003，取 εty＝fy/Es。依 112 版求 β₁、最外排 εt、控制區與 φ';
+ if(strength){
+  day.problem=day.problem.replace(/(?:β1=0\.85、)?φ=0\.90/g,strainData)
+   .replaceAll('φ=0.75','一般剪扭依表 21.2.1 查定 φ，無耐震例外');
+ }
+ function inverseBeam(Mu,b,d){
+  explain('純彎採拉力控制作初估。表 21.2.2 的拉力控制端取 φ＝0.90，解得鋼筋量後須回驗。');
+  const a=d-Math.sqrt(d*d-2*Mu*1e8/(.9*s*b)),As=s*b*a/fy;
+  explain('C＝0.85f′c ba/100 kgf，力臂 d−a/2。換算 tf·m 得 φMn＝0.90×'+s+'×'+b+'a('+d+'−a/2)/10⁸＝'+n(Mu)+'。');
+  explain('配方得 (d−a)²＝d²−2Mu×10⁸/(φ×0.85f′c b)。大根超出斷面，取 a＝'+n(a)+' mm。由 C＝T 得 As＝'+s+'×'+b+'×'+n(a)+'/'+fy+' ≈ '+n(As)+' mm²。');
+  const r=sectionFactors(material,a,d);
+  r.derivation.forEach(explain);
+  if(r.zone!=='拉力控制')throw Error('配筋反算需重選斷面');
+  explain('驗得拉力控制，與初估相符。回代 φMn＝'+n(r.phi*As*fy*(d-a/2)/1e8)+' tf·m。');
+  return {a,As};
+ }
+
  function beam(legacy,count,extra=''){
   if(!depth)return legacy;
   const section=beamSection(legacy+60,40,10,[[count,25]]);
@@ -144,26 +154,52 @@ function materialDay(source,schedule,depth=false){
   const [As,b,oldDepth]=day.day===2?[steel('As=1,500 mm²','',3,25,'As',1500),300,500]:[steel('As=2,000 mm²','拉力筋 ',4,25,'As',2000),900,600];
   const d=beam(oldDepth,day.day===2?3:4);
   const T=As*fy/100,a=As*fy/(s*b),mn=T*(d-a/2)/1e6;
-  set({a,mn,phi_mn:.9*mn});
+  const r=sectionFactors(material,a,d);
+  set({a,mn,phi_mn:(strength?r.phi:.9)*mn});
   explain('拉力 T＝'+As+'×'+fy+'/100＝'+T+' kgf。C＝T 得 a＝'+n(a)+' mm。'+(day.day===3?'未超過 100 mm 翼厚，可用全翼寬。':''));
-  explain('以拉筋取矩，Mn＝'+T+'×('+d+'−'+n(a)+'/2)/10⁶＝'+n(mn)+' tf·m，φMn＝'+n(.9*mn)+' tf·m。');
+  if(strength)r.derivation.forEach(explain);
+  explain('以拉筋取矩，Mn＝'+T+'×('+d+'−'+n(a)+'/2)/10⁶＝'+n(mn)+' tf·m，φMn＝'+n((strength?r.phi:.9)*mn)+' tf·m。');
  }
  if(day.day===7){
-  const d=beam(500,1),Mu=rcDisplay(220,'kN·m'),a=d-Math.sqrt(d**2-2*Mu*1e8/(.9*s*300));
-  const As=s*300*a/fy;
-  set({as_req:As,a});
-  explain('梁依題設假定拉筋降伏。把 C＝0.85f′c ba/100 kgf 代入 φMn＝φC(d−a/2)/10⁶，得 0.90×238×300a('+d+'−a/2)/10⁸＝'+n(Mu)+' tf·m。');
-  explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，('+d+'−a)²＝'+d+'²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
+  const d=beam(500,1),Mu=rcDisplay(220,'kN·m');
+  if(strength){
+   const {a,As}=inverseBeam(Mu,300,d);
+   set({as_req:As,a});
+  }else{
+   const a=d-Math.sqrt(d**2-2*Mu*1e8/(.9*s*300));
+   const As=s*300*a/fy;
+   set({as_req:As,a});
+   explain('梁依題設假定拉筋降伏。把 C＝0.85f′c ba/100 kgf 代入 φMn＝φC(d−a/2)/10⁶，得 0.90×238×300a('+d+'−a/2)/10⁸＝'+n(Mu)+' tf·m。');
+   explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，('+d+'−a)²＝'+d+'²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
+  }
  }
  if(day.day===4||day.day===7){
   const A=steel('壓、拉鋼筋面積各 1200 mm²','壓筋與拉筋各 ',3,22,'每層面積',1200)/100;
-  const Cc=s*400*170/100,Cs=A*(fy-s),Ts=-A*fy;
-  const pn=(Cc+Cs+Ts)/1000,mn=(Cc*115+Cs*150-Ts*150)/1e6;
-  set({pn,mn,phi_pn:.65*pn,phi_mn:.65*mn});
-  explain('柱以壓為正。壓筋置換混凝土，故 Cc＝'+Cc+'、Cs＝'+n(A)+'(4200−238)＝'+n(Cs)+'、Ts＝'+n(Ts)+' kgf。');
-  explain('軸力平衡 Pn＝(Cc＋Cs＋Ts)/1000＝'+n(pn)+' tf。對形心取矩，Mn＝(115Cc＋150Cs−150Ts)/10⁶＝'+n(mn)+' tf·m。各乘 0.65 得 '+n(.65*pn)+' tf、'+n(.65*mn)+' tf·m。');
+  if(strength){
+   const a=day.day===4?170:187,dt=350,dp=50;
+   day.problem=day.problem.replace('指定受力的柱','應變相容的柱')
+    .replace(/矩形柱 b=h=400 mm，壓力塊深度[\s\S]*?完整 P–M 曲線。/,
+     '一般橫箍筋短柱 b＝h＝400 mm，壓力塊深度 a＝'+a+' mm。距壓緣 50、350 mm 各配 3-D22。f′c＝280、fy＝4200、'+strainData+'。鋼筋採理想彈塑性，壓為正。扣除壓力塊內鋼筋排開的混凝土，對斷面中心取矩，求 Pn、Mn、φPn、φMn。僅查此互制點。');
+   const r=sectionFactors(material,a,dt);
+   r.derivation.forEach(explain);
+   const trial=material.Es*.003*(1-dp/r.c),cs=Math.min(fy,trial),ts=-Math.min(fy,material.Es*r.et);
+   const Cc=s*400*a/100,Cs=A*(cs-s),Ts=A*ts,arm=200-a/2;
+   const pn=(Cc+Cs+Ts)/1000,mn=(Cc*arm+Cs*150-Ts*150)/1e6;
+   set({pn,mn,phi_pn:r.phi*pn,phi_mn:r.phi*mn});
+   explain('壓正拉負，各層應力限制於 ±fy。壓筋 Es×0.003(1−50/c)＝'+n(trial)+'，取 '+n(cs)+'。拉筋 −Es εt＝'+n(-material.Es*r.et)+'，取 '+n(ts)+' kgf/cm²。');
+   explain('壓筋在壓力塊內，扣除置換量。Cc＝238×400×'+a+'/100＝'+n(Cc)+' kgf，Cs＝'+A+'×('+cs+'−238)＝'+n(Cs)+' kgf。拉筋在塊外，Ts＝'+A+'×('+n(ts)+') ≈ '+n(Ts)+' kgf。');
+   explain('Pn＝(Cc＋Cs＋Ts)/1000 ≈ '+n(pn)+' tf。對中心取矩，Mn＝('+arm+'Cc＋150Cs−150Ts)/10⁶ ≈ '+n(mn)+' tf·m。');
+   explain('同一互制點兩座標採同一 φ。φPn ≈ '+n(r.phi*pn)+' tf，φMn ≈ '+n(r.phi*mn)+' tf·m。');
+  }else{
+   const Cc=s*400*170/100,Cs=A*(fy-s),Ts=-A*fy;
+   const pn=(Cc+Cs+Ts)/1000,mn=(Cc*115+Cs*150-Ts*150)/1e6;
+   set({pn,mn,phi_pn:.65*pn,phi_mn:.65*mn});
+   explain('柱以壓為正。壓筋置換混凝土，故 Cc＝'+Cc+'、Cs＝'+n(A)+'(4200−238)＝'+n(Cs)+'、Ts＝'+n(Ts)+' kgf。');
+   explain('軸力平衡 Pn＝(Cc＋Cs＋Ts)/1000＝'+n(pn)+' tf。對形心取矩，Mn＝(115Cc＋150Cs−150Ts)/10⁶＝'+n(mn)+' tf·m。各乘 0.65 得 '+n(.65*pn)+' tf、'+n(.65*mn)+' tf·m。');
+  }
  }
  if(day.day===6){
+  if(strength)explain(shearRule);
   const Av=steel('2 股箍筋總面積 Av=142 mm²','每組有效箍筋肢 ',2,10,'Av',142);
   const d=beam(500,4,'梁寬 b＝300 mm、底筋 4-D25，');
   const vs=Av*fy*d/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
@@ -171,6 +207,7 @@ function materialDay(source,schedule,depth=false){
   explain('Av 已含兩肢。Vs＝'+Av+'×4200×'+d+'/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
  }
  if(day.day===14){
+  if(strength)explain(shearRule);
   const At=steel('單支箍筋面積 At=71 mm²','封閉箍筋按單肢 ',1,10,'At',71);
   const tn=2*.85*120000*At*fy/(150*1e8),vc=1.06*Math.sqrt(fc)*180*20/1000;
   set({tn,phi_tn:.75*tn,vc,phi_vc:.75*vc});
@@ -179,11 +216,21 @@ function materialDay(source,schedule,depth=false){
  }
  if(day.day===23){
   const mu=rcDisplay(100*1.3**2/2,'kN·m');
-  const area=mu*1e8/(.9*fy*.9*500);
-  set({mu,as_req:area});
   explain('各階段損失由同一初始預力逐項扣除。Pe＝122.3659456−9.177445917−8.157729704−7.138013491−6.118297278 ≈ '+n(rcDisplay(900,'kN'))+' tf，保留率 Pe/Pi＝0.75。');
-  explain('一公尺帶均佈反力在半臂長處取矩，Mu＝'+n(mu)+' tf·m。As＝Mu×10⁸/(0.90×4200×0.90×500)＝'+n(area)+' mm²。');
+  if(strength){
+   day.problem=day.problem.replace(/簡化取 j=0.90、fy=4200 kgf\/cm²、.*?As=Mu\/\(φfyjd\)。/,
+    '底筋單排。f′c＝280、fy＝4200、'+strainData+'。按等值壓力塊反求連續需求面積，不計最小量。');
+   explain('每米帶寬 b＝1000 mm，柱面設計彎矩 Mu＝qu l²/2 ≈ '+n(mu)+' tf·m。');
+   set({mu,as_req:inverseBeam(mu,1000,500).As});
+  }else{
+   const area=mu*1e8/(.9*fy*.9*500);
+   set({mu,as_req:area});
+   explain('一公尺帶均佈反力在半臂長處取矩，Mu＝'+n(mu)+' tf·m。As＝Mu×10⁸/(0.90×4200×0.90×500)＝'+n(area)+' mm²。');
+  }
  }
+ if(strength&&day.day===4)return JSON.parse(JSON.stringify(day),(_,v)=>typeof v==='string'?v
+  .replaceAll('本頁指定鋼筋應力與壓力塊','應變相容與壓力塊')
+  .replaceAll('不把指定應力視為已完成相容檢查','逐層回驗應力並判斷控制區'):v);
  return day;
 }
 export function rcCurrentCourse(source){

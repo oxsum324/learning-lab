@@ -1,8 +1,9 @@
-import {depthRule} from '../beam-depth.js?v=0.30.0';
-import {barTable} from '../rebar.js?v=0.30.0';
-import {MODELS,evaluate} from './models.js?v=0.30.0';
-import {beamResults} from './variant-bank.js?v=0.30.0';
-import {formulaNode} from './formula-notation.js?v=0.30.0';
+import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.31.0';
+import {depthRule} from '../beam-depth.js?v=0.31.0';
+import {barTable} from '../rebar.js?v=0.31.0';
+import {MODELS,evaluate} from './models.js?v=0.31.0';
+import {beamResults} from './variant-bank.js?v=0.31.0';
+import {formulaNode} from './formula-notation.js?v=0.31.0';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
@@ -13,7 +14,15 @@ export function relatedFormulas(c){
 }
 
 export function barReference(text){
- return /(?<![A-Za-z])D(?:10|13|16|19|22|25|29|32)(?!\d)/.test(text)?[...(/保護層至箍筋外緣/.test(text)?[depthRule]:[]),'查表後依各層支數計算 As＝n Ab。剪力 Av 按有效肢數計，扭力 At 取單肢。',barTable]:[];
+ const lines=[];
+ if(/保護層至箍筋外緣/.test(text))lines.push(depthRule);
+ if(/β[₁1]|控制區/.test(text))lines.push(betaRule,phiRule);
+ else if(/一般橫箍筋柱/.test(text))lines.push(phiRule);
+ if(/剪力.*φ|φv/.test(text))lines.push(shearRule);
+ if(/(?<![A-Za-z])D(?:10|13|16|19|22|25|29|32)(?!\d)/.test(text)){
+  lines.push('查表後依各層支數計算 As＝n Ab。剪力 Av 按有效肢數計，扭力 At 取單肢。',barTable);
+ }
+ return lines;
 }
 
 // Build only after an explicit request, so neither the question nor the

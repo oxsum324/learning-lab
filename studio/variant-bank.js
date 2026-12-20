@@ -1,7 +1,7 @@
-import {assignDepth} from '../beam-depth.js?v=0.30.0';
-import {assignBars,reinforcement} from '../rebar.js?v=0.30.0';
-import {columnEnd,columnLabel} from './column-length.js?v=0.30.0';
-import {MODELS,evaluate} from './models.js?v=0.30.0';
+import {assignDepth} from '../beam-depth.js?v=0.31.0';
+import {assignBars,reinforcement} from '../rebar.js?v=0.31.0';
+import {columnEnd,columnLabel} from './column-length.js?v=0.31.0';
+import {MODELS,evaluate} from './models.js?v=0.31.0';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
@@ -94,7 +94,7 @@ export function variant(base,index,condition=false){
  const custom=id==='two-loads';
  const results=custom?beamResults(p,condition):evaluate(id,p,condition);
  if(!results.every(r=>Number.isFinite(r.value)))throw Error('題設參數超出模型範圍 '+id);
- const labels=m.vars.map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
+ const labels=m.vars.filter(v=>v.symbol!=='beta1').map(v=>section&&v.symbol==='d'?section.label:steel?.key===v.symbol?steel.label:end&&v.symbol==='K'?columnLabel(end):v.label+' '+(v.displaySymbol??v.symbol)+'＝'+fmt(p[v.symbol],v.unit));
  const conditionText=condition?'本題變更　'+m.change:'';
  const assumptions=custom?'A 鉸、B 水平面滾支承。兩力向下，由 A 起算，P₁ 在 '+p.x1+' m、P₂ 在 '+p.x2+' m。':m.assumptions;
  const fields=results.map((r,j)=>({id:'s'+j,label:r.label,unit:r.unit,value:r.value,...(base.fields[j]?.integer?{integer:true}:{})}));

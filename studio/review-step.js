@@ -1,5 +1,6 @@
-import {MODELS,evaluate} from './models.js?v=0.30.0';
-import {beamResults,compact} from './variant-bank.js?v=0.30.0';
+import {beamFactors} from '../rc-strength.js?v=0.31.0';
+import {MODELS,evaluate} from './models.js?v=0.31.0';
+import {beamResults,compact} from './variant-bank.js?v=0.31.0';
 
 // Use the course's own units and solution branch, including the drill's
 // non-third-point beam geometry. Never extract numbers from solution prose.
@@ -8,6 +9,14 @@ export function resultStep(c,index=0){
  const results=id==='two-loads'&&p.x1!=null?beamResults(p,h):evaluate(id,p,h);
  const {label,unit,value,formula}=results[index];
  return {label,unit,value,integer:!!c.fields[index]?.integer,rule:MODELS[id].formula,expression:formula};
+}
+
+export function designMoment(item){
+ const mn=resultStep(item),a=resultStep(item,1);
+ const r=beamFactors(item.params,a.value,mn.value);
+ return {...mn,label:'折減彎矩試算 φMn',value:r.design,
+  expression:'φMn＝'+compact(r.phi)+'×'+compact(mn.value),
+  rule:'依 f′c 求 β₁，從 c 與最外排 dt 判別 φ，最後以拉筋形心 d 計算內力偶。'};
 }
 
 export function compactionStep(c,percent){

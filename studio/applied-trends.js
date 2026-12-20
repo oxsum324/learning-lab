@@ -1,6 +1,6 @@
-import {independent,visibleNumbers} from './applied-practice.js?v=0.30.0';
-import {trendData} from './trends.js?v=0.30.0';
-import {compact} from './variant-bank.js?v=0.30.0';
+import {independent,visibleNumbers} from './applied-practice.js?v=0.31.0';
+import {trendData} from './trends.js?v=0.31.0';
+import {compact} from './variant-bank.js?v=0.31.0';
 
 // Independent design or verification step after the paper derivation.
 // The last entry is a symbolic reference, displayed only on request.
@@ -16,7 +16,7 @@ const extensions={
  'rc-t2':['若只按容量剪力上限 31 tf 檢核，端部可能彎矩維持不變。','總均佈設計載重上限','tf/m',(31-2*trendData.mpr/6)/3,'保留 Mpr＝50.938517… tf·m，令 31＝2Mpr/6＋3wu，解總載重，勿再扣一次原載。','T＝αAs fy，a＝T/(0.85f′c b)，Mpr＝T(d−a/2)，Ve＝ΣMpr/ln＋wu ln/2。'],
  'rc-t3':['保持損失率與偏心距，反算使用階段底緣恰無拉應力所需的初始預力。','所需初始預力','tf',250/(.8*(1000/1800+15000/18000)),'平衡底緣應力 0.8Pi(1000/1800＋15000/18000)＝250，另須檢查移交階段。','Pe＝Pi(1−損失率)，σ底＝Pe/A＋Pe e/S−M/S，壓為正。'],
  'rc-t4':['反求壓力塊底面恰落在翼板與腹板交界時的降伏拉筋面積。','分界拉筋面積','cm²',.85*280*80*8/4200,'令 a＝hf，As＝0.85×280×80×8/4200。','先比較 As fy 與 0.85f′c bf hf。進入腹板時分開翼板突出部分與腹板作力矩平衡。'],
- 'rc-t5':['若名義軸力取平衡值，偏心距改為 25 cm。計算外加彎矩與平衡點的差距。','平衡彎矩減外加彎矩','tf·m',62.6354442-.25*213.660216,'軸力相同，在互制圖同一水平線比較 Mb−0.25Pb。','cb＝εcu d/(εcu＋εy)，Pn＝ΣFi，Mn＝ΣFi zi，e＝M/P。'],
+ 'rc-t5':['若軸力取折減後的平衡軸力，偏心距改為 25 cm。求折減後的平衡彎矩與外加彎矩之差。','折減平衡彎矩減外加彎矩','tf·m',.65*(62.6354442-.25*213.660216),'軸力相同，兩項均以設計值比較。差額＝0.65×(Mb−0.25Pb)。','cb＝εcu d/(εcu＋εy)，Pn＝ΣFi，Mn＝ΣFi zi，e＝M/P。'],
  'st-t1':['保持軸壓及端矩比，反算互制比值恰為 1 的一階彎矩。','一階彎矩上限','tf·m',36*(1-60/200)*9/8/trendData.b1,'軸壓比 60/200，先求放大後上限 36(1−0.3)×9/8，再除 B1。','Mu＝B₁Mnt。高軸力比分支 η＝Pu/Pc＋(8/9)Mu/Mc。'],
  'st-t2':['若銲材設計剪應力限 2.1 tf/cm²，偏心距及銲腳不變。','最大向下載重','tf',24*2.1/trendData.weldStress,'所有分量與載重成正比，Pu限＝24×2.1/φFw。保留未取整的 φFw＝3.348182… tf/cm²。','等效銲線 q＝V/L，扭矩分量 qx＝−My/J、qy＝Mx/J，向量合成後除以喉厚。'],
  'st-t3':['另案 BC 的中央載重仍為 1.5P，另加滿跨 2 tf/m 於 BC。依虛功求控制值。','另案崩塌參數','tf',(8*24/8-2*8/2)/1.5,'BC 均佈載重的外功相當於跨中 2×8/2 tf，故 P＝(8Mp/L₂−8)/1.5，再比較 AB。','以虛功 ΣPδ＝ΣMp|Δθ| 檢查各機構，控制載重取最小正值。'],
