@@ -1,5 +1,5 @@
-import {atSection,spanName,name} from './continuous.js?v=0.45.0';
-import {bars} from '../rebar.js?v=0.45.0';
+import {atSection,spanName,name} from './continuous.js?v=0.46.0';
+import {bars} from '../rebar.js?v=0.46.0';
 
 // L and x are measured on support axes, in metres. Support widths and
 // reinforcement dimensions are given in mm. Clear-span ends are not nodes.

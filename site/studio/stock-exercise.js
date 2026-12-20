@@ -1,13 +1,13 @@
-import {wholeBeam} from './beam-run.js?v=0.45.0';
-import {exampleWhole} from './whole-exercise.js?v=0.45.0';
-import {hybridPlans} from './coupler-exercise.js?v=0.45.0';
-import {analyseBeam} from './continuous.js?v=0.45.0';
-import {stockPlan} from './beam-stock.js?v=0.45.0';
-import {bars} from '../rebar.js?v=0.45.0';
+import {wholeBeam} from './beam-run.js?v=0.46.0';
+import {exampleWhole} from './whole-exercise.js?v=0.46.0';
+import {hybridPlans} from './coupler-exercise.js?v=0.46.0';
+import {analyseBeam} from './continuous.js?v=0.46.0';
+import {stockPlan} from './beam-stock.js?v=0.46.0';
+import {bars} from '../rebar.js?v=0.46.0';
 
 export const stockRules=[
  '全梁縱筋計頂、底及兩側，箍筋另計。側筋按每側支數、每跨獨立端錨估料，錨具另驗。端柱從柱面用滿柱寬減 40 mm，內柱分側各用半柱寬減 30 mm。直筋、機錨量到切面。伸展需求是下限，不能再加到實配長上。',
- 'A 軸為零。全梁 X＝（前面各跨長總和＋本跨 x）×1000 mm。逐格由左至右追到實際切面。直通合成同一支，頂加筋留左右兩段、底加筋留中段。搭接時左支到重疊右端，右支從重疊左端起。套筒兩端筋均量到筒心，假設無端隙及車牙耗長。筒長只供淨空檢核。',
+ 'A 軸為零。全梁 X＝（前面各跨長總和＋本跨 x）×1000 mm。逐格由左至右追到實際切面。直通合成同一支，頂加筋留左右兩段、底加筋留中段。搭接時左支到重疊右端，右支從重疊左端起。套筒兩端筋均量到筒心，假設無端隙，毛料加工損失另按題設加入。筒長只供淨空檢核。',
  '表 25.3.1 的 90° 標準彎鉤取最小內徑，中心半徑 R＝(內徑＋db)/2。實放投影 P 量至鉤外緣，先扣 R＋db/2 才到起彎點。柱面至尾端展長＝P−R−db/2＋πR/2＋12db。§25.4.3 的 ℓdh 查投影，與弧長及直尾分開。',
  '題設來筋在柱寬 W 內以兩段反向等半徑圓弧及中間公切線預成形。R 同上，Δ 為上方搭接公式的筋心偏移合量，套筒取兩排原筋心差。W＝2R sinθ＋T cosθ，Δ＝2R(1−cosθ)＋T sinθ。移項後平方相加得 T＝√(W²＋Δ²−4RΔ)。θ＝atan2(Δ−2R,W)＋atan2(2R,T) 用弧度。來筋才加 2Rθ＋T−W，直通不加。',
  '每一成品將兩端與折彎合計後向上取整至 mm。不得拆段拼料。限相同號數及材質在各跨間共用原材，不扣鋸縫、不計外案餘料。先分號數，各號原材支數至少為總裁長除以定尺向上取整，也至少為超過半支長的成品支數。逐支試排證明能否達到下限。',
@@ -50,7 +50,7 @@ export function stockFields(plan){
 
 const f=x=>Number(x.toFixed(6));
 const pct=x=>x.toFixed(3)+'%';
-function endText(e){
+export function endText(e){
  let t=e.label+' X＝'+f(e.x);
  if(e.available!=null)t+='（柱面 '+f(e.face)+'，投影 '+e.available+'）';
  if(e.hook){

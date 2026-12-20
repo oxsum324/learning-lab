@@ -44,10 +44,11 @@ export function minimum(lengths,limit){
 
 export function independentStock(tc,plans,input,limit){
  const w=tc.supports,n=plans.length,axis=[0],items=[];
+ const counts={lap:0,P:0,Q:0,R:0,anchor:0,bend:0,tap:0};
  for(const s of plans)axis.push(axis.at(-1)+1000*s.L);
  const tag=i=>'ABCD'.slice(i,i+2);
  function add(size,length,route){
-  const p={size,raw:length,route};
+  const p={size,raw:length,route,threads:0};
   items.push(p);return p;
  }
  for(const side of ['top','bottom']){
@@ -76,12 +77,17 @@ export function independentStock(tc,plans,input,limit){
    const d=r.db,diameter=(d>25.4?9:7)*d;
    let arm=w[end*n]-40;
    if(cfg.ends[end]==='hook')arm+=d*11.5+diameter*(Math.PI/4-.5);
-   for(const piece of end?r.right:r.left)piece.raw+=arm;
+   for(const piece of end?r.right:r.left){
+    piece.raw+=arm;
+    if(cfg.ends[end]==='hook')counts.bend++;
+    else if(cfg.ends[end]!=='straight')counts.anchor++;
+   }
   }
   // Process joints right to left, so the right-hand tail is already complete.
   for(let h=n-1;h>0;h--){
    const c=cfg.links[h-1],l=span[h-1],r=span[h],width=w[h];
    if(c.mode==='split'){
+    counts.anchor+=l.right.length+r.left.length;
     for(const p of [...l.right,...r.left])p.raw+=width/2-30;
     continue;
    }
@@ -93,11 +99,14 @@ export function independentStock(tc,plans,input,limit){
    l.right.forEach((a,j)=>{
     const b=r.left[j];
     if(c.mode==='through'){
+     a.threads+=b.threads;
      a.raw+=width+b.raw;a.route+='→'+b.route;
      items.splice(items.indexOf(b),1);return;
     }
     const q=c.rods?.[j]??batch[j]??c;
     const contact=!q.kind||q.kind==='lap';
+    if(contact)counts.lap++;
+    else{counts[q.kind]++;counts.tap+=2;a.threads++;b.threads++;}
     const x=(q.x??q.start)*1000-axis[h];
     a.raw+=x+width/2+(contact?q.length:0);
     b.raw+=width/2-x;
@@ -106,11 +115,13 @@ export function independentStock(tc,plans,input,limit){
     if(Math.abs(host.y[j])>1e-8)dy-=Math.sign(host.y[j])*shift;
     const dz=contact?(shift?Math.sqrt(host.db*source.db):(host.db+source.db)/2):0;
     const offset=Math.hypot(dy,host.z-source.z+(top?dz:-dz));
+    if(offset>1e-8)counts.bend+=2;
     (hostLeft?b:a).raw+=allowance(width,offset,source.db);
    });
   }
  }
  for(const [i,s] of plans.entries()){
+  counts.anchor+=4*s.sides;
   const length=s.L*1000+(i?-30:w[0]/2-40)+(i===n-1?w[n]/2-40:-30);
   for(let j=1;j<=s.sides;j++)for(const face of ['左','右'])add(s.sideSize,length,tag(i)+face+'側'+j);
  }
@@ -121,6 +132,7 @@ export function independentStock(tc,plans,input,limit){
   bySize.get(p.size).push(mm);
   p.mm=mm;
  }
+ if(limit==null)return {counts,items};
  values.fit=items.some(p=>p.mm>limit)?2:1;
  if(values.fit===2)return {items,values};
  let total=0,waste=0,volume=0,unused=0;

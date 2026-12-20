@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.46.0　連續梁鋸縫、車牙、餘料與成本比選
+
+[試做第 9 步比價題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&cost=1&release=0.46.0)　[公式與驗算說明](docs/recalculation-v046.md)　[五科逐欄驗算表](docs/recalculation-v046.tsv)
+
+五題各比較三種 B 柱頂筋接法與三種定尺。可改教學報價、加工耗長及庫存，或自行加入最多三套整梁配置。先判斷能否排完，再計算損耗、領退料、五金、加工及淨總成本。詳解另列逐件毛料、每支餘料與價差。
+
 ## v0.45.0　連續梁縱筋定尺、裁切與損耗
 
 [試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.45.0)　[裁切公式與核對表](docs/recalculation-v045.md)　[五科驗算表](docs/recalculation-v045.tsv)

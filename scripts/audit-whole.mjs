@@ -1,3 +1,4 @@
+import {auditCost} from './audit-cost.mjs';
 import {stockExample} from '../site/studio/stock-exercise.js';
 import {auditStock} from './audit-stock.mjs';
 import assert from 'node:assert/strict';
@@ -20,6 +21,7 @@ export function auditWhole(tc,plans,beam,ref,log,prose,sample){
   assert.deepEqual(sleeves.cases,beam.cases);
   auditWhole(tc,hybrid,sleeves,ref,log,prose,'mixed');
   auditWhole(tc,hybrid,sleeves,ref,log,prose,'stock');
+  auditCost(tc,sleeves,ref,log,prose);
  }
  const groupName=sample==='stock'?'定尺配置':sample==='mixed'?'機續':sample==='batches'?'分批':'整梁';
  const full=()=>({cuts:plans.map(()=>({cut:0,points:[]})),links:plans.slice(1).map(()=>({mode:'through'})),ends:['straight','straight']});

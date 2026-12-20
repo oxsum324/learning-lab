@@ -12,7 +12,7 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,76445);
+ assert.equal(summary.fields,80230);
  assert.equal(summary.matrices,767);
  assert.equal(summary.continuousMatrices,97);
  assert.equal(summary.counts['連續梁同時內力'],2394);
@@ -44,7 +44,10 @@ test('all five subjects match independent solutions, matrices, printed arithmeti
  assert.equal(summary.counts['連續梁定尺詳解'],969);
  assert.equal(summary.counts['連續梁定尺配置作答'],494);
  assert.equal(summary.counts['連續梁定尺配置詳解'],806);
- assert.equal(summary.arithmetic,109806);
+ assert.equal(summary.counts['連續梁比價配置'],1265);
+ assert.equal(summary.counts['連續梁比價詳解'],2023);
+ assert.equal(summary.counts['連續梁比價作答'],497);
+ assert.equal(summary.arithmetic,110053);
  assert.equal(summary.counts['課程'],2215);
  assert.equal(summary.counts['變題'],3725);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
