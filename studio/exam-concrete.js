@@ -1,4 +1,4 @@
-import {problem,part} from './exam-format.js?v=0.31.0';
+import {problem,part} from './exam-format.js?v=0.31.1';
 
 export default [
 problem('rc-e1','雙筋 T 形梁，壓筋未降伏時如何重列平衡式？',112,2,'雙筋 T 形梁',[2,3],

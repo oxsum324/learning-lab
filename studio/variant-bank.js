@@ -1,7 +1,7 @@
-import {assignDepth} from '../beam-depth.js?v=0.31.0';
-import {assignBars,reinforcement} from '../rebar.js?v=0.31.0';
-import {columnEnd,columnLabel} from './column-length.js?v=0.31.0';
-import {MODELS,evaluate} from './models.js?v=0.31.0';
+import {assignDepth} from '../beam-depth.js?v=0.31.1';
+import {assignBars,reinforcement} from '../rebar.js?v=0.31.1';
+import {columnEnd,columnLabel} from './column-length.js?v=0.31.1';
+import {MODELS,evaluate} from './models.js?v=0.31.1';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.

@@ -1,10 +1,10 @@
-import {factorTask} from '../rc-strength.js?v=0.31.0';
-import {bars} from '../rebar.js?v=0.31.0';
+import {factorTask} from '../rc-strength.js?v=0.31.1';
+import {bars} from '../rebar.js?v=0.31.1';
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.31.0';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.31.0';
-import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.31.0';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.31.0';
+import {columnChange} from './column-length.js?v=0.31.1';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.31.1';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.31.1';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.31.1';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
