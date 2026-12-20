@@ -1,3 +1,5 @@
+import {detailPlans} from '../site/studio/bar-practice.js';
+import {auditBars} from './audit-bars.mjs';
 import assert from 'node:assert/strict';
 import {supportExercise,peakSteps,peakEnvelopeSteps,supportSteps} from '../site/studio/critical-steps.js';
 import {peakFields,peakEnvelopeFields,supportFields} from '../site/studio/continuous-cuts.js';
@@ -10,8 +12,10 @@ import {close} from './recalc-models.mjs';
 
 export function auditContinuous(record){
  let matrices=0;
- for(const tc of continuousCases)for(const plans of [tc.plans,referencePlans(tc)]){
-  const key=tc.id+(plans===tc.plans?'-原梁':'-改梁');
+ for(const tc of continuousCases)for(const [type,plans] of [['原梁',tc.plans],['改梁',referencePlans(tc)],['截斷例',detailPlans(tc)]]){
+  const same=JSON.stringify(referencePlans(tc))===JSON.stringify(detailPlans(tc));
+  if(type==='截斷例'&&same)continue;
+  const key=tc.id+'-'+type;
   const beam=analyseBeam(plans),ref=byThreeMoments(plans);
   const log=(group,id,field,v)=>record('連續梁'+group,key+id,field,v,1e-9);
   const prose=steps=>{
@@ -19,6 +23,7 @@ export function auditContinuous(record){
    assert.doesNotMatch(body,/undefined|NaN|Infinity/);
    inspect(key,body);
   };
+  auditBars(tc,plans,beam,ref,log,prose,type==='截斷例'||(type==='改梁'&&same));
   prose(geometrySteps(beam));
   for(const field of propertyFields(beam)){
    const [k,i]=field.id;

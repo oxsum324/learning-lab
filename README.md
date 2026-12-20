@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.41.0　反曲點與鋼筋截斷
+
+[試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.41.0)　[公式推導及截斷示例](docs/recalculation-v041.md)　[五科驗算表](docs/recalculation-v041.tsv)
+
+第 7 步依活載重逐組找反曲點。第 8 步依正、負彎矩包絡和留筋容量求界線，自選截點或續通，再驗直筋伸展、錨定及截點剪扭。採單跨單面練習，內支承假設能直通，未整合跨接與耐震細節。
+
 ## v0.40.0　淨跨最大正彎矩與支承剪扭
 
 [試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.40.0)　[公式、矩陣與逐跨標準解](docs/recalculation-v040.md)　[五科驗算表](docs/recalculation-v040.tsv)
