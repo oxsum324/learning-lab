@@ -1007,6 +1007,7 @@ svg.case-art{display:block;width:100%;max-width:500px;height:auto;background:#ff
 .trend-fields{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;margin:14px 0}
 .trend-card .trend-fields label{margin:0}
 .trend-fields label small{font-size:11.5px;font-family:var(--mono);font-weight:500;color:var(--muted)}
+.trend-fields select{margin-top:6px;width:100%;min-width:0;font-size:16px}
 .trend-fields input{margin-top:6px;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .trend-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .trend-result{white-space:pre-wrap;font-size:13px;font-weight:650;margin:8px 0}

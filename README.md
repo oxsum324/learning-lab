@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.34.0　RC 梁剪扭交互檢核
+
+[直接試作五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=interaction&release=0.34.0)　[規範、詳解與標準答案](docs/recalculation-v034.md)　[五科逐欄驗算](docs/recalculation-v034.tsv)
+
+從「趨勢複合特訓」選擇「剪扭交互檢核」，或由 RC 第 6、8、14、18、22、26 天進入。先判斷原斷面尺寸，再設計剪力與扭力所需鋼筋，最後決定間距並檢查配筋是否足夠。
+
 ## v0.33.0　梁抗扭設計與五科實算
 
 [試做 D08](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=8&view=practice&release=0.33.0)　[試做 D26](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=26&view=practice&release=0.33.0)　[選式、例題與四科入口](docs/recalculation-v033.md)　[五科驗算明細](docs/recalculation-v033.tsv)

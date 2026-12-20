@@ -1,3 +1,5 @@
+import {interactionCases} from '../site/studio/interaction-bank.js';
+import {solvePrintedInteraction} from './recalc-interaction.mjs';
 import fs from 'node:fs';
 import {TOPICS} from '../site/topics.js';
 import {beamFactors} from '../site/rc-strength.js';
@@ -478,6 +480,19 @@ assert.equal(counts['晚間'],1200);
 assert.equal(counts['第一步'],1950);
 assert.equal(counts['暖身'],298);
 assert.equal(trendFields,334);
+for(const c of interactionCases){
+ const {values,selectedWidth,phiT}=solvePrintedInteraction(c.prompt);
+ const solution=c.parts.flatMap(p=>p.steps).join('\n');
+ inspect(c.id,solution);
+ assert.ok(c.check.includes('梁寬 '+selectedWidth+' mm'));
+ assert.ok(solution.includes(compact(phiT)+' tf·m ≥ Tu'));
+ assert.equal(assess(c.fields,values).correct,17);
+ for(const field of c.fields){
+  const label=field.choices?field.label+'（'+field.choices[field.value-1]+'）':field.label;
+  record('剪扭交互',c.id,{...field,label},values[field.id],1e-9);
+ }
+}
+assert.equal(counts['剪扭交互'],85);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];

@@ -1,47 +1,49 @@
-import {practiceCourse} from './applied-practice.js?v=0.33.0';
-import {appliedTrend,trendReference} from './applied-trends.js?v=0.33.0';
-import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.33.0';
-import {hasWorkContent} from './state.js?v=0.33.0';
-import {columnReference} from './column-reference.js?v=0.33.0';
-import {mountDailyDeck,resolveInitialStudioView,STUDIO_VIEWS} from './daily-deck.js?v=0.33.0';
-import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.33.0';
-import {mountCorrections} from './correction-view.js?v=0.33.0';
-import {previousSteelDay} from '../steel-previous.js?v=0.33.0';
-import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.33.0';
-import {TOPICS,storageKey} from '../topics.js?v=0.33.0';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.33.0';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.33.0';
-import {emptyWorkspace} from '../drawing-model.js?v=0.33.0';
-import {lessonLayout} from '../drawing-layouts.js?v=0.33.0';
-import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.33.0';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.33.0';
-import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.33.0';
-import {sessionKind} from '../session-phases.js?v=0.33.0';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.33.0';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.33.0';
-import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.33.0';
-import {stepRow} from './step-row.js?v=0.33.0';
-import {exampleSteps,workedSteps} from './worked-steps.js?v=0.33.0';
-import {trendSteps} from './trend-steps.js?v=0.33.0';
-import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.33.0';
-import {EXTRA_CASES} from './extra-bank.js?v=0.33.0';
-import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.33.0';
-import {readDiagram} from './read-diagram.js?v=0.33.0';
-import {examSketch} from './exam-sketches.js?v=0.33.0';
-import {examLink} from './advanced-trends.js?v=0.33.0';
-import {TREND_CASES,trendNumber} from './trends.js?v=0.33.0';
-import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.33.0';
-import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.33.0';
-import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.33.0';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.33.0';
-import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.33.0';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.33.0';
-import {mergeLocalBackup} from './local-backup.js?v=0.33.0';
-import {mountFormulaDrill} from './formula-drill.js?v=0.33.0';
-import {trendDiagram} from './case-trends.js?v=0.33.0';
-import {problemDiagram} from './diagram.js?v=0.33.0';
-import {rcLegacyDay} from '../rc-units.js?v=0.33.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.33.0';
+import {interactionCases,interactionRules} from './interaction-bank.js?v=0.34.0';
+import {interactionFigure} from './interaction-figure.js?v=0.34.0';
+import {practiceCourse} from './applied-practice.js?v=0.34.0';
+import {appliedTrend,trendReference} from './applied-trends.js?v=0.34.0';
+import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.34.0';
+import {hasWorkContent} from './state.js?v=0.34.0';
+import {columnReference} from './column-reference.js?v=0.34.0';
+import {mountDailyDeck,resolveInitialStudioView,STUDIO_VIEWS} from './daily-deck.js?v=0.34.0';
+import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.34.0';
+import {mountCorrections} from './correction-view.js?v=0.34.0';
+import {previousSteelDay} from '../steel-previous.js?v=0.34.0';
+import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.34.0';
+import {TOPICS,storageKey} from '../topics.js?v=0.34.0';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.34.0';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.34.0';
+import {emptyWorkspace} from '../drawing-model.js?v=0.34.0';
+import {lessonLayout} from '../drawing-layouts.js?v=0.34.0';
+import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.34.0';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.34.0';
+import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.34.0';
+import {sessionKind} from '../session-phases.js?v=0.34.0';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.34.0';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.34.0';
+import {lessonInsight,caseDifficulty,sortLessons,SUBJECT_EXAM_SUMMARY} from './insights.js?v=0.34.0';
+import {stepRow} from './step-row.js?v=0.34.0';
+import {exampleSteps,workedSteps} from './worked-steps.js?v=0.34.0';
+import {trendSteps} from './trend-steps.js?v=0.34.0';
+import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.34.0';
+import {EXTRA_CASES} from './extra-bank.js?v=0.34.0';
+import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.34.0';
+import {readDiagram} from './read-diagram.js?v=0.34.0';
+import {examSketch} from './exam-sketches.js?v=0.34.0';
+import {examLink} from './advanced-trends.js?v=0.34.0';
+import {TREND_CASES,trendNumber} from './trends.js?v=0.34.0';
+import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.34.0';
+import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.34.0';
+import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.34.0';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.34.0';
+import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.34.0';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.34.0';
+import {mergeLocalBackup} from './local-backup.js?v=0.34.0';
+import {mountFormulaDrill} from './formula-drill.js?v=0.34.0';
+import {trendDiagram} from './case-trends.js?v=0.34.0';
+import {problemDiagram} from './diagram.js?v=0.34.0';
+import {rcLegacyDay} from '../rc-units.js?v=0.34.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.34.0';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -211,7 +213,7 @@ async function retryCheck(group,item,record){
  box.replaceChildren(loading);modal.showModal();
  try{
   const [{createPractice,selectQuestion},{renderGradedPractice}]=await Promise.all([
-   import('../graded-practice.js?v=0.33.0'),import('../graded-ui.js?v=0.33.0')
+   import('../graded-practice.js?v=0.34.0'),import('../graded-ui.js?v=0.34.0')
   ]);
   const question=await revisedQuestion(group,item,record);
   if(!modal.open||!loading.isConnected)return;
@@ -357,7 +359,9 @@ function renderCase(){const c=exercise(),w=work();$('case-title').textContent=c.
  for(const id of ['reasoning','explanation','diagnostic'])$(id).value=w[id];editor.set(w.drawing,TOPIC_ID,day);$('solution').open=false;$('solution-steps').replaceChildren();$('plain-answer').textContent='';$('drawing-check').textContent='';$('deep-guide').replaceChildren();$('deep-guide').hidden=true;$('diagnostic-answer').open=false;$('diagnostic-explanation').textContent='';$('diagnostic-claim').textContent=lesson().diagnostic.claim;
  $('assistance-note').textContent=w.hint?'本組最高協助：'+w.hint+'；首次作答與草稿保留。':'目前未開參考；可先閉卷完成圖解及推導。';$('submit-answer').disabled=!!w.submittedId;$('new-attempt').hidden=!w.submittedId;$('goto-reflect').hidden=!w.submittedId;$('schedule-review').hidden=!w.submittedId;if(w.submittedId)updateReviewButton();const submittedRec=w.submittedId?state.records.find(r=>r.id===w.submittedId):null;if(submittedRec?.assessment?.checks)showFieldChecks(submittedRec.assessment.checks);$('answer-result').textContent=w.submittedId?(submittedRec?submittedRec.assessment.text+'\n':'')+'本次原稿已提交並保留。修改後可另存訂正紀錄。':'';clock();refreshCaseOptions();
 }
-function loadDay(n,{resume=false,caseId}={}){day=n;const hadStudio=!!draft().studio,s=prepareStudio(draft(),lesson(),TOPIC_ID);if(caseId&&lesson().cases.some(c=>c.id===caseId))s.selected=caseId;
+function loadDay(n,{resume=false,caseId}={}){day=n;
+ $('interaction-link').hidden=TOPIC_ID!=='reinforced-concrete'||![6,8,14,18,22,26].includes(n);
+ const hadStudio=!!draft().studio,s=prepareStudio(draft(),lesson(),TOPIC_ID);if(caseId&&lesson().cases.some(c=>c.id===caseId))s.selected=caseId;
  else if(resume)s.selected=resumeCase(s);
  if(!hadStudio)s.stage=initialStageForLesson(sessionKind(day,TOPIC_ID)!=='ordinary',prefs.reviewMode);$('lesson').value=String(day);$('lesson-focus').textContent='D'+String(day).padStart(2,'0')+' · '+lesson().focus;$('case').replaceChildren();for(const c of lesson().cases){const o=node('option',caseOptionLabel(c,draft(),state.records));o.value=c.id;$('case').append(o);}$('case').value=s.selected;$('previous').disabled=day===1;$('next').disabled=day===30;work();warmups();renderCase();stage(s.stage,false);applyPrefs();$('course-count').textContent=new Set(state.records.map(r=>r.day)).size+' / 30 課有演練紀錄';persist();}
 function switchDay(n,options){
@@ -387,21 +391,35 @@ function renderDeepGuideBlock(container,guide,model,item){
 function statusClass(label){return label==='有草稿'?'is-draft':label==='待重練'?'is-review':label==='已提交'?'is-done':'is-todo';}
 function renderRouteItem(l,notes){const info=dayStatus(state,l.day,notes),vs=dayVariantStats(state,l.day),pend=info.planned,due=reviewDueState(pend),ins=lessonInsight(l);const row=node('article',undefined,'route-item paper'),body=node('div'),title=node('h3',l.focus);title.append(node('span',info.label,'status-pill '+statusClass(info.label)),node('span',`${ins.tierLabel} ${ins.freq}/10年`,'tier-pill is-'+ins.tier),node('span',ins.diffLabel,'diff-pill'));if(due==='due')title.append(node('span',`到期重練（${pend.due}）`,'status-pill is-due'));else if(due==='scheduled')title.append(node('span',`排定重練（${pend.due}）`,'status-pill is-draft'));const meta=`5 組完整題 · 已提交 ${vs.submittedCases}/5 組${vs.draftCases?' · '+vs.draftCases+' 組草稿':''} · 3 題暖身`;body.append(title,node('p',meta));for(const g of correctionGroups.filter(g=>g.day===l.day))correctionLink(body,g.keys[0],undefined,g.kind==='studio'?'題組修正':g.kind==='check'?'小題修正':'短題修正');const b=node('button',info.draft?'接續草稿':due==='due'||info.review?'重練弱項':info.count?'再練一次':'開始練習','secondary');b.onclick=()=>{if(switchDay(l.day,{resume:true,caseId:!info.draft&&info.review?info.latest?.studio?.selected:undefined}))view('practice');};row.append(node('span','D'+String(l.day).padStart(2,'0'),'day-index'),body,b);return row;}
 function renderRoute(){renderRetryQueue();const q=$('route-search').value;const root=$('route-list'),notes=loadNotes();root.replaceChildren();$('exam-radar-list').replaceChildren(...(SUBJECT_EXAM_SUMMARY[TOPIC_ID]??[]).map(t=>node('li',t)));const suggestion=nextLesson(state);$('route-next').textContent=`接續建議：D${String(suggestion.day).padStart(2,'0')}（${suggestion.reason}）→`;let count=0;if(routeSort==='day'){const phaseNames=PHASES[TOPIC_ID]??[];for(const [pi,[start,end]]of RANGES.entries()){const matched=course.lessons.filter(l=>l.day>=start&&l.day<=end&&filterLesson(state,l,q,routeFilter,notes));if(!matched.length)continue;root.append(node('h2',`階段 ${pi+1}｜${phaseNames[pi]??''}（D${String(start).padStart(2,'0')}～D${String(end).padStart(2,'0')}）`,'route-phase-heading'));for(const l of matched){count++;root.append(renderRouteItem(l,notes));}}}else{const ranked=sortLessons(course.lessons.filter(l=>filterLesson(state,l,q,routeFilter,notes)),routeSort);const label=routeSort==='freq-desc'?'常考熱度排行（105～114 年出現年度由高至低）':routeSort==='diff-desc'?'難易度排行（由高至低·魔王榜）':'難易度排行（由低至高·打底榜）';if(ranked.length)root.append(node('h2',label,'route-phase-heading'));for(const l of ranked){count++;root.append(renderRouteItem(l,notes));}}if(!count)root.append(node('p','目前篩選條件下無符合課次；可切換篩選或清空搜尋。','muted'));$('route-summary').textContent=`顯示 ${count} / 30 課 · 已提交 ${new Set(state.records.map(r=>r.day)).size} 課 · 本科 150 組完整題。課次依實際練習推進。`;}
+$('interaction-link').onclick=()=>{
+ view('trends');
+ if(currentView!=='trends')return;
+ const mode=$('trend-mode');
+ mode.value='interaction';mode.dispatchEvent(new Event('change'));mode.focus({preventScroll:true});
+};
 function renderTrends(){
  const root=$('trends-list'),picker=$('trend-jump'),mode=$('trend-mode');
  if(root.childElementCount)return;
  const banks={exam:EXAM_CASES[TOPIC_ID],warmup:TREND_CASES[TOPIC_ID],challenge:EXTRA_CASES[TOPIC_ID]};
+ if(TOPIC_ID==='reinforced-concrete'){
+  banks.interaction=interactionCases;
+  mode.add(new Option('剪扭交互檢核','interaction'));
+ }
  // 保留各類已作答的節點，切換練習時不重建輸入欄位。
  const cards={};
  const requested=new URLSearchParams(location.search).get('set');
  mode.value=Object.hasOwn(banks,requested)?requested:'exam';
  function display(){
   const key=mode.value,items=banks[key];
-  cards[key]??=items.map((tc,i)=>trendCard(appliedTrend(tc),i,items.length));
+  cards[key]??=items.map((tc,i)=>trendCard(tc.interaction?tc:appliedTrend(tc),i,items.length));
   root.replaceChildren(...cards[key]);
   picker.replaceChildren(new Option('選擇題目（共 '+items.length+' 題）',''));
   items.forEach((tc,i)=>picker.append(new Option((i+1)+' · '+tc.title,tc.id)));
   $('exam-intro').hidden=false;
+  if(key==='interaction'){
+   $('exam-intro').textContent='剪扭交互檢核 · 5 題。先判斷斷面，再算需筋量與間距。每題 25 分。數值容許誤差 1%，選項及採用間距須完全相符。';
+   return;
+  }
   $('exam-intro').textContent=key==='warmup'?'每科 5 題。先完成原題，再做延伸驗算。全部小題須在紙上推導，僅核對獨立計算值。':(key==='challenge'?'每科 1 題，分三小題，共 25 分。':'每科 5 題，每題 25 分。')+'建議每題限時 30 分鐘。紙上完成全部推導，僅核對獨立計算值。數值容許誤差 1%，指定整數須相符，推導與配分請對照詳解自評。';
  }
  mode.onchange=display;
@@ -423,16 +441,24 @@ function addLessons(actions,days){
 function trendForm(tc,onSubmit){
   const form=node('form'),grid=node('div',undefined,'trend-fields'),inputs=[];
   for(const f of tc.fields){
-   const label=node('label',f.label),input=node('input');
+   const label=node('label',f.label);
+   if(f.choices){
+    const select=node('select');
+    select.setAttribute('aria-label',f.label);select.dataset.tfield=f.id;
+    select.append(new Option('請選擇',''),...f.choices.map((s,i)=>new Option(s,String(i+1))));
+    label.append(node('small','判斷'),select);inputs.push(select);grid.append(label);
+    continue;
+   }
+   const input=node('input');
    input.type='text';input.inputMode='decimal';input.maxLength=100;input.dataset.tfield=f.id;
    input.setAttribute('aria-label',f.label+'（'+(f.unit||'無因次')+'）');
    label.append(node('small',f.unit||'無因次'),input);inputs.push(input);
    grid.append(signedField(label,input,f.label));
   }
-  for(const [i,inp] of inputs.entries())inp.addEventListener('keydown',ev=>{
+  for(const [i,inp] of inputs.entries())if(inp.tagName!=='SELECT')inp.addEventListener('keydown',ev=>{
    if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();if(inputs[i+1])inputs[i+1].focus();else form.requestSubmit();}
   });
-  const actions=node('div',undefined,'trend-actions'),submitBtn=node('button',onSubmit&&!tc.practice?'提交並核對新版答案':'核對數值');
+  const actions=node('div',undefined,'trend-actions'),submitBtn=node('button',onSubmit&&!tc.practice?'提交並核對新版答案':tc.fields.some(f=>f.choices)?'核對計算與判斷':'核對數值');
   submitBtn.type='submit';actions.append(submitBtn);
   if(tc.relatedDays)addLessons(actions,tc.relatedDays);
   const result=node('p',undefined,'trend-result');
@@ -446,7 +472,7 @@ function trendForm(tc,onSubmit){
    const vals=Object.fromEntries(inputs.map(i=>[i.dataset.tfield,trendNumber(i.value)]));
    const invalid=inputs.find(i=>!Number.isFinite(vals[i.dataset.tfield]));
    if(invalid){
-    result.textContent=invalid.value.trim()?'請檢查數字格式和千分位，單位不用輸入。':'請先填齊本題數值，零請明確輸入 0。';
+    result.textContent=invalid.tagName==='SELECT'?'請先選擇判斷結果。':invalid.value.trim()?'請檢查數字格式和千分位，單位不用輸入。':'請先填齊本題數值，零請明確輸入 0。';
     invalid.focus();return;
    }
    const res=assess(tc.fields,vals,0);
@@ -455,7 +481,8 @@ function trendForm(tc,onSubmit){
     const chk=res.checks[i];
     lbl.querySelector('small').append(node('span',chk.ok?'符合':'需訂正','field-check '+(chk.ok?'is-ok':'is-bad')));
    }
-   result.textContent=res.text+(onSubmit?'　'+onSubmit(Object.fromEntries(inputs.map(i=>[i.dataset.tfield,i.value.trim()])),res):'');
+   const text=tc.fields.some(f=>f.choices)?res.text.replace('項關鍵數值符合','項答案符合'):res.text;
+   result.textContent=text+(onSubmit?'　'+onSubmit(Object.fromEntries(inputs.map(i=>[i.dataset.tfield,i.value.trim()])),res):'');
   };
   form.append(grid,actions,result);return form;
 }
@@ -471,14 +498,14 @@ function trendCard(tc,idx,total){
   card.id=tc.id;
   const title=node('h2',tc.title),heading=node('div');
   title.tabIndex=-1;
-  heading.append(node('p',(tc.sketch?'跨章整合挑戰':tc.parts?'技師模擬大題':'暖身例題')+' '+(idx+1)+' / '+total,'eyebrow'),title);
+  heading.append(node('p',(tc.interaction?'剪扭交互檢核':tc.sketch?'跨章整合挑戰':tc.parts?'技師模擬大題':'暖身例題')+' '+(idx+1)+' / '+total,'eyebrow'),title);
   tags.append(node('span',tc.trendTag,'tier-pill is-core'),node('span',tc.parts?'25 分':tc.diff,'diff-pill'));
   correctionLink(tags,tc.id);head.append(heading,tags);
   const stem=node('div',undefined,'trend-stem');
   stem.append(node('p',tc.prompt,'preserve-lines'));
-  if(tc.parts)stem.append(readDiagram(tc.sketch?problemDiagram(tc.sketch):examSketch(tc.id),tc.sketch??tc));
+  if(tc.parts)stem.append(readDiagram(tc.interaction?interactionFigure(tc):tc.sketch?problemDiagram(tc.sketch):examSketch(tc.id),tc.sketch??tc));
   const rcRules=TOPIC_ID==='reinforced-concrete'?barReference([tc.prompt,...(tc.parts??[]).map(p=>p.ask)].join(' ')):[];
-  card.append(head,stem,formulaReview(tc.trendTag,[trendReference(tc.id),...rcRules]));
+  card.append(head,stem,formulaReview(tc.trendTag,tc.interaction?interactionRules:[trendReference(tc.id),...rcRules]));
   if(tc.exams){
    const sources=node('div',undefined,'trend-sources');
    sources.append(node('span','相關原卷'));
@@ -498,8 +525,8 @@ function trendCard(tc,idx,total){
     const form=trendForm({fields:tc.fields.filter(f=>f.part===i)});
     form.setAttribute('aria-label',tc.title+' '+label);
     const sketch=tc.sketch&&challengeSketch(tc.sketch,i);
-    const plot=tc.sketch?(sketch&&problemDiagram(sketch,true)):examSketch(tc.id+'-'+(i+1));
-    const solution=examSolution({...p,steps:trendSteps(tc,i)},i===tc.parts.length-1?tc.check:null,node,plot,sketch??tc);
+    const plot=tc.interaction?null:tc.sketch?(sketch&&problemDiagram(sketch,true)):examSketch(tc.id+'-'+(i+1));
+    const solution=examSolution({...p,steps:tc.interaction?p.steps:trendSteps(tc,i)},i===tc.parts.length-1?tc.check:null,node,plot,sketch??tc);
     solutions.push(solution);
     section.append(h,node('p',p.ask),form,solution.det);
     card.append(section);
@@ -724,7 +751,7 @@ setInterval(()=>{if(course&&tick!==null)clock();},500);
 setInterval(()=>{if(course&&tick!==null){capture();persist();}},5000);
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;$('topic').value=TOPIC_ID;topicChange(target);};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const r=await fetch('content/'+TOPIC_ID+'.json?v=0.33.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const r=await fetch('content/'+TOPIC_ID+'.json?v=0.34.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  course=practiceCourse(course);
  // An untouched workspace is pre-created on visit. Keep any actual work,
  // including submitted snapshots, with its own problem and grading key.
