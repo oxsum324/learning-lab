@@ -50,7 +50,7 @@ test('all 163 unique finite parameter combinations pass independent physics chec
    const integral=stress*p.b*(p.d*a-a*a/2)/1e6;
    near(v,integral);near(p.beta,expectedBeta);assert.ok(a<p.d);assert.ok(strain>p.fy/p.Es);assert.ok(strain>=p.fy/p.Es+.003);
    assert.match(q.prompt,new RegExp('β1='+expectedBeta.toFixed(2).replace('.','\\.')));assert.ok(q.explanation.includes('c=a/β1='+c.toFixed(4)));
-   assert.ok(Math.abs(Number(/εt=0.003\(d−c\)\/c=([\d.]+)/.exec(q.explanation)[1])-strain)<=.50000001e-6);assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,4);
+   assert.ok(Math.abs(Number(/εt=0.003\(d−c\)\/c=([\d.]+)/.exec(q.explanation)[1])-strain)<=.50000001e-6);assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,5);
    near(p.fc,p.fcGrade*.0980665);
    assert.ok(q.prompt.includes("f'c="+p.fcGrade+" kgf/cm²"));
    grades[p.fcGrade]=(grades[p.fcGrade]??0)+1;
@@ -96,12 +96,14 @@ test('seeded questions stay deterministic and inside the fully enumerated parame
  }
  const a=numericParameterSets('reinforced-concrete');a[0].b=99999;assert.equal(numericParameterSets('reinforced-concrete')[0].b,300);
 });
-test('v3 and v4 with the same seed retain their own grade, answer, and first response',()=>{
+test('v3, v4 and v5 with the same seed retain their own grade, answer, and first response',()=>{
  const topic=topics[1],seed='saved',now='2026-12-20T00:00:00.000Z';
  const v3=numericQuestionFromParameters(topic,{b:300,d:500,As:1200,fc:35,fy:4200*.0980665,Es:200000},seed);
- const v4=numericQuestion(topic,seed);
+ const v4=numericQuestionFromParameters(topic,{b:300,d:500,As:1200,fcGrade:350,fy:4200*.0980665,Es:2040000*.0980665},seed);
+ const v5=numericQuestion(topic,seed);
+ assert.deepEqual([v3.version,v4.version,v5.version],[3,4,5]);
  assert.notEqual(v3.id,v4.id);
- for(const [q,other] of [[v3,v4],[v4,v3]]){
+ for(const [q,other] of [[v3,v5],[v4,v5],[v5,v4]]){
   const p=createPractice('A',{topic,day:2,sessionId:'rc-draft-'+q.version,now});
   selectQuestion([q],p,{level:3,now});
   const raw=q.numericMeta.correct.toFixed(5);

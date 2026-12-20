@@ -27,14 +27,14 @@ export function trendRefs(){
  const pc=(pi/480)**2*.4*12000*sqrt(280)*40**4/12/1.6/1000;
  const delta=(.6+.4*7.5/12)/(1-180/.75/pc);
  add('rc-t1',[pc,delta,12*delta],240/(1-.85/1.4));
- const T=4200*1.25*20,mp=T*(54-T/238/40/2)/1e5,vs=mp/3;
+ const T=4200*1.25*4*5.067,mp=T*(54-T/238/40/2)/1e5,vs=mp/3;
  add('rc-t2',[mp,vs+9],(31-vs)/3);
  const S=30*60**2/6,stress=1/1800+15/S;
  add('rc-t3',[96,45,96000*stress-45e5/S],45e5/S/stress/800);
- const a=8+(40.8*4200/238-640)/30,c=a/.85;
+ const a=8+(5*8.143*4200/238-640)/30,c=a/.85;
  add('rc-t4',[a,c,3*(55/c-1),238*(640*51+30*(a-8)*(47-(a-8)/2))/1e5],640*238/4200);
- const cb=45*.003/.005,ab=.85*cb,cc=.238*40*ab,cs=20*(min(6.3*(1-5/cb),4.2)-.238);
- const pn=cc+cs-84,mn=cc*(.25-ab/200)+(cs+84)*.20;
+ const cb=45*.003/.005,ab=.85*cb,cc=.238*40*ab,cs=4*5.067*(min(6.3*(1-5/cb),4.2)-.238);
+ const ts=4*5.067*4.2,pn=cc+cs-ts,mn=cc*(.25-ab/200)+(cs+ts)*.20;
  add('rc-t5',[cb,pn,mn,100*mn/pn],mn-.25*pn);
  // Steel. Accumulate the two weld line integrals, combine orthogonal forces.
  const pe=(pi/400)**2*2040*12000,b1=1.28*pe/(pe-60)-.32;
@@ -71,8 +71,8 @@ export function trendRefs(){
  add('sf-t5',[sand,tip,(2000-tip-sand)/per,(9*per+sand+tip)/2.5],12+(2.5*928-tip-sand)/per);
  const A=(14.8*4+20)/6;
  refs['sa-x1']=[A,34.8-A,3*A-14.8,2*A,2,(17.4*6-14.8*2)/20,3*17.4-14.8];
- const d=84000/238/30,n=d/.85;
- refs['rc-x1']=[84000,d,n,.003*(50-n)/n,4200/2040000,84*(.5-d/200),1000*(40/84+d/200)];
+ const pull=4*506.7*4200/100,d=pull/238/30,n=d/.85;
+ refs['rc-x1']=[pull,d,n,.003*(50-n)/n,4200/2040000,pull/1000*(.5-d/200),1000*(40000/pull+d/200)];
  const bolt=hypot(8*288/400,6+6*288/400),limit=24*8/bolt;
  add('ss-x1',[400,288,6,5.76,10.32,bolt,hypot(5.76,6-4.32),limit],limit*12);
  const [u1,u2]=solve2(100000,-40000,-40000,40000,300,480);

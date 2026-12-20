@@ -46,24 +46,24 @@ export function analysis(check){
 
 export function concrete(check){
  const q=.85*280,stress=(c,y)=>Math.max(-4200,Math.min(4200,6300*(1-y/c)));
- const force=c=>q*(640+30*(.85*c-8)-16)+16*stress(c,7);
- const c=zero(x=>force(x)-46*4200,8/.85,21);
- const h=.85*c-8,cs=16*(stress(c,7)-q);
+ const comp=4*3.871,force=c=>q*(640+30*(.85*c-8)-comp)+comp*stress(c,7);
+ const c=zero(x=>force(x)-6*8.143*4200,8/.85,21);
+ const h=.85*c-8,cs=comp*(stress(c,7)-q);
  const mn=(q*(640*50+30*h*(46-h/2))+cs*47)/1e5;
  check('rc-e1',force(8/.85)/1000,7/(1-4200/6300),c,stress(c,7),3*(54/c-1),cs/1000,mn);
  function point(c){
   const block=.85*c,loads=[[block/2,q*40*block]];
-  for(const [y,A] of [[5,16],[25,8],[45,16]])loads.push([y,A*(stress(c,y)-(y<block?q:0))]);
+  for(const [y,A] of [[5,comp],[25,2*3.871],[45,comp]])loads.push([y,A*(stress(c,y)-(y<block?q:0))]);
   const p=sum(loads.map(([,f])=>f));
   return [p/1000,(25*p-sum(loads.map(([y,f])=>y*f)))/1e5];
  }
  const cb=45/(1+4200/6300),[p1,m1]=point(cb),[p2,m2]=point(18);
  const slope=(m1-m2)/(p1-p2),P=(m1-p1*slope)/(.32-slope);
- check('rc-e2',cb,p1,m1,8*stress(18,25)/1000,p2,m2,P,.32*P);
+ check('rc-e2',cb,p1,m1,2*3.871*stress(18,25)/1000,p2,m2,P,.32*P);
  const beam=A=>{const T=5.25*A;return T*(.55-T/(2*.238*40*100));};
- const V=(beam(32)+beam(20)+6*6*3)/6,cap=s=>.75*2.54*2.8*55/s;
+ const V=(beam(5*6.469)+beam(4*5.067)+5.8*6*3)/6,cap=s=>.75*2*1.267*2.8*55/s;
  const maxS=cap(1)/V,s=Math.floor(maxS*2)/2;
- check('rc-e3',beam(32),beam(20),V,36-V,V,maxS,s,cap(s));
+ check('rc-e3',beam(5*6.469),beam(4*5.067),V,34.8-V,V,maxS,s,cap(s));
  assert.ok(cap(s+.5)<V);
  const fibre=(r,e,M,y)=>240000*r/4000+(M*1e5-240000*r*e)*y/(40*100**3/12);
  const ratio=zero(r=>fibre(r,26,80,-50),0,1);
@@ -75,7 +75,7 @@ export function concrete(check){
  const factored=net*1.3**2/2;
  const strength=A=>.9*4200*A*(chosen-4200*A/(2*100*q))/1e5;
  const need=zero(A=>strength(A)-factored,1,50);
- check('rc-e5',net,one(40),.75*8.4*4,two(45),vc(45),chosen,factored,need,[30,25,20,15].find(s=>287/s>=Math.max(10,need)));
+ check('rc-e5',net,one(40),.75*8.4*4,two(45),vc(45),chosen,factored,need,[30,25,20,15].find(s=>286.5/s>=Math.max(10,need)));
 }
 
 export function steel(check){

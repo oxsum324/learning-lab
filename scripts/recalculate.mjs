@@ -162,9 +162,19 @@ function reverse(c){
  close(residual(r),0,c.id+' back substitution');
  return (r+l)/2;
 }
+const barMM={10:71.33,13:126.7,16:198.6,19:286.5,22:387.1,25:506.7,29:646.9,32:814.3};
+function checkBars(prompt,p,area){
+ const m=prompt.match(/(\d+)-D(\d+)/);
+ assert.ok(m,prompt);
+ assert.equal(+m[1],p.barCount);assert.equal(+m[2],p.barSize);
+ const value=Number(m[1])*barMM[m[2]];
+ close(value,p[area],prompt);
+ return value;
+}
 function first(c,[a,b],inverse){
  const {params:p,condition:h,model:id}=c;
  if(c.unknown)return ({stability:3*p.j,slab:b,prestress:1e5*p.P/p.A})[id]??inverse;
+ if(p.barCount&&id!=='development')return p.barCount*barMM[p.barSize]/100;
  if(['udl','beam-deflection','propped','force-flexibility','service'].includes(id))return p.q*p.L;
  if(['truss','truss-displacement','point-deflection'].includes(id))return p.P/2;
  if(['tbeam','rc-column','rc-shear','punch','prestress-range','steel-capacity','rc-capacity','capacity','period','axial','impulse','seepage','wall','uplift','consolidation','bearing','darcy','weld','block','steel-shear','asdlrfd','mohr','compaction'].includes(id))return b;
@@ -180,6 +190,9 @@ function first(c,[a,b],inverse){
 }
 function check(c,key,group){
  const {params:p,model:id,unknown}=c;
+ const barKey=({'rc-flexure':'As',tbeam:'As','rc-column':'Ast','rc-shear':'Av'})[id];
+ if(barKey&&barKey!==unknown)checkBars(c.prompt,p,barKey);
+ if(barKey===unknown&&barKey)assert.doesNotMatch(c.prompt,/\d+-D\d+/);
  const rows=workedSteps(c).join('\n');
  assert.doesNotMatch(rows,/NaN|undefined|Infinity/);
  inspect(key,rows);
@@ -369,7 +382,7 @@ for(const t of topics)for(const [i,p] of numericParameterSets(t).entries()){
   const fc=v.fcGrade,beta=({210:.85,280:.85,350:.80,420:.75})[fc];
   assert.ok(beta&&q.prompt.includes("f'c="+fc+" kgf/cm²"));
   close(v.fc,fc*.0980665);close(v.beta,beta);close(v.Es,2040000*.0980665);
-  const T=4200*v.As/100,width=v.b/10,block=T/(.85*fc*width);
+  const T=4200*checkBars(q.prompt,v,'As')/100,width=v.b/10,block=T/(.85*fc*width);
   const c=block/beta,eps=.003*(v.d/10/c-1);
   assert.ok(eps>=4200/2040000+.003);
   assert.ok(q.explanation.includes('c=a/β1='+(10*c).toFixed(4)));

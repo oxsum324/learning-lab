@@ -1,5 +1,5 @@
-import {kText} from './column-length.js?v=0.28.0';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.28.0';
+import {kText} from './column-length.js?v=0.29.0';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.29.0';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
@@ -15,7 +15,15 @@ function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  dim(left,left+w,34,val(t?'bf':'b',t?'bf':alt?'2b':'b',!t&&alt?2:1));
  depth(t?266:249,top,bar,'d');
  text(271,185,val('d'),blue,14);
- for(const i of [-1,0,1])dot(145+i*web*.30,bar,5,teal);
+ // A withheld area must not be recoverable by counting dots.
+ if(!p.As||(!p.barCount&&worked))path('M'+(145-web*.31)+' '+bar+'h'+web*.62,teal,3);
+ else{
+  const n=p.barCount??3,per=t?3:4,rows=Math.ceil(n/per),last=n-(rows-1)*per;
+  for(let j=0;j<rows;j++){
+   const k=Math.min(n-j*per,per);
+   for(let i=0;i<k;i++)dot(145+(i-(k-1)/2)*web*.63/Math.max(1,k-1),bar+((rows-1)*(per*(rows-2)/2+last)/n-j)*10,4,teal);
+  }
+ }
  if(worked){
   // Calculate block location from this instance, including the flange branch.
   const area=p.As*p.fy/(.85*p.fc),a=t&&area>b*hf?hf+(area-b*hf)/p.bw:area/b;
@@ -27,7 +35,7 @@ function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
   arrow(left-22,top+6,left-2,top+6,'compression');
   arrow(145+web/2+1,bar,145+web/2+32,bar,'tension',teal);
  }
- return worked?'橘色為等值壓力塊，d 量至拉筋形心':val('As','受拉 As');
+ return worked?'橘色為等值壓力塊，d 量至拉筋形心':p.barCount?'受拉筋 '+p.barCount+'-D'+p.barSize:val('As','受拉 As');
 }
 
 function steelH({p,alt,path,text,dim,depth,guide,val}){
@@ -44,9 +52,10 @@ function steelH({p,alt,path,text,dim,depth,guide,val}){
 function column({id,alt,worked,p,basis,columnInfo,support,path,arrow,box,dot,dim,guide,text,moment,val}){
  if(id==='rc-column'){
   box(97,66,166,81);
-  for(const x of [111,180,249])for(const y of [80,133])dot(x,y,5,teal);
+  const n=(p.barCount??6)/2;
+  for(let i=0;i<n;i++)for(const y of [80,133])dot(111+138*i/(n-1),y,5,teal);
   text(180,111,val('Ag'),blue);
-  text(180,40,val('Ast'));
+  text(180,40,p.barCount?'全柱 '+p.barCount+'-D'+p.barSize:val('Ast'));
   return '全斷面同心受壓，α = '+(alt?'0.80':'0.85');
  }
  if(id==='buckling'){
@@ -127,12 +136,13 @@ export const members={
  'rc-flexure':flexure,tbeam:flexure,'rc-column':column,magnify:column,buckling:column,
  'steel-interaction':column,interaction:column,prestress,'prestress-range':prestress,
  'h-section':steelH,weld,eccentric,
- 'rc-shear'({alt,box,path,text,dim,depth,val}){
+ 'rc-shear'({p,alt,box,path,text,dim,depth,val}){
   const dx=alt?90*Math.sqrt(3):90;
   box(33,51,245,112);
   for(let x=48;x<=264;x+=36)path('M'+x+' 55v100',teal,2.5);
   path(`M48 147l${dx} -90`,rust,5);path('M48 147H253',ink);
   text(174,128,alt?'θ = 30°':'θ = 45°',rust);
+  if(p.barCount)text(181,186,'每組有效肢 '+p.barCount+'-D'+p.barSize,teal,14);
   dim(156,192,38,'s');depth(291,57,147,'d');
   return val('s')+'　'+val('d');
  },
@@ -142,10 +152,10 @@ export const members={
   text(180,110,val('Ao','Ao',alt?.75:1),blue,15);
   return '封閉剪流方向示意，'+val('s');
  },
- development({box,path,arrow,text,dim,val,alt}){
+ development({p,box,path,arrow,text,dim,val,alt}){
   box(34,56,212,102);path('M65 106H301',teal,9);arrow(302,106,342,106,'tension');
   for(const x of [111,172,233])for(const y of [88,124])arrow(x,y,x-34,y,'bond',blue);
-  dim(65,246,188,'埋入長度');text(150,34,val('db'));text(302,85,'拉力',rust);
+  dim(65,246,188,'埋入長度');text(150,34,p.barSize?'1-D'+p.barSize:val('db'));text(302,85,'拉力',rust);
   return alt?'可用黏結應力降為 0.8τ':'黏結應力抵抗鋼筋拉力';
  },
  slab({alt,path,support,uniform,text,dim,val}){

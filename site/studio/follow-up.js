@@ -1,5 +1,6 @@
-import {resultStep} from './review-step.js?v=0.28.0';
-import {twoLoads} from './variant-bank.js?v=0.28.0';
+import {bars} from '../rebar.js?v=0.29.0';
+import {resultStep} from './review-step.js?v=0.29.0';
+import {twoLoads} from './variant-bank.js?v=0.29.0';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
@@ -38,10 +39,14 @@ export function followUp(c,scale=1){
  case 'rc-column':return ask(84,'本題給定同心軸力上限為名義值乘 0.80 及 0.65。需求採 1.2D＋1.6L，D＝@ tf。','可承受活載上限','tf',x=>(.8*.65*A-1.2*x)/1.6,'先取 0.80×0.65Pn，扣除 1.2D，餘量除以 1.6。');
  case 'magnify':return ask(24,'端矩比與軸力比不變，放大後彎矩上限 @ tf·m。','原未放大大端矩尚可增加量','tf·m',x=>x/B-p.M2,'逐項核對放大係數下限，M₂可增＝M限/δns−M₂。');
  case 'rc-shear':return ask(13,'題定混凝土貢獻 @ tf，剪力折減係數 0.75，需求 31 tf。只計強度餘裕。','折減後強度減需求','tf',x=>.75*(A+x)-31,'以本組斜壓桿角求 Vs，再算 0.75(Vc＋Vs)−Vu。');
- case 'torsion':return ask(127,'改用單肢面積 @ mm² 的封閉橫筋，剪流不變。只按單胞平衡。','由剪流控制的間距上限','mm',x=>p.s*x/B,'令 At/s 不變，以新面積乘原間距再除原需求面積。');
+ case 'torsion':{
+  const bar=bars(1,scale<1?10:scale<1.18?13:16);
+  return {datum:bar.mm2,text:'改用單肢 '+bar.mark+' 的封閉箍筋，剪流不變。只按單胞平衡。',label:'由剪流控制的間距上限',unit:'mm',value:p.s*bar.mm2/B,
+   method:'抗扭取單肢，At＝'+bar.one+' cm²＝'+bar.mm2+' mm²。令 At/s 不變，以新面積乘原間距再除原需求面積。'};
+ }
  case 'development':return ask(820,'可用直線埋長 @ mm。僅依本題均勻黏結模型求取拉力差。','可傳遞拉力減鋼筋需求','tf',x=>B*(x/A-1),'同一周長與黏結應力時，傳力與長度成正比。ΔT＝T(可用長度/需求長度−1)。');
  case 'service':return ask(1.6,'跨中再加集中力 @ tf，按本組同一有效勁度疊加。','總撓度超過 L/360 的有號差值','mm',x=>1000*(A+x*p.L**3/(48*B)-p.L/360),'δ合＝δ原＋PL³/(48EI有效)，減 L/360，m 換 mm。');
- case 'slab':return ask(200,'改用每支面積 127 mm²，間距 @ mm。按同一內力偶臂計算。','實配名義彎矩減題設需求','tf·m/m',x=>127*1000/x*p.fy*p.z/1e8-A,'每米帶 As＝127×1000/s，ΔM＝As fy z/10⁸−M。');
+ case 'slab':return ask(200,'改用 D13 底筋，間距 @ mm。按同一內力偶臂計算。','實配名義彎矩減題設需求','tf·m/m',x=>126.7*1000/x*p.fy*p.z/1e8-A,'D13 單支 1.267 cm²＝126.7 mm²。每米帶 As＝126.7×1000/s，ΔM＝As fy z/10⁸−M。');
  case 'punch':return ask(1.15,'另有均勻上向淨反力 18 tf/m²，作用於周界內 @ m²。將題給 Vu 視為未扣反力的柱力。','扣除內部反力後的穿孔應力','kgf/cm²',x=>(p.Vu-18*x)*1e5/B,'以自由體扣除內部向上反力，v＝(Vu−qA內)×10⁵/(b₀d)。');
  case 'rc-capacity':case 'steel-capacity':case 'capacity':{
   const unit=id==='capacity'?'kN':'tf';

@@ -60,7 +60,7 @@ test('independent engineering recomputation validates the original 15 trend comp
  const ec=12000*Math.sqrt(280),ig=40*40**3/12,pc=Math.PI**2*(0.4/1.6)*ec*ig/(480**2)/1000,dns=Math.max(1,(.6-.4*(-7.5/12))/(1-180/(.75*pc)));
  near(byId['rc-t1'][0],pc);near(byId['rc-t1'][1],dns);near(byId['rc-t1'][2],dns*12);
  // rc-t2: seismic beam Mpr & Ve
- const a=1.25*20*4200/(0.85*280*40),mpr=1.25*20*4200*(54-a/2)/1e5,ve=2*mpr/6+3*6/2;
+ const a=1.25*4*5.067*4200/(0.85*280*40),mpr=1.25*4*5.067*4200*(54-a/2)/1e5,ve=2*mpr/6+3*6/2;
  near(byId['rc-t2'][0],mpr);near(byId['rc-t2'][1],ve);
  // rc-t3: prestress losses & bottom fiber stress
  const pe=120*0.8,ms=2.5*144/8,A=1800,S=18000,fb=pe*1000/A+pe*1000*15/S-ms*1e5/S;
@@ -125,12 +125,12 @@ test('the ten advanced cases reference past exam papers and include four indepen
  verify('sa-t5',diagonal,chord,1000*drop(0),1000*drop(30));
 
  // Divide the T-section horizontally at the bottom of the flange.
- const q=0.85*280,web=(40.8*4200/q-80*8)/30,a=8+web,c=a/0.85;
+ const q=0.85*280,web=(5*8.143*4200/q-80*8)/30,a=8+web,c=a/0.85;
  const mn=q*(80*8*(55-4)+30*web*(55-8-web/2))/1e5;
  verify('rc-t4',a,c,3*(55/c-1),mn);
  // Take moments about the compression edge before shifting to the centroid.
  const cb=45/(1+4200/(2.1e6*0.003)),ab=0.85*cb,cc=q*40*ab;
- const cs=20*(Math.min(4200,2.1e6*0.003*(1-5/cb))-q),t=20*4200,p=cc+cs-t;
+ const cs=4*5.067*(Math.min(4200,2.1e6*0.003*(1-5/cb))-q),t=4*5.067*4200,p=cc+cs-t;
  const mb=p*25-(cc*ab/2+cs*5-t*45);
  verify('rc-t5',cb,p/1000,mb/1e5,mb/p);
 

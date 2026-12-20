@@ -66,21 +66,21 @@ export function examSketch(id){
   case 'rc-e1':
    title='雙筋 T 形梁的上下鋼筋位置';
    rect(128,42,84,136);rect(58,38,224,22);
-   bars(143,57,3,27);bars(140,157,4,20);label(170,26,'80 cm');label(170,197,'30 cm');
-   label(68,96,'壓筋 16 cm²');label(68,118,'d′＝7 cm');label(66,158,'拉筋 46 cm²');label(265,85,'翼厚 8 cm');label(266,158,'d＝54 cm');break;
+   bars(140,57,4,20);bars(146,150,3,24);bars(146,164,3,24);label(170,26,'80 cm');label(170,197,'30 cm');
+   label(68,96,'壓筋 4-D22');label(68,118,'d′＝7 cm');label(66,158,'拉筋 6-D32');label(265,85,'翼厚 8 cm');label(266,158,'d＝54 cm');break;
   case 'rc-e2':
    title='柱三層縱向鋼筋與距受壓緣深度';
    rect(48,26,128,160);label(112,18,'受壓緣',accent);label(251,19,'40 × 50 cm');
-   for(const [y,s] of [[42,'5 cm'],[106,'25 cm'],[170,'45 cm']]){
+   for(const [y,s] of [[42,'4-D22 · 5 cm'],[106,'2-D22 · 25 cm'],[170,'4-D22 · 45 cm']]){
     datum(177,y,223,y);label(267,y+5,s);
-    if(y===106)bars(94,y,2,36);else bars(67,y,4,30);
+    if(y===106)bars(67,y,2,90);else bars(67,y,4,30);
    }break;
   case 'rc-e3':
    title='兩柱面間的耐震梁及上下筋';
    rect(25,45,31,122);rect(284,45,31,122);rect(56,79,228,56);
    path('M42 88H298M42 126H298',accent,3);
    for(let x=77;x<271;x+=31)arrow(x,45,x,74);
-   label(170,31,'6 tf/m',accent);label(170,112,'32 cm²  /  20 cm²');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋，d＝55 cm');break;
+   label(170,31,'5.8 tf/m',accent);label(170,112,'5-D29  /  4-D25');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋，d＝55 cm');break;
   case 'rc-e4':
    title='預力梁跨中偏心距';
    rect(56,21,69,168);datum(40,105,268,105);dot(91,149,6,accent);
@@ -220,21 +220,21 @@ export function examSketch(id){
   case 'rc-e1-3':
    title='等值壓力塊分為外伸翼板和中央腹板，縱向放大';
    rect(15,36,50,64,sand,accent);rect(95,36,50,64,sand,accent);rect(65,36,30,74);
-   bars(72,92,2,16);datum(28,123,155,123);
+   bars(68,92,4,10);datum(28,123,155,123);
    label(82,24,'壓緣');label(80,149,'中性軸',blue);
-   label(239,51,'翼板合力 y＝4');label(238,80,'腹板 y＝4.618');label(234,109,'壓筋 y＝7');label(240,154,'拉筋 y＝54');label(170,189,'y 從頂緣量起（cm）');break;
+   label(239,51,'翼板合力 y＝4');label(238,80,'腹板 y＝5.108');label(234,109,'壓筋 y＝7');label(240,154,'拉筋 y＝54');label(170,189,'y 從頂緣量起（cm）');break;
   case 'rc-e2-3':
    title='偏心距固定時的載重線與兩點間的近似交點';
    path('M39 20V177H312');path('M39 177L282 46.82',blue,2);
-   path('M219.86 103.65L234 45.96',teal,4);
-   dot(219.86,103.65);dot(234,45.96);dot(226,76.9,5,accent);
+   path('M216 103.2L231 45.95',teal,4);
+   dot(216,103.2);dot(231,45.95);dot(222.3,78.8,5,accent);
    label(69,23,'P (tf)');label(267,196,'M (tf·m)');label(172,49,'平衡點');
-   label(254,126,'第二點');label(136,84,'交點',accent);path('M157 80H217',accent,1.5);
+   label(254,126,'第二點');label(136,84,'交點',accent);path('M157 79H215',accent,1.5);
    label(161,159,'M＝0.32P',blue);break;
   case 'rc-e3-1':
    title='負彎矩時下緣受壓，正彎矩時上緣受壓';
    for(const [x,y,h,s] of [[45,125,35,'負彎矩'],[215,40,22,'正彎矩']]){
-    rect(x,40,80,120);rect(x,y,80,h,sand,accent);bars(x+13,50,4,18);bars(x+18,150,3,22);label(x+40,27,s);
+    rect(x,40,80,120);rect(x,y,80,h,sand,accent);bars(x+10,50,5,15);bars(x+13,150,4,18);label(x+40,27,s);
    }
    label(170,188,'橘色區為等值壓力塊',accent);break;
   case 'rc-e4-2':

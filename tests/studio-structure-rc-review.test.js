@@ -116,7 +116,8 @@ function independent(c) {
       return [flow, flow * p.s / p.fy];
     }
     case 'development': {
-      const barForce = Math.PI * p.db ** 2 * p.fs / 4;
+      const area=p.barSize?({13:126.7,16:198.6,19:286.5,22:387.1,25:506.7,29:646.9,32:814.3})[p.barSize]:Math.PI*p.db**2/4;
+      const barForce=area*p.fs;
       return [barForce / (Math.PI * p.db * p.tau * (changed ? .8 : 1)), barForce / 1000];
     }
     case 'service': {

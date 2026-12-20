@@ -1,10 +1,12 @@
-import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.28.0';
+import {bars,sizes} from '../rebar.js?v=0.29.0';
+import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.29.0';
 
 function areas(svg){
- for(const [i,area] of ['0.7133','1.267','1.986','2.865','3.871','5.067','6.469','8.143'].entries()){
+ for(const [i,size] of sizes.entries()){
+  const area=bars(1,size).cm2;
   const x=77+(i%4)*122,y=i<4?69:143;
   svg.append(dot(x,y,i%2?blue:teal,7*Math.sqrt(Number(area))),
-   label(x,y+39,'#'+(i+3)+'  '+area+' cm²',blue,12,'middle',x,y));
+   label(x,y+39,'D'+size+'  '+area+' cm²',blue,12,'middle',x,y));
  }
 }
 

@@ -93,7 +93,7 @@ export function calc({model,condition:h,params:p}){
  case 'rc-shear':return [fy*p.Av/100*d/p.s/tan(rad*(h?30:45))/1000,p.Av/p.s];
  case 'torsion':{const v=T*1e5/(2*p.Ao*(h?.75:1)/100);return [v,v*p.s/10/fy*100];}
  case 'development':{
-  const kg=pi*(p.db/20)**2*p.fs;
+  const kg=(p.barSize?({13:1.267,16:1.986,19:2.865,22:3.871,25:5.067,29:6.469,32:8.143})[p.barSize]:pi*(p.db/20)**2)*p.fs;
   return [10*kg/(pi*p.db/10*p.tau*(h?.8:1)),kg/1000];
  }
  case 'slab':{const v=q*L**2/(h?12:8);return [v,v*1e5/fy/(p.z/10)*100];}
@@ -212,7 +212,7 @@ export function follow(c,x,[a,b,z]=calc(c)){
  case 'torsion':return p.fy*x/(10*a);
  case 'development':return pi*p.db*x*p.tau*(h?.8:1)/1e5-b;
  case 'service':return (a-L/360+x*L**3/(48*b))*1000;
- case 'slab':return 127*p.fy*p.z/x/1e5-a;
+ case 'slab':return 126.7*p.fy*p.z/x/1e5-a;
  case 'punch':return a*(1-18*x/p.Vu);
  case 'rc-capacity':case 'steel-capacity':case 'capacity':return abs(b)+p.q*L/2+x/2;
  case 'prestress':return a-x*1e8/p.Z;

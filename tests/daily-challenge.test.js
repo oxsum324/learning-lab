@@ -91,7 +91,7 @@ test('independent engineering checks cover each subject, branches, units and dir
  const solve=(diag,index=0)=>dailyTask(0,{card:cards.find(c=>c.diag===diag)},null,index).step.value;
  near(solve('cant-p0'),16*500/(500+3*18000/27));
  near(solve('sa-flexibility'),-12/11);
- near(solve('rc-singly'),(16*4.2)*(60-16*4200/(.85*350*35)/2)/100);
+ near(solve('rc-singly'),(3*5.067*4.2)*(60-3*5.067*4200/(.85*350*35)/2)/100);
  near(solve('rc-footing'),26*(3-.98)*(3+.98));
  near(solve('st-resistance',2),(84-26.4)/1.6);
  near(solve('st-lengths'),Math.PI**2*2040*1250*(1/500**2-1/525**2));

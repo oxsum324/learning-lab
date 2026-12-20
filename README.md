@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.29.0 鋼筋號數與支數
+
+[試做 D01 配筋梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=1&view=practice&release=0.29.0)　[鋼筋查表與驗算](docs/recalculation-v029.md)　[五科逐欄明細](docs/recalculation-v029.tsv)
+
+新題用 `4-D25` 等配筋標示。請先自行查表求面積，可展開「先算一步」核對。題目要求反算面積時保留未知量。舊作答與原評分沿用原題設。
+
 ## v0.28.0 混凝土強度與解題驗算
 
 [試做 D07 矩形梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=7&view=practice&release=0.28.0)　[查閱公式與驗算範圍](docs/recalculation-v028.md)　[下載逐欄明細](docs/recalculation-v028.tsv)

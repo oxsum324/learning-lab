@@ -12,11 +12,11 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,15802);
+ assert.equal(summary.fields,15804);
  assert.equal(summary.matrices,670);
- assert.equal(summary.arithmetic,9179);
- assert.equal(summary.counts['課程'],2054);
- assert.equal(summary.counts['變題'],3484);
+ assert.equal(summary.arithmetic,9492);
+ assert.equal(summary.counts['課程'],2055);
+ assert.equal(summary.counts['變題'],3485);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
  assert.ok(!/undefined|NaN|Infinity/.test(ledger));
  assert.equal(evaluateText('4(6²＋8²)'),400);
@@ -78,7 +78,8 @@ test('nominal reinforcement inputs survive every variant while SI and earlier dr
  for(const day of [4,7,14]){
   const group={topic,kind:'classic',day};
   assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v2',correctionSet:'audit-0181'}));
-  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v3'}));
+  assert.ok(!currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v3'}));
+  assert.ok(currentSubmission(group,{},{rcUnitSystem:'kgf-tf-v4'}));
  }
  const course=practiceCourse(read('studio/content/'+topic)),grades=new Set();
  for(const l of course.lessons){
