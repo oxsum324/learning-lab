@@ -1,5 +1,5 @@
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.27.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.28.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -75,9 +75,21 @@ export function rcPreviousCourse(source){
  return {...rcLegacyCourse(source),days:source.days.map(rcPreviousDay)};
 }
 
-// New exercises specify reinforcement grades directly. The physical SI converter
+// New exercises specify material grades directly. The physical SI converter
 // stays exact for imported examples and the v1/v2 draft readers.
 export const barGrades=Object.freeze([2800,4200,5600]);
+export const concreteGrades=Object.freeze([210,280,350,420]);
+// 表 22.2.2.4.3 的 kgf/cm² 欄。係數分界依題設單位，不能先轉為 MPa 再套另一欄。
+export function concreteBeta1Kgf(fc){
+ if(!Number.isFinite(fc)||fc<175)throw Error('混凝土強度須為至少 175 kgf/cm² 的有限數值');
+ return fc<=280?.85:fc>=560?.65:Number((.85-.05*(fc-280)/70).toPrecision(12));
+}
+export function betaDerivation(fc){
+ const value=concreteBeta1Kgf(fc),beta=concreteGrades.includes(fc)?value.toFixed(2):String(value);
+ const rule=fc<=280?'175 ≤ '+fc+' ≤ 280':fc>=560?fc+' ≥ 560':'280 < '+fc+' < 560';
+ const slope=fc>280&&fc<560?'0.85−0.05×('+fc+'−280)/70＝':'';
+ return '依表 22.2.2.4.3（kgf/cm²），'+rule+'，取 β₁＝'+slope+beta+'。';
+}
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
 export function rcCurrentDay(source){
  const day=rcPreviousDay(source);
@@ -86,7 +98,7 @@ export function rcCurrentDay(source){
   if(f.unit==='mm2')f.unit='mm²';
   if(f.unit==='ratio')f.unit='無因次';
  }
- const fy=barGrades[1],fc=280,s=.85*fc;
+ const fy=barGrades[1],fc=concreteGrades[1],s=.85*fc;
  const factor=v=>Number(rcDisplay(v,'MPa').toPrecision(10));
  day.problem=day.problem.replaceAll(factor(420)+' kgf/cm²',fy+' kgf/cm²')
   .replaceAll(factor(28)+' kgf/cm²',fc+' kgf/cm²');

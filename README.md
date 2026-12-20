@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.28.0 混凝土強度與解題驗算
+
+[試做 D07 矩形梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=7&view=practice&release=0.28.0)　[查閱公式與驗算範圍](docs/recalculation-v028.md)　[下載逐欄明細](docs/recalculation-v028.tsv)
+
+新題直接指定 f′c 為 210、280、350 或 420 kgf/cm²。D02 各強度有 12 組分級變式，詳解逐步核對等值壓力塊、應變與名義彎矩。舊題與原作答保留當時的材料和單位。
+
 ## v0.27.0 五科逐題驗算與 RC 鋼筋強度
 
 [五科驗算紀錄](docs/recalculation-v027.md)　[逐欄驗算明細](docs/recalculation-v027.tsv)　[隔離試做 RC 第 7 天](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=7&view=practice&release=0.27.0)

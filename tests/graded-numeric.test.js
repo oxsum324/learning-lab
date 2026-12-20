@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {concreteBeta1,numericModel,numericQuestion,numericParameterSets,numericQuestionFromParameters} from '../site/graded-numeric.js';
 import {createPractice,selectQuestion,recordNumericInitial,recordResponse,validPractice} from '../site/graded-practice.js';
-import {rcCanonical,rcDisplay} from '../site/rc-units.js';
+import {rcCanonical,rcDisplay,concreteBeta1Kgf} from '../site/rc-units.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8*Math.max(1,Math.abs(b)),`${a} != ${b}`);
 const topics=['structural-analysis','reinforced-concrete','steel-structures','structural-dynamics','soil-foundations'];
 test('numeric variants match independently written fixed hand-calculation references',()=>{
@@ -29,8 +29,8 @@ test('beta1 follows the Taiwan MPa intervals, bounds and intermediate strengths'
  assert.throws(()=>numericModel('reinforced-concrete',{b:300,d:500,As:3293.75,fc:35,fy:420,beta:.80,Es:200000}),/延性假設/);
  assert.match(numericModel('reinforced-concrete',{b:300,d:500,As:1200,fc:31.5,fy:420,Es:200000}).prompt,/β1=0\.825/);
 });
-test('all 139 unique finite parameter combinations pass independent physics checks and visible output checks',()=>{
- const counts=[36,24,36,16,27];let total=0,fc35=0;
+test('all 163 unique finite parameter combinations pass independent physics checks and visible output checks',()=>{
+ const counts=[36,48,36,16,27],grades={};let total=0;
  for(const [index,topic] of topics.entries()){
   const sets=numericParameterSets(topic);assert.equal(sets.length,counts[index]);assert.equal(new Set(sets.map(p=>JSON.stringify(p))).size,sets.length);
   for(const [i,parameters] of sets.entries()){
@@ -45,13 +45,15 @@ test('all 139 unique finite parameter combinations pass independent physics chec
   if(topic==='reinforced-concrete'){
    // An independent equilibrium-first calculation: solve neutral-axis depth from C=T,
    // then integrate compression stress about the tensile reinforcement.
-   const expectedBeta=p.fc===28?.85:.80,T=p.As*p.fy,stress=.85*p.fc;
+   const expectedBeta=({210:.85,280:.85,350:.8,420:.75})[p.fcGrade],T=p.As*p.fy,stress=.85*p.fc;
    const c=T/(stress*p.b*expectedBeta),a=expectedBeta*c,strain=.003*(p.d/c-1);
    const integral=stress*p.b*(p.d*a-a*a/2)/1e6;
-   near(v,integral);near(p.beta,expectedBeta);assert.ok(a<p.d);assert.ok(strain>p.fy/p.Es);assert.ok(strain>=.005);
+   near(v,integral);near(p.beta,expectedBeta);assert.ok(a<p.d);assert.ok(strain>p.fy/p.Es);assert.ok(strain>=p.fy/p.Es+.003);
    assert.match(q.prompt,new RegExp('β1='+expectedBeta.toFixed(2).replace('.','\\.')));assert.ok(q.explanation.includes('c=a/β1='+c.toFixed(4)));
-   assert.ok(q.explanation.includes('εt=0.003(d−c)/c='+strain.toFixed(6)));assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,3);
-   if(p.fc===35)fc35++;
+   assert.ok(Math.abs(Number(/εt=0.003\(d−c\)\/c=([\d.]+)/.exec(q.explanation)[1])-strain)<=.50000001e-6);assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,4);
+   near(p.fc,p.fcGrade*.0980665);
+   assert.ok(q.prompt.includes("f'c="+p.fcGrade+" kgf/cm²"));
+   grades[p.fcGrade]=(grades[p.fcGrade]??0)+1;
   }
   if(topic==='steel-structures'){
    const webHeight=p.H-2*p.tf,area=2*p.bf*p.tf+p.tw*webHeight;
@@ -64,7 +66,25 @@ test('all 139 unique finite parameter combinations pass independent physics chec
   total++;
   }
  }
- assert.equal(total,139);assert.equal(fc35,12);
+ assert.equal(total,163);assert.deepEqual(grades,{210:12,280:12,350:12,420:12});
+});
+test('new grade selection spans all 48 combinations and preserves untagged SI replays',()=>{
+ const t=topics[1],seen=new Set();
+ for(let i=0;i<1000;i++)seen.add(JSON.stringify(numericQuestion(t,i).numericMeta.parameters));
+ assert.equal(seen.size,48);
+ for(const [fc,b] of [[175,.85],[210,.85],[280,.85],[315,.825],[350,.8],[420,.75],[560,.65],[630,.65]])near(concreteBeta1Kgf(fc),b);
+ for(const x of [174,NaN,Infinity])assert.throws(()=>concreteBeta1Kgf(x));
+ const nominal=numericParameterSets(t)[0];
+ assert.throws(()=>numericQuestionFromParameters(t,{...nominal,fc:28}),/強度與計算參數/);
+ for(const fc of [28,35,350*.0980665]){
+  const legacy={b:300,d:500,As:1200,fc,fy:420,Es:200000};
+  const replay=numericQuestionFromParameters(t,legacy,'old');
+  assert.equal(replay.version,3);assert.equal(replay.numericMeta.parameters.fc,fc);
+  near(replay.numericMeta.parameters.beta,concreteBeta1(fc));
+  near(replay.numericMeta.correct,numericModel(t,legacy).value/9.80665);
+ }
+ const old=numericQuestion(t,123,{rcUnits:'si'});
+ assert.equal(old.version,2);assert.ok([28,35].includes(old.numericMeta.parameters.fc));
 });
 test('seeded questions stay deterministic and inside the fully enumerated parameter domains',()=>{
  const canonical=p=>JSON.stringify(Object.entries(p).sort(([a],[b])=>a.localeCompare(b)));
@@ -75,6 +95,25 @@ test('seeded questions stay deterministic and inside the fully enumerated parame
   }
  }
  const a=numericParameterSets('reinforced-concrete');a[0].b=99999;assert.equal(numericParameterSets('reinforced-concrete')[0].b,300);
+});
+test('v3 and v4 with the same seed retain their own grade, answer, and first response',()=>{
+ const topic=topics[1],seed='saved',now='2026-12-20T00:00:00.000Z';
+ const v3=numericQuestionFromParameters(topic,{b:300,d:500,As:1200,fc:35,fy:4200*.0980665,Es:200000},seed);
+ const v4=numericQuestion(topic,seed);
+ assert.notEqual(v3.id,v4.id);
+ for(const [q,other] of [[v3,v4],[v4,v3]]){
+  const p=createPractice('A',{topic,day:2,sessionId:'rc-draft-'+q.version,now});
+  selectQuestion([q],p,{level:3,now});
+  const raw=q.numericMeta.correct.toFixed(5);
+  assert.ok(recordNumericInitial(p,raw,{now}));
+  const snapshot=JSON.stringify(p),restored=JSON.parse(snapshot);
+  selectQuestion([other],restored,{level:3,now});
+  assert.equal(JSON.stringify(restored),snapshot);
+  const {question}=recordResponse(restored,'a',{now,activeMs:1000});
+  assert.ok(validPractice(restored));
+  assert.equal(question.version,q.version);assert.equal(question.numericInitial.value,raw);
+  assert.deepEqual(question.numericMeta,q.numericMeta);
+ }
 });
 test('legacy RC version 1 snapshots keep their original beta, wording and first response after restoration',()=>{
  const topic='reinforced-concrete',now='2026-10-14T00:00:00.000Z';

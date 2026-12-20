@@ -366,8 +366,20 @@ for(const t of topics)for(const [i,p] of numericParameterSets(t).entries()){
  let ref;
  if(t===topics[0])ref=v.P-v.P*v.a/v.L;
  if(t===topics[1]){
-  const T=4200*v.As/100,width=v.b/10,fc=v.fc/.0980665,block=T/(.85*fc*width);
+  const fc=v.fcGrade,beta=({210:.85,280:.85,350:.80,420:.75})[fc];
+  assert.ok(beta&&q.prompt.includes("f'c="+fc+" kgf/cm²"));
+  close(v.fc,fc*.0980665);close(v.beta,beta);close(v.Es,2040000*.0980665);
+  const T=4200*v.As/100,width=v.b/10,block=T/(.85*fc*width);
+  const c=block/beta,eps=.003*(v.d/10/c-1);
+  assert.ok(eps>=4200/2040000+.003);
+  assert.ok(q.explanation.includes('c=a/β1='+(10*c).toFixed(4)));
+  // Exact rational numbers in millionths of strain, including half-step ties.
+  const denominator=v.As*4200*10000;
+  const numerator=3000*(v.d*85*fc*v.b*Math.round(beta*100)-denominator);
+  const rounded=Math.floor((numerator+denominator/2)/denominator);
+  assert.ok(q.explanation.includes('εt=0.003(d−c)/c='+(rounded/1e6).toFixed(6)));
   ref=T*(v.d/10-block/2)/1e5;
+  assert.ok(q.explanation.includes('='+ref.toFixed(6)+' tf·m'));
   assert.match(q.prompt,/fy=4200 kgf\/cm²/);
   close(v.fy,4200*.0980665);
  }
@@ -403,7 +415,7 @@ for(const condition of [false,true]){
  calc(data).forEach((v,i)=>close(resultStep(data,i).value,v,'layer-k',1e-12));
 }
 assert.equal(counts['原版短題'],139);
-assert.equal(counts['分級'],139);
+assert.equal(counts['分級'],163);
 assert.equal(counts['早晨'],800);
 assert.equal(counts['午間'],600);
 assert.equal(counts['晚間'],1200);

@@ -1,5 +1,5 @@
 import {columnEnd,columnLabel,columnSteps} from '../site/studio/column-length.js';
-import {studioBarGrade} from '../site/rc-units.js';
+import {studioBarGrade,concreteBeta1Kgf,betaDerivation} from '../site/rc-units.js';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {MODELS,evaluate,invert} from '../site/studio/models.js';
@@ -49,8 +49,14 @@ for(const [topic,t] of Object.entries(TOPICS)){
   if(topic==='reinforced-concrete'&&day.day===28)params.As=5600;
   // Keep the inverse As and the daily Vs outside the grading tolerance of the printed fy and θ.
   if(id==='tbeam'&&day.day===3)params.As=4080;
+  // With the wide beam in D07, keep Mn and a numerically distinct within grading tolerance.
+  if(id==='rc-flexure'&&day.day===7)Object.assign(params,{As:2100,b:320});
   if(id==='rc-shear'&&day.day===18)params.Av=220;
   if(topic==='reinforced-concrete'&&Object.hasOwn(params,'fy'))params.fy=studioBarGrade(day.day);
+  if(['rc-flexure','tbeam','rc-column'].includes(id)){
+   params.fc=({4:210,7:420,17:350})[day.day]??280;
+   if('beta1' in params)params.beta1=concreteBeta1Kgf(params.fc);
+  }
   const base=evaluate(id,params),cases=names.map((type,index)=>{
    const p={...params};let condition=index===2;
    if(index===1)p[model.vars[0].symbol]=id==='stability'?p.r+1:p[model.vars[0].symbol]*(id==='buckling'?.9:1.15);
@@ -60,7 +66,7 @@ for(const [topic,t] of Object.entries(TOPICS)){
    const inverse=index===3,target=results[0];
    const unknown=inverse?model.vars.find(v=>{const a=evaluate(id,{...p,[v.symbol]:p[v.symbol]*.9999})[0].value,b=evaluate(id,{...p,[v.symbol]:p[v.symbol]*1.0001})[0].value;return Math.abs(a-b)>1e-8*Math.max(1,Math.abs(target.value));}):model.vars[0];
    if(!unknown)throw Error('無法唯一反算 '+id);let wanted=results;
-   const given=model.vars.filter(v=>!inverse||v.symbol!==unknown.symbol).map(v=>end&&v.symbol==='K'?columnLabel(end):`${v.label} ${v.symbol}＝${fmt(p[v.symbol])} ${v.unit}`);
+   const given=model.vars.filter(v=>!inverse||v.symbol!==unknown.symbol).map(v=>end&&v.symbol==='K'?columnLabel(end):`${v.label} ${v.displaySymbol??v.symbol}＝${fmt(p[v.symbol])} ${v.unit}`);
    let task=inverse?`已量得／指定 ${target.label}＝${fmt(target.value)} ${target.unit}，反算 ${unknown.label} ${unknown.symbol}，並回代驗證。`:`求 ${results.map(r=>r.label+'（'+r.unit+'）').join('、')}，保留模型、代入與單位。`;
    if(inverse){
     const solved=invert(id,p,target.value,false,unknown.symbol);
@@ -83,7 +89,7 @@ for(const [topic,t] of Object.entries(TOPICS)){
    if(['rc-flexure','tbeam'].includes(id)){
     const a=results[1].value,c=a/p.beta1,es=p.ecu*(p.d-c)/c,ey=p.fy/p.Es;
     if(!(a>0&&a<p.d&&es>=ey))throw Error('受拉鋼筋降伏假設不成立 '+topic+' D'+day.day+' v'+index);
-    mechanics.push(`應變相容驗核：c=a/β1＝${fmt(c)} mm；εs=εcu(d−c)/c＝${fmt(es)} ≥ εy=fy/Es＝${fmt(ey)}，本題可採鋼筋已降伏的假設。`);
+    mechanics.push(betaDerivation(p.fc),`應變相容驗核：c=a/β1＝${fmt(c)} mm；εs=εcu(d−c)/c＝${fmt(es)} ≥ εy=fy/Es＝${fmt(ey)}，本題可採鋼筋已降伏的假設。`);
    }
    if(id==='pile'&&condition)mechanics.push(results[0].value<0?'端承扣除負摩擦的有號餘額為負，表示抵抗缺額，無可加外壓力；不是負的承載容量。':'此值為端承扣除負摩擦後的有號餘額，尚未套用設計安全係數，不直接視為容許載重。');
    const steps=[`列出已知並統一單位：${given.join('；')}。`,...(condition?[`本組條件覆寫：${model.change}其餘已知維持題給值。`]:[]),model.formula,...(end?columnSteps(p,inverse):[]),...results.map(r=>`${r.formula} → ${r.label}＝${fmt(r.value)} ${r.unit}。`),...mechanics,...(inverse?[`反解得 ${unknown.symbol}＝${fmt(wanted[0].value)} ${unknown.unit}；以原關係式回代，${target.label}＝${fmt(target.value)} ${target.unit}。`]:[]),...(index===4?[`錯因核對：${model.pitfall}`]:[]),'檢查量綱、邊界條件與受力方向；數值一致仍需審閱推導及圖解。'];

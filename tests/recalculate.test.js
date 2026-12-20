@@ -2,24 +2,66 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {rcCurrentCourse,rcPreviousCourse,rcLegacyCourse,rcDisplay} from '../site/rc-units.js';
+import {morningExercise} from '../site/studio/morning.js';
+import concrete from '../site/studio/morning-concrete.js';
 import {practiceCourse} from '../site/studio/applied-practice.js';
 import {variant} from '../site/studio/variant-bank.js';
-import {workedSteps} from '../site/studio/worked-steps.js';
+import {workedSteps,exampleSteps} from '../site/studio/worked-steps.js';
 import {currentSubmission} from '../site/studio/corrections.js';
 import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,15776);
+ assert.equal(summary.fields,15802);
  assert.equal(summary.matrices,670);
- assert.equal(summary.arithmetic,9153);
- assert.equal(summary.counts['課程'],2052);
+ assert.equal(summary.arithmetic,9179);
+ assert.equal(summary.counts['課程'],2054);
  assert.equal(summary.counts['變題'],3484);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
  assert.ok(!/undefined|NaN|Infinity/.test(ledger));
  assert.equal(evaluateText('4(6²＋8²)'),400);
  assert.equal(evaluateText('[20×4200×(50−6)]/10⁵'),36.96);
  assert.equal(evaluateText('√(3²＋4²)'),5);
+});
+
+test('concrete strength, compression block and allowable stress stay distinct in lessons and daily variants',()=>{
+ const baseline=JSON.parse(readFileSync(new URL('../site/studio/content/reinforced-concrete.json',import.meta.url)));
+ const grades=[210,280,350,420],beta=new Map([[210,.85],[280,.85],[350,.8],[420,.75]]);
+ const seen=new Set();
+ for(const l of practiceCourse(baseline).lessons){
+  for(const c of [...l.cases,...Array.from({length:8},(_,i)=>variant(l.cases[0],i%4,i>=4))]){
+   if(!('fc' in c.params))continue;
+   const {fc,beta1}=c.params;
+   if(c.model==='prestress-range'){
+    assert.equal(fc,150);assert.match(c.prompt,/fallow＝150 kgf\/cm²/);
+    assert.doesNotMatch(c.prompt,/f′c/);
+    continue;
+   }
+   seen.add(fc);
+   assert.ok(c.prompt.includes('f′c＝'+fc+' kgf/cm²'));
+   if(c.model==='rc-column')continue;
+   assert.equal(beta1,beta.get(fc));
+   const steps=c.id?workedSteps(c):exampleSteps(c);
+   assert.ok(steps.some(s=>s.includes('表 22.2.2.4.3')&&s.includes('＝'+beta1.toFixed(2))));
+  }
+ }
+ assert.deepEqual([...seen].sort(),grades);
+ const wide=practiceCourse(baseline).lessons[6].cases[2].fields;
+ const [mn,a]=['s0','s1'].map(k=>wide.find(f=>f.id===k).value);
+ assert.ok(Math.abs(mn-a)>.01*(mn+a),'D07 Mn 與壓力塊深度的給分範圍不可重疊');
+ for(const diag of Object.keys(concrete))for(let i=0;i<4;i++){
+  const {givens,step}=morningExercise({card:{diag}},i);
+  if(!givens.includes('f′c＝'))continue;
+  const fc=Number(/f′c＝(\d+) kgf\/cm²/.exec(givens)[1]);
+  assert.ok(grades.includes(fc),diag);
+  if(['rc-fr-beta1','rc-ec-curve'].includes(diag))assert.equal(fc,grades[i]);
+  if(diag==='rc-fr-beta1')assert.ok(step.expression.includes('＝'+beta.get(fc).toFixed(2)));
+  if(diag==='rc-stirrup-ladder'){
+   assert.equal(step.value,[12,14,32,36][i]);
+   assert.ok(step.expression.includes(i<2?'大於分界':'未超過分界'));
+  }
+  if(diag==='rc-crack-moment')assert.match(step.expression,/2√420/);
+ }
 });
 
 test('nominal reinforcement inputs survive every variant while SI and earlier drafts remain intact',()=>{

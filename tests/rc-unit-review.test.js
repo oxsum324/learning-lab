@@ -64,7 +64,7 @@ test('150 studio RC cases, original-task panels, solutions and all 90 warmup slo
 
 test('all dynamic D02 RC parameter combinations render kgf/cm² without changing the section physics',()=>{
   const parameters=numericParameterSets(topic);
-  assert.ok(parameters.length>=24);
+  assert.equal(parameters.length,48);
   for(const p of parameters){
     const question=numericQuestionFromParameters(topic,p,'unit-audit');
     const result=numericModel(topic,p);

@@ -123,7 +123,7 @@ test('All classic numeric combinations retain prompt dimensions irrespective of 
   if(p.k)assert.ok(labels(svg).includes('k = '+p.k+' N/m'));
   assert.deepEqual(svg,numericDiagram(numericQuestionFromParameters(t,p,'old',{rcUnits:'si'})));
  }
- assert.equal(n,139);
+ assert.equal(n,163);
 });
 
 test('The exam stems, existing answer plots and warmup figures have question-specific drawings',()=>{

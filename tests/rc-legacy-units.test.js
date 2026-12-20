@@ -19,10 +19,10 @@ test('all 30 original RC lessons keep their locked content across checkout line 
  assert.doesNotMatch(l.problem,/MPa|kN/);assert.match(l.problem,/kgf\/cm²/);
 });
 
-test('all 24 RC numeric variants use tf·m answers and conventional-unit arithmetic while internal parameters remain SI',()=>{
+test('all 48 RC numeric variants use tf·m answers and conventional-unit arithmetic while internal parameters remain SI',()=>{
  for(const [i,p]of numericParameterSets(topic).entries()){
   const before=structuredClone(p),q=numericQuestionFromParameters(topic,p,'unit-review-'+i),si=numericModel(topic,p);assert.deepEqual(p,before);assert.deepEqual(q.numericMeta.parameters,p);
-  assert.equal(q.version,3);assert.equal(q.numericMeta.unit,'tf·m');assert.doesNotMatch(q.prompt+' '+q.explanation+' '+q.options.map(o=>o.text).join(' '),/MPa|kN/);
+  assert.equal(q.version,4);assert.equal(q.numericMeta.unit,'tf·m');assert.doesNotMatch(q.prompt+' '+q.explanation+' '+q.options.map(o=>o.text).join(' '),/MPa|kN/);
   const fc=Number(/f'c=([\d.]+) kgf/.exec(q.prompt)[1]),fy=Number(/fy=([\d.]+) kgf/.exec(q.prompt)[1]);
   const a=p.As*fy/(.85*fc*p.b),t=p.As/100*fy,tfm=t*(p.d-a/2)/1e6;
   near(q.numericMeta.correct,tfm);near(rcCanonical(q.numericMeta.correct,'kN·m'),si.value);

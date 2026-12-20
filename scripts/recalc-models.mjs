@@ -79,7 +79,9 @@ export function calc({model,condition:h,params:p}){
   const tension=p.As*fy/100,stress=.85*p.fc,area=tension/stress*100;
   const flange=min(area,width*t),web=area-flange,depth=flange/width+web/(p.bw??width);
   const cy=(flange**2/width+web*(depth+flange/width))/(2*area);
-  const c=depth/p.beta1;
+  const beta=({210:.85,280:.85,350:.80,420:.75})[p.fc];
+  assert.ok(beta&&p.beta1===beta,'pressure block depth ratio '+model);
+  const c=depth/beta;
   assert.ok(p.ecu*(d/c-1)>=fy/p.Es,'tensile steel not yielded '+model+' '+JSON.stringify(p));
   return [tension*(d-cy)/1e6,depth];
  }

@@ -51,9 +51,9 @@ test('HTML accessibility, inline script, JSON and generated CSS content remain i
  assert.equal(objectFragments({caption:'實际'},'json').flatMap(row=>scanTraditional(row.text)).length,1);
 });
 
-test('entire site, all question output, guides and all 139 numeric combinations pass the language scan',()=>{
+test('entire site, all question output, guides and all 163 numeric combinations pass the language scan',()=>{
  const result=auditPublishedTraditional();
- assert.deepEqual(result.numericCounts,{'structural-analysis':36,'reinforced-concrete':24,'steel-structures':36,'structural-dynamics':16,'soil-foundations':27});
+ assert.deepEqual(result.numericCounts,{'structural-analysis':36,'reinforced-concrete':48,'steel-structures':36,'structural-dynamics':16,'soil-foundations':27});
  for(const file of ['site/index.html','site/privacy.html','site/app.js','site/graded-ui.js','site/teaching-guides.js','site/review-content.js','site/curriculum.json','site/rc-curriculum.json','site/steel-curriculum.json','site/dynamics-curriculum.json','site/soil-curriculum.json'])assert.ok(result.files.includes(file),file);
  assert.ok(result.files.every(file=>file.startsWith('site/')&&!file.includes('fixtures')));
  assert.deepEqual(result.issues,[],JSON.stringify(result.issues));
