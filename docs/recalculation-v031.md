@@ -1,6 +1,6 @@
-# v0.31.0　從混凝土強度與最外排應變判斷 β₁、φ
+# v0.31.1　從混凝土強度與最外排應變判斷 β₁、φ
 
-[試做 D01 矩形梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=1&view=practice&release=0.31.0)　[試做 D28 雙排 T 梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=28&view=practice&release=0.31.0)　[五科逐欄驗算明細](./recalculation-v031.tsv)
+[試做 D01 矩形梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=1&view=practice&release=0.31.1)　[試做 D28 雙排 T 梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=28&view=practice&release=0.31.1)　[五科逐欄驗算明細](./recalculation-v031.tsv)
 
 ## 先試算再看解答
 
@@ -26,6 +26,8 @@
 | 原版 D07-B 柱 | a＝187 mm，c＝220 mm，dt＝350 mm。εt≈1.77273‰，拉筋未降伏，應力依 Es εt 計算。壓力塊內的鋼筋扣除置換混凝土 | 壓力控制，φ＝0.65。φPn≈118.32462 tf，φMn≈20.90445 tf·m |
 
 ## 驗算範圍
+
+v0.31.1 修正跨科公式提示。剪力型建築的振態向量 φ 不觸發 RC 剪力折減表，並保留 RC 基腳題的剪力及撓曲查表。驗算數值與 v0.31.0 相同。
 
 - 工作室 25 組梁題含反算與除錯。逐欄明細的「彎曲控制」含課程、變題及暖身另案共 70 組，每組另以獨立算式核對 β₁、dt、εt、φ、φMn，合計 350 列。部分變題與暖身條件重疊。分級矩形梁另核對 48 組，含 3 組過渡區。
 - 五科涵蓋 750 題、1,200 組變題及 55 組趨勢特訓。明細共 16,317 筆評分欄位與中間值，另核對 10,496 個數值算式與 670 組矩陣。各類數量含同題的不同步驟。驗算範圍限題設模型，未涵蓋完整構件設計。

@@ -1,6 +1,6 @@
-import {sectionFactors} from '../rc-strength.js?v=0.31.0';
-import {beamSection} from '../beam-depth.js?v=0.31.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.31.0';
+import {sectionFactors} from '../rc-strength.js?v=0.31.1';
+import {beamSection} from '../beam-depth.js?v=0.31.1';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.31.1';
 const {min,max,sqrt,exp}=Math;
 
 const shearLimit=d=>1.06*sqrt(420)*30*d/1000;

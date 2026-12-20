@@ -11,6 +11,7 @@ import {TREND_CASES} from '../site/studio/trends.js';
 import {EXAM_CASES} from '../site/studio/exam-bank.js';
 import {EXTRA_CASES} from '../site/studio/extra-bank.js';
 import {appliedTrend} from '../site/studio/applied-trends.js';
+import {barReference} from '../site/studio/formula-review.js';
 import morning from '../site/studio/morning-concrete.js';
 
 const topic='reinforced-concrete';
@@ -32,6 +33,17 @@ test('kgf/cm² breakpoints and reduction factors at yield, within the transition
     const r=strainReduction(ey+increment,fy,Es,spiral);
     assert.equal(r.zone,zone);near(r.phi,value);
    }
+  }
+ }
+});
+
+test('a shear building mode shape does not request a concrete reduction table',()=>{
+ for(const bank of [TREND_CASES,EXAM_CASES,EXTRA_CASES])for(const [id,items] of Object.entries(bank)){
+  for(const raw of items){
+   const q=appliedTrend(raw);
+   const refs=barReference([q.prompt,...(q.parts??[]).map(part=>part.ask)].join(' '));
+   if(id!==topic)assert.deepEqual(refs,[],raw.id);
+   if(['rc-e3','rc-e5'].includes(raw.id))assert.ok(refs.some(r=>r.startsWith('表 21.2.1')));
   }
  }
 });
