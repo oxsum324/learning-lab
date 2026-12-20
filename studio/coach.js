@@ -1,14 +1,14 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.28.0';
-import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.28.0';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.28.0';
-import {trendNumber} from './trends.js?v=0.28.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.28.0';
-import {stepRow,progressiveList} from './step-row.js?v=0.28.0';
-import {workedSteps} from './worked-steps.js?v=0.28.0';
-import {acceptsStep} from './review-step.js?v=0.28.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.28.0';
-import {problemDiagram} from './diagram.js?v=0.28.0';
-import {readDiagram} from './read-diagram.js?v=0.28.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.29.0';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.29.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.29.0';
+import {trendNumber} from './trends.js?v=0.29.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.29.0';
+import {stepRow,progressiveList} from './step-row.js?v=0.29.0';
+import {workedSteps} from './worked-steps.js?v=0.29.0';
+import {acceptsStep} from './review-step.js?v=0.29.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.29.0';
+import {problemDiagram} from './diagram.js?v=0.29.0';
+import {readDiagram} from './read-diagram.js?v=0.29.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -49,7 +49,8 @@ export function mountPrimer(root,c,onHint){
   onHint?.(1);
  };
  const helper=node('button','觀念提示','secondary');
- const levels=[['列式提示',q.rule],['看本步答案',q.expression],['',q.label+' ＝ '+compact(q.value)+' '+q.unit]];
+ const rebar=q.barArea;
+ const levels=[['列式提示',q.rule],['看本步答案',rebar?'合計面積＝支數（或有效肢數）×單支標稱面積。':q.expression],['',rebar?q.expression:q.label+' ＝ '+compact(q.value)+' '+q.unit]];
  let shown=0;
  helper.onclick=()=>{
   const [next,text]=levels[shown++];

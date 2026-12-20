@@ -1,7 +1,8 @@
-import {columnData,kText} from './column-length.js?v=0.28.0';
-import {compact} from './variant-bank.js?v=0.28.0';
-import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.28.0';
-import {evaluate} from './models.js?v=0.28.0';
+import {reinforcement} from '../rebar.js?v=0.29.0';
+import {columnData,kText} from './column-length.js?v=0.29.0';
+import {compact} from './variant-bank.js?v=0.29.0';
+import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.29.0';
+import {evaluate} from './models.js?v=0.29.0';
 
 // Use a meaningful intermediate quantity where possible. When a change
 // reduces it to a given or zero, ask for a derived result instead.
@@ -25,6 +26,8 @@ export function firstStep(c){
  if(c.unknown)return q('回代前，先試求'+c.fields[0].label,c.fields[0].unit,c.fields[0].value,
   '先把題給目標放到等式左邊，隔離未知量，再代回檢查。',
   '依 '+c.target.formula+'，將'+c.target.label+'設為 '+compact(c.target.value)+' '+c.target.unit+'，反求 '+c.unknown);
+ const steel=reinforcement(id,p);
+ if(steel&&id!=='development')return {...q(steel.key+' 合計標稱面積','cm²',steel.cm2,'按號數查單支標稱面積，再乘支數。箍筋計有效肢數。',steel.work),barArea:true,intermediate:true};
  const f=compact,rad=d=>d*Math.PI/180,half=(n,label='半跨長')=>q(label,'m',n/2,'全長除以 2',f(n)+' ÷ 2');
  const load=()=>q('均佈載重合力','kN',p.q*p.L,'線載重乘受載長度',f(p.q)+' × '+f(p.L));
  const ratio=(a,b,label,rule,unit='')=>q(label,unit,a/b,rule,f(a)+' ÷ '+f(b));
@@ -37,7 +40,7 @@ export function firstStep(c){
  case 'rc-flexure':return ratio(p.As,100,'受拉鋼筋面積換算','100 mm² 等於 1 cm²','cm²');
  case 'tbeam':return resultStep(c,1);
  case 'rc-column':return q('混凝土淨面積','mm²',p.Ag-p.Ast,'從毛面積扣除全部縱筋',f(p.Ag)+' − '+f(p.Ast));
- case 'development':return prod(Math.PI,p.db,'每根圓筋周長','黏結作用沿周面，先算 π 乘直徑','mm');
+ case 'development':return prod(Math.PI,p.db,'每根圓筋周長','黏結作用沿周面，先查標稱直徑，再乘 π。','mm');
  case 'service':return prod(p.q,p.L,'全跨服務載重合力','線載重乘跨度','tf');
  case 'loss':return prod(p.P0,p.ri,'即時損失量','用初始預力乘即時損失率','tf');
  case 'h-section':return q('淨腹板高度','cm',(p.h-2*p.tf)/10,'總高扣兩片翼板厚，再從 mm 換成 cm','('+f(p.h)+' − 2 × '+p.tf+') ÷ 10');

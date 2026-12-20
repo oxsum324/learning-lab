@@ -1,4 +1,4 @@
-import {TREND_LESSONS} from './trend-lessons.js?v=0.28.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.29.0';
 
 const teal='#19675e',rust='#a44822',ink='#243f50',grey='#829893';
 const charts={
@@ -19,12 +19,13 @@ const charts={
   path('M38 52H244V76H181V180H101V76H38Z',ink,3);
   box(39,53,62,22,'#eab998');box(181,53,62,22,'#eab998');box(102,53,78,31,'#78b7a8');
   path('M75 91H211',rust,2,true);text(196,111,'中性軸',rust);
-  for(const x of [116,141,166])dot(x,162,6,ink);
+  for(const x of [116,141,166])dot(x,165,5,ink);
+  for(const x of [128,154])dot(x,150,5,ink);
   text(95,38,'80 cm');text(121,122,'腹板');text(18,103,'翼緣');
  }],
  'rc-t5':['平衡點的線性應變分布',['上緣壓縮 3‰','中性軸應變為零','拉筋恰達降伏'],({path,text,box,dot})=>{
   box(20,37,89,135,'#e0eae5');box(20,37,89,62,'#e9b999');
-  for(const y of [50,159])for(const x of [37,64,91])dot(x,y,5,ink);
+  for(const y of [50,159])for(const x of [34,54,74,94])dot(x,y,5,ink);
   path('M184 37V172M184 37H250M184 159H140',grey);
   path('M250 37L140 159',teal,3);path('M20 110H252',rust,2,true);
   text(175,26,'壓 3‰');text(122,103,'ε＝0',rust);text(128,189,'拉 2‰');

@@ -1,5 +1,6 @@
+import {bars} from './rebar.js?v=0.29.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.28.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.29.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -91,7 +92,11 @@ export function betaDerivation(fc){
  return '依表 22.2.2.4.3（kgf/cm²），'+rule+'，取 β₁＝'+slope+beta+'。';
 }
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
-export function rcCurrentDay(source){
+// Keep the v3 grade-only questions and their stored SI predecessors reproducible.
+export const rcGradeDay=source=>materialDay(source,false);
+export const rcGradeCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcGradeDay)});
+export const rcCurrentDay=source=>materialDay(source,true);
+function materialDay(source,schedule){
  const day=rcPreviousDay(source);
  if(![2,3,4,5,6,7,14,23].includes(day.day))return day;
  for(const f of day.fields){
@@ -111,12 +116,20 @@ export function rcCurrentDay(source){
  };
  const explain=line=>day.guide.worked.splice(-1,0,line);
  const n=x=>Number(x.toPrecision(8));
+ function steel(old,mark,count,size,label,area){
+  if(!schedule)return area;
+  const r=bars(count,size);
+  if(!day.problem.includes(old))throw Error('找不到配筋題設 D'+day.day);
+  day.problem=day.problem.replace(old,mark+r.mark+'（先查表求 '+label+'）');
+  explain(r.mark+' 查得 D'+size+' 單支標稱面積 '+r.one+' cm²。'+label+'＝'+count+'×'+r.one+'＝'+r.cm2+' cm²＝'+r.mm2+' mm²。');
+  return r.mm2;
+ }
  if(day.day===5){
   explain('無側移且柱間無橫載，按端矩比求 Cm＝0.6−0.4×(−0.5)＝0.8。Pu/Pc＝0.4，低於 0.75，分母為正。');
   explain('δ＝max[1,0.8/(1−0.4/0.75)]＝12/7。Mu＝(12/7)×12.23659456 ≈ 20.977019 tf·m。δ 超過 1.4，這是試算值，須調整設計。');
  }
  if(day.day===2||day.day===3){
-  const [As,b,d]=day.day===2?[1500,300,500]:[2000,900,600];
+  const [As,b,d]=day.day===2?[steel('As=1,500 mm²','',3,25,'As',1500),300,500]:[steel('As=2,000 mm²','拉力筋 ',4,25,'As',2000),900,600];
   const T=As*fy/100,a=As*fy/(s*b),mn=T*(d-a/2)/1e6;
   set({a,mn,phi_mn:.9*mn});
   explain('拉力 T＝'+As+'×'+fy+'/100＝'+T+' kgf。C＝T 得 a＝'+n(a)+' mm。'+(day.day===3?'未超過 100 mm 翼厚，可用全翼寬。':''));
@@ -130,21 +143,24 @@ export function rcCurrentDay(source){
   explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，(500−a)²＝500²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
  }
  if(day.day===4||day.day===7){
-  const Cc=s*400*170/100,Cs=12*(fy-s),Ts=-12*fy;
+  const A=steel('壓、拉鋼筋面積各 1200 mm²','壓筋與拉筋各 ',3,22,'每層面積',1200)/100;
+  const Cc=s*400*170/100,Cs=A*(fy-s),Ts=-A*fy;
   const pn=(Cc+Cs+Ts)/1000,mn=(Cc*115+Cs*150-Ts*150)/1e6;
   set({pn,mn,phi_pn:.65*pn,phi_mn:.65*mn});
-  explain('柱以壓為正。壓筋置換混凝土，故 Cc＝'+Cc+'、Cs＝12(4200−238)＝'+Cs+'、Ts＝'+Ts+' kgf。');
+  explain('柱以壓為正。壓筋置換混凝土，故 Cc＝'+Cc+'、Cs＝'+n(A)+'(4200−238)＝'+n(Cs)+'、Ts＝'+n(Ts)+' kgf。');
   explain('軸力平衡 Pn＝(Cc＋Cs＋Ts)/1000＝'+n(pn)+' tf。對形心取矩，Mn＝(115Cc＋150Cs−150Ts)/10⁶＝'+n(mn)+' tf·m。各乘 0.65 得 '+n(.65*pn)+' tf、'+n(.65*mn)+' tf·m。');
  }
  if(day.day===6){
-  const vs=142*fy*500/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
+  const Av=steel('2 股箍筋總面積 Av=142 mm²','每組有效箍筋肢 ',2,10,'Av',142);
+  const vs=Av*fy*500/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
   set({vs,phi_vn:phi});
-  explain('Av 已含兩肢。Vs＝142×4200×500/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
+  explain('Av 已含兩肢。Vs＝'+Av+'×4200×500/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
  }
  if(day.day===14){
-  const tn=2*.85*120000*71*fy/(150*1e8),vc=1.06*Math.sqrt(fc)*180*20/1000;
+  const At=steel('單支箍筋面積 At=71 mm²','封閉箍筋按單肢 ',1,10,'At',71);
+  const tn=2*.85*120000*At*fy/(150*1e8),vc=1.06*Math.sqrt(fc)*180*20/1000;
   set({tn,phi_tn:.75*tn,vc,phi_vc:.75*vc});
-  explain('Ao＝0.85×120000＝102000 mm²。45° 時 cotθ＝1，Tn＝2×102000×71×4200/(150×10⁸)＝'+n(tn)+' tf·m。');
+  explain('Ao＝0.85×120000＝102000 mm²。45° 時 cotθ＝1，Tn＝2×102000×'+At+'×4200/(150×10⁸)＝'+n(tn)+' tf·m。');
   explain('穿孔剪力改用 cm，Vc＝1.06√280×180×20/1000＝'+n(vc)+' tf。乘 0.75 得 φTn＝'+n(.75*tn)+' tf·m，φVc＝'+n(.75*vc)+' tf。');
  }
  if(day.day===23){

@@ -1,7 +1,8 @@
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.28.0';
-import {followUp} from './follow-up.js?v=0.28.0';
-import {MODELS,evaluate} from './models.js?v=0.28.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.28.0';
+import {reinforcement} from '../rebar.js?v=0.29.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.29.0';
+import {followUp} from './follow-up.js?v=0.29.0';
+import {MODELS,evaluate} from './models.js?v=0.29.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.29.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -231,6 +232,12 @@ function derive(c,results){
    eq`>面積換成 ${area} cm²，扭矩換成 ${p.T*1e5} kgf·cm，q＝${p.T*1e5}/(2×${area})＝${A} kgf/cm。`,
    eq`45° 桁架每段橫筋拉力為 q s。At＝${A}×${p.s/10}/${fy} cm²，乘 100 得 ${B} mm²。`];
  }
+ case 'development':if(p.barSize){
+  const bar=reinforcement(id,p),tau=p.tau*(h?.8:1);
+  return ['鋼筋的拉力由埋入段黏結傳遞。用標稱面積求拉力，黏結面積取圓周乘埋長。','',
+   eq`>單支拉力 T＝${bar.cm2}×${p.fs}＝${bar.cm2*p.fs} kgf。每 1000 kgf 為 1 tf。`,
+   eq`>有效黏結應力 τ＝${tau} kgf/cm²。周長約為 π×${p.db} mm，故 T＝πdb ld τ/100。由力平衡得到埋長 ld＝${bar.mm2}×${p.fs}/(π×${p.db}×${tau})＝${A} mm。`];
+ }
  case 'development':return ['直筋拉力由埋入段周面的黏結力傳遞。以平均黏結應力乘周面積列平衡。','由 4τld＝db fs 得 db＝4τY/fs。',
   'πdb²fs/4＝πdb ld τ。兩側應力單位一致，約去 πdb，得 ld＝db fs/(4τ)。',
   eq`>ld＝${p.db}×${p.fs}/(4×${p.tau*(h?.8:1)})＝${A} mm。`];
@@ -443,7 +450,7 @@ function extraWork(c,results){
   case 'rc-shear':return [eq`>名義剪力＝${x}＋${A}＝${x+A} tf。先折減容量，再扣需求，餘裕＝0.75×${x+A}−31。`];
   case 'torsion':return [eq`>橫筋每單位長度需求＝${B}/${p.s}＝${B/p.s} mm²/mm。新間距＝${x}/${B/p.s} mm。`];
   case 'development':return [eq`>埋長比＝${x}/${A}＝${x/A}。可傳力為 ${B*x/A} tf，再扣需求 ${B} tf。`];
-  case 'slab':return [eq`>As＝127×1000/${x}＝${127000/x} mm²/m。實配減需求＝${127000/x}×${p.fy}×${p.z}/10⁸−${A}。`];
+  case 'slab':return [eq`>As＝126.7×1000/${x}＝${126700/x} mm²/m。實配減需求＝${126700/x}×${p.fy}×${p.z}/10⁸−${A}。`];
   case 'punch':return [eq`>淨穿孔力＝${p.Vu}−18×${x}＝${p.Vu-18*x} tf。乘 10⁵ 再除 ${B} mm²，得到 kgf/cm²。`];
   case 'capacity':case 'steel-capacity':case 'rc-capacity':{
    const g=(p.q*p.L+x)/2;
@@ -536,6 +543,8 @@ export function workedSteps(c){
  const conditions=custom?'簡支梁，以 A 為距離原點，採題給兩個位置。':model.assumptions;
  const rows=['選式理由　'+why,'適用條件　'+(h?'原況為下列假設。':'')+conditions,...(h?['本組改用　'+model.change]:[])];
  if(c.id)rows.push(c.steps[0]);
+ const rebar=reinforcement(id,p);
+ if(rebar)rows.push(rebar.work);
  if(key){
   rows.push(eq`反算　令 Y 代表指定的${target.label}，Y＝${target.value} ${target.unit}。本題要反求 ${key}。`);
   if(id==='two-dof')rows.push(...steps.splice(0,shearModes().length));
@@ -567,5 +576,6 @@ export function exampleSteps(c){
  const [why,,...steps]=derive(c,results);
  const model=MODELS[c.model];
  const condition=c.model==='two-loads'?'依圖示的載重位置，從 A 端量距。':model.assumptions;
- return ['選式理由　'+why,'適用條件　'+condition,...(c.condition?['本組改用　'+model.change]:[]),...steps];
+ const rebar=reinforcement(c.model,c.params);
+ return ['選式理由　'+why,'適用條件　'+condition,...(rebar?[rebar.work]:[]),...(c.condition?['本組改用　'+model.change]:[]),...steps];
 }

@@ -1,8 +1,9 @@
+import {bars} from '../rebar.js?v=0.29.0';
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.28.0';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.28.0';
-import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.28.0';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.28.0';
+import {columnChange} from './column-length.js?v=0.29.0';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.29.0';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.29.0';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.29.0';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});
@@ -139,7 +140,14 @@ for(const [id,formulas] of Object.entries(rcFormula)){
  MODELS[id]={...canonical,unitSystem:'taiwan-gravity',vars:canonical.vars.map(q=>({...q,...(q.symbol==='fc'?{displaySymbol:id==='prestress-range'?'fallow':'f′c'}:{}),value:rcDefault(q,id),unit:rcUnit(q.unit)})),
   formula:rcText(canonical.formula)+' 本題應力採 kgf/cm²，力採 tf，彎矩採 tf·m；斷面尺寸採 mm，面積由 mm² 換成 cm² 須除以100。',
   assumptions:rcText(canonical.assumptions),change:rcText(canonical.change),pitfall:rcText(canonical.pitfall),
-  solve:(p,condition)=>{const input=Object.fromEntries(canonical.vars.map(q=>[q.symbol,rcCanonical(p[q.symbol],q.unit)]));return canonical.solve(input,condition).map((r,i)=>({...r,value:rcDisplay(r.value,r.unit),unit:rcUnit(r.unit),formula:formulas(condition)[i]}));}
+  solve:(p,condition)=>{
+   if(id==='development'&&p.barSize){
+    const bar=bars(1,p.barSize),tau=p.tau*(condition?.8:1);
+    const kgf=bar.cm2*p.fs;
+    return [out('平衡所需埋入長度',kgf*100/(Math.PI*p.db*tau),'mm','ld＝As fs/(πdb τ)，As 用 mm²'),
+     out('每根鋼筋拉力',kgf/1000,'tf','T＝As fs/10⁵，As 用 mm²')];
+   }
+   const input=Object.fromEntries(canonical.vars.map(q=>[q.symbol,rcCanonical(p[q.symbol],q.unit)]));return canonical.solve(input,condition).map((r,i)=>({...r,value:rcDisplay(r.value,r.unit),unit:rcUnit(r.unit),formula:formulas(condition)[i]}));}
  };
 }
 MODELS.tbeam.formula+=' 壓力合力統一採 kgf：T=As fy/100；壓力塊各區亦以 mm²÷100 成 cm² 後乘壓應力。';
