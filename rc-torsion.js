@@ -1,19 +1,24 @@
-import {bars} from './rebar.js?v=0.33.0';
+import {bars} from './rebar.js?v=0.34.0';
 
 // 112 年版 §22.7.6. Dimensions in mm, section calculations in cm and kgf.
 export const torsionAssumptions='常重實心非預力矩形梁，無軸力，平衡扭力，無耐震例外。四面保護層量至最外封閉箍筋外緣，忽略彎角圓弧。另配有效抗扭縱筋 6-D16，四角各一支，兩長邊中點各一支。縱橫筋同級。依 §22.7.6 容許簡式與非預力梁建議角度，查表決定 φ。僅核抗扭強度與橫筋間距，未核剪扭交互、最低配筋及錨定。';
 export const torsionChange='四面保護層均比原值增加 20 mm，配筋隨之內移，梁外尺寸與箍筋間距不變。';
 export const torsionRule='以 cm、kgf 計算。箍筋中心線內縮 r＝c＋db/2，bo＝b−2r，ho＝h−2r。At 只取單肢標稱面積，Al 為有效抗扭縱筋總面積。Aoh＝bo ho，Ao＝0.85Aoh，ph＝2(bo＋ho)。非預力梁取 θ＝45°，Tn＝min(2Ao At fyt cotθ/s, 2Ao Al fy tanθ/ph)，kgf·cm 除以 10⁵ 得 tf·m。一般扭力 φ＝0.75，s≤min(ph/8,30 cm)。';
+export function closedSection({b,h,cover:c,tieSize,fc}){
+ const tie=bars(1,tieSize);
+ const r=c+tie.diameter/2,bo=(b-2*r)/10,ho=(h-2*r)/10;
+ if(![c,bo,ho].every(x=>Number.isFinite(x)&&x>0)||![210,280,350,420].includes(fc))throw Error('超出矩形梁扭力題設範圍');
+ const Aoh=bo*ho,Ao=.85*Aoh,ph=2*(bo+ho);
+ const Acp=b*h/100,pcp=(b+h)/5,threshold=.75*.265*Math.sqrt(fc)*Acp**2/pcp/1e5;
+ return {tie,c,r,bo,ho,Aoh,Ao,ph,threshold,Acp,pcp,sMax:Math.min(ph/8,30)};
+}
 export function beamTorsion(p,changed=false){
- const {b,h,cover,tieSize,fy,fc}=p;
- const tie=bars(1,tieSize),long=bars(6,16),c=cover+(changed?20:0);
- const r=c+tie.diameter/2,bo=(b-2*r)/10,ho=(h-2*r)/10,s=p.s/10;
- if(![c,bo,ho,s].every(x=>Number.isFinite(x)&&x>0)||![2800,4200].includes(fy)||![210,280,350,420].includes(fc))throw Error('超出矩形梁扭力題設範圍');
- const At=tie.one,Al=long.cm2,Aoh=bo*ho,Ao=.85*Aoh,ph=2*(bo+ho);
+ const g=closedSection({...p,cover:p.cover+(changed?20:0)});
+ const {Ao,ph}=g,fy=p.fy,s=p.s/10,long=bars(6,16),At=g.tie.one,Al=long.cm2;
+ if(!Number.isFinite(s)||s<=0||![2800,4200].includes(fy))throw Error('超出矩形梁扭力題設範圍');
  const transverse=2*Ao*At*fy/s/1e5,longitudinal=2*Ao*Al*fy/ph/1e5;
  const Tn=Math.min(transverse,longitudinal),design=.75*Tn;
- const Acp=b*h/100,pcp=(b+h)/5,threshold=.75*.265*Math.sqrt(fc)*Acp**2/pcp/1e5;
- return {tie,long,c,r,bo,ho,s,At,Al,Aoh,Ao,ph,transverse,longitudinal,Tn,design,threshold,Acp,pcp,sMax:Math.min(ph/8,30)};
+ return {...g,long,s,At,Al,transverse,longitudinal,Tn,design};
 }
 export function torsionResults(p,changed=false){
  const r=beamTorsion(p,changed);

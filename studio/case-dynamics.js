@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.33.0';
+import {ink,teal,rust,blue,pale,water} from './case-art.js?v=0.34.0';
 
 function oscillator({p,id,alt,worked,path,box,arrow,text,support,val}){
  const forced=id==='harmonic',impulse=id==='impulse',iso=id==='isolation';
