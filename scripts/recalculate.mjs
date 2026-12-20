@@ -1,3 +1,5 @@
+import {combinedCases} from '../site/studio/combined-bank.js';
+import {solvePrintedCombined} from './recalc-combined.mjs';
 import {interactionCases} from '../site/studio/interaction-bank.js';
 import {solvePrintedInteraction} from './recalc-interaction.mjs';
 import fs from 'node:fs';
@@ -493,6 +495,21 @@ for(const c of interactionCases){
  }
 }
 assert.equal(counts['剪扭交互'],85);
+for(const c of combinedCases){
+ const {values,capacity,et,grossEt,vc,detail,quantity}=solvePrintedCombined(c.prompt);
+ const solution=c.parts.flatMap(p=>p.steps).join('\n');
+ inspect(c.id,solution);
+ for(const [value,unit] of [[capacity,' tf·m'],[vc,' tf'],[detail,' mm'],[quantity,' mm']])
+  assert.ok(solution.includes(compact(value)+unit),c.id+' '+value);
+ assert.ok(solution.includes(Number(et.toFixed(6))+'（'));
+ assert.ok(solution.includes(Number(grossEt.toFixed(6))+'，仍達拉力控制'));
+ assert.equal(assess(c.fields,values).correct,17);
+ for(const field of c.fields){
+  const label=field.choices?field.label+'（'+field.choices[field.value-1]+'）':field.label;
+  record('彎剪扭聯合',c.id,{...field,label},values[field.id],1e-9);
+ }
+}
+assert.equal(counts['彎剪扭聯合'],85);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
