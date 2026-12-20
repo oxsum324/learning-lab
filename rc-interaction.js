@@ -1,13 +1,13 @@
-import {beamSection} from './beam-depth.js?v=0.38.0';
-import {closedSection} from './rc-torsion.js?v=0.38.0';
-import {bars} from './rebar.js?v=0.38.0';
+import {beamSection} from './beam-depth.js?v=0.39.0';
+import {closedSection} from './rc-torsion.js?v=0.39.0';
+import {bars} from './rebar.js?v=0.39.0';
 
 // 112 年版，常重實心非預力矩形梁，無軸力。圖面尺寸 mm，內部 kgf、cm。
 // 這組練習採表 22.5.5.1(a)。選定間距後須回驗最小量、周邊縱筋與肢距。
 const phi=.75;
 export function interactionSection(p,layout){
  const {b,h,cover,tieSize,mainSize,fc,fy,Vu,Tu}=p;
- if(![Vu,Tu].every(x=>Number.isFinite(x)&&x>0)||![2800,4200].includes(fy))throw Error('剪扭題材料或載重超出範圍');
+ if(![Vu,Tu].every(x=>Number.isFinite(x)&&(x>0||p.continuous&&x===0))||![2800,4200].includes(fy))throw Error('剪扭題材料或載重超出範圍');
  const g=closedSection(p),section=layout??beamSection(h,cover,tieSize,[[(p.Mu<0?p.top:p.bottom)??4,mainSize]],0,p.Mu<0?'頂':'底');
  const d=section.d/10,bw=b/10,root=Math.sqrt(fc),area=bw*d;
  const Vc=.53*root*area,V=Vu*1000,T=Tu*1e5;
@@ -35,7 +35,7 @@ export function interactionRequirements(p,layout,redesign=false){
  const crossMax=high?Math.min(d/2,30):Math.min(d,60);
  // Interior legs can carry shear only. Both the complete set and each
  // outer wall must have enough area per length.
- const totalMax=legs*tie.one/rate,wallMax=tie.one/at;
+ const totalMax=legs*tie.one/rate,wallMax=at>0?tie.one/at:Infinity;
  const quantityMax=Math.min(totalMax,wallMax),detailMax=Math.min(shearMax,g.sMax);
  const ceiling=Math.min(quantityMax,detailMax);
  const control=ceiling===quantityMax?'quantity':ceiling===shearMax?'shear':'torsion';

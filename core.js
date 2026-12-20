@@ -1,14 +1,20 @@
-import {validReview} from './review-state.js?v=0.38.0';
-import {validDrawing} from './drawing-model.js?v=0.38.0';
-import {TOPICS,resolveTopic,storageKey,dayKey} from './topics.js?v=0.38.0';
-import {validStudio} from './studio/state.js?v=0.38.0';
+import {validReview} from './review-state.js?v=0.39.0';
+import {validDrawing} from './drawing-model.js?v=0.39.0';
+import {TOPICS,resolveTopic,storageKey,dayKey} from './topics.js?v=0.39.0';
+import {validStudio} from './studio/state.js?v=0.39.0';
 export const SANDBOX=typeof location!=='undefined'&&new URLSearchParams(location.search).get('sandbox')==='1';
 export const TOPIC_ID=resolveTopic(typeof location!=='undefined'?location.search:'');
 export const KEY=storageKey(TOPIC_ID,SANDBOX);
 export const DAY_KEY=dayKey(TOPIC_ID,SANDBOX);
 export const emptyState=(topicId=TOPIC_ID)=>({schemaVersion:1,topicId,records:[],drafts:{}});
 export function assess(fields,values,hint=0){
- const checks=fields.map(f=>{const raw=String(values[f.id]??'').trim();const n=raw===''?NaN:Number(raw);return {label:f.label,expected:f.value,actual:Number.isFinite(n)?n:null,unit:f.unit,ok:Number.isFinite(n)&&(f.integer!==true||Number.isInteger(n))&&Math.abs(n-f.value)<=(f.integer===true?.000001:f.absoluteTolerance??Math.max(Math.abs(f.value)*.01,.000001))};});
+ const checks=fields.map(f=>{
+  const raw=String(values[f.id]??'').trim(),n=raw===''?NaN:Number(raw);
+  const valid=Number.isFinite(n)&&(f.integer!==true||Number.isInteger(n));
+  const tolerance=f.integer===true?.000001:f.absoluteTolerance??Math.max(Math.abs(f.value)*.01,.000001);
+  const ok=valid&&(Array.isArray(f.accepted)?f.accepted.includes(n):Math.abs(n-f.value)<=tolerance);
+  return {label:f.label,expected:f.value,actual:Number.isFinite(n)?n:null,unit:f.unit,ok};
+ });
  const correct=checks.filter(c=>c.ok).length;
  const text=!checks.length?'已記錄，待教練審閱':`${correct}/${checks.length} 項關鍵數值符合`;
  return {checks,correct,total:checks.length,text:text+(hint>=2?'；已使用方程或答案，需另日閉卷重做':'；推導與受力模型尚待審閱'),status:'submitted'};
