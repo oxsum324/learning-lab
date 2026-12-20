@@ -1970,3 +1970,24 @@ body:has(#practice-lab[open]){overflow:hidden}
 .column-reference .current-end{background:#e0f3ed;color:#115650}
 .column-reference .current-end td:first-of-type{font-weight:800}
 .column-reference p{margin:.6rem .2rem}
+
+/* Continuous beam practice */
+.continuous{overflow-wrap:anywhere}
+.continuous .beam-intro{display:grid;align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:1rem}
+.continuous .beam-intro p{margin:.4rem 0}
+.continuous .case-art{display:block;width:100%;max-width:440px;margin:auto}
+.beam-tabs,.beam-modes{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.beam-tabs button{padding:7px 12px;min-height:42px;font-size:.96rem;font-variant-numeric:tabular-nums}
+.beam-tabs [aria-pressed=true]{color:white;background:#075985;border-color:#075985}
+.continuous .beam-status{padding:8px 12px;font-size:.92rem;color:#164e63;background:#ecfeff;border-left:4px solid #0891b2;border-radius:5px}
+.beam-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr));gap:10px;margin:12px 0}
+.continuous select{width:100%;font-size:1rem;min-width:0;max-width:100%;min-height:44px}
+.beam-modes select{width:auto}
+.beam-modes label{display:flex;align-items:center;gap:6px;min-height:44px;margin:0}
+.beam-modes input{width:20px;height:20px}
+.continuous .exam-solution select{width:calc(100% - 24px);margin:0 12px 12px}
+@media(max-width:480px){.beam-tabs button{flex:1;padding:6px 4px;font-size:.9rem}.beam-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.continuous .exam-part .beam-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+.continuous .exam-part .beam-tabs button{white-space:nowrap;padding:6px 4px}
+.continuous .exam-solution>button{margin:0 12px 14px}
+.continuous .exam-part{scroll-margin-top:72px}

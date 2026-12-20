@@ -1,3 +1,4 @@
+import {auditContinuous} from './audit-continuous.mjs';
 import {loadCases} from '../site/studio/loading-bank.js';
 import {solvePrintedLoads} from './recalc-loading.mjs';
 import {resizeCases} from '../site/studio/resize-bank.js';
@@ -569,11 +570,12 @@ assert.equal(counts['自重重設'],150);
 assert.equal(counts['斷面重設'],82);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
+const continuousMatrices=auditContinuous(record);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
 export const ledger=tbody.map(row=>row.join('\t')).join('\n')+'\n';
 const [arithmetic,errors,details]=totals();
 assert.equal(errors,0,JSON.stringify(details));
-export const summary={counts,arithmetic,matrices:matrixCount(),fields:report.length};
+export const summary={counts,arithmetic,matrices:matrixCount()+continuousMatrices,continuousMatrices,fields:report.length};
 if(import.meta.main){
  if(process.argv[2])fs.writeFileSync(process.argv[2],'\ufeff'+ledger);
  console.log(JSON.stringify(summary));

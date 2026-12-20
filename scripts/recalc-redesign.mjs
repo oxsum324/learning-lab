@@ -14,7 +14,7 @@ export function solvePrintedPlan(stem,label,sectionOnly=false,actions=null){
  }
  const [,b,h,face,n,bar,ext,int,gap,no,other,ns,side,legs,tie,s]=label.match(/^(\d+) × (\d+) mm，(頂|底)筋 (\d+)-D(\d+)(?: 單排|（外 (\d+)、內 (\d+)，淨距 (\d+) mm）)，對面 (\d+)-D(\d+)，每側 (\d+)-D(\d+)，(\d+) 肢 D(\d+) @ (\d+) mm$/).map((v,i)=>i===3?v:Number(v??0));
  const N=ext||n;
- if(N+int!==n||face!==(M<0?'頂':'底'))throw Error('選配標示與原題不符');
+ if(N+int!==n||face!==(M<0||actions?.zeroTop?'頂':'底'))throw Error('選配標示與原題不符');
  const [dt,Ab]=nominal[tie],[db,A]=nominal[bar],[doBar,Ao]=nominal[other],[ds,As]=nominal[side];
  const w=b-2*c-dt,y=h-2*c-dt,P=2*(w+y),K=w*y;
  const fits=(count,diam)=>count*diam+(count-1)*Math.max(80/3,diam)<=w-dt;

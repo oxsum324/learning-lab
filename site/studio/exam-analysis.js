@@ -1,4 +1,4 @@
-import {problem,part} from './exam-format.js?v=0.38.0';
+import {problem,part} from './exam-format.js?v=0.39.0';
 
 export default [
 problem('sa-e1','左右柱剛度不同的門架，如何消去兩個轉角？',114,1,'剛架側向勁度',[6,22,26],

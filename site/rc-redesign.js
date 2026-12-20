@@ -1,9 +1,9 @@
-import {beamActions,topTension} from './rc-loading.js?v=0.38.0';
-import {bars} from './rebar.js?v=0.38.0';
-import {beamSection} from './beam-depth.js?v=0.38.0';
-import {interactionRequirements} from './rc-interaction.js?v=0.38.0';
-import {bendingDemand} from './rc-combined.js?v=0.38.0';
-import {sectionFactors} from './rc-strength.js?v=0.38.0';
+import {beamActions,topTension} from './rc-loading.js?v=0.39.0';
+import {bars} from './rebar.js?v=0.39.0';
+import {beamSection} from './beam-depth.js?v=0.39.0';
+import {interactionRequirements} from './rc-interaction.js?v=0.39.0';
+import {bendingDemand} from './rc-combined.js?v=0.39.0';
+import {sectionFactors} from './rc-strength.js?v=0.39.0';
 
 // Dimensions in mm. Only the explicit design variables may override the
 // original prompt. The gravity exercises recalculate actions after resizing.
@@ -45,7 +45,7 @@ export function designLayout(original,q){
  const main=bars(outer+inner,tSize),back=bars(opp,oppSize),mid=bars(1,sideSize);
  const rows=[[outer,tSize]];
  if(inner)rows.push([inner,tSize]);
- const layout=beamSection(p.h,p.cover,p.tieSize,rows,inner?gap:0,p.Mu<0?'頂':'底');
+ const layout=beamSection(p.h,p.cover,p.tieSize,rows,inner?gap:0,p.Mu<0||p.zeroTop?'頂':'底');
  const inside=p.b-2*(p.cover+layout.tieDiameter);
  const fit=(n,db)=>({clear:(inside-n*db)/(n-1),min:Math.max(25,db,4*20/3)});
  const frontFit=fit(outer,main.diameter),backFit=fit(opp,back.diameter);

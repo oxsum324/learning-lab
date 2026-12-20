@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.39.0　兩跨與三跨連續梁的彎剪扭包絡
+
+[試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.39.0)　[矩陣推導及參考設計](docs/recalculation-v039.md)　[五科驗算表](docs/recalculation-v039.tsv)
+
+逐跨調整梁寬、梁深，計算自重、相對勁度及活載配置。比較支承左右側與幾何跨中各自的有號包絡，再按同一組內力重選頂、底、側筋與箍筋。本組扭轉僅拘束首尾，限題設切面。
+
 ## v0.38.0　彎剪扭聯合設計的自重與內力
 
 [試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=loads&release=0.38.0)　[載重推導與標準解](docs/recalculation-v038.md)　[五科驗算表](docs/recalculation-v038.tsv)
