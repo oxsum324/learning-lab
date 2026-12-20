@@ -1,13 +1,14 @@
-import {bars,reinforcement} from './rebar.js?v=0.29.0';
+import {beamLayout} from './beam-depth.js?v=0.30.0';
+import {bars,reinforcement} from './rebar.js?v=0.30.0';
 // D02 variants use explicitly stated lesson models, not a design-code compliance check.
-import {STRESS} from './gravity-units.js?v=0.29.0';
-import {rcDisplay,rcUnit,barGrades,concreteGrades,concreteBeta1Kgf,betaDerivation} from './rc-units.js?v=0.29.0';
+import {STRESS} from './gravity-units.js?v=0.30.0';
+import {rcDisplay,rcUnit,barGrades,concreteGrades,concreteBeta1Kgf,betaDerivation} from './rc-units.js?v=0.30.0';
 const TOPICS=['structural-analysis','reinforced-concrete','steel-structures','structural-dynamics','soil-foundations'];
 const rcGeometry={b:[300,350],d:[500,550]};
 const legacyAxes={...rcGeometry,As:[1000,1200,1500],fc:[28,35],fy:[barGrades[1]*STRESS],Es:[200000]};
 const PARAMETER_AXES={
  'structural-analysis':{L:[6,8,10],ratio:[.2,.3,.4],P:[10,12,15,20]},
- 'reinforced-concrete':{...rcGeometry,barCount:[4],barSize:[16,19,22],fcGrade:concreteGrades,fy:[barGrades[1]*STRESS],Es:[2040000*STRESS]},
+ 'reinforced-concrete':{b:rcGeometry.b,h:[560,610],barCount:[4],barSize:[16,19,22],fcGrade:concreteGrades,fy:[barGrades[1]*STRESS],Es:[2040000*STRESS]},
  'steel-structures':{H:[300,350,400],bf:[150,180,200],tw:[8,10],tf:[12,16]},
  'structural-dynamics':{m:[800,1000,1200,1600],k:[320000,400000,600000,800000]},
  'soil-foundations':{Gs:[2.6,2.65,2.7],e:[.5,.6,.7],w:[.1,.12,.15],gw:[9.81]}
@@ -34,6 +35,15 @@ function modelParameters(topic,p){
    const r=bars(parameters.barCount,parameters.barSize);
    if(parameters.As!==undefined&&parameters.As!==r.mm2)throw Error('配筋與面積不符');
    parameters.As=r.mm2;
+   if(p.h!==undefined){
+    const layout={cover:40,tieSize:10,mainSize:r.size,outerCount:r.count};
+    for(const [key,value] of Object.entries(layout))if(p[key]!=null&&p[key]!==value)throw Error('配筋與斷面不符');
+    if(p.innerCount!=null||p.gap!=null)throw Error('本題限單排主筋');
+    Object.assign(parameters,layout);
+    const {d}=beamLayout(parameters);
+    if(p.d!==undefined&&p.d!==d)throw Error('有效深度與斷面不符');
+    parameters.d=d;
+   }
   }
   parameters.beta=Number(betaFor(parameters).toPrecision(12));
  }
@@ -58,14 +68,15 @@ export function numericModel(topic,p){
   worked=`對 B 點取矩：RA×${L}=${P}×(${L}−${a})，RA=${value.toFixed(4)} kN。`;
   check=P-P*a/L;
  }else if(topic==='reinforced-concrete'){
+  if(p.h!=null)p=modelParameters(topic,p);
   const {b,d,As,fc,fy,Es}=p,beta=betaFor(p),a=As*fy/(.85*fc*b),c=a/beta,epsilonT=.003*(d-c)/c;
   if(p.beta!==undefined&&Math.abs(p.beta-beta)>1e-10)throw Error('題設 β1 與混凝土強度不一致');
   if(!(a<d&&epsilonT>=fy/Es+.003))throw Error('參數超出本題拉力筋降伏及延性假設範圍');
   value=As*fy*(d-a/2)/1e6;wrong=[As*fy*d/1e6,As*fy*(d-a)/1e6];
   const steel=reinforcement('rc-flexure',p);
   unit='kN·m';fieldLabel='名義彎矩 Mn';model='矩形梁題設壓力塊';
-  prompt=`單筋矩形梁 b=${b} mm、d=${d} mm、${steel?steel.label:'As='+As+' mm²'}、f'c=${fc} MPa、fy=${fy} MPa、Es=${Es} MPa。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（kN·m），不乘強度折減因數。`;
-  worked=`${steel?.work??''}a=As fy/(0.85f'c b)=${a.toFixed(4)} mm；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${strainText(epsilonT)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。Mn=As fy(d−a/2)/10⁶=${value.toFixed(4)} kN·m；此處僅計算題設斷面的名義彎矩。`;
+  prompt=`單筋矩形梁 b=${b} mm、${beamLayout(p)?.label??'d='+d+' mm'}、${steel?steel.label:'As='+As+' mm²'}、f'c=${fc} MPa、fy=${fy} MPa、Es=${Es} MPa。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（kN·m），不乘強度折減因數。`;
+  worked=`${steel?.work??''}${beamLayout(p)?.work??''}a=As fy/(0.85f'c b)=${a.toFixed(4)} mm；β1=${betaLabel(beta)}，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${strainText(epsilonT)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。Mn=As fy(d−a/2)/10⁶=${value.toFixed(4)} kN·m；此處僅計算題設斷面的名義彎矩。`;
   const q=.85*fc*b;check=q*(d*a-a*a/2)/1e6;
  }else if(topic==='steel-structures'){
   const {H,bf,tw,tf}=p;if(!(2*tf<H&&tw<bf))throw Error('斷面尺寸不成立');
@@ -104,7 +115,7 @@ export function numericQuestion(topic,seed,options={}){
  return numericQuestionFromParameters(topic,p,seed,options);
 }
 export function numericQuestionFromParameters(topic,parameters,seed='parameter-set',options={}){
- // v5 specifies bars, v4 specifies the kgf/cm² grade. Older versions retain their SI parameters.
+ // v6 derives beam depth, v5 specifies bars, v4 specifies the kgf/cm² grade. Older versions retain their SI parameters.
  const p=modelParameters(topic,parameters);
  const si=numericModel(topic,p),traditional=topic==='reinforced-concrete'&&options.rcUnits!=='si',examCm=topic==='steel-structures'&&options.steelUnits==='cm';
  let r=si;
@@ -121,8 +132,8 @@ export function numericQuestionFromParameters(topic,parameters,seed='parameter-s
   const rule=p.fcGrade===undefined?'原題依原強度單位查表，β1='+betaLabel(beta)+'。':betaDerivation(p.fcGrade);
   const tension=As*stress(fy)/100,steel=reinforcement('rc-flexure',p);
   r={...si,value:rcDisplay(si.value,'kN·m'),values:si.values.map(value=>Number(rcDisplay(value,'kN·m').toPrecision(7))),unit:rcUnit('kN·m'),
-   prompt:`單筋矩形梁 b=${b} mm、d=${d} mm、${steel?steel.label:'As='+As+' mm²'}、f'c=${stress(fc)} kgf/cm²、fy=${stress(fy)} kgf/cm²、Es=${stress(Es)} kgf/cm²。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（tf·m），不乘強度折減因數。面積及長度保留 mm 制，應力採 kgf/cm²；計算合力時面積需由 mm² 換成 cm²。`,
-   worked:`${steel?.work??''}純彎無軸力，先假設鋼筋降伏。拉力 T=As fy/100 kgf＝${As}×${stress(fy)}/100＝${display(tension)} kgf。由 C=T，a=As fy/(0.85f'c b)=${As}×${stress(fy)}/(0.85×${stress(fc)}×${b})=${a.toFixed(4)} mm（壓、拉力的面積換算因子 1/100 相消）。${rule}由壓力塊深度反求中性軸，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${strainText(epsilonT)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。壓力合力通過等值矩形中心，力臂 d−a/2＝${(d-a/2).toFixed(4)} mm。由 kgf·mm 換成 tf·m 須除以 10⁶。Mn=T(d−a/2)/10⁶=As fy(d−a/2)/10⁸=${display(tension)}×(${d}−${a.toFixed(4)}/2)/10⁶。採未捨入的 a 回代，Mn=${rcDisplay(si.value,'kN·m').toFixed(6)} tf·m。此處僅計算題設斷面的名義彎矩。`};
+   prompt:`單筋矩形梁 b=${b} mm、${beamLayout(p)?.label??'d='+d+' mm'}、${steel?steel.label:'As='+As+' mm²'}、f'c=${stress(fc)} kgf/cm²、fy=${stress(fy)} kgf/cm²、Es=${stress(Es)} kgf/cm²。題設壓力塊應力 0.85f'c；依建築物混凝土結構設計規範表 22.2.2.4.3，以原強度單位查得 β1=${betaLabel(beta)}。極限壓應變 0.003，拉力筋降伏；求名義彎矩 Mn（tf·m），不乘強度折減因數。面積及長度保留 mm 制，應力採 kgf/cm²；計算合力時面積需由 mm² 換成 cm²。`,
+   worked:`${steel?.work??''}${beamLayout(p)?.work??''}純彎無軸力，先假設鋼筋降伏。拉力 T=As fy/100 kgf＝${As}×${stress(fy)}/100＝${display(tension)} kgf。由 C=T，a=As fy/(0.85f'c b)=${As}×${stress(fy)}/(0.85×${stress(fc)}×${b})=${a.toFixed(4)} mm（壓、拉力的面積換算因子 1/100 相消）。${rule}由壓力塊深度反求中性軸，c=a/β1=${c.toFixed(4)} mm，εt=0.003(d−c)/c=${strainText(epsilonT)}，大於降伏應變 fy/Es=${(fy/Es).toFixed(6)}，且達本題拉力控制門檻 εty+0.003=${(fy/Es+.003).toFixed(6)}。壓力合力通過等值矩形中心，力臂 d−a/2＝${(d-a/2).toFixed(4)} mm。由 kgf·mm 換成 tf·m 須除以 10⁶。Mn=T(d−a/2)/10⁶=As fy(d−a/2)/10⁸=${display(tension)}×(${d}−${a.toFixed(4)}/2)/10⁶。採未捨入的 a 回代，Mn=${rcDisplay(si.value,'kN·m').toFixed(6)} tf·m。此處僅計算題設斷面的名義彎矩。`};
  }
  const labels={
   'structural-analysis':['滿足對 B 點力矩平衡。','把 A 與 B 的力臂顛倒。','偏心荷重不應把兩端反力直接平分。'],
@@ -131,5 +142,5 @@ export function numericQuestionFromParameters(topic,parameters,seed='parameter-s
   'structural-dynamics':['週期為圓頻率的 2π 倍倒數。','漏乘 2π。','把週期與圓頻率的關係顛倒。'],
   'soil-foundations':['分母包含固體與孔隙體積。','漏計孔隙體積。','算成含水重量的濕單位重。']
  };
- return {id:`${topic}-d02-numeric-${hash(seed).toString(36)}${traditional?(p.barCount?'-bars-tf':p.fcGrade?'-fc-tf':'-tf'):examCm?'-cm':''}`,version:topic==='reinforced-concrete'?(traditional?(p.barCount?5:p.fcGrade?4:3):2):examCm?2:1,topic,day:2,level:3,type:'single',skill:'數值與單位',model:r.model,numeric:true,assistance:topic==='reinforced-concrete'?2:1,source:{kind:'specified-model',label:'本課明示題設模型',locator:topic==='reinforced-concrete'?'D02 變式；β1 依 112 年版建築物混凝土結構設計規範（113 年勘誤）表 22.2.2.4.3，第 22-3 頁；其餘模型假設見題幹'+(p.fcGrade?'；依 kgf/cm² 欄查表，彎矩以 tf·m 作答':traditional?'；保留原題強度及查表單位':'；保留舊稿原單位'):'D02 變式；模型假設見題幹'},prompt:r.prompt,options:r.values.map((v,i)=>({id:['a','b','c'][i],text:`${v} ${r.unit}`,reason:labels[topic][i]})),answer:'a',explanation:r.worked,numericMeta:{parameters:p,seed:String(seed),unit:r.unit,correct:r.value,tolerance:Math.max(1e-6,.01*Math.abs(r.value)),fieldLabel:r.fieldLabel}};
+ return {id:`${topic}-d02-numeric-${hash(seed).toString(36)}${traditional?(p.mainSize?'-depth-tf':p.barCount?'-bars-tf':p.fcGrade?'-fc-tf':'-tf'):examCm?'-cm':''}`,version:topic==='reinforced-concrete'?(traditional?(p.mainSize?6:p.barCount?5:p.fcGrade?4:3):2):examCm?2:1,topic,day:2,level:3,type:'single',skill:'數值與單位',model:r.model,numeric:true,assistance:topic==='reinforced-concrete'?2:1,source:{kind:'specified-model',label:'本課明示題設模型',locator:topic==='reinforced-concrete'?'D02 變式；β1 依 112 年版建築物混凝土結構設計規範（113 年勘誤）表 22.2.2.4.3，第 22-3 頁；其餘模型假設見題幹'+(p.fcGrade?'；依 kgf/cm² 欄查表，彎矩以 tf·m 作答':traditional?'；保留原題強度及查表單位':'；保留舊稿原單位'):'D02 變式；模型假設見題幹'},prompt:r.prompt,options:r.values.map((v,i)=>({id:['a','b','c'][i],text:`${v} ${r.unit}`,reason:labels[topic][i]})),answer:'a',explanation:r.worked,numericMeta:{parameters:p,seed:String(seed),unit:r.unit,correct:r.value,tolerance:Math.max(1e-6,.01*Math.abs(r.value)),fieldLabel:r.fieldLabel}};
 }

@@ -1,14 +1,14 @@
-import {columnReference,lengthHint} from './column-reference.js?v=0.29.0';
-import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.29.0';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.29.0';
-import {trendNumber} from './trends.js?v=0.29.0';
-import {firstStep,reverseCheck} from './first-step.js?v=0.29.0';
-import {stepRow,progressiveList} from './step-row.js?v=0.29.0';
-import {workedSteps} from './worked-steps.js?v=0.29.0';
-import {acceptsStep} from './review-step.js?v=0.29.0';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.29.0';
-import {problemDiagram} from './diagram.js?v=0.29.0';
-import {readDiagram} from './read-diagram.js?v=0.29.0';
+import {columnReference,lengthHint} from './column-reference.js?v=0.30.0';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.30.0';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.30.0';
+import {trendNumber} from './trends.js?v=0.30.0';
+import {firstStep,reverseCheck} from './first-step.js?v=0.30.0';
+import {stepRow,progressiveList} from './step-row.js?v=0.30.0';
+import {workedSteps} from './worked-steps.js?v=0.30.0';
+import {acceptsStep} from './review-step.js?v=0.30.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.30.0';
+import {problemDiagram} from './diagram.js?v=0.30.0';
+import {readDiagram} from './read-diagram.js?v=0.30.0';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);
@@ -16,9 +16,27 @@ const node=(tag,text='',cls='')=>{
  if(tag==='button')el.type='button';
  return el;
 };
+function depthTrial(root,p,onHint){
+ const details=node('details','','primer'),form=node('form'),label=node('label','有效深度 d（mm）');
+ const answer=node('input'),submit=node('button','核對有效深度'),result=node('p','','primer-result');
+ answer.type='text';answer.inputMode='decimal';answer.maxLength=32;submit.type='submit';
+ result.setAttribute('role','status');answer.oninput=()=>result.textContent='';
+ form.onsubmit=ev=>{
+  ev.preventDefault();
+  const n=trendNumber(answer.value);
+  if(!Number.isFinite(n)){result.textContent='請填數值，單位為 mm。';return;}
+  onHint?.(1);
+  result.textContent=Math.abs(n-p.d)<=.05+1e-9?'有效深度正確，後續計算請保留精度。':
+   (n>p.d?'偏大。':'偏小。')+(p.gap?'請檢查各排面積權重及排間淨距。':'檢查保護層、箍筋全徑和主筋半徑。');
+ };
+ label.append(answer);form.append(label,submit,result);
+ details.append(node('summary','試算有效深度 d'),node('small','取至 0.1 mm。'+(onHint?'核對記協助 1，不代填正式答案。':'')),form);
+ root.append(details);root.hidden=false;
+}
 export function mountPrimer(root,c,onHint){
  root.replaceChildren();root.hidden=true;
  if(!c||!c.params||c.unknown&&!c.target)return;
+ if(c.params.mainSize)depthTrial(root,c.params,onHint);
  const q=firstStep(c);
  if(!q||!independent(q,visibleNumbers(c.prompt)))return;
  root.hidden=false;
@@ -61,7 +79,7 @@ export function mountPrimer(root,c,onHint){
  form.append(pair,submit,result);
  details.append(form,hints,helper);
  if(onHint)details.append(node('small','核對或看觀念記協助 1，列式記 2，揭示答案記 3。這裡的數值不會填入正式答案。'));
- root.append(details);
+ root.prepend(details);
 }
 
 // Reuse the list itself so equations and the ordered numbering remain intact.

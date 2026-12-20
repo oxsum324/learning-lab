@@ -67,7 +67,7 @@ export function examSketch(id){
    title='雙筋 T 形梁的上下鋼筋位置';
    rect(128,42,84,136);rect(58,38,224,22);
    bars(140,57,4,20);bars(146,150,3,24);bars(146,164,3,24);label(170,26,'80 cm');label(170,197,'30 cm');
-   label(68,96,'壓筋 4-D22');label(68,118,'d′＝7 cm');label(66,158,'拉筋 6-D32');label(265,85,'翼厚 8 cm');label(266,158,'d＝54 cm');break;
+   label(68,96,'壓筋 4-D22');label(68,118,'d′ 待求');label(66,158,'拉筋 6-D32');label(265,85,'翼厚 8 cm');label(266,158,'h＝65 cm');break;
   case 'rc-e2':
    title='柱三層縱向鋼筋與距受壓緣深度';
    rect(48,26,128,160);label(112,18,'受壓緣',accent);label(251,19,'40 × 50 cm');
@@ -80,7 +80,7 @@ export function examSketch(id){
    rect(25,45,31,122);rect(284,45,31,122);rect(56,79,228,56);
    path('M42 88H298M42 126H298',accent,3);
    for(let x=77;x<271;x+=31)arrow(x,45,x,74);
-   label(170,31,'5.8 tf/m',accent);label(170,112,'5-D29  /  4-D25');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋，d＝55 cm');break;
+   label(170,31,'5.8 tf/m',accent);label(170,112,'5-D29  /  4-D25');label(170,157,'淨跨 6 m');label(170,186,'頂筋 / 底筋，h＝62 cm');break;
   case 'rc-e4':
    title='預力梁跨中偏心距';
    rect(56,21,69,168);datum(40,105,268,105);dot(91,149,6,accent);
@@ -222,7 +222,7 @@ export function examSketch(id){
    rect(15,36,50,64,sand,accent);rect(95,36,50,64,sand,accent);rect(65,36,30,74);
    bars(68,92,4,10);datum(28,123,155,123);
    label(82,24,'壓緣');label(80,149,'中性軸',blue);
-   label(239,51,'翼板合力 y＝4');label(238,80,'腹板 y＝5.108');label(234,109,'壓筋 y＝7');label(240,154,'拉筋 y＝54');label(170,189,'y 從頂緣量起（cm）');break;
+   label(239,51,'翼板合力 y＝4');label(238,80,'腹板 y＝4.906');label(234,109,'壓筋 y＝6.38');label(240,154,'拉筋 y＝55.01');label(170,189,'y 從頂緣量起（cm）');break;
   case 'rc-e2-3':
    title='偏心距固定時的載重線與兩點間的近似交點';
    path('M39 20V177H312');path('M39 177L282 46.82',blue,2);

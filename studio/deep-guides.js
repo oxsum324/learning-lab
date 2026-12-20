@@ -1,6 +1,6 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {CASE_GUIDES} from './case-guides.js?v=0.29.0';
-import {TREND_LESSONS} from './trend-lessons.js?v=0.29.0';
+import {CASE_GUIDES} from './case-guides.js?v=0.30.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.30.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
@@ -110,14 +110,14 @@ export const DEEP_GUIDES={
  // ── 鋼筋混凝土 ──
  'rc-flexure':{
   concept:'RC 梁極限彎矩靠壓力區混凝土（0.85fc\'·a·b）與拉力鋼筋（As·fy）形成內力偶，並強制檢核拉力控制確保延性破壞。',
-  workflow:['1. 假設拉力筋降伏，由 C＝T 求等值矩形壓力塊深度 a＝As·fy/(0.85fc\'b)。','2. 由 c＝a/β1 反算最外層拉筋應變 εt＝0.003(dt−c)/c。','3. 依 εt 判定折減係數 φ（εt≥εty＋0.003 取 0.90，εty＝fy/Es）。','4. 計算標稱與設計彎矩 φMn＝φ·As·fy·(d−a/2)，並檢核最小鋼筋量。'],
+  workflow:['1. 從總深扣除保護層、箍筋直徑及主筋半徑求單排 d，再假設拉力筋降伏，由 C＝T 求等值矩形壓力塊深度 a＝As·fy/(0.85fc\'b)。','2. 由 c＝a/β1 反算最外層拉筋應變 εt＝0.003(dt−c)/c。','3. 依 εt 判定折減係數 φ（εt≥εty＋0.003 取 0.90，εty＝fy/Es）。','4. 計算標稱與設計彎矩 φMn＝φ·As·fy·(d−a/2)，並檢核最小鋼筋量。'],
   checkpoints:['壓力塊深度 a 必小於有效深度 d','β1 依 fc\' 判定（fc\'≤280 kgf/cm² 取 0.85）','單位換算：kgf·cm 除以 10⁵ 得 tf·m'],
   extensions:'雙筋梁須額外檢核壓力筋是否降伏（εs\'≥εy）；若未降伏須改以應變相容二次方程式解中性軸 c。'
  },
  'tbeam':{
   concept:'T 形梁翼緣提供寬廣受壓面積，解題核心在於先判斷壓力塊落在翼緣內（如寬矩形梁）或深入腹板（真 T 形梁）。',
-  workflow:['1. 先假設壓力塊在翼緣內，以有效翼寬 bf 計算 a＝As·fy/(0.85fc\'bf)。','2. 若 a≤hf，直接按寬度 bf 之矩形梁計算 Mn。','3. 若 a＞hf，改列真 T 形梁：將壓力拆為翼緣伸出部 Cf＝0.85fc\'(bf−bw)hf 與腹板部 Cw＝0.85fc\'bw·a。','4. 由 Cf＋Cw＝As·fy 解 a，分別乘對應力臂累加 Mn。'],
-  checkpoints:['先檢查 a 與 hf 大小再決定公式分支','翼緣部力臂為 (d − hf/2)，腹板部力臂為 (d − a/2)','檢核拉力筋應變 εt 判定 φ'],
+  workflow:['1. 用各排面積加權求拉筋形心，從受壓緣量得 d。先假設壓力塊在翼緣內，以有效翼寬 bf 計算 a＝As·fy/(0.85fc\'bf)。','2. 若 a≤hf，直接按寬度 bf 之矩形梁計算 Mn。','3. 若 a＞hf，改列真 T 形梁：將壓力拆為翼緣伸出部 Cf＝0.85fc\'(bf−bw)hf 與腹板部 Cw＝0.85fc\'bw·a。','4. 由 Cf＋Cw＝As·fy 解 a，分別乘對應力臂累加 Mn。'],
+  checkpoints:['先檢查 a 與 hf 大小再決定公式分支','翼緣部力臂為 (d − hf/2)，腹板部力臂為 (d − a/2)','逐排確認降伏，另由最外排深度 dt 求 εt 以判定 φ'],
   extensions:'負彎矩區翼緣受拉開裂無效，一律直接按腹板寬度 bw 之矩形梁設計。'
  },
  'rc-column':{
@@ -134,7 +134,7 @@ export const DEEP_GUIDES={
  },
  'rc-shear':{
   concept:'RC 梁剪力強度由混凝土貢獻 Vc 與腹筋貢獻 Vs 疊加，為防止斜壓脆性破壞，須檢查斷面需求上限及箍筋間距。',
-  workflow:['1. 一般非預力梁取 σu＝Nu/(6Ag)，壓正拉負，最高 0.05f′c。ρw＝As/(bw·d)，d 用 cm，應力用 kgf/cm²。','2. Av≥Av,min 可取 Vc＝(0.53λ√f′c＋σu)bw·d 或 (2.12λρw^(1/3)√f′c＋σu)bw·d。未達門檻只用後式，2.12 項另乘 λs＝min(1,√[2/(1+d/25)])。限制 0≤Vc≤1.33λ√f′c·bw·d。','3. 一般梁 Vu＞φ·0.265λ√f′c·bw·d 須查最小剪力筋及例外。無扭力時另驗 Vu≤φ(Vc＋2.12√f′c·bw·d)。','4. 所需 Vs＝max(0,Vu/φ−Vc)，垂直箍筋依 Av·fyt·d/s 檢核，並驗最小量、沿長及沿寬間距。'],
+  workflow:['1. 從受壓緣量到受拉主筋形心求 d，箍筋肢數只影響 Av。一般非預力梁取 σu＝Nu/(6Ag)，壓正拉負，最高 0.05f′c。ρw＝As/(bw·d)，d 用 cm，應力用 kgf/cm²。','2. Av≥Av,min 可取 Vc＝(0.53λ√f′c＋σu)bw·d 或 (2.12λρw^(1/3)√f′c＋σu)bw·d。未達門檻只用後式，2.12 項另乘 λs＝min(1,√[2/(1+d/25)])。限制 0≤Vc≤1.33λ√f′c·bw·d。','3. 一般梁 Vu＞φ·0.265λ√f′c·bw·d 須查最小剪力筋及例外。無扭力時另驗 Vu≤φ(Vc＋2.12√f′c·bw·d)。','4. 所需 Vs＝max(0,Vu/φ−Vc)，垂直箍筋依 Av·fyt·d/s 檢核，並驗最小量、沿長及沿寬間距。'],
   checkpoints:['台灣重力制係數 0.53√fc\' 對應 kgf/cm²','Vs 超過 1.06√f′c·bw·d 時沿長 s≤min(d/4,30 cm)，沿寬≤d/2。其餘沿長 s≤min(d/2,60 cm)，沿寬≤d','檢核最小剪力筋面積 Av,min'],
   extensions:'承受軸壓力之柱構件可放大 Vc；承受軸拉力時 Vc 須顯著折減。'
  },

@@ -1,6 +1,7 @@
-import {bars} from './rebar.js?v=0.29.0';
+import {beamSection} from './beam-depth.js?v=0.30.0';
+import {bars} from './rebar.js?v=0.30.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.29.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.30.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -95,8 +96,10 @@ export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGr
 // Keep the v3 grade-only questions and their stored SI predecessors reproducible.
 export const rcGradeDay=source=>materialDay(source,false);
 export const rcGradeCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcGradeDay)});
-export const rcCurrentDay=source=>materialDay(source,true);
-function materialDay(source,schedule){
+export const rcBarDay=source=>materialDay(source,true);
+export const rcBarCourse=source=>({...rcLegacyCourse(source),days:source.days.map(rcBarDay)});
+export const rcCurrentDay=source=>materialDay(source,true,true);
+function materialDay(source,schedule,depth=false){
  const day=rcPreviousDay(source);
  if(![2,3,4,5,6,7,14,23].includes(day.day))return day;
  for(const f of day.fields){
@@ -116,6 +119,15 @@ function materialDay(source,schedule){
  };
  const explain=line=>day.guide.worked.splice(-1,0,line);
  const n=x=>Number(x.toPrecision(8));
+ function beam(legacy,count,extra=''){
+  if(!depth)return legacy;
+  const section=beamSection(legacy+60,40,10,[[count,25]]);
+  const given=extra+section.label+'，梁底受拉主筋 D25 單排，先求 d';
+  if(!day.problem.includes('d='+legacy+' mm'))throw Error('梁題題設缺漏');
+  day.problem=day.problem.replace('d='+legacy+' mm',given);
+  section.steps.forEach(explain);
+  return section.d;
+ }
  function steel(old,mark,count,size,label,area){
   if(!schedule)return area;
   const r=bars(count,size);
@@ -129,18 +141,19 @@ function materialDay(source,schedule){
   explain('δ＝max[1,0.8/(1−0.4/0.75)]＝12/7。Mu＝(12/7)×12.23659456 ≈ 20.977019 tf·m。δ 超過 1.4，這是試算值，須調整設計。');
  }
  if(day.day===2||day.day===3){
-  const [As,b,d]=day.day===2?[steel('As=1,500 mm²','',3,25,'As',1500),300,500]:[steel('As=2,000 mm²','拉力筋 ',4,25,'As',2000),900,600];
+  const [As,b,oldDepth]=day.day===2?[steel('As=1,500 mm²','',3,25,'As',1500),300,500]:[steel('As=2,000 mm²','拉力筋 ',4,25,'As',2000),900,600];
+  const d=beam(oldDepth,day.day===2?3:4);
   const T=As*fy/100,a=As*fy/(s*b),mn=T*(d-a/2)/1e6;
   set({a,mn,phi_mn:.9*mn});
   explain('拉力 T＝'+As+'×'+fy+'/100＝'+T+' kgf。C＝T 得 a＝'+n(a)+' mm。'+(day.day===3?'未超過 100 mm 翼厚，可用全翼寬。':''));
   explain('以拉筋取矩，Mn＝'+T+'×('+d+'−'+n(a)+'/2)/10⁶＝'+n(mn)+' tf·m，φMn＝'+n(.9*mn)+' tf·m。');
  }
  if(day.day===7){
-  const Mu=rcDisplay(220,'kN·m'),a=500-Math.sqrt(500**2-2*Mu*1e8/(.9*s*300));
+  const d=beam(500,1),Mu=rcDisplay(220,'kN·m'),a=d-Math.sqrt(d**2-2*Mu*1e8/(.9*s*300));
   const As=s*300*a/fy;
   set({as_req:As,a});
-  explain('梁依題設假定拉筋降伏。把 C＝0.85f′c ba/100 kgf 代入 φMn＝φC(d−a/2)/10⁶，得 0.90×238×300a(500−a/2)/10⁸＝'+n(Mu)+' tf·m。');
-  explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，(500−a)²＝500²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
+  explain('梁依題設假定拉筋降伏。把 C＝0.85f′c ba/100 kgf 代入 φMn＝φC(d−a/2)/10⁶，得 0.90×238×300a('+d+'−a/2)/10⁸＝'+n(Mu)+' tf·m。');
+  explain('兩邊乘 2×10⁸/(0.90×238×300) 並配方，('+d+'−a)²＝'+d+'²−2Mu×10⁸/(0.90×238×300)。大根超過有效深度，取 a＝'+n(a)+' mm。由 C＝T 得 As＝238×300a/4200＝'+n(As)+' mm²。');
  }
  if(day.day===4||day.day===7){
   const A=steel('壓、拉鋼筋面積各 1200 mm²','壓筋與拉筋各 ',3,22,'每層面積',1200)/100;
@@ -152,9 +165,10 @@ function materialDay(source,schedule){
  }
  if(day.day===6){
   const Av=steel('2 股箍筋總面積 Av=142 mm²','每組有效箍筋肢 ',2,10,'Av',142);
-  const vs=Av*fy*500/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
+  const d=beam(500,4,'梁寬 b＝300 mm、底筋 4-D25，');
+  const vs=Av*fy*d/(150*1e5),phi=.75*(rcDisplay(110,'kN')+vs);
   set({vs,phi_vn:phi});
-  explain('Av 已含兩肢。Vs＝'+Av+'×4200×500/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
+  explain('Av 已含兩肢。Vs＝'+Av+'×4200×'+d+'/(150×10⁵)＝'+n(vs)+' tf。加上 Vc 後才乘 0.75，φVn＝'+n(phi)+' tf。');
  }
  if(day.day===14){
   const At=steel('單支箍筋面積 At=71 mm²','封閉箍筋按單肢 ',1,10,'At',71);

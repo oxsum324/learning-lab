@@ -1,7 +1,8 @@
-import {barTable} from '../rebar.js?v=0.29.0';
-import {MODELS,evaluate} from './models.js?v=0.29.0';
-import {beamResults} from './variant-bank.js?v=0.29.0';
-import {formulaNode} from './formula-notation.js?v=0.29.0';
+import {depthRule} from '../beam-depth.js?v=0.30.0';
+import {barTable} from '../rebar.js?v=0.30.0';
+import {MODELS,evaluate} from './models.js?v=0.30.0';
+import {beamResults} from './variant-bank.js?v=0.30.0';
+import {formulaNode} from './formula-notation.js?v=0.30.0';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
@@ -12,7 +13,7 @@ export function relatedFormulas(c){
 }
 
 export function barReference(text){
- return /(?<![A-Za-z])D(?:10|13|16|19|22|25|29|32)(?!\d)/.test(text)?['查表後依各層支數計算 As＝n Ab。剪力 Av 按有效肢數計，扭力 At 取單肢。',barTable]:[];
+ return /(?<![A-Za-z])D(?:10|13|16|19|22|25|29|32)(?!\d)/.test(text)?[...(/保護層至箍筋外緣/.test(text)?[depthRule]:[]),'查表後依各層支數計算 As＝n Ab。剪力 Av 按有效肢數計，扭力 At 取單肢。',barTable]:[];
 }
 
 // Build only after an explicit request, so neither the question nor the
