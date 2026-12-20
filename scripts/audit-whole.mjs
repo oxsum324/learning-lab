@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {separateWhole} from './recalc-whole.mjs';
 import {exampleWhole,wholeFields,wholeSteps,rowSteps} from '../site/studio/whole-exercise.js';
+import {hybridPlans} from '../site/studio/coupler-exercise.js';
 import {batchPlans} from '../site/studio/batch-exercise.js';
 import {analyseBeam} from '../site/studio/continuous.js';
 import {wholeBeam} from '../site/studio/beam-run.js';
@@ -13,11 +14,14 @@ export function auditWhole(tc,plans,beam,ref,log,prose,sample){
   const updated=analyseBeam(p);
   assert.deepEqual(updated.cases,beam.cases);
   auditWhole(tc,p,updated,ref,log,prose,'batches');
+  const hybrid=hybridPlans(tc),sleeves=analyseBeam(hybrid);
+  assert.deepEqual(sleeves.cases,beam.cases);
+  auditWhole(tc,hybrid,sleeves,ref,log,prose,'mixed');
  }
- const groupName=sample==='batches'?'分批':'整梁';
+ const groupName=sample==='mixed'?'機續':sample==='batches'?'分批':'整梁';
  const full=()=>({cuts:plans.map(()=>({cut:0,points:[]})),links:plans.slice(1).map(()=>({mode:'through'})),ends:['straight','straight']});
  const basic={top:full(),bottom:full()};
- const {input,result}=sample?exampleWhole(tc,beam,plans,sample==='batches'):{input:basic,result:wholeBeam(tc,beam,plans,basic)};
+ const {input,result}=sample?exampleWhole(tc,beam,plans,sample==='mixed'?'mixed':sample==='batches'):{input:basic,result:wholeBeam(tc,beam,plans,basic)};
  if(sample)assert.ok(result.ok,tc.id+' '+result.issues.join(','));
  const expected=separateWhole(tc,plans,ref,input);
  const fields=wholeFields(result);
@@ -39,6 +43,15 @@ export function auditWhole(tc,plans,beam,ref,log,prose,sample){
    const id='柱'+(j+1),a=alt.joints[j];
    if(v.anchors)v.anchors.forEach((item,k)=>device(id+'側'+k,item,a.anchors[k]));
    if(!v.zone)return;
+   if(v.mix){
+    compare(id,'同斷面套筒取大','支',v.mix.peak,a.mix.peak);
+    v.mix.sleeves.forEach((q,k)=>{
+     const r=a.mix.sleeves[k];
+     compare(id+'筋'+q.slot,'左緣','m',q.start,r.start/1000);
+     compare(id+'筋'+q.slot,'右緣','m',q.finish,r.end/1000);
+     compare(id+'筋'+q.slot,'試驗拉力','tf',q.rated,r.rated);
+    });
+   }
    if(v.batches){
     assert.equal(v.sections.length,a.sections.length);
     v.sections.forEach((s,k)=>{

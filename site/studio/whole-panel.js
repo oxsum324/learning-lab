@@ -1,14 +1,17 @@
-import {name,spanName,analyseBeam} from './continuous.js?v=0.43.0';
-import {schedule} from './continuous-bank.js?v=0.43.0';
-import {detailPlans} from './bar-practice.js?v=0.43.0';
-import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.43.0';
-import {batchPlans,batchRules} from './batch-exercise.js?v=0.43.0';
-import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.43.0';
-import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.43.0';
-import {barTable} from '../rebar.js?v=0.43.0';
-import {trendNumber} from './trends.js?v=0.43.0';
-import {formulaReview} from './formula-review.js?v=0.43.0';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.43.0';
+import {name,spanName,analyseBeam} from './continuous.js?v=0.44.0';
+import {schedule} from './continuous-bank.js?v=0.44.0';
+import {detailPlans} from './bar-practice.js?v=0.44.0';
+import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.44.0';
+import {mixed} from './couplers.js?v=0.44.0';
+import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.44.0';
+import {rodPicker,rodPlot} from './coupler-panel.js?v=0.44.0';
+import {batchPlans,batchRules} from './batch-exercise.js?v=0.44.0';
+import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.44.0';
+import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.44.0';
+import {barTable} from '../rebar.js?v=0.44.0';
+import {trendNumber} from './trends.js?v=0.44.0';
+import {formulaReview} from './formula-review.js?v=0.44.0';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.44.0';
 
 function elevation({groups,x}){
  const g=canvas({model:'whole-beam',title:'全梁筋線及搭接示意'},true);
@@ -42,10 +45,11 @@ function elevation({groups,x}){
    if(v.zone){
     const lo=Math.max(0,v.start),hi=Math.min(x.at(-1),v.finish);
     if(v.batches){
+     for(const q of v.mix?.sleeves??[])if(q.x>=0&&q.x<=x.at(-1))g.box(X(q.x)-3,level(rows[v.i].m)+6*sign-3,6,6,blue);
      for(const b of v.batches)line(b.start,b.finish,level(rows[v.i].m)+6*sign,rust,4);
     }else if(hi>lo)line(lo,hi,level(rows[v.i].m)+6*sign,rust,4);
    }
-   g.text(X(x[j+1]),k?184:39,({split:'分錨',through:'直通',left:'左搭',right:'右搭',batchLeft:'左分批',batchRight:'右分批'})[v.mode],ink,14);
+   g.text(X(x[j+1]),k?184:39,({split:'分錨',through:'直通',left:'左搭',right:'右搭',batchLeft:'左分批',batchRight:'右分批',mixLeft:'左逐支',mixRight:'右逐支'})[v.mode],ink,14);
   });
   ends.forEach((e,j)=>g.text(X(x.at(-j)),k?184:39,({straight:'直',hook:'鉤'})[e.mode]??e.mode,e.issues.length?rust:color));
  });
@@ -73,7 +77,7 @@ function batchPlot(v,row){
  return g.finish('全梁 X · 各批實配範圍 · 橘色為長度不足');
 }
 function drawings(result){
- return [elevation(result),...result.groups.flatMap(g=>g.joints.filter(v=>v.batches).map(v=>batchPlot(v,g.rows[v.i])))];
+ return [elevation(result),...result.groups.flatMap(g=>g.joints.flatMap(v=>[...(v.mix?[rodPlot(v)]:[]),...(v.batches?.length?[batchPlot(v,g.rows[v.i])]:[])]))];
 }
 
 function batchPicker(node,pick,tag,title,box,reset){
@@ -136,7 +140,9 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
  root.append(node('h3','9　整梁配筋與端部錨定'),
   node('p','沿用第 1、6 步目前的斷面與配筋，在這裡一起安排各跨頂底筋。第 8 步是獨立試算。改斷面或配筋會清空本步。'),
   ...plans.map((s,i)=>node('p',spanName(i)+'　'+schedule(s))),
-  ...conditions.map(t=>node('p',t)),formulaReview('整支梁傳力、搭接與端錨',[barTable,...wholeRules,...batchRules]),
+  ...conditions.map(t=>node('p',t)),formulaReview('整支梁傳力、搭接與端錨',[barTable,...wholeRules,...batchRules,...couplerRules]),
+  node('p','搭接放不下時，改選「逐支選配於左跨／右跨」。可帶入自己的分批資料，再把個別筋位換成機械式續接器。請展開下方試驗資料及上方公式，自行判斷類別與位置。'),
+  formulaReview('虛構試件 · D19 至 D32',reportData,null,'查看套筒尺寸與試驗資料'),
   node('p','截點用各跨左軸起算的 x（m）。頂筋截去兩點之間，底筋只在兩點之間加筋。內柱可直通、整排或分批向一側接觸搭接，亦可分側機錨。搭接起點 X（m）一律自 A 軸向右量至搭接區左端，長度填 mm。'),
   node('p','選「分批搭入左跨」或「分批搭入右跨」。分 2 至 6 批，合計須與該面柱邊支數相符。依 X 由小到大填，第二批起可改填與前批起點的錯開量。各批須落在受接淨跨內，傳力區不得跨越截點。'),
   node('p','先自行安排，再分段核對。切換步驟可保留輸入。調整任一處，整支梁的舊判斷會清空。'));
@@ -181,13 +187,17 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
   const links=plans.slice(1).map((s,i)=>{
    const grid=node('div',undefined,'beam-choices'),box=node('div',undefined,'batch-plan');
    const id=tag+'j'+i,title=name(i+1)+prefix;
-   box.hidden=true;
-   form.append(grid,box);
+   const mixBox=node('div',undefined,'batch-plan mix-plan');
+   box.hidden=mixBox.hidden=true;
+   form.append(grid,box,mixBox);
    const read=batchPicker(node,pick,id,title,box,reset);
-   const select=choose(grid,id,title+'銜接',connections,v=>lapMode(v)&&!batched(v),
-    ['搭接起點 X（m）','實配長度（mm）'],v=>{box.hidden=!batched(v);});
+   const perBar=rodPicker({node,pick,button,tag:id,title,box:mixBox,form,plans,face,index:i,reset});
+   perBar.importUser(read);
+   const select=choose(grid,id,title+'銜接',connections,v=>lapMode(v)&&!batched(v)&&!mixed(v),
+    ['搭接起點 X（m）','實配長度（mm）'],v=>{box.hidden=!batched(v);mixBox.hidden=!mixed(v);perBar.refresh();});
    return ()=>{
     const [mode,start,length]=select();
+    if(mixed(mode))return {mode,...perBar.read()};
     return batched(mode)?{mode,batches:read()}:{mode,start,length};
    };
   });
@@ -217,7 +227,8 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
     const index=parts.findIndex(([key])=>key===tag);
     parts.splice(index,0,...[...partsByBatch].filter(([key])=>key.startsWith(tag)));
    }
-   report.append(node('p','以所有實配起訖點分段，依 X 由小到大編號，略過無搭接區。各段取本向彎矩需求最大值，無本向需求填 0。每批另取各段最小 As實/As需。百分比填百分數，淨距重疊填負值。長度檢核只比實長與該級所需長。根式無解時需量及比值記 0，須重配。'));
+   if(fields.some(f=>f.part?.includes('mall')))report.append(node('p','逐支題的機續比按成對小筋面積，最高比按筒身投影。淨空與錯開填 mm，侵入填負值。試驗類別與位置最低類別分開作答。'));
+   if(result.groups.some(g=>g.joints.some(v=>v.batches?.length)))report.append(node('p','搭接按左端 X 由小到大編批，同起點先短後長，同起訖且同整體性指定者合批。依搭接起訖點由左至右分段，略過無搭接區。各段取本向彎矩需求最大值，無本向需求填 0。每批另取各段最小 As實/As需。百分比填百分數，淨距重疊填負值。長度檢核只比實長與該級所需長。根式無解時需量及比值記 0，須重配。'));
   }
   const progress=node('p');
   const update=()=>{
@@ -238,6 +249,16 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
   for(const g of result.groups)for(const row of g.rows)
    report.append(solution(row.label+'　容量、逐組截點剪扭及伸展詳解',()=>rowSteps(row)));
  };
+ let mixedSample;
+ function mixedExample(){
+  if(!mixedSample){
+   const p=hybridPlans(tc);
+   mixedSample=exampleWhole(tc,analyseBeam(p),p,'mixed').result;
+  }
+  return mixedSample;
+ }
+ const mixRef=solution('查看逐支搭接與機械續接示例、試驗判讀及安裝淨距',()=>wholeSteps(mixedExample()),()=>drawings(mixedExample()));
+ mixRef.append(button('只套用逐支示例斷面及配筋，清空本題作答',()=>replace(hybridPlans(tc))));
  let worked;
  function batchExample(){
   if(!worked){
@@ -258,6 +279,6 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
  }
  const ref=solution('查看一組可行的整梁選配、截點、接續與錨定',()=>wholeSteps(example()),()=>[elevation(example())]);
  ref.append(button('只套用示例斷面及配筋，清空本題作答',()=>replace(detailPlans(tc))));
- root.append(form,report,batchRef,ref);
+ root.append(form,report,mixRef,batchRef,ref);
  return root;
 }

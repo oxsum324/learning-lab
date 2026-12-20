@@ -3,14 +3,17 @@
 import {branches} from './recalc-bars.mjs';
 
 function sweep(batches,left,h,other){
+ if(!batches.length)return [];
  const events=batches.flatMap((b,i)=>[[b.x,i,true],[b.last,i,false]]).sort((a,b)=>a[0]-b[0]);
  const active=new Set(),result=[];
- let previous=events[0][0],n0=h.y.length,n1=0;
+ const count=batches.reduce((a,b)=>a+b.count,0);
+ const fixed=(h.y.length-count)*Math.min(h.area,other.area);
+ let previous=events[0][0],n0=count,n1=0;
  const first=left?h.area:other.area,second=left?other.area:h.area;
  for(const [x,i,enter] of events){
   if(x-previous>1e-6&&active.size){
-   const joined=(h.y.length-n0-n1)*Math.min(first,second);
-   const area=n0*first+n1*second+joined;
+   const joined=(count-n0-n1)*Math.min(first,second);
+   const area=n0*first+n1*second+joined+fixed;
    result.push({start:previous,end:x,indices:[...active],provided:area/100,pct:100*joined/area});
   }
   previous=x;
@@ -57,7 +60,7 @@ export function independentBatches(tc,ref,axis,grid,j,top,link,id,values,lap){
   const min=Math.min(...rows.map(r=>r.ratio));
   const critical=rows.find(r=>Math.abs(r.ratio-min)<1e-9);
   const pct=Math.max(...rows.map(r=>r.pct));
-  return {pct,critical,grade:min<2-1e-9||pct>50+1e-9?2:1};
+  return {pct,critical,grade:b.integrity||min<2-1e-9||pct>50+1e-9?2:1};
  });
  // Independently propagate a deficient overlap by updating one candidate
  // at a time. A complete pass with no promotions is the fixed point.

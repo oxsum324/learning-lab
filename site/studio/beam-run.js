@@ -1,10 +1,11 @@
-import {name,spanName,atSection} from './continuous.js?v=0.43.0';
-import {checkSpan} from './continuous-bank.js?v=0.43.0';
-import {barEnvelope,fy} from './bar-envelope.js?v=0.43.0';
-import {checkDetail} from './bar-check.js?v=0.43.0';
-import {readBatches,gradeBatches} from './lap-batches.js?v=0.43.0';
-import {anchor,batched,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.43.0';
-import {sectionFactors} from '../rc-strength.js?v=0.43.0';
+import {name,spanName,atSection} from './continuous.js?v=0.44.0';
+import {checkSpan} from './continuous-bank.js?v=0.44.0';
+import {barEnvelope,fy} from './bar-envelope.js?v=0.44.0';
+import {checkDetail} from './bar-check.js?v=0.44.0';
+import {mixed,readMixed} from './couplers.js?v=0.44.0';
+import {readBatches,gradeBatches} from './lap-batches.js?v=0.44.0';
+import {anchor,batched,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.44.0';
+import {sectionFactors} from '../rc-strength.js?v=0.44.0';
 
 const eps=1e-8;
 export const faces=['top','bottom'];
@@ -17,9 +18,9 @@ export function axes(plans){
 
 // For the full transfer region, conservatively put the weaker row at the
 // smaller depth. Never add both sets of overlapping bars to the resistance.
-function transfer(host,incoming,end,far){
+function transfer(host,incoming,end,far,hasLaps){
  const {m,grid}=host,{top,tc,dev,g,s,i}=m;
- const d=(dev.d-(dev.db+incoming.db)/2)/10;
+ const d=(dev.d-(hasLaps?(dev.db+incoming.db)/2:0))/10;
  const net=grid.y.length*Math.min(dev.bar.one,incoming.bar.one)-g.reserve;
  const bw=s.b/10,a=net*fy/(.85*tc.fc*bw);
  const tension=net>0&&sectionFactors({fc:tc.fc,fy,Es:2040000},a,d,'cm').zone==='拉力控制';
@@ -56,16 +57,17 @@ function joint(a,b,choice,width,label){
   if(a.m.dev.size!==b.m.dev.size||distances.some(v=>v>eps))issues.push('號數或筋心不合，不能直通');
   return {...base,distances};
  }
- const end=Number(mode==='left'||mode==='batchLeft'),host=end?a:b,source=end?b:a;
+ const end=Number(mode==='left'||mode==='batchLeft'||mode==='mixLeft'),host=end?a:b,source=end?b:a;
  const {m,grid,points}=host,{tc,top,dev,i,cut}=m;
  const inc=source.m.dev;
- if(batched(mode)&&!equal)throw Error(label+' 分批須逐支配對，兩側柱邊支數不同，請重配或分側機錨');
- const batches=batched(mode)?readBatches(host,choice,label):null;
- const start=batches?batches[0].start:choice.start;
+ if((mixed(mode)||batched(mode))&&!equal)throw Error(label+' 須逐支配對，兩側柱邊支數不同，請重配或分側機錨');
+ const mix=mixed(mode)?readMixed(host,source,choice,label,issues):null;
+ const batches=mix?mix.batches:batched(mode)?readBatches(host,choice,label):null;
+ const start=mix?mix.start:batches?batches[0].start:choice.start;
  const length=batches?null:choice.length;
  if(!batches&&(!Number.isFinite(start)||!Number.isFinite(length)||length<=0||length>1e5||Math.abs(start)>1e3))
   throw Error(label+' 請輸入搭接起點及正的實配長度');
- const finish=batches?Math.max(...batches.map(p=>p.finish)):start+length/1000;
+ const finish=mix?mix.finish:batches?Math.max(...batches.map(p=>p.finish)):start+length/1000;
  const lo=start-host.origin,hi=finish-host.origin;
  if(lo<m.left-eps||hi>m.right+eps)issues.push('搭接未完全落在指定淨跨');
  if(cut&&(end?lo<=points[1]+eps:hi>=points[0]-eps))issues.push('從支承至搭接遠端跨過或碰到截點');
@@ -75,15 +77,17 @@ function joint(a,b,choice,width,label){
  // clear the outer tie. Place them one layer inward, tangent to the host.
  const shift=Math.max(0,(inc.db-dev.db)/2);
  const dz=Math.sqrt(((inc.db+dev.db)/2)**2-shift**2);
- const distances=equal?offsets(source,host,grid.z+(top?dz:-dz),shift):[];
+ const lapDistances=equal?offsets(source,host,grid.z+(top?dz:-dz),shift):[];
+ const direct=mix?offsets(source,host,grid.z,0):[];
+ const distances=lapDistances.map((v,k)=>mix&&mix.items[k].kind!=='lap'?direct[k]:v);
  if(distances.some(v=>v>width/6+eps))issues.push('跨柱預成形偏移超過本題容許值');
  const diameter=Math.max(inc.db,dev.db);
  const clear=grid.pitch-2*shift-diameter;
- if(clear+eps<Math.max(25,diameter,80/3))issues.push('相鄰搭接組淨距不足');
- const zone=transfer(host,inc,end,end?lo:hi);
+ if(!mix&&clear+eps<Math.max(25,diameter,80/3))issues.push('相鄰搭接組淨距不足');
+ const zone=transfer(host,inc,end,end?lo:hi,!mix||batches.length>0);
  if(!zone.cap||zone.cap+eps<zone.demand||m.rem.quota>inc.bar.one+eps)issues.push('傳力區較弱排的彎扭容量、最小量或應變不足');
- const grading=batches?gradeBatches(batches,host,inc,!!end,zone,lengths,issues):null;
- return {...base,...lengths,i,start,length,finish,distances,clear,shift,dz,zone,...grading};
+ const grading=batches?gradeBatches(batches,host,inc,!!end,zone,lengths,issues,mix?.sleeves.length):null;
+ return {...base,...lengths,i,start,length,finish,distances,clear,shift,dz,zone,mix,...grading};
 }
 
 // Follow each actual slot, including added negative bars that stop

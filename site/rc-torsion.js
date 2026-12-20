@@ -1,4 +1,4 @@
-import {bars} from './rebar.js?v=0.43.0';
+import {bars} from './rebar.js?v=0.44.0';
 
 // 112 年版 §22.7.6. Dimensions in mm, section calculations in cm and kgf.
 export const torsionAssumptions='常重實心非預力矩形梁，無軸力，平衡扭力，無耐震例外。四面保護層量至最外封閉箍筋外緣，忽略彎角圓弧。另配有效抗扭縱筋 6-D16，四角各一支，兩長邊中點各一支。縱橫筋同級。依 §22.7.6 容許簡式與非預力梁建議角度，查表決定 φ。僅核抗扭強度與橫筋間距，未核剪扭交互、最低配筋及錨定。';

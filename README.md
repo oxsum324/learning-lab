@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.44.0　連續梁逐支選配搭接及機械式續接
+
+[試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.44.0)　[試驗判讀與公式](docs/recalculation-v044.md)　[五科驗算表](docs/recalculation-v044.tsv)
+
+在內柱選「逐支選配於左跨／右跨」，可帶入自己的分批資料後逐支換套筒。由教學試驗資料判斷類別，核對位置、比例、錯開、箍筋干涉與剩餘搭接。規範與額外安裝條件分列。特殊構架只加問續接細節。
+
 ## v0.43.0　連續梁分批錯開搭接
 
 [試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.43.0)　[分段計算與分級假設](docs/recalculation-v043.md)　[五科驗算表](docs/recalculation-v043.tsv)
