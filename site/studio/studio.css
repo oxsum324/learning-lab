@@ -1994,7 +1994,13 @@ body:has(#practice-lab[open]){overflow:hidden}
 .continuous>.beam-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .continuous>.beam-tabs button{padding:8px 2px}
 @media(max-width:540px){.continuous>.beam-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.continuous .exam-part form[hidden]{display:none}
+.continuous .exam-part form[hidden],.whole .beam-choices label[hidden]{display:none}
+.whole .beam-choices{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;background:#f1f6f8;border-radius:8px}
+.whole .beam-choices label{min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.whole .beam-choices input{min-width:0;width:100%;min-height:44px}
+.whole h4{margin-top:1.5rem}
+.continuous>.beam-tabs button:last-child{grid-column:1/-1}
+@media(max-width:640px){.whole .beam-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.whole .beam-choices label:first-child{grid-column:1/-1}}
 .continuous .exam-part>select+select{margin-top:8px}
 .beam-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px;padding:6px}
 .continuous .beam-figures .case-art{background:white;border:1px solid var(--line);border-radius:8px}

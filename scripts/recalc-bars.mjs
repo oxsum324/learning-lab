@@ -1,7 +1,7 @@
 // Independent check in kgf and mm. Evaluate sections from the right end
 // of the three-moment solution. Isolate roots by bisection on each branch.
 import {independentBar,independentCuts} from './recalc-continuous.mjs';
-const nominal={10:[9.53,71.33],13:[12.7,126.7],16:[15.9,198.6],19:[19.1,286.5],22:[22.2,387.1],25:[25.4,506.7],29:[28.7,646.9],32:[32.2,814.3]};
+export const nominal={10:[9.53,71.33],13:[12.7,126.7],16:[15.9,198.6],19:[19.1,286.5],22:[22.2,387.1],25:[25.4,506.7],29:[28.7,646.9],32:[32.2,814.3]};
 
 export function branches(tc,s,i,c){
  const a=tc.supports[i]*.0005,b=s.L-tc.supports[i+1]*.0005;
@@ -31,7 +31,7 @@ export function branches(tc,s,i,c){
  return {c,a,b,ips,roots,point,peak,disc:2*w*point(vertex).M};
 }
 
-export function separateDetail(tc,s,i,ref,top,cut,points){
+export function separateDetail(tc,s,i,ref,top,cut,points,run){
  const n=s[top?'top':'bottom'],keep=n-cut,size=s[top?'topSize':'bottomSize'];
  const [db,area]=nominal[size],[tie,Ab]=nominal[s.tieSize],d=s.h-40-tie-db/2;
  const cb=Math.min(s.h-d,(s.b+2*(d-s.h))/(2*n-2));
@@ -69,7 +69,7 @@ export function separateDetail(tc,s,i,ref,top,cut,points){
  const demand=top?-Math.min(0,...all.map(r=>r.M)):Math.max(0,...spans.map(z=>z.peak.M));
  let ok=valid&&nominalM(n)>0&&.9*nominalM(n)+1e-8>=demand&&Mn>0&&
   net+1e-6>=Math.max(14,.8*Math.sqrt(tc.fc))*s.b*d/4200&&Math.max(...gaps,H)<=300+1e-8&&Math.max(...charges)<=area+1e-6;
- const simple=[i===0,i===ref.spans.length-1],ext=simple.map((v,j)=>tc.supports[i+j]+(v?-40:2400));
+ const simple=[i===0,i===ref.spans.length-1],ext=run?.ext??simple.map((v,j)=>tc.supports[i+j]+(v?-40:2400));
  const at=[a-ext[0]/1000,b+ext[1]/1000];
  const margins=[];
  for(const z of spans)for(const r of z.ips){
@@ -88,12 +88,13 @@ export function separateDetail(tc,s,i,ref,top,cut,points){
   }
   const trials=[];
   for(const z of spans){
-   if(!top&&simple[j]){
+   if(!top&&simple[j]&&!run?.anchored[j]){
     const support=z.point(j?s.L:0);
     if(Math.abs(support.V)>=1e-8)margins.push(Mn/Math.abs(support.V)*1000+Math.abs(at[j]-support.x)*1000-ld);
    }
    const high=top?z.point(side):z.peak;
-   if(high.M*sign>1e-10&&1000*Math.abs(high.x-at[j])+1e-8<ld)ok=false;
+   const reach=top&&run?run.face[j]:1000*Math.abs(high.x-at[j]);
+   if(!run?.anchored[j]&&high.M*sign>1e-10&&reach+1e-8<ld)ok=false;
    if(!cut)continue;
    if(high.M*sign>cap+1e-8&&1000*dir*(top?loc-side:high.x-loc)+1e-8<ld)ok=false;
    const r=z.point(loc);
@@ -114,5 +115,5 @@ export function separateDetail(tc,s,i,ref,top,cut,points){
  });
  values.margin=margins.length?Math.min(...margins):0;
  values.ok=ok&&values.margin>=-1e-8?1:2;
- return {values,ends,margins};
+ return {values,ends,margins,quota:Math.max(...charges)};
 }

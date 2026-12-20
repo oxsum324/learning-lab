@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.42.0　整支連續梁配筋
+
+[直接試做第 9 步](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&step=9&release=0.42.0)　[公式推導與適用條件](docs/recalculation-v042.md)　[五科驗算表](docs/recalculation-v042.tsv)
+
+沿用五題各跨斷面與配筋，自訂頂底筋截點、穿柱續通、整排接觸搭接位置與長度、直筋或 90° 彎鉤及機械式錨定。以整支梁的筋心、傳力距離及各組彎矩包絡核對，另附逐支詳解與整梁示意圖。機錨採虛構試驗資料，僅供非主要抗側力梁教學。
+
 ## v0.41.0　反曲點與鋼筋截斷
 
 [試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.41.0)　[公式推導及截斷示例](docs/recalculation-v041.md)　[五科驗算表](docs/recalculation-v041.tsv)

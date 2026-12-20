@@ -1,8 +1,8 @@
-import {spanName,fmt as f} from './continuous.js?v=0.41.0';
-import {checkSpan,referencePlans} from './continuous-bank.js?v=0.41.0';
-import {clearEnds} from './continuous-cuts.js?v=0.41.0';
-import {inflections,barEnvelope,sides} from './bar-envelope.js?v=0.41.0';
-import {checkDetail} from './bar-check.js?v=0.41.0';
+import {spanName,fmt as f} from './continuous.js?v=0.42.0';
+import {checkSpan,referencePlans} from './continuous-bank.js?v=0.42.0';
+import {clearEnds} from './continuous-cuts.js?v=0.42.0';
+import {inflections,barEnvelope,sides} from './bar-envelope.js?v=0.42.0';
+import {checkDetail} from './bar-check.js?v=0.42.0';
 
 export function detailPlans(tc){
  const plans=referencePlans(tc);
@@ -107,14 +107,15 @@ export function decisionFields(m,r){
 export function decisionSteps(m,r){
  const {dev,rem,g,s,top,embed}=m;
  return [
-  `ℓd＝${f(dev.ld)} mm，截斷最小外延量 ${f(dev.extra)} mm。未截的 ${m.keep} 支伸入支承，左、右可用直線埋長 ${embed.join('、')} mm。`,
+  `ℓd＝${f(dev.ld)} mm，截斷最小外延量 ${f(dev.extra)} mm。未截的 ${m.keep} 支伸入支承，左、右${m.faceReach?'留筋傳力投影':'可用直線埋長'} ${embed.map(f).join('、')} mm。`,
   ...r.ends.flatMap((e,j)=>{
-   const range=`${sides[j]}端至少續伸 ${e.nmin} 支。`+(e.continuous==null?'該端無本面受拉控制點。':'從控制斷面至連續筋端最短 '+f(e.continuous)+' mm。');
-   if(!m.cut)return [range+'此面全長保留，沒有截斷處。'];
+   const range=`${sides[j]}端至少續伸 ${e.nmin} 支。`+(e.continuous==null?'該端無本面受拉控制點。':'從控制斷面至本排傳力端最短 '+f(e.continuous)+' mm。');
+   const verify=m.anchored?.[j]?'此端改按合格彎鉤或裝置發展拉力，仍須驗理論點外留筋長度。':'';
+   if(!m.cut)return [range+verify+'此面全長保留，沒有截斷處。'];
    const a=e.worst;
    const c=m.rows.find(row=>row.c.code===a.code).c,{w,m:torque,cum}=c.loads[m.i];
    const {VL}=c.ends[m.i];
-   return [range+`自選 x＝${f(e.x)} m。`+(e.target==null?'無理論需筋界線。':`外延實長 ${f(e.gap)} mm，理論點至留筋末端 ${f(e.retained)} mm。`)+
+   return [range+verify+`自選 x＝${f(e.x)} m。`+(e.target==null?'無理論需筋界線。':`外延實長 ${f(e.gap)} mm，理論點至留筋末端 ${f(e.retained)} mm。`)+
     (e.developed==null?'該端無加筋發展需求。':'加筋由需用峰值或支承面至截點最短 '+f(e.developed)+' mm。'),
     ...e.shear.map(q=>`${q.code}　M＝${f(q.M)} tf·m，V＝${f(q.V)} tf，T＝${f(q.T)} tf·m。|Vu|/φVn＝${f(q.v)}/${f(q.strength)}＝${f(q.ratio)}。`+
      (q.route==='外'?'本面未受拉。':(q.route==='未符'?'受拉截斷不符。':'符合 §9.7.3.5('+q.route+')。')+

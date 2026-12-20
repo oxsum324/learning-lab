@@ -1,4 +1,5 @@
 import {detailPlans} from '../site/studio/bar-practice.js';
+import {auditWhole} from './audit-whole.mjs';
 import {auditBars} from './audit-bars.mjs';
 import assert from 'node:assert/strict';
 import {supportExercise,peakSteps,peakEnvelopeSteps,supportSteps} from '../site/studio/critical-steps.js';
@@ -24,6 +25,7 @@ export function auditContinuous(record){
    inspect(key,body);
   };
   auditBars(tc,plans,beam,ref,log,prose,type==='截斷例'||(type==='改梁'&&same));
+  auditWhole(tc,plans,beam,ref,log,prose,type==='截斷例'||(type==='改梁'&&same));
   prose(geometrySteps(beam));
   for(const field of propertyFields(beam)){
    const [k,i]=field.id;

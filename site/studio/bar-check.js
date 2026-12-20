@@ -1,6 +1,6 @@
-import {atSection} from './continuous.js?v=0.41.0';
-import {trial} from './continuous-bank.js?v=0.41.0';
-import {fy,sides} from './bar-envelope.js?v=0.41.0';
+import {atSection} from './continuous.js?v=0.42.0';
+import {trial} from './continuous-bank.js?v=0.42.0';
+import {fy,sides} from './bar-envelope.js?v=0.42.0';
 
 const eps=1e-8;
 const highest=(items,key)=>items.reduce((a,b)=>a[key]>=b[key]?a:b);
@@ -40,7 +40,7 @@ function anchorChecks(model){
    checks.push({...ip,dir,available,la,required,limit,margin:limit-required,location:'反曲點'});
   }
   if(!top)simple.forEach((end,j)=>{
-   if(!end)return;
+   if(!end||model.anchored?.[j])return;
    const r=atSection(c,model.i,j?s.L:0);
    const la=embed[j]-model.tc.supports[model.i+j]/2;
    if(Math.abs(r.V)<eps)return;
@@ -69,19 +69,18 @@ export function checkDetail(model,points,baseOK){
   const x=cut?points[j]:null;
   const target=theory[j];
   const gap=cut&&target!=null?1000*(top?1:-1)*sign*(x-target):null;
-  // Only a single face is curtailed in each exercise. The retained bars
-  // stay continuous through the opposite end, independent of bar count.
+  // Retained bars and the entire row can have different end points.
   const retained=target==null?null:top?(right-left-sign*(target-axis))*1000+embed[1-j]:
    sign*(target-axis)*1000+embed[j];
   const critical=rows.filter(r=>top?r.faces[j].M<0:r.peak.M>0);
   const peaks=critical.map(r=>1000*sign*(r.peak.x-axis));
-  const continuous=critical.length?(top?embed[j]:Math.min(...peaks)+embed[j]):null;
+  const continuous=critical.length?(top?(model.faceReach??embed)[j]:Math.min(...peaks)+embed[j]):null;
   const active=rows.filter(r=>top?-r.faces[j].M>rem.cap+eps:r.peak.M>rem.cap+eps);
   const developed=!cut||!active.length?null:top?1000*sign*(x-axis):
    Math.min(...active.map(r=>1000*sign*(r.peak.x-x)));
   const nmin=Math.ceil(dev.count*minimum[j]);
   if(keep<nmin||(!top&&embed[j]<150))issues.push(location+'延入支承支數或埋入長度不足');
-  if(continuous!=null&&continuous+eps<dev.ld)issues.push(location+'直線錨定距離不足，需另設錨定');
+  if(!model.anchored?.[j]&&continuous!=null&&continuous+eps<dev.ld)issues.push(location+'直線錨定距離不足，需另設錨定');
   if(gap!=null&&gap+eps<dev.extra)issues.push(location+'未越過理論截點足夠距離');
   if(retained!=null&&retained+eps<dev.ld)issues.push(location+'連續筋越過理論截點不足一個伸展長度');
   if(developed!=null&&developed+eps<dev.ld)issues.push(location+'加筋由控制彎矩處至截點不足一個伸展長度');
