@@ -1,6 +1,7 @@
-import {bars} from '../rebar.js?v=0.30.0';
-import {resultStep} from './review-step.js?v=0.30.0';
-import {twoLoads} from './variant-bank.js?v=0.30.0';
+import {beamFactors} from '../rc-strength.js?v=0.31.0';
+import {bars} from '../rebar.js?v=0.31.0';
+import {resultStep} from './review-step.js?v=0.31.0';
+import {twoLoads} from './variant-bank.js?v=0.31.0';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
@@ -35,10 +36,13 @@ export function followUp(c,scale=1){
  case 'two-loads':return ask(3.6,'跨上另滿布 @ kN/m，檢查距 A 為四分之一跨處。','左四分之一跨彎矩','kN·m',x=>{const a=p.L/4,[u,v]=twoLoads(p,h);return A*a-p.P1*max(0,a-u)-p.P2*max(0,a-v)+x*a*(p.L-a)/2},'取截面 x＝L/4，M＝RA原 x−ΣPi max(0,x−xi)＋qx(L−x)/2。');
  case 'axial':return ask(9300,'自由端另加一根與桿並聯的彈簧，勁度 @ kN/m，無預壓。','彈簧分擔力大小','kN',x=>x*p.P/(B+x),'由位移相容，Fs＝P ks/(ks＋桿件總勁度)。');
 
- case 'rc-flexure':case 'tbeam':return ask(6.4,'以該斷面作簡支梁，淨跨 @ m，總載重均佈。只按名義正彎矩反算。','達名義強度時均佈載重','tf/m',x=>8*A/x**2,'先核對壓力塊位置及拉筋降伏，再以 qL²/8＝Mn 反求 q。');
- case 'rc-column':return ask(84,'本題給定同心軸力上限為名義值乘 0.80 及 0.65。需求採 1.2D＋1.6L，D＝@ tf。','可承受活載上限','tf',x=>(.8*.65*A-1.2*x)/1.6,'先取 0.80×0.65Pn，扣除 1.2D，餘量除以 1.6。');
+ case 'rc-flexure':case 'tbeam':{
+  const r=beamFactors(p,B,A);
+  return ask(6.4,'試作簡支梁，淨跨 @ m，總設計載重均佈。以 φMn 反求載重，另依 §9.3.3.1 判斷是否須調整斷面。','依設計彎矩試算均佈載重','tf/m',x=>8*r.design/x**2,'判定控制區，以 qL²/8＝φMn 反求 q。若未達拉力控制，只報試算值。');
+ }
+ case 'rc-column':return ask(84,'一般橫箍筋柱，同心壓力上限為名義值的 80%，另判定 φ。需求採 1.2D＋1.6L，D＝@ tf。','可承受活載上限','tf',x=>(.8*.65*A-1.2*x)/1.6,'先取 0.80φPn，扣除 1.2D，餘量除以 1.6。');
  case 'magnify':return ask(24,'端矩比與軸力比不變，放大後彎矩上限 @ tf·m。','原未放大大端矩尚可增加量','tf·m',x=>x/B-p.M2,'逐項核對放大係數下限，M₂可增＝M限/δns−M₂。');
- case 'rc-shear':return ask(13,'題定混凝土貢獻 @ tf，剪力折減係數 0.75，需求 31 tf。只計強度餘裕。','折減後強度減需求','tf',x=>.75*(A+x)-31,'以本組斜壓桿角求 Vs，再算 0.75(Vc＋Vs)−Vu。');
+ case 'rc-shear':return ask(13,'題定混凝土貢獻 @ tf，一般剪力依表 21.2.1 判定 φ，不涉耐震例外，需求 31 tf。只計強度餘裕。','折減後強度減需求','tf',x=>.75*(A+x)-31,'以本組斜壓桿角求 Vs，再算 φ(Vc＋Vs)−Vu。');
  case 'torsion':{
   const bar=bars(1,scale<1?10:scale<1.18?13:16);
   return {datum:bar.mm2,text:'改用單肢 '+bar.mark+' 的封閉箍筋，剪流不變。只按單胞平衡。',label:'由剪流控制的間距上限',unit:'mm',value:p.s*bar.mm2/B,

@@ -55,7 +55,8 @@ test('RC — all 28 short-answer keys in gravity units, including net compressio
  assert.equal(raw.days[3].fields[0].value,1618.4);
  near(past.days[3].fields[0].value,1618.4/g,'old RC');
  rcChecks(courseCheck,rc);
- assert.match(rc.days[6].problem,/Cs=As′/);
+ assert.match(rc.days[6].problem,/扣除壓力塊內鋼筋排開的混凝土/);
+ assert.match(rc.days[6].guide.worked.join(' '),/Cs＝11.613×\(4200−238\)/);
  assert.match(rc.days[13].problem,/Ao=0.85Aoh/);
  assert.match(rc.days[13].problem,/Vc=1.06/);
  const c={b:300,fc:28,d:500,fy:420,Es:200000};

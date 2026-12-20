@@ -1,5 +1,5 @@
 // 高頻／魔王題型向量工程教學圖解（SVG）與白話係數速查表
-import {trendVisuals} from './trend-visuals.js?v=0.30.0';
+import {trendVisuals} from './trend-visuals.js?v=0.31.0';
 const NS='http://www.w3.org/2000/svg';
 const el=(tag,attrs={},text)=>{
  const e=document.createElementNS(NS,tag);
@@ -462,7 +462,7 @@ export const VISUAL_GROUPS={
   coeffs:[
    ['0.85 fc\'','壓碎前混凝土矩形應力塊之平均有效強度','規範統一係數 0.85，讓不規則曲線變矩形好算'],
    ['β1','實際中性軸深度 c 折算為矩形塊深度 a 的比例','fc\'≤280 kgf/cm² 取 0.85；每增 70 減 0.05（下限 0.65）'],
-   ['εt 與 φ','最外層拉筋拉應變決定延性與強度折減係數','εt ≥ εty+0.003 為拉力控制，φ = 0.90（最理想延性）']
+   ['εt 與 φ','最外層拉筋拉應變決定延性與強度折減係數','用 dt 求 εt，與 εty 和 εty＋0.003 比較後決定 φ']
   ],
   draw(svg){
    svg.append(
@@ -474,13 +474,13 @@ export const VISUAL_GROUPS={
     el('circle',{cx:69,cy:156,r:4.5,fill:'#203a4a'}),
     el('circle',{cx:86,cy:156,r:4.5,fill:'#203a4a'}),
     el('line',{x1:26,y1:92,x2:480,y2:92,stroke:'#ba8942','stroke-dasharray':'4 3'}),
-    el('text',{x:42,y:190,fill:'#61726f','font-size':11},'斷面 b × d'),
+    el('text',{x:42,y:190,fill:'#61726f','font-size':11},'斷面 b × h'),
     // Strain
     el('line',{x1:190,y1:48,x2:190,y2:174,stroke:'#61726f'}),
     el('polygon',{points:'190,48 152,48 190,92',fill:'#fae4d8',stroke:'#a14c22','stroke-width':1.5}),
     el('polygon',{points:'190,92 246,156 190,156',fill:'#d8ece4',stroke:'#256d62','stroke-width':1.5}),
     el('text',{x:138,y:44,fill:'#a14c22','font-size':10},'εcu = 0.003'),
-    el('text',{x:200,y:170,fill:'#256d62','font-size':10,'font-weight':700},'εt ≥ εty+0.003'),
+    el('text',{x:200,y:170,fill:'#256d62','font-size':10,'font-weight':700},'εt = εcu(dt−c)/c'),
     el('text',{x:196,y:76,fill:'#61726f','font-size':10},'c'),
     // Stress block
     el('line',{x1:320,y1:48,x2:320,y2:174,stroke:'#61726f'}),

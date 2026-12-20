@@ -1,6 +1,6 @@
 // 五科必考核心（≥7/10年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {CASE_GUIDES} from './case-guides.js?v=0.30.0';
-import {TREND_LESSONS} from './trend-lessons.js?v=0.30.0';
+import {CASE_GUIDES} from './case-guides.js?v=0.31.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.31.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
@@ -116,7 +116,7 @@ export const DEEP_GUIDES={
  },
  'tbeam':{
   concept:'T 形梁翼緣提供寬廣受壓面積，解題核心在於先判斷壓力塊落在翼緣內（如寬矩形梁）或深入腹板（真 T 形梁）。',
-  workflow:['1. 用各排面積加權求拉筋形心，從受壓緣量得 d。先假設壓力塊在翼緣內，以有效翼寬 bf 計算 a＝As·fy/(0.85fc\'bf)。','2. 若 a≤hf，直接按寬度 bf 之矩形梁計算 Mn。','3. 若 a＞hf，改列真 T 形梁：將壓力拆為翼緣伸出部 Cf＝0.85fc\'(bf−bw)hf 與腹板部 Cw＝0.85fc\'bw·a。','4. 由 Cf＋Cw＝As·fy 解 a，分別乘對應力臂累加 Mn。'],
+  workflow:['1. 用各排面積加權求拉筋形心，從受壓緣量得 d。先假設壓力塊在翼緣內，以有效翼寬 bf 計算 a＝As·fy/(0.85fc\'bf)。','2. 若 a≤hf，直接按寬度 bf 之矩形梁計算 Mn。','3. 若 a＞hf，改列真 T 形梁：將壓力拆為翼緣伸出部 Cf＝0.85fc\'(bf−bw)hf 與腹板部 Cw＝0.85fc\'bw·a。','4. 由 Cf＋Cw＝As·fy 解 a，分別乘對應力臂累加 Mn。','5. 依 f′c 求 β₁，由 c＝a/β₁ 回驗最內排已降伏。最外排 dt＝h−y₁，依 εt＝εcu(dt−c)/c 判定 φ 與 φMn。'],
   checkpoints:['先檢查 a 與 hf 大小再決定公式分支','翼緣部力臂為 (d − hf/2)，腹板部力臂為 (d − a/2)','逐排確認降伏，另由最外排深度 dt 求 εt 以判定 φ'],
   extensions:'負彎矩區翼緣受拉開裂無效，一律直接按腹板寬度 bw 之矩形梁設計。'
  },

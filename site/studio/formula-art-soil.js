@@ -1,4 +1,4 @@
-import {ink,blue,teal,rust,gold,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.30.0';
+import {ink,blue,teal,rust,gold,ice,mint,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.31.0';
 
 const specimen=()=>[box(90,77,94,84,peach,gold),arrow(137,44,137,76),arrow(57,116,88,116),arrow(217,116,186,116)];
 const pile=()=>[box(40,80,196,96,peach,gold),box(115,56,44,107,ice),arrow(137,177,137,164,teal)];

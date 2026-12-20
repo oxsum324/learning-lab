@@ -1,9 +1,10 @@
-import {beamLayout} from '../beam-depth.js?v=0.30.0';
-import {reinforcement} from '../rebar.js?v=0.30.0';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.30.0';
-import {followUp} from './follow-up.js?v=0.30.0';
-import {MODELS,evaluate} from './models.js?v=0.30.0';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.30.0';
+import {beamFactors,shearRule} from '../rc-strength.js?v=0.31.0';
+import {beamLayout} from '../beam-depth.js?v=0.31.0';
+import {reinforcement} from '../rebar.js?v=0.31.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.31.0';
+import {followUp} from './follow-up.js?v=0.31.0';
+import {MODELS,evaluate} from './models.js?v=0.31.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.31.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -209,7 +210,8 @@ function derive(c,results){
    eq`>中性軸 c＝a/β₁＝${B}/${p.beta1}＝${x} mm。由平截面相似三角形，εs＝${p.ecu}×(${d}−${x})/${x}＝${eps}。`,
    ...(p.gap?[eq`最靠近受壓緣的拉筋應變最小。該排深度為 ${nearest} mm，εmin＝${p.ecu}×(${nearest}−${x})/${x}＝${epsMin}。須逐排達降伏，才能用 As fy 及面積形心取矩。`]:[]),
      eq`降伏應變 fy/Es＝${fy}/${p.Es}＝${fy/p.Es}。`+(epsMin>=fy/p.Es?'拉筋達降伏，可用前述拉力。':'拉筋未降伏，須改以 Esεs 重列平衡，以下試算不可採用。'),
-   eq`>Mn＝[${Cw}×(${d}−${B}/2)`+(wide?eq`＋${Cf}×(${d}−${hf}/2)`:'')+eq`]/10⁶＝${A} tf·m。kgf 和 mm 各除以 1,000。`];
+   eq`>Mn＝[${Cw}×(${d}−${B}/2)`+(wide?eq`＋${Cf}×(${d}−${hf}/2)`:'')+eq`]/10⁶＝${A} tf·m。kgf 和 mm 各除以 1,000。`,
+   ...(p.mainSize?beamFactors(p,B,A).work:[])];
  }
  case 'rc-column':{
   const a=h?.8:p.alpha;
@@ -448,9 +450,9 @@ function extraWork(c,results){
     eq`>M＝${A}×${y}−${p.P1*Math.max(0,y-a)}−${p.P2*Math.max(0,y-b)}＋${x}×${y}×${p.L-y}/2。`];
   }
   case 'axial':return [eq`>共同位移＝${p.P}/(${B}＋${x})＝${p.P/(B+x)} m。乘新增彈簧勁度 ${x} kN/m 得其分擔力。`];
-  case 'rc-column':return [eq`>軸力上限＝0.80×0.65×${A}＝${.52*A} tf。1.6L ≤ ${.52*A}−${1.2*x}。`];
+  case 'rc-column':return ['同心受壓無縱筋受拉。一般橫箍筋柱依表 21.2.2 為壓力控制，φ＝0.65。軸力上限 0.80 是另一項限制。',eq`>軸力上限＝0.80×0.65×${A}＝${.52*A} tf。1.6L ≤ ${.52*A}−${1.2*x}。`];
   case 'magnify':return [eq`>未放大容許彎矩＝${x}/${B}＝${x/B} tf·m，再扣原需求 ${p.M2} tf·m。`];
-  case 'rc-shear':return [eq`>名義剪力＝${x}＋${A}＝${x+A} tf。先折減容量，再扣需求，餘裕＝0.75×${x+A}−31。`];
+  case 'rc-shear':return [shearRule,eq`>名義剪力＝${x}＋${A}＝${x+A} tf。先折減容量，再扣需求，餘裕＝0.75×${x+A}−31。`];
   case 'torsion':return [eq`>橫筋每單位長度需求＝${B}/${p.s}＝${B/p.s} mm²/mm。新間距＝${x}/${B/p.s} mm。`];
   case 'development':return [eq`>埋長比＝${x}/${A}＝${x/A}。可傳力為 ${B*x/A} tf，再扣需求 ${B} tf。`];
   case 'slab':return [eq`>As＝126.7×1000/${x}＝${126700/x} mm²/m。實配減需求＝${126700/x}×${p.fy}×${p.z}/10⁸−${A}。`];
@@ -516,7 +518,7 @@ function extraWork(c,results){
   case 'two-dof':return dampingSystem(A,B,x/100);
   case 'modal':return [eq`>第一層 F₁＝mφ₁ΓSa＝${p.m}×1×(${B})×${x}。Γ 的符號決定此分量方向。`];
   case 'rayleigh':return [eq`>先分開算 α/ω＝${A/x}，βω＝${B*x}。兩項相加除以 2 得阻尼比，乘 100 轉為百分比。`];
-  case 'rc-flexure':case 'tbeam':return [eq`>兩端均分 qL，跨中矩＝(qL/2)(L/2)−(qL/2)(L/4)＝qL²/8。令其等於 Mn，q＝8×${A}/${x}²。`];
+  case 'rc-flexure':case 'tbeam':return [eq`>兩端均分 qL，跨中矩＝(qL/2)(L/2)−(qL/2)(L/4)＝qL²/8。令其等於 φMn，q＝8×${beamFactors(p,B,A).design}/${x}²。`];
   case 'udl':return [h?eq`集中力對固定端的力臂為 ${p.L/2} m。附加矩＝${x}×${p.L/2}＝${x*p.L/2} kN·m。`:
    eq`集中力兩端各分 ${x/2} kN，跨中附加矩＝${x/2}×${p.L/2}＝${x*p.L/4} kN·m。`];
   case 'h-section':return [eq`>壓力側取相加，均壓 18/${B}＝${18/B}，彎曲壓應力 ${x}×100/${results[2].value}＝${x*100/results[2].value} tf/cm²。`];

@@ -1370,6 +1370,11 @@ details.rev-diff{font-size:max(16px,1em);line-height:1.7;border:0;border-top:1px
 .primer label,.lab-round label{display:block}
 .primer input,.lab-round input{width:100%;font-size:1.05rem;font-family:var(--mono)}
 .primer .signed-value{margin:10px 0}
+.strength-trial form{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));align-items:end}
+.strength-trial form label{margin:0;min-width:0}
+.strength-trial select,.strength-trial input{width:100%;min-height:44px;margin-top:.25rem}
+.strength-trial button,.strength-trial .primer-result{grid-column:1/-1}
+.strength-trial .primer-result:empty{display:none}
 .primer .signed-value label{margin:0}
 .primer small{display:block;margin-top:.55rem;line-height:1.6}
 .primer-result:empty{margin:4px 0}

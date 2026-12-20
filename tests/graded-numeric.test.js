@@ -48,9 +48,11 @@ test('all 163 unique finite parameter combinations pass independent physics chec
    const expectedBeta=({210:.85,280:.85,350:.8,420:.75})[p.fcGrade],T=p.As*p.fy,stress=.85*p.fc;
    const c=T/(stress*p.b*expectedBeta),a=expectedBeta*c,strain=.003*(p.d/c-1);
    const integral=stress*p.b*(p.d*a-a*a/2)/1e6;
-   near(v,integral);near(p.beta,expectedBeta);assert.ok(a<p.d);assert.ok(strain>p.fy/p.Es);assert.ok(strain>=p.fy/p.Es+.003);
-   assert.match(q.prompt,new RegExp('β1='+expectedBeta.toFixed(2).replace('.','\\.')));assert.ok(q.explanation.includes('c=a/β1='+c.toFixed(4)));
-   assert.ok(Math.abs(Number(/εt=0.003\(d−c\)\/c=([\d.]+)/.exec(q.explanation)[1])-strain)<=.50000001e-6);assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,6);
+   const phi=Math.min(.9,.65+(strain-p.fy/p.Es)/.012);
+   near(v,phi*integral);near(p.beta,expectedBeta);assert.ok(a<p.d);assert.ok(strain>p.fy/p.Es);
+   assert.ok(q.explanation.includes(phi<.9?'未達 §9.3.3.1':'符合純彎'));
+   assert.doesNotMatch(q.prompt,/β[1₁]\s*[=＝]\d/);assert.match(q.prompt,/設計彎矩 φMn/);assert.ok(q.explanation.includes('c=a/β1='+c.toFixed(4)));
+   assert.ok(Math.abs(Number(/εt=0.003\(d−c\)\/c=([\d.]+)/.exec(q.explanation)[1])-strain)<=.50000001e-6);assert.doesNotMatch(q.prompt,/0\.7999/);assert.equal(q.version,7);
    near(p.fc,p.fcGrade*.0980665);
    assert.ok(q.prompt.includes("f'c="+p.fcGrade+" kgf/cm²"));
    grades[p.fcGrade]=(grades[p.fcGrade]??0)+1;
@@ -96,17 +98,21 @@ test('seeded questions stay deterministic and inside the fully enumerated parame
  }
  const a=numericParameterSets('reinforced-concrete');a[0].b=99999;assert.equal(numericParameterSets('reinforced-concrete')[0].b,300);
 });
-test('v3, v4, v5 and v6 with the same seed retain their own grade, answer, and first response',()=>{
+test('v3 through v7 with the same seed retain their own grade, answer, and first response',()=>{
  const topic=topics[1],seed='saved',now='2026-12-20T00:00:00.000Z';
  const v3=numericQuestionFromParameters(topic,{b:300,d:500,As:1200,fc:35,fy:4200*.0980665,Es:200000},seed);
  const v4=numericQuestionFromParameters(topic,{b:300,d:500,As:1200,fcGrade:350,fy:4200*.0980665,Es:2040000*.0980665},seed);
  const v5=numericQuestionFromParameters(topic,{b:300,d:500,barCount:4,barSize:22,fcGrade:350,fy:4200*.0980665,Es:2040000*.0980665},seed);
- const v6=numericQuestion(topic,seed);
+ const v7=numericQuestion(topic,seed);
+ const prior={b:300,h:560,barCount:4,barSize:22,fcGrade:350,fy:4200*.0980665,Es:2040000*.0980665};
+ const v6=numericQuestionFromParameters(topic,prior,seed);
+ near(numericQuestionFromParameters(topic,{...prior,deriveStrength:1},seed).numericMeta.correct,.9*v6.numericMeta.correct);
+ assert.match(v6.prompt,/β1=0/);assert.equal(v7.version,7);assert.notEqual(v6.id,v7.id);
  assert.notEqual(v5.id,v6.id);assert.equal(v6.version,6);
  assert.match(v5.prompt,/d=500 mm/);assert.doesNotMatch(v6.prompt,/d=\d/);
  assert.deepEqual([v3.version,v4.version,v5.version],[3,4,5]);
  assert.notEqual(v3.id,v4.id);
- for(const [q,other] of [[v3,v6],[v4,v6],[v5,v6],[v6,v5]]){
+ for(const [q,other] of [[v3,v7],[v4,v7],[v5,v7],[v6,v7],[v7,v6]]){
   const p=createPractice('A',{topic,day:2,sessionId:'rc-draft-'+q.version,now});
   selectQuestion([q],p,{level:3,now});
   const raw=q.numericMeta.correct.toFixed(5);

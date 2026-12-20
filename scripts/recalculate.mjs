@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import {TOPICS} from '../site/topics.js';
+import {beamFactors} from '../site/rc-strength.js';
 import {MODELS} from '../site/studio/models.js';
 import {appliedCase,practiceCourse} from '../site/studio/applied-practice.js';
 import {appliedTrend} from '../site/studio/applied-trends.js';
@@ -7,7 +8,7 @@ import {TREND_CASES} from '../site/studio/trends.js';
 import {EXAM_CASES} from '../site/studio/exam-bank.js';
 import {EXTRA_CASES} from '../site/studio/extra-bank.js';
 import {rcCurrentCourse} from '../site/rc-units.js';
-import {calc,follow,close} from './recalc-models.mjs';
+import {calc,follow,close,strengthCheck} from './recalc-models.mjs';
 import {followUp} from '../site/studio/follow-up.js';
 import {workedSteps,exampleSteps} from '../site/studio/worked-steps.js';
 import {resultStep,acceptsStep} from '../site/studio/review-step.js';
@@ -220,6 +221,13 @@ function check(c,key,group){
  assert.doesNotMatch(rows,/NaN|undefined|Infinity/);
  inspect(key,rows);
  const [a,b,z]=base(c,key,rows);
+ if(id==='rc-flexure'||id==='tbeam'){
+  const expected=strengthCheck(p,b),actual=beamFactors(p,resultStep(c,1).value,resultStep(c).value);
+  for(const [k,label,unit] of [['beta','β₁',''],['dt','dt','mm'],['et','εt',''],['phi','φ',''],['design','φMn','tf·m']]){
+   record('彎曲控制',key,{label,unit,value:actual[k]},k==='design'?expected.phi*a:expected[k],1e-9);
+  }
+  assert.ok(rows.includes(actual.zone)&&rows.includes(actual.strain),key);
+ }
  const x=datum(c),extra=follow(c,x,[a,b,z]);
  matrices(id,rows,[a,b,z],p,c.condition,x);
  const answers={s0:a,s1:b,s2:z,s6:p.Pu/p.Pc,s7:extra};
@@ -251,6 +259,7 @@ function compare(cases,q,key,group){
   inspect(key,derivation);
   const v=base(c,key);
   matrices(id,derivation,v,c.params,c.condition);
+  if(id==='rc-flexure'||id==='tbeam')return strengthCheck(c.params,v[1]).phi*v[0];
   if(id==='stability')return 3*c.params.j-v[1];
   if(id==='two-dof')return v[1]/(2*Math.PI);
   if(id==='punch')return v[0]*10;
@@ -264,7 +273,7 @@ function compare(cases,q,key,group){
 }
 function evening(c,q,key){
  const [a,b,z]=base(c,key),p=c.params;
- const ref=({compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
+ const ref=['rc-flexure','tbeam'].includes(c.model)?strengthCheck(p,b).phi*a:({compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
   propped:c.condition?z:a,'base-shear':b,uplift:b,asdlrfd:a/b,'steel-interaction':1-a,seepage:100/a})[c.model]??a;
  const changed=c.condition?{propped:'kN·m',buckling:'cm',free:'m/s²'}:{};
  assert.equal(q.unit,({...changed,asdlrfd:'',compaction:'%',seepage:'%',uplift:'kN'})[c.model]??units[c.model][0],key);
@@ -346,8 +355,8 @@ sa-e2 kN mm mm mm °C mm mm
 sa-e3 - m kN·m m kN·m m kN kN kN
 sa-e4 mm/kN mm/(kN·m) kN/m kN·m/m mm kN kN·m kN·m
 sa-e5 kN/mm mm kN kN/mm kN mm kN kN kN·m
-rc-e1 tf cm cm kgf/cm² ‰ tf tf·m
-rc-e2 cm tf tf·m tf tf tf·m tf tf·m
+rc-e1 tf cm cm kgf/cm² ‰ tf tf·m tf·m
+rc-e2 cm tf tf·m tf tf tf·m tf·m tf tf·m
 rc-e3 tf·m tf·m tf tf tf cm cm tf
 rc-e4 kgf/cm² kgf/cm² cm cm kgf/cm² - %
 rc-e5 tf/m² tf tf tf tf cm tf·m cm² cm
@@ -408,14 +417,16 @@ for(const t of topics)for(const [i,p] of numericParameterSets(t).entries()){
   checkDepth(q.prompt,v,t+'-graded-'+i,q.explanation);
   const T=4200*checkBars(q.prompt,v,'As')/100,width=v.b/10,block=T/(.85*fc*width);
   const c=block/beta,eps=.003*(v.d/10/c-1);
-  assert.ok(eps>=4200/2040000+.003);
+  assert.ok(eps>=4200/2040000);
+  const reduction=Math.min(.90,.65+(eps-4200/2040000)/.012);
+  assert.ok(q.explanation.includes(reduction<.9?'未達 §9.3.3.1':'符合純彎'));
   assert.ok(q.explanation.includes('c=a/β1='+(10*c).toFixed(4)));
   // Exact rational numbers in millionths of strain, including half-step ties.
   const denominator=v.As*4200*10000;
   const numerator=3000*(v.d*85*fc*v.b*Math.round(beta*100)-denominator);
   const rounded=Math.floor((numerator+denominator/2)/denominator);
   assert.ok(q.explanation.includes('εt=0.003(d−c)/c='+(rounded/1e6).toFixed(6)));
-  ref=T*(v.d/10-block/2)/1e5;
+  ref=reduction*T*(v.d/10-block/2)/1e5;
   assert.ok(q.explanation.includes('='+ref.toFixed(6)+' tf·m'));
   assert.match(q.prompt,/fy=4200 kgf\/cm²/);
   close(v.fy,4200*.0980665);
@@ -458,8 +469,9 @@ assert.equal(counts['午間'],600);
 assert.equal(counts['晚間'],1200);
 assert.equal(counts['第一步'],1950);
 assert.equal(counts['暖身'],298);
-assert.equal(trendFields,326);
+assert.equal(trendFields,328);
 assert.equal(counts['梁有效深度'],160);
+assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
 export const ledger=tbody.map(row=>row.join('\t')).join('\n')+'\n';
 const [arithmetic,errors,details]=totals();

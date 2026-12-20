@@ -22,15 +22,22 @@ export function legacyChecks(courseCheck,read){
  });
 }
 export function rcChecks(courseCheck,rc){
- const s=238,layer=3*387.1,P=s*(400*170-layer)/1e5,M=(s*(400*170*115-layer*150)+4200*layer*300)/1e8;
- const col=[P,M,.65*P,.65*M];
+ const s=238,layer=3*387.1;
+ function col(a){
+  const c=a/.85,et=.003*(350/c-1),tension=Math.min(4200,2040000*et)*layer/100;
+  const concrete=2.38*400*a,steel=(4200-s)*layer/100;
+  const P=(concrete+steel-tension)/1000,M=(concrete*(200-a/2)+150*(steel+tension))/1e6;
+  const phi=Math.min(.9,Math.max(.65,.65+(et-4200/2040000)/.012));
+  return [P,M,phi*P,phi*M];
+ }
+ const a23=500-Math.sqrt(500**2-2*84.5/g*1e8/(.9*s*1000));
  const rect=(A,b,d)=>{const depth=A*4200/(s*b),moment=A*4200*(d-depth/2)/1e8;return [depth,moment,.9*moment];};
  const D=560-(40+9.53+25.4/2);
  const a7=D-Math.sqrt(D**2-2*220/g*1e8/(.9*s*300)),v6=2*71.33*4200*D/150/1e5;
  const t14=2*102000/150*71.33*4200/1e8,v14=1.06*Math.sqrt(280)*180*20/1000;
  courseCheck(rc,{
-  2:rect(3*506.7,300,D),3:rect(4*506.7,900,D+100),4:col,5:[12/7,120*12/7/g],6:[v6,.75*(110/g+v6)],
-  7:[a7*s*300/4200,a7,...col],14:[t14,.75*t14,v14,.75*v14],23:[900/g,.75,84.5/g,84.5/g*1e8/(.9*4200*.9*500)]
+  2:rect(3*506.7,300,D),3:rect(4*506.7,900,D+100),4:col(170),5:[12/7,120*12/7/g],6:[v6,.75*(110/g+v6)],
+  7:[a7*s*300/4200,a7,...col(187)],14:[t14,.75*t14,v14,.75*v14],23:[900/g,.75,84.5/g,s*1000*a23/4200]
  });
 }
 export function steelReferences(){

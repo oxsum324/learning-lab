@@ -51,7 +51,7 @@ export function concrete(check){
  const c=zero(x=>force(x)-6*8.143*4200,8/.85,21);
  const h=.85*c-8,cs=comp*(stress(c,dp)-q);
  const mn=(q*(640*(d-4)+30*h*(d-8-h/2))+cs*(d-dp))/1e5;
- check('rc-e1',force(8/.85)/1000,dp/(1-4200/6300),c,stress(c,dp),3*(d/c-1),cs/1000,mn);
+ check('rc-e1',force(8/.85)/1000,dp/(1-4200/6300),c,stress(c,dp),3*(d/c-1),cs/1000,mn,.9*mn);
  function point(c){
   const block=.85*c,loads=[[block/2,q*40*block]];
   for(const [y,A] of [[5,comp],[25,2*3.871],[45,comp]])loads.push([y,A*(stress(c,y)-(y<block?q:0))]);
@@ -60,7 +60,7 @@ export function concrete(check){
  }
  const cb=45/(1+4200/6300),[p1,m1]=point(cb),[p2,m2]=point(18);
  const slope=(m1-m2)/(p1-p2),P=(m1-p1*slope)/(.32-slope);
- check('rc-e2',cb,p1,m1,2*3.871*stress(18,25)/1000,p2,m2,P,.32*P);
+ check('rc-e2',cb,p1,m1,2*3.871*stress(18,25)/1000,p2,m2,m2*(.65+.25*(3*(45/18-1)-2)/3),P,.32*P);
  const neg=62-cover-2.87/2,pos=62-cover-2.54/2;
  const beam=(A,y)=>{const T=5.25*A;return T*(y/100-T/(2*.238*40*100));};
  const V=(beam(5*6.469,neg)+beam(4*5.067,pos)+5.8*6*3)/6,cap=s=>.75*2*1.267*2.8*Math.min(neg,pos)/s;

@@ -128,7 +128,7 @@ test('the ten advanced cases reference past exam papers and include four indepen
  const q=0.85*280,web=(5*8.143*4200/q-80*8)/30,a=8+web,c=a/0.85;
  const depth=65-4-1.27-1.61-(3.22+3)*2/5;
  const mn=q*(80*8*(depth-4)+30*web*(depth-8-web/2))/1e5;
- verify('rc-t4',a,c,3*(depth/c-1),mn);
+ verify('rc-t4',a,c,3*((65-4-1.27-1.61)/c-1),.9*mn);
  // Take moments about the compression edge before shifting to the centroid.
  const cb=45/(1+4200/(2.1e6*0.003)),ab=0.85*cb,cc=q*40*ab;
  const cs=4*5.067*(Math.min(4200,2.1e6*0.003*(1-5/cb))-q),t=4*5.067*4200,p=cc+cs-t;

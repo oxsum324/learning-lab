@@ -183,6 +183,14 @@ export function calc({model,condition:h,params:p}){
 }
 
 // Additional problem. x is the datum printed in the question.
+export function strengthCheck(p,depth){
+ const beta=({210:.85,280:.85,350:.8,420:.75})[p.fc];
+ const nearestSurface=p.cover+({10:9.53,13:12.7})[p.tieSize];
+ const dt=p.h-nearestSurface-({16:15.9,19:19.1,22:22.2,25:25.4,29:28.7,32:32.2})[p.mainSize]/2;
+ const et=.003*(dt*beta/depth-1),yieldStrain=p.fy/p.Es;
+ const phi=Math.max(.65,Math.min(.90,.65+(et-yieldStrain)/.012));
+ return {beta,dt,et,phi};
+}
 export function follow(c,x,[a,b,z]=calc(c)){
  const {params:p,condition:h,model}=c;
  const {P,L,r,EI,omega,m,H,phi}=p,d=h?2:1;
@@ -206,7 +214,7 @@ export function follow(c,x,[a,b,z]=calc(c)){
  case 'influence':return a+(x*L/2)*.25;
  case 'two-loads':return moment(p,h,L/4)+3*x*L*L/32;
  case 'axial':return P*(1-b/(b+x));
- case 'rc-flexure':case 'tbeam':return a/(x*x/8);
+ case 'rc-flexure':case 'tbeam':return strengthCheck(p,b).phi*a/(x*x/8);
  case 'rc-column':return (.52*a-1.2*x)/1.6;
  case 'magnify':return (x-a)/b;
  case 'rc-shear':return (x+a)*.75-31;

@@ -1,12 +1,12 @@
 // 公式記憶卡專屬向量工程圖解引擎：依每張公式卡精準繪製對應受力、幾何、曲線或機構圖
-import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.30.0';
+import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.31.0';
 
-import {el} from './formula-art.js?v=0.30.0';
-import {analysisDrawings} from './formula-art-analysis.js?v=0.30.0';
-import {rcDrawings} from './formula-art-rc.js?v=0.30.0';
-import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.30.0';
-import {soilDrawings} from './formula-art-soil.js?v=0.30.0';
-import {steelDrawings} from './formula-art-steel.js?v=0.30.0';
+import {el} from './formula-art.js?v=0.31.0';
+import {analysisDrawings} from './formula-art-analysis.js?v=0.31.0';
+import {rcDrawings} from './formula-art-rc.js?v=0.31.0';
+import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.31.0';
+import {soilDrawings} from './formula-art-soil.js?v=0.31.0';
+import {steelDrawings} from './formula-art-steel.js?v=0.31.0';
 
 const THEMES={
  'structural-analysis':{accent:'#1e6f78',soft:'#e2f2f3',warm:'#d15a2e',bg:'#fafdff',grid:'#d8eaec'},
@@ -317,7 +317,7 @@ export const FORMULA_DRAWERS={
    el('text',{x:206,y:164,fill:'#a14c22','font-size':10},'560 kgf/cm²'),
    el('text',{x:288,y:72,fill:'#203a4a','font-size':11,'font-weight':700},'抗裂模數 f_{r} = 2λ√f_{c}\''),
    el('text',{x:288,y:98,fill:'#256d62','font-size':11,'font-weight':700},'壓碎極限應變 ε_{cu} = 0.003'),
-   el('text',{x:288,y:124,fill:'#61726f','font-size':11},'每增 70 kgf/cm²，β_{1} 減 0.05'));
+   el('text',{x:288,y:124,fill:'#61726f','font-size':11},'280～560 每增 70，β_{1} 減 0.05'));
  },
  'rc-size-effect'(svg){
   svg.append(el('line',{x1:52,y1:150,x2:274,y2:150,stroke:'#203a4a','stroke-width':1.5}),
@@ -410,15 +410,17 @@ export const FORMULA_DRAWERS={
   svg.append(el('line',{x1:54,y1:150,x2:300,y2:150,stroke:'#203a4a','stroke-width':1.5}),
    el('line',{x1:54,y1:44,x2:54,y2:150,stroke:'#203a4a','stroke-width':1.5}),
    el('polyline',{points:'54,116 130,116 218,62 290,62',fill:'none',stroke:'#256d62','stroke-width':2.8}),
+   el('polyline',{points:'54,94.4 130,94.4 218,62',fill:'none',stroke:'#a14c22','stroke-dasharray':'4 2','stroke-width':2}),
+   el('text',{x:62,y:88,fill:'#a14c22','font-size':10},'合規螺箍 0.75'),
    el('line',{x1:130,y1:116,x2:130,y2:150,stroke:'#ba8942','stroke-dasharray':'3 3'}),
    el('line',{x1:218,y1:62,x2:218,y2:150,stroke:'#a14c22','stroke-dasharray':'3 3'}),
    el('text',{x:118,y:164,fill:'#ba8942','font-size':10,'font-weight':700},'ε_{ty}'),
    el('text',{x:196,y:164,fill:'#a14c22','font-size':10,'font-weight':700},'ε_{ty}+0.003'),
-   el('text',{x:62,y:110,fill:'#61726f','font-size':10},'壓控 0.65/0.75'),
+   el('text',{x:62,y:110,fill:'#61726f','font-size':10},'橫箍 0.65'),
    el('text',{x:228,y:56,fill:'#256d62','font-size':11,'font-weight':700},'拉控 φ = 0.90'),
-   el('text',{x:316,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'拉控應變門檻'),
-   el('text',{x:316,y:110,fill:'#a14c22','font-size':11},'SD420W → 0.005'),
-   el('text',{x:316,y:132,fill:'#256d62','font-size':11},'SD550W → 約 0.00575'));
+   el('text',{x:316,y:86,fill:'#203a4a','font-size':11,'font-weight':700},'拉控門檻（E_{s}＝204 萬 kgf/cm²）'),
+   el('text',{x:316,y:110,fill:'#a14c22','font-size':11},'f_{y}＝4200 → 約 0.00506'),
+   el('text',{x:316,y:132,fill:'#256d62','font-size':11},'f_{y}＝5600 → 約 0.00575'));
  },
  'rc-singly'(svg){
   svg.append(el('rect',{x:42,y:44,width:68,height:110,fill:'#f2efe6',stroke:'#203a4a','stroke-width':2}),

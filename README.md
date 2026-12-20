@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.31.0　自行判斷 β₁ 與強度折減係數 φ
+
+[試做 D01，選「改參數」](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=1&view=practice&release=0.31.0)　[雙排梁與柱的詳解、規範依據](docs/recalculation-v031.md)　[五科逐欄驗算明細](docs/recalculation-v031.tsv)
+
+由 f′c 求 β₁，以最外排鋼筋深度 dt 求 εt，判斷控制區與 φ。試算可分步核對，另檢查降伏與純彎梁延性。原版柱題同步更新 P–M 互制點，舊稿保留原評分。
+
 ## v0.30.0 梁有效深度
 
 [試做雙排 T 梁](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=28&view=practice&release=0.30.0)　[配筋與詳解](docs/recalculation-v030.md)　[五科逐欄驗算明細](docs/recalculation-v030.tsv)

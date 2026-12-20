@@ -1,5 +1,5 @@
-import {beamSection} from '../beam-depth.js?v=0.30.0';
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.30.0';
+import {beamSection} from '../beam-depth.js?v=0.31.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.31.0';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');
@@ -101,7 +101,7 @@ const BASE_TRENDS={
   },
   {
    id:'rc-t2',title:'耐震特殊抗彎矩構架梁端 Mpr 與容量剪力設計',trendTag:'可能彎矩 × 容量剪力',diff:'Lv.4 進階',relatedDays:[11,18],
-   prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、'+seismic.label+'，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，各端頂底各 4-D25 單排，先查表算 As 和 d（頂底對稱，本題僅計各端拉筋貢獻，忽略壓筋與板筋）。梁上承受已含題設垂直地震效應的均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25、φ = 1.0 計算可能彎矩 Mpr），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）',
+   prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、'+seismic.label+'，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，各端頂底各 4-D25 單排，先查表算 As 和 d（頂底對稱，本題僅計各端拉筋貢獻，忽略壓筋與板筋）。梁上承受已含題設垂直地震效應的均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25，自行判斷可能彎矩 Mpr 是否折減），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）',
    fields:[
     {id:'t0',label:'單端可能彎矩 Mpr',unit:'tf·m',value:trendData.mpr},
     {id:'t1',label:'設計容量剪力 Ve',unit:'tf',value:9+trendData.mpr/3}
@@ -109,7 +109,7 @@ const BASE_TRENDS={
    steps:[
     '查 D25 單支標稱面積 5.067 cm²，As＝4×5.067＝20.268 cm²。每端只計當時受拉的一層。',
     ...seismic.steps,'頂底對稱，反向受彎時改從底部受壓緣量，d 相同。',
-    '1. 可能拉力 T＝1.25×20.268×4200＝106407 kgf。力平衡得 a＝106407/(0.85×280×40)＝11.17721 cm。',
+    '1. 容量設計以可能強度產生剪力需求，Mpr 不乘一般設計彎矩的折減係數。可能拉力 T＝1.25×20.268×4200＝106407 kgf。力平衡得 a＝106407/(0.85×280×40)＝11.17721 cm。',
     '2. 內力臂為 d−a/2。Mpr＝106407×(53.46−11.17721/2)/10⁵＝50.93852 tf·m。',
     '3. 垂直載重剪力 Vg = wu·ln / 2 = 3.0 × 6.0 / 2 = 9.00 tf。',
     '4. 左右端截面分別發展正、負可能彎矩，取強度大小相加，產生之地震剪力：Vsway = (Mpr1 + Mpr2) / ln = (2 × 50.93852) / 6.0 = 16.97951 tf。',

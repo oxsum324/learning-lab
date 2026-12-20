@@ -104,7 +104,7 @@ test('five original integrated challenges, 15 subquestions, grading and independ
  }
  const [beam,rc,steel,dyn,soil]=all.map(c=>c.fields.map(f=>f.value));
  near(beam[0]+beam[1],34.8);near(beam[5]*20+14.8*2,17.4*6);near(beam[6],17.4*3-20*(beam[5]-3));
- near(rc[0]*(rc[6]/10-rc[1]/2)/1e5,40);assert.ok(rc[3]>rc[4]);
+ near(.9*rc[0]*(rc[6]/10-rc[1]/2)/1e5,40);assert.ok(rc[3]>rc[4]);
  near(steel[7]*steel[5]/24,8);near(steel[6],Math.hypot(steel[3],12-steel[4]));
  near(dyn[2]/dyn[5]/3,.003);near(dyn[3]/dyn[6]/3,.003);
  near(soil[4]*Math.PI*.8*12+300,soil[0]/2.5);assert.ok(soil[3]<0);

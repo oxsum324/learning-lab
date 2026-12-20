@@ -74,11 +74,11 @@ test('all dynamic D02 RC parameter combinations render kgf/cm² without changing
     assert.ok(stress,'題面列出混凝土強度與kgf/cm²');
     near(Number(stress[1])*.0980665,p.fc,'混凝土強度物理值保持',1e-6);
     assert.ok(Number.isFinite(result.value));
-    const a=p.As*p.fy/(.85*p.fc*p.b),expected=p.As*p.fy*(p.d-a/2)/1e6;
+    const a=p.As*p.fy/(.85*p.fc*p.b),phi=Math.min(.9,.65+(.003*(p.d*p.beta/a-1)-p.fy/p.Es)/.012),expected=phi*p.As*p.fy*(p.d-a/2)/1e6;
     assert.equal(result.unit,'kN·m','內部解題函式保留SI，不受顯示單位影響');
-    near(result.value,expected,'內部名義彎矩獨立核算');
+    near(result.value,expected,'內部設計彎矩獨立核算');
     assert.equal(question.numericMeta.unit,'tf·m','公開題目與數值輸入使用傳統單位');
-    near(question.numericMeta.correct*9.80665,expected,'公開題目名義彎矩換算');
+    near(question.numericMeta.correct*9.80665,expected,'公開題目設計彎矩換算');
   }
 });
 
