@@ -1,8 +1,30 @@
-import {canvas,teal,rust,blue} from './case-art.js?v=0.37.0';
+import {canvas,teal,rust,blue} from './case-art.js?v=0.38.0';
 
 // Show only the initial beam. A plot of the selected width would give away
 // the section decision even before the first numerical check.
+function loadFigure(tc){
+ const g=canvas(tc),{support,uniform,box,arrow,path,text,dim,p}=g;
+ const {span,x,support:type,both,e}=p.loading;
+ text(180,18,'全跨均布　梁自重＋附加靜載重＋活載重',blue,15);
+ uniform(32,328,32,64,10);
+ box(32,65,296,7);
+ support(32,72,type==='simple'?'pin':'fixed-left');
+ support(328,72,type==='fixed'?'fixed-right':type==='cantilever'?'free':'roller');
+ const cut=32+296*x/span;
+ path('M'+cut+' 45V96',rust,2,'none','4 3');
+ text(175,96,'檢核位置 x＝'+x+' m',rust);
+ dim(32,328,127,'ℓ＝'+span+' m');
+ text(62,156,'斷面',teal);
+ box(131,149,43,39);
+ arrow(152,132,152,170,'weight',teal);
+ text(83,183,'自重',teal);
+ arrow(285,133,285,173,'eccentric',rust);
+ text(315,151,'外載',rust);
+ dim(152,285,190,'e＝'+e+' cm');
+ return g.finish(both?'左、右端均拘束扭轉':'僅左端拘束扭轉');
+}
 export function interactionFigure(tc){
+ if(tc.loading)return loadFigure(tc);
  const g=canvas(tc),{box,dot,text,arrow,dim,depth,moment,path,p}=g;
  box(51,36,98,150);
  box(65,49,70,124,'none',teal);

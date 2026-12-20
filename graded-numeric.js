@@ -1,9 +1,9 @@
-import {strainReduction} from './rc-strength.js?v=0.37.0';
-import {beamLayout} from './beam-depth.js?v=0.37.0';
-import {bars,reinforcement} from './rebar.js?v=0.37.0';
+import {strainReduction} from './rc-strength.js?v=0.38.0';
+import {beamLayout} from './beam-depth.js?v=0.38.0';
+import {bars,reinforcement} from './rebar.js?v=0.38.0';
 // D02 variants use explicitly stated lesson models, not a design-code compliance check.
-import {STRESS} from './gravity-units.js?v=0.37.0';
-import {rcDisplay,rcUnit,barGrades,concreteGrades,concreteBeta1Kgf,betaDerivation} from './rc-units.js?v=0.37.0';
+import {STRESS} from './gravity-units.js?v=0.38.0';
+import {rcDisplay,rcUnit,barGrades,concreteGrades,concreteBeta1Kgf,betaDerivation} from './rc-units.js?v=0.38.0';
 const TOPICS=['structural-analysis','reinforced-concrete','steel-structures','structural-dynamics','soil-foundations'];
 const rcGeometry={b:[300,350],d:[500,550]};
 const legacyAxes={...rcGeometry,As:[1000,1200,1500],fc:[28,35],fy:[barGrades[1]*STRESS],Es:[200000]};

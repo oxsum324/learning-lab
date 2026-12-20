@@ -1,5 +1,5 @@
-import {designInteraction} from '../rc-interaction.js?v=0.37.0';
-import {barTable} from '../rebar.js?v=0.37.0';
+import {designInteraction} from '../rc-interaction.js?v=0.38.0';
+import {barTable} from '../rebar.js?v=0.38.0';
 
 const f=x=>Number(x.toPrecision(7));
 const titles=['邊梁支承面','平臺外梁','走廊邊梁','轉換層支承梁','挑檐支承梁'];
@@ -25,9 +25,9 @@ export function sectionSteps(p,g){
  return [
   `箍筋中心線單側內縮 ${p.cover}＋${g.tie.diameter}/2＝${f(g.r)} mm。bo＝(${p.b}−2×${f(g.r)})/10＝${f(g.bo)} cm，ho＝(${p.h}−2×${f(g.r)})/10＝${f(g.ho)} cm。`,
   `Aoh＝${f(g.bo)}×${f(g.ho)}＝${f(g.Aoh)} cm²，ph＝2×(${f(g.bo)}＋${f(g.ho)})＝${f(g.ph)} cm。此處沿最外封閉箍筋中心線，不能用梁外框。`,
-  `先判別可否忽略扭力。外輪廓 Acp＝${g.Acp} cm²、pcp＝${g.pcp} cm。表 21.2.1 一般剪扭取 φ＝0.75。表 22.7.4.1(a) 得 φTth＝0.75×0.265×√${p.fc}×${g.Acp}²/${g.pcp}/10⁵＝${f(g.threshold)} tf·m。Tu＝${p.Tu} tf·m${p.Tu<g.threshold?' 低於門檻，規範允許忽略，本練習保守保留全值。':' 達到門檻，平衡扭力取全值。'}`,
+  `先判別可否忽略扭力。外輪廓 Acp＝${g.Acp} cm²、pcp＝${g.pcp} cm。表 21.2.1 一般剪扭取 φ＝0.75。表 22.7.4.1(a) 得 φTth＝0.75×0.265×√${p.fc}×${g.Acp}²/${g.pcp}/10⁵＝${f(g.threshold)} tf·m。Tu＝${f(p.Tu)} tf·m${p.Tu<g.threshold?' 低於門檻，規範允許忽略，本練習保守保留全值。':' 達到門檻，平衡扭力取全值。'}`,
   `常重、無軸力，預定配箍達最小量，表 22.5.5.1(a) 給 Vc＝0.53×√${p.fc}×${g.bw}×${f(g.d)}＝${f(g.Vc)} kgf。須於選定間距後回驗此假設。`,
-  `剪力作用於腹板，vV＝Vu/(bw d)＝${g.V}/(${g.bw}×${f(g.d)})＝${f(g.shear)} kgf/cm²。`,
+  `剪力作用於腹板，vV＝Vu/(bw d)＝${f(g.V)}/(${g.bw}×${f(g.d)})＝${f(g.shear)} kgf/cm²。`,
   `扭力沿外圍形成剪流，vT＝Tu ph/(1.7 Aoh²)＝${f(g.T)}×${f(g.ph)}/(1.7×${f(g.Aoh)}²)＝${f(g.torsion)} kgf/cm²。這一步用 Aoh，不另乘 0.85。`,
   `實心斷面兩種剪應力分布不同，依式 22.7.7.1a 合成，v＝√(${f(g.shear)}²＋${f(g.torsion)}²)＝${f(g.demand)} kgf/cm²。空心斷面不適用此式。`,
   `斜壓與裂縫限制 vlim＝φ[Vc/(bw d)＋2.12√f′c]＝0.75×(0.53＋2.12)×√${p.fc}＝${f(g.limit)} kgf/cm²。比值 v/vlim＝${f(g.demand/g.limit)}，${g.ok?'尺寸足夠，續算配筋。':'尺寸不足。加密箍筋不會降低此需求，須改斷面再算。'}`
@@ -37,7 +37,7 @@ export function sectionSteps(p,g){
 export function demandSteps(p,r,m){
  const {fc}=p;
  return [
-   `Vc＝${f(r.Vc)} kgf＝${f(r.Vc/1000)} tf。先把需求換成標稱強度，再扣混凝土貢獻。Vs,req＝max(0, Vu/φ−Vc)＝max(0, ${r.V}/0.75−${f(r.Vc)})＝${f(m.Vs)} kgf。`,
+   `Vc＝${f(r.Vc)} kgf＝${f(r.Vc/1000)} tf。先把需求換成標稱強度，再扣混凝土貢獻。Vs,req＝max(0, Vu/φ−Vc)＝max(0, ${f(r.V)}/0.75−${f(r.Vc)})＝${f(m.Vs)} kgf。`,
    `垂直箍筋跨越斜裂縫，長度 d 內約有 d/s 組。Vs＝Av fyt d/s，故 Av/s＝${f(m.Vs)}/(${p.fy}×${f(r.d)})＝${f(m.av)} cm²/cm，為剪力所需的全部有效肢合計。`,
    `§22.7.6 由封閉剪流 T＝2Ao q 反求橫筋。剪流面積 Ao＝0.85×${f(r.Aoh)}＝${f(r.Ao)} cm²。非預力梁取 θ＝45°，兩式的 cotθ 與 tanθ 均為 1。`,
    `每一壁取一肢。At/s＝Tu/(φ×2Ao fyt cotθ)＝${f(r.T)}/(0.75×2×${f(r.Ao)}×${p.fy})＝${f(m.at)} cm²/cm。`,

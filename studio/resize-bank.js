@@ -1,9 +1,10 @@
-import {interactionSection} from '../rc-interaction.js?v=0.37.0';
-import {sectionSteps} from './interaction-bank.js?v=0.37.0';
+import {interactionSection} from '../rc-interaction.js?v=0.38.0';
+import {sectionSteps} from './interaction-bank.js?v=0.38.0';
 
 // Original section check and the learner's revision use the same fields.
 // Even a failed trial remains a solvable exercise and has no spacing answer.
 export function sectionCheck(p,g){
+ const fmt=n=>Number(n.toPrecision(10));
  const field=(id,label,unit,value,opts)=>({part:0,id,label,unit,value,...opts});
  return {
   fields:[
@@ -15,7 +16,7 @@ export function sectionCheck(p,g){
    field('section','斷面尺寸判斷','',g.ok?1:2,{integer:true,choices:['足夠，可續算配筋','不足，須調整斷面']})
   ],
   steps:[...g.section.steps,
-   `先統一單位。Vu＝${p.Vu}×1000＝${g.V} kgf，Tu＝${p.Tu}×10⁵＝${Number(g.T.toPrecision(9))} kgf·cm。`,
+   `先統一單位。Vu＝${fmt(p.Vu)}×1000＝${fmt(g.V)} kgf，Tu＝${fmt(p.Tu)}×10⁵＝${Number(g.T.toPrecision(9))} kgf·cm。`,
    ...sectionSteps(p,g)]
  };
 }

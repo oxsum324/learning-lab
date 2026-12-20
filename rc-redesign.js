@@ -1,11 +1,12 @@
-import {bars} from './rebar.js?v=0.37.0';
-import {beamSection} from './beam-depth.js?v=0.37.0';
-import {interactionRequirements} from './rc-interaction.js?v=0.37.0';
-import {bendingDemand} from './rc-combined.js?v=0.37.0';
-import {sectionFactors} from './rc-strength.js?v=0.37.0';
+import {beamActions,topTension} from './rc-loading.js?v=0.38.0';
+import {bars} from './rebar.js?v=0.38.0';
+import {beamSection} from './beam-depth.js?v=0.38.0';
+import {interactionRequirements} from './rc-interaction.js?v=0.38.0';
+import {bendingDemand} from './rc-combined.js?v=0.38.0';
+import {sectionFactors} from './rc-strength.js?v=0.38.0';
 
 // Dimensions in mm. Only the explicit design variables may override the
-// original prompt. Keep the actions, cover and strengths fixed for practice.
+// original prompt. The gravity exercises recalculate actions after resizing.
 export const sectionOptions={
  b:Array.from({length:21},(_,i)=>300+10*i),h:Array.from({length:26},(_,i)=>550+10*i),
  tieSize:[10,13,16],legs:[2,3,4]
@@ -16,6 +17,10 @@ export function selectedBeam(p,q){
   const value=q[key]??beam[key];
   if(!choices.includes(value))throw Error('斷面或箍筋選項超出題設範圍');
   beam[key]=value;
+ }
+ if(beam.loading){
+  const {Mu,Vu,Tu}=beamActions(beam)[beam.actionKey??'A'];
+  Object.assign(beam,{Mu,Vu,Tu});
  }
  return beam;
 }
@@ -29,8 +34,8 @@ export function innerOptions(n){
  return [0,...options.outer.filter(i=>i<=n&&(i===2||(n-i)%2===0))];
 }
 export function initialPlan(p){
- return {b:p.b,h:p.h,tieSize:p.tieSize,legs:2,tSize:p.mainSize,outer:p.Mu<0?p.top:p.bottom,inner:0,gap:30,
-  oppSize:p.mainSize,opp:p.Mu<0?p.bottom:p.top,sideSize:p.sideSize,sides:1,spacing:p.spacing};
+ return {b:p.b,h:p.h,tieSize:p.tieSize,legs:2,tSize:p.mainSize,outer:topTension(p)?p.top:p.bottom,inner:0,gap:30,
+  oppSize:p.mainSize,opp:topTension(p)?p.bottom:p.top,sideSize:p.sideSize,sides:1,spacing:p.spacing};
 }
 export function designLayout(original,q){
  const p=selectedBeam(original,q);
