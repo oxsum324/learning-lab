@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.32.0　梁剪力設計
+
+[試做 D06](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=6&view=practice&release=0.32.0)　[規範依據與計算例](docs/recalculation-v032.md)　[五科逐欄明細](docs/recalculation-v032.tsv)
+
+由梁斷面、材料、主筋與箍筋配置自求 Av、Vc、Vs、φVn。用「改條件」比較加大間距後的最小量與尺寸效應，另練習辨認耐震梁端區的適用條件。
+
 ## v0.31.1　自行判斷 β₁ 與強度折減係數 φ
 
 [試做 D01，選「改參數」](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&day=1&view=practice&release=0.31.1)　[雙排梁與柱的詳解、規範依據](docs/recalculation-v031.md)　[五科逐欄驗算明細](docs/recalculation-v031.tsv)

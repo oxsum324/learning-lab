@@ -1,9 +1,10 @@
-import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.31.1';
-import {depthRule} from '../beam-depth.js?v=0.31.1';
-import {barTable} from '../rebar.js?v=0.31.1';
-import {MODELS,evaluate} from './models.js?v=0.31.1';
-import {beamResults} from './variant-bank.js?v=0.31.1';
-import {formulaNode} from './formula-notation.js?v=0.31.1';
+import {shearRule as beamShearRule} from '../rc-shear.js?v=0.32.0';
+import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.32.0';
+import {depthRule} from '../beam-depth.js?v=0.32.0';
+import {barTable} from '../rebar.js?v=0.32.0';
+import {MODELS,evaluate} from './models.js?v=0.32.0';
+import {beamResults} from './variant-bank.js?v=0.32.0';
+import {formulaNode} from './formula-notation.js?v=0.32.0';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
@@ -21,7 +22,8 @@ export function barReference(text){
  if(/保護層至箍筋外緣/.test(text))lines.push(depthRule);
  if(/β[₁1]|控制區/.test(text))lines.push(betaRule,phiRule);
  else if(/一般橫箍筋柱/.test(text))lines.push(phiRule);
- if(/剪力.*φ|φv/.test(text))lines.push(shearRule);
+ if(/表 9.6.3.4|一般梁剪力/.test(text))lines.push(beamShearRule,shearRule);
+ else if(/剪力.*φ|φv/.test(text))lines.push(shearRule);
  if(hasBars){
   lines.push('查表後依各層支數計算 As＝n Ab。剪力 Av 按有效肢數計，扭力 At 取單肢。',barTable);
  }

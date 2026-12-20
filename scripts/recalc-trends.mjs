@@ -28,7 +28,9 @@ export function trendRefs(){
  const delta=(.6+.4*7.5/12)/(1-180/.75/pc);
  add('rc-t1',[pc,delta,12*delta],240/(1-.85/1.4));
  const T=4200*1.25*4*5.067,mp=T*(60-4-1.27-2.54/2-T/238/40/2)/1e5,vs=mp/3;
- add('rc-t2',[mp,vs+9],(31-vs)/3);
+ const stirrup=2*126.7*2800*534.6/90/1e5;
+ if(vs<9||12>=.05*280*40*60/1000||.75*stirrup>2*vs)throw Error('rc-t2 端區條件不符');
+ add('rc-t2',[mp,vs+9,253.4/100,stirrup,.75*stirrup],(.75*stirrup-vs)/3);
  const S=30*60**2/6,stress=1/1800+15/S;
  add('rc-t3',[96,45,96000*stress-45e5/S],45e5/S/stress/800);
  const a=8+(5*8.143*4200/238-640)/30,c=a/.85;

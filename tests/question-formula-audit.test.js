@@ -38,7 +38,7 @@ test('classic structure, dynamics and soil — recompute every numeric short exe
  legacyChecks(courseCheck,read);
 });
 
-test('RC — all 28 short-answer keys in gravity units, including net compression steel and shear flow',()=>{
+test('RC — all 30 short-answer keys in gravity units, including net compression steel and shear flow',()=>{
  // Subtract displaced concrete directly from area and first moment, keeping the two steel forces gross.
  const pn=23.8*(400*170-1200)/1000/g;
  const mn=(23.8*(400*170*115-1200*150)+420*1200*300)/1e6/g;
@@ -75,7 +75,7 @@ test('every published Studio answer key passes the actual grader, including exac
    fields+=c.fields.length;
   }
  }
- assert.equal(fields,1386);
+ assert.equal(fields,1422);
 });
 
 test('all dynamics variants — 240 forward fields and 30 inverse targets from stated conditions',()=>{

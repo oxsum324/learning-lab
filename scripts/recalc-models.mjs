@@ -91,7 +91,15 @@ export function calc({model,condition:h,params:p}){
   return [(net*p.fc*(h?.8:p.alpha)+p.Ast/100*fy)/1000,net*100];
  }
  case 'magnify':{const v=max(1,(.45-.3*m)/(.75-r*(h?1.5:1)));return [p.M2*v,v];}
- case 'rc-shear':return [fy*p.Av/100*d/p.s/tan(rad*(h?30:45))/1000,p.Av/p.s];
+ case 'rc-shear':{
+  // Independently work in mm, with stress still in kgf/cm².
+  const A=p.barCount*({10:71.33,13:126.7})[p.barSize],s=p.s*double,b=p.b;
+  const f=Math.sqrt(p.fc),yieldPerWidth=fy*A/(b*s);
+  const rho=506.7*p.outerCount/(b*d),size=Math.sqrt(Math.min(1,500/(250+d)));
+  const coeff=yieldPerWidth>=Math.max(3.5,f/5)?.53:Math.min(1.33,2.12*size*rho**(1/3));
+  const C=coeff*f*b*d/1e5,S=A*fy*d/s/1e5,V=.75*(S+C);
+  return [V-p.Vu,A,C,S,V];
+ }
  case 'torsion':{const v=T*1e5/(2*p.Ao*(h?.75:1)/100);return [v,v*p.s/10/fy*100];}
  case 'development':{
   const kg=(p.barSize?({13:1.267,16:1.986,19:2.865,22:3.871,25:5.067,29:6.469,32:8.143})[p.barSize]:pi*(p.db/20)**2)*p.fs;
@@ -217,7 +225,7 @@ export function follow(c,x,[a,b,z]=calc(c)){
  case 'rc-flexure':case 'tbeam':return strengthCheck(p,b).phi*a/(x*x/8);
  case 'rc-column':return (.52*a-1.2*x)/1.6;
  case 'magnify':return (x-a)/b;
- case 'rc-shear':return (x+a)*.75-31;
+ case 'rc-shear':return 2*(p.Vu+a)/(x-.002*p.d);
  case 'torsion':return p.fy*x/(10*a);
  case 'development':return pi*p.db*x*p.tau*(h?.8:1)/1e5-b;
  case 'service':return (a-L/360+x*L**3/(48*b))*1000;

@@ -1,4 +1,4 @@
-import {barTable} from '../rebar.js?v=0.31.1';
+import {barTable} from '../rebar.js?v=0.32.0';
 // 五科公式記憶卡擴充（每科再補 20 張，合併主表共 200 張；每張含圖解鍵、白話解說與記憶口訣）
 export const FORMULA_CARDS_EXTRA={
  'structural-analysis':[

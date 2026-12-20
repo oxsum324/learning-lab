@@ -65,7 +65,8 @@ export function concrete(check){
  const beam=(A,y)=>{const T=5.25*A;return T*(y/100-T/(2*.238*40*100));};
  const V=(beam(5*6.469,neg)+beam(4*5.067,pos)+5.8*6*3)/6,cap=s=>.75*2*1.267*2.8*Math.min(neg,pos)/s;
  const maxS=cap(1)/V,s=Math.floor(maxS*2)/2;
- check('rc-e3',beam(5*6.469,neg),beam(4*5.067,pos),V,34.8-V,V,maxS,s,cap(s));
+ assert.ok(V-17.4>=V/2&&15<.05*40*62*280/1000&&cap(8.5)<V);
+ check('rc-e3',beam(5*6.469,neg),beam(4*5.067,pos),V,34.8-V,V,2*1.267,cap(8.5)/.75,cap(8.5),maxS,s,cap(s));
  assert.ok(cap(s+.5)<V);
  const fibre=(r,e,M,y)=>240000*r/4000+(M*1e5-240000*r*e)*y/(40*100**3/12);
  const ratio=zero(r=>fibre(r,26,80,-50),0,1);

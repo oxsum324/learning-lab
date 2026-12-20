@@ -1,6 +1,6 @@
-import {independent,visibleNumbers} from './applied-practice.js?v=0.31.1';
-import {trendData} from './trends.js?v=0.31.1';
-import {compact} from './variant-bank.js?v=0.31.1';
+import {independent,visibleNumbers} from './applied-practice.js?v=0.32.0';
+import {trendData} from './trends.js?v=0.32.0';
+import {compact} from './variant-bank.js?v=0.32.0';
 
 // Independent design or verification step after the paper derivation.
 // The last entry is a symbolic reference, displayed only on request.
@@ -13,7 +13,7 @@ const extensions={
  'sa-t4':['柱頂剛性樓板另並聯水平彈簧 2100 kN/m。','補強後單柱底彎矩大小','kN·m',144*6300/8400,'側移縮為 6300/(6300＋2100)，原兩柱底矩均按同一線性比例縮小。','平移勁度凝聚 K*＝Kdd−Kdθ Kθθ⁻¹ Kθd。並聯彈簧只增平移項。'],
  'sa-t5':['另案保持原外載，令 AB 溫度可升可降，取升溫為正。','使 C 的鉛直位移為零之溫差','°C',-4.25/(.375*6000*12e-6),'向下單位力在底弦產生 0.375 拉力，解 4.25＋0.375×6000×12×10⁻⁶ΔT＝0。','δ＝ΣNnL/(EA)＋ΣnαΔTL，單位力方向決定正號。'],
  'rc-t1':['只改變有效勁度，使試算放大係數降至 1.4，保持端矩比與軸力。','所需最小臨界力','tf',180/(.75*(1-.85/1.4)),'由 0.85/(1−180/(0.75Pc))＝1.4 反解，不可直接截斷放大係數。','Pc＝π²EI有效/(kℓu)²，δns＝max{1,Cm/[1−Pu/(0.75Pc)]}。'],
- 'rc-t2':['若只按容量剪力上限 31 tf 檢核，端部可能彎矩維持不變。','總均佈設計載重上限','tf/m',(31-2*trendData.mpr/6)/3,'保留 Mpr＝50.938517… tf·m，令 31＝2Mpr/6＋3wu，解總載重，勿再扣一次原載。','T＝αAs fy，a＝T/(0.85f′c b)，Mpr＝T(d−a/2)，Ve＝ΣMpr/ln＋wu ln/2。'],
+ 'rc-t2':['沿用端區實配箍筋，端部可能彎矩維持不變。只按原設計工況的剪力強度反求載重並回驗 Vc 條件。','總均佈設計載重上限','tf/m',(.75*trendData.seismicVs-2*trendData.mpr/6)/3,'令 φVn＝2Mpr/6＋3wu，wu＝(31.609116−16.97951)/3。地震分量仍大於 31.609116/2，軸力不變，原 Vc 假設成立。','T＝αAs fy，a＝T/(0.85f′c b)，Mpr＝T(d−a/2)，Ve＝ΣMpr/ln＋wu ln/2。端區依 §18.3.5.2 同時比較地震分量與 Ve/2、Pu 與 Ag f′c/20。Vs＝Av fyt d/s。'],
  'rc-t3':['保持損失率與偏心距，反算使用階段底緣恰無拉應力所需的初始預力。','所需初始預力','tf',250/(.8*(1000/1800+15000/18000)),'平衡底緣應力 0.8Pi(1000/1800＋15000/18000)＝250，另須檢查移交階段。','Pe＝Pi(1−損失率)，σ底＝Pe/A＋Pe e/S−M/S，壓為正。'],
  'rc-t4':['反求壓力塊底面恰落在翼板與腹板交界時的降伏拉筋面積。','分界拉筋面積','cm²',.85*280*80*8/4200,'令 a＝hf，As＝0.85×280×80×8/4200。','先比較 As fy 與 0.85f′c bf hf。進入腹板時分開翼板突出部分與腹板作力矩平衡。'],
  'rc-t5':['若軸力取折減後的平衡軸力，偏心距改為 25 cm。求折減後的平衡彎矩與外加彎矩之差。','折減平衡彎矩減外加彎矩','tf·m',.65*(62.6354442-.25*213.660216),'軸力相同，兩項均以設計值比較。差額＝0.65×(Mb−0.25Pb)。','cb＝εcu d/(εcu＋εy)，Pn＝ΣFi，Mn＝ΣFi zi，e＝M/P。'],
@@ -42,7 +42,7 @@ const references={
  'sa-e5':'分段使用 ΔF＝Kt Δu，先達 |M|＝Mp 的截面改為塑鉸，下一段只疊加增量。',
  'rc-e1':'εs＝εcu(d−c)/c，|fs|≤fy。壓筋位於等值壓力塊內時須扣除取代混凝土的貢獻。',
  'rc-e2':'各層 εi＝εcu(c−di)/c，先取受降伏限制的鋼筋應力。Pn＝ΣFi，Mn＝ΣFi zi，載重線 M＝Pe。',
- 'rc-e3':'由可能彎矩平衡求 VM＝ΣMpr/ln。端剪力取 VM 與重力剪力正反向疊加的絕對值包絡。',
+ 'rc-e3':'由可能彎矩平衡求 VM＝ΣMpr/ln。端剪力取 VM 與垂直載重剪力正反向疊加的絕對值包絡。端區依 §18.3.5.2 同時比較地震分量與 Ve/2、Pu 與 Ag f′c/20。Vs＝Av fyt d/s。',
  'rc-e4':'各階段分別用 P/A±Pe/S∓M/S，依上、下緣應力上下限取偏心距區間的交集。',
  'rc-e5':'穿孔剪力 Vu＝Pu−qu A內。臨界周界距柱面 d/2，vu＝Vu/(b₀d)。撓曲另由柱面取矩。',
  'st-e1':'兩軸分算 KL/r，λc＝(KL/r)√(Fy/E)/π。按題設柱曲線算 φc Fcr Ag。',

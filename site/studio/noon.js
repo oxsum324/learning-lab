@@ -1,11 +1,12 @@
-import {variant,compact} from './variant-bank.js?v=0.31.1';
-import {MODELS} from './models.js?v=0.31.1';
-import {REASONING} from './noon-reasoning.js?v=0.31.1';
-import {designMoment,resultStep,compactionStep} from './review-step.js?v=0.31.1';
+import {variant,compact} from './variant-bank.js?v=0.32.0';
+import {MODELS} from './models.js?v=0.32.0';
+import {REASONING} from './noon-reasoning.js?v=0.32.0';
+import {designMoment,resultStep,compactionStep} from './review-step.js?v=0.32.0';
 
 function comparison(item){
  const {model,params:p,condition}=item;
  if(model==='rc-flexure'||model==='tbeam')return designMoment(item);
+ if(model==='rc-shear')return resultStep(item,4);
  if(model==='stability'){
   const restraints=p.r+Number(condition);
   return {value:3*p.j-restraints,integer:true,unit:'',expression:'3×'+p.j+' − '+restraints};

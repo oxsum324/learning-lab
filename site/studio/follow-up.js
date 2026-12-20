@@ -1,7 +1,7 @@
-import {beamFactors} from '../rc-strength.js?v=0.31.1';
-import {bars} from '../rebar.js?v=0.31.1';
-import {resultStep} from './review-step.js?v=0.31.1';
-import {twoLoads} from './variant-bank.js?v=0.31.1';
+import {beamFactors} from '../rc-strength.js?v=0.32.0';
+import {bars} from '../rebar.js?v=0.32.0';
+import {resultStep} from './review-step.js?v=0.32.0';
+import {twoLoads} from './variant-bank.js?v=0.32.0';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
@@ -42,7 +42,7 @@ export function followUp(c,scale=1){
  }
  case 'rc-column':return ask(84,'一般橫箍筋柱，同心壓力上限為名義值的 80%，另判定 φ。需求採 1.2D＋1.6L，D＝@ tf。','可承受活載上限','tf',x=>(.8*.65*A-1.2*x)/1.6,'先取 0.80φPn，扣除 1.2D，餘量除以 1.6。');
  case 'magnify':return ask(24,'端矩比與軸力比不變，放大後彎矩上限 @ tf·m。','原未放大大端矩尚可增加量','tf·m',x=>x/B-p.M2,'逐項核對放大係數下限，M₂可增＝M限/δns−M₂。');
- case 'rc-shear':return ask(13,'題定混凝土貢獻 @ tf，一般剪力依表 21.2.1 判定 φ，不涉耐震例外，需求 31 tf。只計強度餘裕。','折減後強度減需求','tf',x=>.75*(A+x)-31,'以本組斜壓桿角求 Vs，再算 φ(Vc＋Vs)−Vu。');
+ case 'rc-shear':return ask(6,'另案取相同配箍與斷面。簡支梁支承面淨跨 @ m，均佈設計載重含自重，准以距支承面 d 處為臨界截面。只按 φVn 反求載重，不採原案 Vu。','按強度試算均佈設計載重','tf/m',x=>resultStep(c,4).value/(x/2-p.d/1000),'半跨反力扣除支承面至臨界截面的均佈力，wu＝φVn/(L/2−d)。若構造不合，強度試算不能當作可用載重。');
  case 'torsion':{
   const bar=bars(1,scale<1?10:scale<1.18?13:16);
   return {datum:bar.mm2,text:'改用單肢 '+bar.mark+' 的封閉箍筋，剪流不變。只按單胞平衡。',label:'由剪流控制的間距上限',unit:'mm',value:p.s*bar.mm2/B,

@@ -12,12 +12,12 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,16317);
+ assert.equal(summary.fields,16580);
  assert.equal(summary.matrices,670);
  assert.equal(summary.counts['彎曲控制'],350);
- assert.equal(summary.arithmetic,10496);
- assert.equal(summary.counts['課程'],2056);
- assert.equal(summary.counts['變題'],3485);
+ assert.equal(summary.arithmetic,11219);
+ assert.equal(summary.counts['課程'],2104);
+ assert.equal(summary.counts['變題'],3557);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);
  assert.ok(!/undefined|NaN|Infinity/.test(ledger));
  assert.equal(evaluateText('4(6²＋8²)'),400);
@@ -40,7 +40,7 @@ test('concrete strength, compression block and allowable stress stay distinct in
    }
    seen.add(fc);
    assert.ok(c.prompt.includes('f′c＝'+fc+' kgf/cm²'));
-   if(c.model==='rc-column')continue;
+   if(c.model==='rc-column'||c.model==='rc-shear')continue;
    assert.equal(beta1,beta.get(fc));
    const steps=c.id?workedSteps(c):exampleSteps(c);
    assert.ok(steps.some(s=>s.includes('表 22.2.2.4.3')&&s.includes('＝'+beta1.toFixed(2))));

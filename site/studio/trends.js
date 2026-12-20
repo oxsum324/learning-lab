@@ -1,5 +1,5 @@
-import {beamSection} from '../beam-depth.js?v=0.31.1';
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.31.1';
+import {beamSection} from '../beam-depth.js?v=0.32.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.32.0';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');
@@ -17,6 +17,7 @@ const weldR=Math.hypot(360*10/weldJ,.6+360*6/weldJ);
 const omega=20*sqrt((3-sqrt(5))/2);
 const seismic=beamSection(600,40,13,[[4,25]]);
 export const trendData={
+ seismicVs:2*1.267*2800*seismic.d/90/1000,
  mpr:4*5.067*5250*(seismic.d/10-4*5.067*5250/(.85*280*40)/2)/1e5,
  b1:1.28/(1-60/pe)-.32,
  weldStress:weldR/(.707*.8),
@@ -101,10 +102,13 @@ const BASE_TRENDS={
   },
   {
    id:'rc-t2',title:'耐震特殊抗彎矩構架梁端 Mpr 與容量剪力設計',trendTag:'可能彎矩 × 容量剪力',diff:'Lv.4 進階',relatedDays:[11,18],
-   prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、'+seismic.label+'，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，各端頂底各 4-D25 單排，先查表算 As 和 d（頂底對稱，本題僅計各端拉筋貢獻，忽略壓筋與板筋）。梁上承受已含題設垂直地震效應的均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25，自行判斷可能彎矩 Mpr 是否折減），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）',
+   prompt:'耐震特殊抗彎矩構架 RC 梁淨跨 ln = 6000 mm，斷面 b = 400 mm、'+seismic.label+'，fc\' = 280 kgf/cm²、fy = 4200 kgf/cm²。左右兩端採對稱配筋，各端頂底各 4-D25 單排，先查表算 As 和 d（頂底對稱，本題僅計各端拉筋貢獻，忽略壓筋與板筋）。梁上承受已含題設垂直地震效應的均佈設計載重 wu = 3.0 tf/m。依容量設計法（取 α = 1.25，自行判斷可能彎矩 Mpr 是否折減），求：\n(1) 單端可能抗彎矩強度 Mpr（tf·m）\n(2) 地震作用方向下之最大容量剪力 Ve（tf）\n(3) 端區屬 §18.3.4.1，Pu＝12 tf 僅用於端區剪力判斷。每組 2-D13 閉合箍筋，兩有效肢，s＝90 mm，fyt＝2800 kgf/cm²。已確認標稱剪力強度足以發展標稱彎矩，無其他 §21.2.4 例外。自行判斷可否計入混凝土貢獻及剪力 φ，試算 Av、Vc、Vs、φVn。',
    fields:[
     {id:'t0',label:'單端可能彎矩 Mpr',unit:'tf·m',value:trendData.mpr},
-    {id:'t1',label:'設計容量剪力 Ve',unit:'tf',value:9+trendData.mpr/3}
+    {id:'t1',label:'設計容量剪力 Ve',unit:'tf',value:9+trendData.mpr/3},
+    {id:'t2',label:'每組有效箍筋面積 Av',unit:'cm²',value:2*1.267},
+    {id:'t3',label:'端區箍筋貢獻 Vs',unit:'tf',value:trendData.seismicVs},
+    {id:'t4',label:'端區設計剪力強度 φVn',unit:'tf',value:.75*trendData.seismicVs}
    ],
    steps:[
     '查 D25 單支標稱面積 5.067 cm²，As＝4×5.067＝20.268 cm²。每端只計當時受拉的一層。',
@@ -113,7 +117,10 @@ const BASE_TRENDS={
     '2. 內力臂為 d−a/2。Mpr＝106407×(53.46−11.17721/2)/10⁵＝50.93852 tf·m。',
     '3. 垂直載重剪力 Vg = wu·ln / 2 = 3.0 × 6.0 / 2 = 9.00 tf。',
     '4. 左右端截面分別發展正、負可能彎矩，取強度大小相加，產生之地震剪力：Vsway = (Mpr1 + Mpr2) / ln = (2 × 50.93852) / 6.0 = 16.97951 tf。',
-    '5. 最大容量設計剪力按兩方向取包絡，Ve = max(|9 + 16.97951|, |9 − 16.97951|) = 25.97951 tf。'
+    '5. 最大容量設計剪力按兩方向取包絡，Ve = max(|9 + 16.97951|, |9 − 16.97951|) = 25.97951 tf。',
+    '6. 依 §18.3.5.2，地震剪力 16.97951 tf 大於 25.97951/2 tf，且 Pu＝12 tf 小於 Ag f′c/20＝40×60×280/20000＝33.6 tf。因此端區取 Vc＝0。',
+    '7. D13 每肢 1.267 cm²。Av＝2×1.267＝2.534 cm²，s＝9 cm。Vs＝2.534×2800×53.46/(9×1000)＝42.145488 tf。',
+    '8. 依題設排除 §21.2.4 例外，按表 21.2.1。φVn＝0.75×(0＋42.145488)＝31.609116 tf，大於 Ve。僅核強度，構造另查。'
    ],
    pitfall:'容量剪力須採用 1.25fy 與 φ = 1.0 之可能彎矩 Mpr，絕不可直接用設計彎矩 φMn。',
    plain:'強剪弱彎的核心就是假設梁端已發揮超強 1.25 倍降伏強度形成塑鉸，反推箍筋必須扛住的最大剪力。'

@@ -77,7 +77,7 @@ test('all RC bar schedules agree with the independent first step and the unrevea
    if(c.id)assert.ok(independent(q,visibleNumbers(c.prompt)));
   }
  }
- assert.equal(inverses,10);assert.equal(schedules,146);
+ assert.equal(inverses,7);assert.equal(schedules,149);
  const c=lessons[0].cases[0];
  assert.match(c.prompt,/4-D25/);near(firstStep(c).value,20.268);
  near(c.fields[0].value,37.29848267435294);
@@ -114,7 +114,7 @@ test('morning and trend questions hide bar areas, including individual stirrup l
   if(marks)printed[c.id]=marks;
  }
  assert.deepEqual(printed,{'rc-e1':['D13','6-D32','4-D22'],'rc-e2':['4-D22','2-D22','4-D22'],
-  'rc-e3':['5-D29','4-D25','2-D13'],'rc-e5':['D19'],'rc-t2':['D13','4-D25'],'rc-t4':['D13','5-D32'],'rc-t5':['4-D25'],'rc-x1':['4-D25','D10','D25']});
+  'rc-e3':['5-D29','4-D25','2-D13'],'rc-e5':['D19'],'rc-t2':['D13','4-D25','2-D13'],'rc-t4':['D13','5-D32'],'rc-t5':['4-D25'],'rc-x1':['4-D25','D10','D25']});
 });
 test('beam depth is area weighted, measured to the centroid, and independent of the face in symmetric sections',()=>{
  const g=beamSection(710,40,10,[[4,25],[2,19]],35);

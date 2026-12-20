@@ -1,10 +1,11 @@
-import {beamFactors,shearRule} from '../rc-strength.js?v=0.31.1';
-import {beamLayout} from '../beam-depth.js?v=0.31.1';
-import {reinforcement} from '../rebar.js?v=0.31.1';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.31.1';
-import {followUp} from './follow-up.js?v=0.31.1';
-import {MODELS,evaluate} from './models.js?v=0.31.1';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.31.1';
+import {shearSteps} from '../rc-shear.js?v=0.32.0';
+import {beamFactors} from '../rc-strength.js?v=0.32.0';
+import {beamLayout} from '../beam-depth.js?v=0.32.0';
+import {reinforcement} from '../rebar.js?v=0.32.0';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.32.0';
+import {followUp} from './follow-up.js?v=0.32.0';
+import {MODELS,evaluate} from './models.js?v=0.32.0';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.32.0';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.
@@ -225,12 +226,8 @@ function derive(c,results){
    eq`>Cm＝0.6−0.4×(${m})＝${.6-.4*m}，1−r/0.75＝1−${r}/0.75＝${1-r/.75}＞0。`,
    eq`>δns＝max(1, ${.6-.4*m}/${1-r/.75})＝${B}。Mc＝${B}×${p.M2}＝${A} tf·m。`];
  }
- case 'rc-shear':{
-  const t=h?30:45,n=d/(tan(t*rad)*p.s);
-  return ['斜裂縫在水平的投影長度決定穿過多少組箍筋。各組有效肢的拉力共同平衡剪力。','由 Vs＝Av fy d cotθ/(s×10⁵) 得 Av＝Y s×10⁵ tanθ/(fy d)。',
-   eq`>投影長度 d cotθ＝${d}/tan${t}°＝${n*p.s} mm。除以間距 ${p.s} mm，等效組數為 ${n}。`,
-   eq`>每組拉力＝${p.Av}×${fy}/10⁵＝${p.Av*fy/1e5} tf。乘等效組數得 Vs＝${A} tf。`];
- }
+ case 'rc-shear':return ['先依配箍量判別混凝土剪力式，再從斜裂縫傳力求箍筋貢獻，兩者合計後才折減。',
+  'ΔV＝φVn−Vu。先由配筋獨立求 φVn，再以 Vu＝φVn−ΔV 反算需求。',...shearSteps(p,h)];
  case 'torsion':{
   const area=p.Ao*(h?.75:1)/100;
   return ['封閉薄壁剪流沿周界取矩，微段力矩為 q 乘兩倍微三角形面積，積分即 T＝2Ao q。','將 Ao 換成 cm²，T＝2(Ao/100)Y/10⁵ tf·m。',
@@ -452,7 +449,7 @@ function extraWork(c,results){
   case 'axial':return [eq`>共同位移＝${p.P}/(${B}＋${x})＝${p.P/(B+x)} m。乘新增彈簧勁度 ${x} kN/m 得其分擔力。`];
   case 'rc-column':return ['同心受壓無縱筋受拉。一般橫箍筋柱依表 21.2.2 為壓力控制，φ＝0.65。軸力上限 0.80 是另一項限制。',eq`>軸力上限＝0.80×0.65×${A}＝${.52*A} tf。1.6L ≤ ${.52*A}−${1.2*x}。`];
   case 'magnify':return [eq`>未放大容許彎矩＝${x}/${B}＝${x/B} tf·m，再扣原需求 ${p.M2} tf·m。`];
-  case 'rc-shear':return [shearRule,eq`>名義剪力＝${x}＋${A}＝${x+A} tf。先折減容量，再扣需求，餘裕＝0.75×${x+A}−31。`];
+  case 'rc-shear':return [eq`>距支承面 ${p.d/1000} m 的臨界截面，剪力為 wu×(${x}/2−${p.d/1000})。令其等於 ${results[4].value} tf，wu＝${results[4].value}/${x/2-p.d/1000} tf/m。`];
   case 'torsion':return [eq`>橫筋每單位長度需求＝${B}/${p.s}＝${B/p.s} mm²/mm。新間距＝${x}/${B/p.s} mm。`];
   case 'development':return [eq`>埋長比＝${x}/${A}＝${x/A}。可傳力為 ${B*x/A} tf，再扣需求 ${B} tf。`];
   case 'slab':return [eq`>As＝126.7×1000/${x}＝${126700/x} mm²/m。實配減需求＝${126700/x}×${p.fy}×${p.z}/10⁸−${A}。`];
@@ -538,7 +535,7 @@ function extraWork(c,results){
 
 export function workedSteps(c){
  // Old work can use a different force system. Its recorded solution wins.
- if(c.contentRevision!==5)return c.steps;
+ if(c.contentRevision!==5||(c.model==='rc-shear'&&!c.params.fc))return c.steps;
  const {model:id,params:p,condition:h,unknown:key,target}=c;
  const model=MODELS[id],custom=id==='two-loads'&&p.x1!=null;
  const results=custom?beamResults(p,h):evaluate(id,p,h);
@@ -555,7 +552,9 @@ export function workedSteps(c){
   rows.push(eq`反算　令 Y 代表指定的${target.label}，Y＝${target.value} ${target.unit}。本題要反求 ${key}。`);
   if(id==='two-dof')rows.push(...steps.splice(0,shearModes().length));
   if(!['two-dof','tbeam','rc-flexure','h-section'].includes(id))rows.push('原式　'+target.formula+'。');
-  rows.push(...[inverse].flat(),eq`>解得 ${key}＝${p[key]} ${c.units[key]}。以下代回原式，核對指定值。`);
+  rows.push(...[inverse].flat());
+  if(id==='rc-shear')rows.push(...steps.splice(0,steps.length-3),eq`>Vu＝${results[4].value}−(${target.value})＝${p.Vu} tf。`);
+  rows.push(eq`>解得 ${key}＝${p[key]} ${c.units[key]}。以下代回原式，核對指定值。`);
  }
  rows.push(...steps);
  for(const [i,r] of results.entries()){

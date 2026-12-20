@@ -110,7 +110,13 @@ function independent(c) {
       const factor = Math.max(1, (.45 - .3*p.m) / (.75 - p.r*(changed ? 1.5 : 1)));
       return [p.M2 * factor, factor];
     }
-    case 'rc-shear': return [p.Av / p.s * p.fy * p.d / Math.tan((changed ? 30 : 45) * Math.PI / 180) / 1000, p.Av / p.s];
+    case 'rc-shear': {
+      const fy=p.fy/.0980665,v=p.Av*fy/(p.b*p.s*(changed?2:1)),r=Math.sqrt(p.fc);
+      const eff=Math.min(1,Math.sqrt(500/(250+p.d)));
+      const ft=v<Math.max(.2*r,3.5)?2.12*eff*Math.cbrt(4*506.7/(p.d*p.b))*r:.53*r;
+      const C=ft*.0980665*p.b*p.d/1000,S=v*.0980665*p.b*p.d/1000,R=.75*(C+S);
+      return [R-9.80665*p.Vu,p.Av,C,S,R];
+    }
     case 'torsion': {
       const flow = p.T * 1e6 / (2 * p.Ao * (changed ? .75 : 1));
       return [flow, flow * p.s / p.fy];

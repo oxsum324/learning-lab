@@ -54,8 +54,12 @@ const concrete={
  },
  doubly:x=>3*2.865*(min(4.2,6.12*(1-6/x))-.2975),
  tbeam:x=>8+(x/.2975-85*8)/30,
- 'size-effect':h=>{const depth=(h-62.23)/10;return 2.12*sqrt(50/(25+depth))*Math.cbrt(20.268/(32*depth))*sqrt(350)*32*depth/1000;},
- 'stirrup-ladder':h=>{const d=(h-62.23)/10;return 40e3>1.06*sqrt(420)*30*d?min(d/4,30):min(d/2,60);},
+ 'size-effect':h=>{
+  const y=h-62.23,stress=2.12*sqrt(500/(250+y))*Math.cbrt(2026.8/(320*y))*sqrt(350);
+  if(142.66*2800>=.20*sqrt(350)*320*350)throw Error('尺寸效應案例未跨過最小量分界');
+  return .75*(stress*320+142.66*2800/350)*y/1e5;
+ },
+ 'stirrup-ladder':h=>{const d=(h-62.23)/10;return 4*.7133*4200/(h<700?15:20)>1.06*sqrt(420)*30?min(d/4,30):min(d/2,60);},
  punch:x=>1.06*sqrt(17500/(25+x))*(50+x)*4*x/1000,
  'ie-bischoff':x=>55e3/(1-(19*2/3/x)**2*(1-55/180)),
  'col-pm':x=>.8*x*.003/(.003+4200/2040000),

@@ -1,9 +1,9 @@
-import {TOPICS} from '../topics.js?v=0.31.1';
-import {allFormulaCards} from './formulas.js?v=0.31.1';
-import {CONCEPTS} from './daily-concepts.js?v=0.31.1';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.31.1';
-import {firstStep} from './first-step.js?v=0.31.1';
-import {designMoment,resultStep,compactionStep,releaseAcceleration,stepTolerance} from './review-step.js?v=0.31.1';
+import {TOPICS} from '../topics.js?v=0.32.0';
+import {allFormulaCards} from './formulas.js?v=0.32.0';
+import {CONCEPTS} from './daily-concepts.js?v=0.32.0';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.32.0';
+import {firstStep} from './first-step.js?v=0.32.0';
+import {designMoment,resultStep,compactionStep,releaseAcceleration,stepTolerance} from './review-step.js?v=0.32.0';
 
 const subjects=Object.keys(TOPICS);
 const dayMs=86400000,epoch=Date.UTC(2026,11,15)/dayMs;
@@ -37,6 +37,7 @@ function eveningStep(item){
  const {model,condition,params:p}=item;
  switch(model){
   case 'rc-flexure':case 'tbeam':return designMoment(item);
+  case 'rc-shear':return resultStep(item,4);
   case 'compaction':return compactionStep(item,true);
   case 'buckling':if(condition)return firstStep(item);break;
   case 'free':if(condition)return releaseAcceleration(item);break;

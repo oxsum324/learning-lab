@@ -68,7 +68,7 @@ rc-flexure tf·m mm tf/m
 tbeam tf·m mm tf/m
 rc-column tf mm² tf
 magnify tf·m - tf·m
-rc-shear tf mm²/mm tf
+rc-shear tf mm² tf tf tf tf/m
 torsion kgf/cm mm² mm
 development mm tf tf
 service m tf·m² mm
@@ -220,7 +220,7 @@ function check(c,key,group){
  if(['rc-flexure','tbeam','rc-shear'].includes(id))checkDepth(c.prompt,p,key,rows);
  assert.doesNotMatch(rows,/NaN|undefined|Infinity/);
  inspect(key,rows);
- const [a,b,z]=base(c,key,rows);
+ const [a,b,z,s3,s4]=base(c,key,rows);
  if(id==='rc-flexure'||id==='tbeam'){
   const expected=strengthCheck(p,b),actual=beamFactors(p,resultStep(c,1).value,resultStep(c).value);
   for(const [k,label,unit] of [['beta','β₁',''],['dt','dt','mm'],['et','εt',''],['phi','φ',''],['design','φMn','tf·m']]){
@@ -230,7 +230,7 @@ function check(c,key,group){
  }
  const x=datum(c),extra=follow(c,x,[a,b,z]);
  matrices(id,rows,[a,b,z],p,c.condition,x);
- const answers={s0:a,s1:b,s2:z,s6:p.Pu/p.Pc,s7:extra};
+ const answers={s0:a,s1:b,s2:z,s3,s4,s6:p.Pu/p.Pc,s7:extra};
  if(id==='stability')answers.s8=p.r+Number(c.condition)+3*(p.m+3*x-p.j-2*x);
  if(id==='prestress')answers.s8=2*p.P*1e5/p.A-extra;
  if(unknown){
@@ -260,6 +260,7 @@ function compare(cases,q,key,group){
   const v=base(c,key);
   matrices(id,derivation,v,c.params,c.condition);
   if(id==='rc-flexure'||id==='tbeam')return strengthCheck(c.params,v[1]).phi*v[0];
+  if(id==='rc-shear')return v[4];
   if(id==='stability')return 3*c.params.j-v[1];
   if(id==='two-dof')return v[1]/(2*Math.PI);
   if(id==='punch')return v[0]*10;
@@ -273,7 +274,7 @@ function compare(cases,q,key,group){
 }
 function evening(c,q,key){
  const [a,b,z]=base(c,key),p=c.params;
- const ref=['rc-flexure','tbeam'].includes(c.model)?strengthCheck(p,b).phi*a:({compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
+ const ref=['rc-flexure','tbeam'].includes(c.model)?strengthCheck(p,b).phi*a:({'rc-shear':a+p.Vu,compaction:100*a,buckling:c.condition?b:a,free:c.condition?-p.u0*p.omega**2:a,
   propped:c.condition?z:a,'base-shear':b,uplift:b,asdlrfd:a/b,'steel-interaction':1-a,seepage:100/a})[c.model]??a;
  const changed=c.condition?{propped:'kN·m',buckling:'cm',free:'m/s²'}:{};
  assert.equal(q.unit,({...changed,asdlrfd:'',compaction:'%',seepage:'%',uplift:'kN'})[c.model]??units[c.model][0],key);
@@ -331,7 +332,7 @@ sa-t3 m kN·m -
 sa-t4 kN/m mm mrad kN·m kN·m
 sa-t5 kN kN mm mm °C
 rc-t1 tf - tf·m tf
-rc-t2 tf·m tf tf/m
+rc-t2 tf·m tf cm² tf tf tf/m
 rc-t3 tf tf·m kgf/cm² tf
 rc-t4 cm cm ‰ tf·m cm²
 rc-t5 cm tf tf·m cm tf·m
@@ -357,7 +358,7 @@ sa-e4 mm/kN mm/(kN·m) kN/m kN·m/m mm kN kN·m kN·m
 sa-e5 kN/mm mm kN kN/mm kN mm kN kN kN·m
 rc-e1 tf cm cm kgf/cm² ‰ tf tf·m tf·m
 rc-e2 cm tf tf·m tf tf tf·m tf·m tf tf·m
-rc-e3 tf·m tf·m tf tf tf cm cm tf
+rc-e3 tf·m tf·m tf tf tf cm² tf tf cm cm tf
 rc-e4 kgf/cm² kgf/cm² cm cm kgf/cm² - %
 rc-e5 tf/m² tf tf tf tf cm tf·m cm² cm
 st-e1 - tf cm tf tf cm cm
@@ -462,14 +463,14 @@ for(const condition of [false,true]){
  const data={model:'layer-k',condition,params:{k1:.008,k2:.0002},fields:[]};
  calc(data).forEach((v,i)=>close(resultStep(data,i).value,v,'layer-k',1e-12));
 }
-assert.equal(counts['原版短題'],139);
+assert.equal(counts['原版短題'],141);
 assert.equal(counts['分級'],163);
 assert.equal(counts['早晨'],800);
 assert.equal(counts['午間'],600);
 assert.equal(counts['晚間'],1200);
 assert.equal(counts['第一步'],1950);
 assert.equal(counts['暖身'],298);
-assert.equal(trendFields,328);
+assert.equal(trendFields,334);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
