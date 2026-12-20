@@ -2003,6 +2003,8 @@ body:has(#practice-lab[open]){overflow:hidden}
 .batch-plan strong{display:block;margin:14px 0 4px;font-size:.94rem;color:#164e63}
 .batch-plan .beam-choices{margin:6px 0}
 .batch-plan[hidden]{display:none}
+.mix-plan .beam-choices .integrity-flag{grid-column:1/-1;flex-direction:row;justify-content:flex-start;align-items:center;font-size:.9rem}
+.mix-plan .beam-choices .integrity-flag input{min-height:20px;width:20px;height:20px;flex-shrink:0}
 .continuous>.beam-tabs button:last-child{grid-column:1/-1}
 @media(max-width:640px){.whole .beam-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.whole .beam-choices label:first-child{grid-column:1/-1}}
 .continuous .exam-part>select+select{margin-top:8px}

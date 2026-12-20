@@ -1,6 +1,6 @@
-import {atSection} from './continuous.js?v=0.43.0';
-import {fy} from './bar-envelope.js?v=0.43.0';
-import {bendingDemand} from '../rc-combined.js?v=0.43.0';
+import {atSection} from './continuous.js?v=0.44.0';
+import {fy} from './bar-envelope.js?v=0.44.0';
+import {bendingDemand} from '../rc-combined.js?v=0.44.0';
 
 const eps=1e-9;
 
@@ -29,7 +29,7 @@ export function readBatches(host,choice,label){
 // Partition by all lap starts and ends. A pair in contact transfers one
 // force and is credited only once, using the smaller bar. No midspan
 // sampling of moments: evaluate each quadratic over the whole interval.
-function steelAt(parts,x,left,host,incoming){
+function steelAt(parts,x,left,host,incoming,fixed){
  let inner=0,outer=0,lapped=0;
  const active=[];
  for(const b of parts){
@@ -39,17 +39,17 @@ function steelAt(parts,x,left,host,incoming){
   else inner+=b.count;
  }
  const shared=lapped*Math.min(host,incoming);
- const provided=outer*host+inner*incoming+shared;
+ const provided=outer*host+inner*incoming+shared+fixed;
  return {inner,outer,lapped,active,provided,pct:100*shared/provided};
 }
 
-function segments(parts,left,host,incoming){
+function segments(parts,left,host,incoming,fixed){
  const edges=[...new Set(parts.flatMap(p=>[p.start,p.finish]))].sort((a,b)=>a-b);
  const list=[];
  for(let i=1;i<edges.length;i++){
   const lo=edges[i-1],hi=edges[i];
   if(hi-lo<=eps)continue;
-  const steel=steelAt(parts,(lo+hi)/2,left,host,incoming);
+  const steel=steelAt(parts,(lo+hi)/2,left,host,incoming,fixed);
   if(steel.lapped)list.push({...steel,lo,hi});
  }
  return list;
@@ -76,16 +76,17 @@ function sectionDemand(m,origin,zone,segment){
 // Class A is tried first. For the required-length test, keep the actual
 // start and extend a short trial to the required length. Promotions to B
 // only enlarge these intervals. Stop when no other batch is affected.
-export function gradeBatches(batches,host,inc,left,zone,lengths,issues){
+export function gradeBatches(batches,host,inc,left,zone,lengths,issues,coupled=0){
  const {m,origin}=host;
- const args=[left,m.dev.bar.one,inc.bar.one];
+ const fixed=coupled*Math.min(m.dev.bar.one,inc.bar.one);
+ const args=[left,m.dev.bar.one,inc.bar.one,fixed];
  const actual=segments(batches,...args).map(s=>sectionDemand(m,origin,zone,s));
  for(const b of batches){
   const sections=actual.filter(s=>s.active.includes(b.index));
   b.sections=sections;
   b.critical=sections.reduce((a,q)=>q.ratio<a.ratio-eps?q:a);
   b.pct=Math.max(...sections.map(s=>s.pct));
-  b.grade=b.critical.ratio>=2-eps&&b.pct<=50+eps?'甲':'乙';
+  b.grade=!b.integrity&&b.critical.ratio>=2-eps&&b.pct<=50+eps?'甲':'乙';
   const prev=batches[b.index-1];
   if(prev){
    b.offset=(b.start-prev.start)*1000;
@@ -111,5 +112,5 @@ export function gradeBatches(batches,host,inc,left,zone,lengths,issues){
   if(!b.ok)issues.push(tag+b.grade+'級搭接長度不足');
   if(b.critical.invalid||b.critical.ratio<1-eps)issues.push(tag+' 區段有效實配量不足或彎曲無解，須重配');
  }
- return {batches,sections:actual,hostArea:args[1],incomingArea:args[2]};
+ return {batches,fixed,sections:actual,hostArea:args[1],incomingArea:args[2]};
 }

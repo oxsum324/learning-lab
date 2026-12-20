@@ -1,9 +1,10 @@
-import {batchFields,batchSteps,staggerExample} from './batch-exercise.js?v=0.43.0';
-import {fmt as f,name,spanName} from './continuous.js?v=0.43.0';
-import {schedule} from './continuous-bank.js?v=0.43.0';
-import {exampleDetail,decisionSteps,limitSteps} from './bar-practice.js?v=0.43.0';
-import {faces,faceLabel,wholeBeam} from './beam-run.js?v=0.43.0';
-import {endings,connections,lapMode,devices} from './beam-anchors.js?v=0.43.0';
+import {hybridExample,couplerFields,couplerSteps} from './coupler-exercise.js?v=0.44.0';
+import {batchFields,batchSteps,staggerExample} from './batch-exercise.js?v=0.44.0';
+import {fmt as f,name,spanName} from './continuous.js?v=0.44.0';
+import {schedule} from './continuous-bank.js?v=0.44.0';
+import {exampleDetail,decisionSteps,limitSteps} from './bar-practice.js?v=0.44.0';
+import {faces,faceLabel,wholeBeam} from './beam-run.js?v=0.44.0';
+import {endings,connections,lapMode,devices} from './beam-anchors.js?v=0.44.0';
 
 export const wholeRules=[
  '梁頂齊平、中心線對齊。自 A 軸向右累加各跨長為 X。橫向筋心 y 由梁中線量，z 由梁頂向下。邊距 u＝40＋箍筋直徑＋db/2，y＝u−b/2＋j(b−2u)/(n−1)，頂 z＝u，底 z＝h−u。截筋後保持原位，含兩角筋等分原格點，半格向右取整。',
@@ -42,6 +43,7 @@ export function exampleWhole(tc,beam,plans,stagger=false){
   input[face]={cuts,ends:[left,right],links:links.map(l=>typeof l==='string'?{mode:l}:{mode:l[0],start:l[1],length:l[2]})};
  });
  if(stagger)staggerExample(tc,input);
+ if(stagger==='mixed')hybridExample(tc,input);
  return {input,result:wholeBeam(tc,beam,plans,input)};
 }
 const verdict=v=>v.issues.length?v.issues.join('、'):'符合';
@@ -60,6 +62,7 @@ export function wholeFields(result){
   });
   joints.forEach((v,j)=>{
    const id=tag+'j'+j,l=v.label+' ';
+   if(v.mix)fields.push(...couplerFields(v,id));
    if(v.batches){
     fields.push(...batchFields(v,id),num(id+'cap',l+'傳力區可採 φMn','tf·m',v.zone.cap),
      num(id+'mu',l+'傳力區該向最大需求','tf·m',v.zone.demand));
@@ -104,14 +107,17 @@ function linkSteps(v,j,rows){
   const {zone:z}=v;
   const {m}=rows[v.i],{dev,tc}=m;
   const ds=pair.map(t=>t.m.dev).sort((a,b)=>a.db-b.db);
-  list.push(`${v.batches?'分批搭接':'全排乙級'}。${ds.map(d=>'D'+d.size+' 取 db＝'+d.db+' mm、k＝'+(d.size<=19?4.4:3.5)).join('，')}，ψt＝${dev.psiT}。按 4200 ψt db/(k√${tc.fc}) 得大號 L₀＝${f(v.ld)} mm，小號 L₀＝${f(v.st/1.3)} mm。`,
+  if(v.mix)list.push(...couplerSteps(v,m));
+  if(!v.mix||v.batches.length)list.push(`${v.batches?'分批搭接':'全排乙級'}。${ds.map(d=>'D'+d.size+' 取 db＝'+d.db+' mm、k＝'+(d.size<=19?4.4:3.5)).join('，')}，ψt＝${dev.psiT}。按 4200 ψt db/(k√${tc.fc}) 得大號 L₀＝${f(v.ld)} mm，小號 L₀＝${f(v.st/1.3)} mm。`,
    v.batches?`分批搭入 ${spanName(v.i)}。偏移上限 ${f(v.width/6)} mm，相切高差 ${f(v.dz)} mm，組間保守淨距 ${f(v.clear)} mm。`:
    `ℓst＝max(300,${f(v.ld)},${f(v.st)})＝${f(v.required)} mm。自選 X＝${v.start} m 起，實配 ${v.length} mm，終點 X＝${v.start}＋${v.length}/1000＝${f(v.finish)} m。受接側 ${spanName(v.i)}，橫移上限需求 ${f(v.shift)} mm，相切高差 ${f(v.dz)} mm，組間保守淨距 ${f(v.clear)} mm，允許偏移 ${f(v.width/6)} mm。`,
-   `只檢查淨跨範圍，越界配置另判不符。傳力區從受接柱面至搭接遠端，局部 x＝${f(z.lo)}～${f(z.hi)} m。d＝(${f(dev.d)}−(${ds[0].db}＋${ds[1].db})/2)/10＝${f(z.d)} cm。淨筋＝${rows[v.i].grid.y.length}×${ds[0].bar.one}−${f(m.g.reserve)}＝${f(z.net)} cm²，最小量 ${f(z.minimum)} cm²。`,
+  );
+  const depth=v.mix&&!v.batches.length?`${f(dev.d)}/10`:`(${f(dev.d)}−(${ds[0].db}＋${ds[1].db})/2)/10`;
+  list.push(`只檢查淨跨範圍，越界配置另判不符。傳力區從受接柱面至續接遠端，局部 x＝${f(z.lo)}～${f(z.hi)} m。d＝${depth}＝${f(z.d)} cm。淨筋＝${rows[v.i].grid.y.length}×${ds[0].bar.one}−${f(m.g.reserve)}＝${f(z.net)} cm²，最小量 ${f(z.minimum)} cm²。`,
    `a＝An fy/(0.85f′c bw)＝${f(z.a)} cm。${z.cap?'以 0.9 An fy(d−a/2)/10⁵ 得 φMn＝'+f(z.cap)+' tf·m':'最小量或拉力控制未達，容量記 0'}。各組於區間端及 V＝0 候選點比較，列控制 x (m) 與帶號 M (tf·m)。`,
    z.envelope.map(p=>p.code+' ('+f(p.x)+'，'+f(p.M)+')').join('、')+'。取本面需求最大值 '+f(z.demand)+' tf·m。');
  }
- if(v.batches)list.push(...batchSteps(v,rows[v.i].m));
+ if(v.batches?.length)list.push(...batchSteps(v,rows[v.i].m));
  list.push(v.label+' 銜接判斷　'+verdict(v)+'。');
  return list;
 }

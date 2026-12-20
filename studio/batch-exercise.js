@@ -1,5 +1,5 @@
-import {fmt as f} from './continuous.js?v=0.43.0';
-import {detailPlans} from './bar-practice.js?v=0.43.0';
+import {fmt as f} from './continuous.js?v=0.44.0';
+import {detailPlans} from './bar-practice.js?v=0.44.0';
 
 export const batchRules=[
  '表 25.5.2.1 的甲級須同時滿足兩條件。整個搭接段 As實/As需 均至少為 2，且所需搭接長度內最高搭接面積比不超過 50%。其餘用乙級。實配量低於需求時仍須改配，延長為乙級不能補足缺筋。',
@@ -84,7 +84,7 @@ export function batchSteps(v,m){
  list.push(`受接跨 bw＝${m.s.b/10} cm，折減後 d＝${f(z.d)} cm。As,min＝max(0.8√${m.tc.fc},14) bw d/4200＝${f(z.minimum)} cm²。固定抗扭份額 F＝${f(m.g.reserve)} cm²。將整批覆蓋的各段分開求比。`);
  for(const [k,s] of v.sections.entries()){
   const {control:p}=s;
-  list.push(`第 ${k+1} 段 X＝${f(s.lo)}～${f(s.hi)} m，第 ${s.active.map(k=>k+1).join('、')} 批搭接。As實＝${s.outer}×${v.hostArea}＋${s.inner}×${v.incomingArea}＋${s.lapped}×${smaller}＝${f(s.provided)} cm²。該段比例＝100×${s.lapped}×${smaller}/${f(s.provided)}＝${f(s.pct)}%。`);
+  list.push(`第 ${k+1} 段 X＝${f(s.lo)}～${f(s.hi)} m，第 ${s.active.map(k=>k+1).join('、')} 批搭接。As實＝${s.outer}×${v.hostArea}＋${s.inner}×${v.incomingArea}＋${s.lapped}×${smaller}${v.fixed?'＋機續 '+f(v.fixed):''}＝${f(s.provided)} cm²。該段比例＝100×${s.lapped}×${smaller}/${f(s.provided)}＝${f(s.pct)}%。`);
   list.push((p?`逐組查左右端、段內 V＝0 處，以 ${p.code} 局部 x＝${f(p.x)} m 控制，M＝${f(p.M)} tf·m。`:'各組均無本向彎矩，按最小量與抗扭預留。')+
    (s.invalid?'彎曲根式無可用解，需量及比值依題意記 0，須重配。':
     `a＝${f(z.d)}−√(${f(z.d)}²−2×${f(s.moment)}×10⁵/(0.9×0.85×${m.tc.fc}×${m.s.b/10}))＝${f(s.block)} cm。0.85 f′c bw a/fy 得 ${f(s.calc)} cm²。As需＝max(${f(s.calc)},${f(z.minimum)})＋${f(m.g.reserve)}＝${f(s.need)} cm²。比值＝${f(s.provided)}/${f(s.need)}＝${f(s.ratio)}。`));
@@ -92,7 +92,7 @@ export function batchSteps(v,m){
  list.push(`大號 L₀＝${f(v.ld)}、小號 L₀＝${f(v.st/1.3)} mm。甲級取 ${f(v.classA)} mm，乙級取 ${f(v.required)} mm。固定起點後以較長者檢查的終點 X（m）依序為 ${batches.map(b=>f(b.start+Math.max(b.required,b.length)/1000)).join('、')}。`);
  for(const b of batches){
   const s=b.critical,alpha=b.grade==='甲'?1:1.3;
-  list.push(`第 ${b.index+1} 批　控制段 X＝${f(s.lo)}～${f(s.hi)} m，最小比 ${f(s.ratio)}${s.ratio>=2-1e-9?' ≥ ':' < '}2。實段最高 ${f(b.pct)}%，長度範圍最高 ${f(b.window)}%${b.window>50+1e-9?' > ':' ≤ '}50%。採${b.grade}級，ℓst＝max(300,${f(v.ld)},${alpha}×${f(v.st/1.3)})＝${f(b.required)} mm，實配 ${f(b.length)} mm，長度${b.ok?'足夠':'不足'}。`);
+  list.push(`第 ${b.index+1} 批　控制段 X＝${f(s.lo)}～${f(s.hi)} m，最小比 ${f(s.ratio)}${s.ratio>=2-1e-9?' ≥ ':' < '}2。實段最高 ${f(b.pct)}%，長度範圍最高 ${f(b.window)}%${b.window>50+1e-9?' > ':' ≤ '}50%。${b.integrity?'指定整體性筋依 §9.7.7.6，':''}採${b.grade}級，ℓst＝max(300,${f(v.ld)},${alpha}×${f(v.st/1.3)})＝${f(b.required)} mm，實配 ${f(b.length)} mm，長度${b.ok?'足夠':'不足'}。`);
  }
  return list;
 }
