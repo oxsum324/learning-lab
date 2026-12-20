@@ -1,12 +1,23 @@
-import {interactionRequirements} from './rc-interaction.js?v=0.35.0';
-import {sectionFactors} from './rc-strength.js?v=0.35.0';
-import {bars} from './rebar.js?v=0.35.0';
+import {interactionRequirements} from './rc-interaction.js?v=0.36.0';
+import {sectionFactors} from './rc-strength.js?v=0.36.0';
+import {bars} from './rebar.js?v=0.36.0';
+
+// The net flexural lever arm can differ from the physical centroid when
+// only the outer layer contributes to the torsion cage.
+export function bendingDemand({Mu,fc,fy},bw,d,physicalDepth=d){
+ const M=Math.abs(Mu)*1e5,k=.85*fc*bw;
+ const disc=d*d-2*M/(.90*k);
+ if(!(disc>0))throw Error('單筋矩形梁無可用解');
+ const a=d-Math.sqrt(disc),calc=k*a/fy,min=Math.max(.8*Math.sqrt(fc),14)*bw*physicalDepth/fy;
+ const as=Math.max(calc,min);
+ return {M,k,a,calc,min,as};
+}
 
 // One layer on each face, identical main bar sizes. Use kgf and cm internally.
 // §9.5.4.3 requires superposition. The tributary lengths below are a stated
 // exercise assumption, not a prescribed distribution or a detailing approval.
 export function combinedDesign(p){
- const {Mu,top,bottom,sideSize,mainSize,spacing,fc,fy}=p;
+ const {Mu,top,bottom,sideSize,mainSize,spacing,fy}=p;
  if(!Number.isFinite(Mu)||!Mu||![top,bottom].every(n=>Number.isInteger(n)&&n>=3)||!(spacing>0))
   throw Error('須指定彎矩、上下排支數與原間距');
  const {section:g,design:m}=interactionRequirements(p);
@@ -14,11 +25,7 @@ export function combinedDesign(p){
  const {d,bw,bo,ho,ph,tie}=g;
  if(!(m.s>0&&m.av>=m.minRate&&bo<=m.crossMax))throw Error('須另核剪力最小量或箍筋肢距');
  const row=bars(Mu<0?top:bottom,mainSize),mid=bars(1,sideSize);
- const M=Math.abs(Mu)*1e5,k=.85*fc*bw;
- const disc=d*d-2*M/(.90*k);
- if(!(disc>0))throw Error('單筋矩形梁無可用解');
- const a=d-Math.sqrt(disc),calc=k*a/fy,min=Math.max(.8*Math.sqrt(fc),14)*bw*d/fy;
- const as=Math.max(calc,min);
+ const {M,k,a,calc,min,as}=bendingDemand(p,bw,d);
  const factors=area=>sectionFactors(p,area*fy/k,d,'cm');
  const req=factors(as),gross=factors(row.cm2);
  if([req,gross].some(x=>x.zone!=='拉力控制'))throw Error('超出本組拉力控制範圍');
