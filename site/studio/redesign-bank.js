@@ -1,11 +1,17 @@
-import {sectionCheck} from './resize-bank.js?v=0.37.0';
-import {initialPlan,designLayout,selectedBeam} from '../rc-redesign.js?v=0.37.0';
-import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.37.0';
-import {barTable} from '../rebar.js?v=0.37.0';
-import {betaRule} from '../rc-strength.js?v=0.37.0';
+import {loadExercise,loadSection} from './loading-bank.js?v=0.38.0';
+import {sectionCheck} from './resize-bank.js?v=0.38.0';
+import {initialPlan,designLayout,selectedBeam} from '../rc-redesign.js?v=0.38.0';
+import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.38.0';
+import {barTable} from '../rebar.js?v=0.38.0';
+import {betaRule} from '../rc-strength.js?v=0.38.0';
 
 const f=x=>Number(x.toPrecision(7));
 const examples={
+ 'rc-load-1':{b:370,h:650,tieSize:13,legs:2,spacing:110},
+ 'rc-load-2':{b:400,h:690,tieSize:13,legs:3,spacing:110,tSize:29,outer:4},
+ 'rc-load-3':{b:410,h:680,tieSize:13,legs:4,spacing:120,outer:4,tSize:29,sideSize:19,sides:2},
+ 'rc-load-4':{b:370,h:700,tieSize:16,legs:3,spacing:140,outer:3,inner:2,sideSize:19,sides:2},
+ 'rc-load-5':{b:390,h:680,tieSize:16,legs:2,spacing:120,outer:4,tSize:25},
  'rc-size-1':{b:360,h:640,tieSize:13,legs:2,spacing:110},
  'rc-size-2':{b:400,h:690,tieSize:13,legs:3,spacing:120,tSize:29},
  'rc-size-3':{b:460,h:630,tieSize:13,legs:4,spacing:120,outer:4,tSize:29,sideSize:19},
@@ -37,7 +43,34 @@ export function reference(c){
  if(!answer.x.ok)throw Error('範例未通過 '+c.id);
  return {q,...answer};
 }
+// Keep concurrent actions paired all the way through the reinforcement check.
+// Even for a lower Tu, the minimum longitudinal torsion provision may govern.
+function loadedAnswer(original,q){
+ const load=loadExercise({...original,b:q.b??original.b,h:q.h??original.h});
+ const trials=['A','B'].map(actionKey=>redesignAnswer({...original,actionKey},q));
+ const check=loadSection(...trials.map(trial=>trial.check));
+ const collect=key=>trials.flatMap(({x},i)=>(x[key]??[]).map(msg=>(i?'B':'A')+' 組'+msg));
+ const x={g:{ok:check.ok},errors:collect('errors'),issues:collect('issues'),ok:trials.every(t=>t.x.ok===true)};
+ if(x.errors.length)return {load,check,x,trials};
+ const [a,b]=trials;
+ const shared=id=>a.fields.find(t=>t.id===id);
+ const each=id=>trials.map(({fields},i)=>{
+  const t=fields.find(v=>v.id===id),key=i?'B':'A';
+  return {...t,id:id+key,label:key+' 組'+t.label,absoluteTolerance:id==='df'?.00500001:.00050001};
+ });
+ const rate=Math.max(a.x.m.rate,b.x.m.rate),limit=Math.min(a.x.m.ceiling,b.x.m.ceiling)*10;
+ const fields=[shared('area'),...each('net'),...(q.inner?each('df'):[]),...each('as'),shared('et'),
+  {...shared('rate'),label:'兩組所需箍筋量 R 取大',value:rate},
+  {...shared('limit'),label:'兩組沿梁長限距取小',value:limit},shared('supply'),
+  ...(q.legs>2?[shared('cross')]:[]),{...shared('ok'),label:'同一配置能否通過兩組',value:x.ok?1:2}];
+ const steps=[...load.steps,
+  ...trials.flatMap((r,i)=>[(i?'B':'A')+' 組配筋檢核。',...r.steps]),
+  `共用箍筋須滿足兩組。R 取大＝${f(rate)} cm²/cm，沿梁長上限取小＝${f(limit)} mm。兩組仍各自檢查外肢抗扭與縱筋份額。`,
+  x.ok?'同一斷面與配筋可同時通過兩組題設檢核。':'未同時通過兩組。'+x.issues.join('。')+'。'];
+ return {x,fields,steps,check,load,trials};
+}
 export function redesignAnswer(original,q){
+ if(original.loading&&!original.actionKey)return loadedAnswer(original,q);
  const p=selectedBeam(original,q),x=designLayout(original,q);
  const check=sectionCheck(p,x.g);
  if(x.errors.length)return {x,check};
@@ -60,7 +93,7 @@ export function redesignAnswer(original,q){
   field('ok','選配後綜合判斷','',x.ok?1:2,{integer:true,choices:['足夠','不足，須再調整']})
  ];
  const steps=[
-  planLabel(p,q).replace(' @ ','，間距 ')+'。依新斷面及配筋重算，題設內力不變。先查 CNS 560，縱筋號數須換成標稱直徑與面積。',
+  planLabel(p,q).replace(' @ ','，間距 ')+(p.loading?'。採用新截面自重所得的 '+p.actionKey+' 組內力。':'。依新斷面及配筋重算，題設內力不變。')+'先查 CNS 560，縱筋號數須換成標稱直徑與面積。',
   `箍內淨寬＝${p.b}−2×(${p.cover}＋${g.tie.diameter})＝${f(x.inside)} mm。受拉外排淨距＝(${f(x.inside)}−${q.outer}×${main.diameter})/(${q.outer}−1)＝${f(x.frontFit.clear)} mm ≥ ${f(x.frontFit.min)} mm。對面淨距 ${f(x.backFit.clear)} mm ≥ ${f(x.backFit.min)} mm。至鄰近側筋垂直淨距 ${f(x.sideClear)} mm，符合題設。`,
   `外排與內排同號時可按支數加權。受拉面 ${main.mark}，總面積＝${main.count}×${main.one}＝${main.cm2} cm²。`,
   ...layout.steps,
@@ -70,7 +103,7 @@ export function redesignAnswer(original,q){
   `水平分段 L＝bo/(外排支數−1)。角筋分攤 (L＋H)/2，中間筋分攤 L。乘以 Al/ph 得受拉面單支最大需求 ${f(front.peak)} cm²、對面 ${f(rear.peak)} cm²，單支實有 ${main.one}、${back.one} cm²。周邊最大分段 ${f(x.pitch)} cm，限 30 cm。縱筋直徑至少 max(9.5,0.042×${q.spacing})＝${f(x.minDiam)} mm。`,
   `兩端角筋各分攤半段 H，所以外排抗扭份額 F＝${f(m.al)}×(${f(g.bo)}＋${f(vertical)})/${f(g.ph)}＝${f(face)} cm²。An＝${main.cm2}−${f(face)}＝${f(net)} cm²。`,
   q.inner?`外排扣筋後餘 ${f(edge)} cm²，內排仍有 ${f(q.inner*main.one)} cm²。彎曲形心 df＝(${f(edge)}×${f(dt)}＋${f(q.inner*main.one)}×${f(di)})/${f(net)}＝${f(df)} cm。外排扣筋後形心向內移。`:'單排扣除部分面積後形心不變，df＝d。',
-  `忽略壓筋，取 k＝0.85×${fc}×${g.bw}＝${f(flex.k)} kgf/cm。由 0.90ka(df−a/2)＝|Mu|×10⁵ 取小根 a＝${f(df)}−√[${f(df)}²−2×${flex.M}/(0.90×${f(flex.k)})]＝${f(flex.a)} cm。`,
+  `忽略壓筋，取 k＝0.85×${fc}×${g.bw}＝${f(flex.k)} kgf/cm。由 0.90ka(df−a/2)＝|Mu|×10⁵ 取小根 a＝${f(df)}−√[${f(df)}²−2×${Number(flex.M.toPrecision(10))}/(0.90×${f(flex.k)})]＝${f(flex.a)} cm。`,
   `As,calc＝ka/fy＝${f(flex.calc)} cm²。As,min＝max(0.8√${fc},14)×${g.bw}×${f(g.d)}/${fy}＝${f(flex.min)} cm²。取大得 ${f(flex.as)} cm²，與 An 比較。`,
   gross.derivation[0],
   ...[['整排',gross,main.cm2],['扣筋後',residual,net]].flatMap(([name,r,area])=>[
@@ -78,13 +111,13 @@ export function redesignAnswer(original,q){
    `最內層 εi＝3×(${f(di)}−${f(r.c)})/${f(r.c)}＝${f(1000*r.ei)}‰。須達降伏 ${f(1000*r.ey)}‰，最外層須達拉力控制 ${f(1000*r.limit)}‰。${r.valid?'兩者符合。':'假設不成立，須調整。'}`
   ]),
   x.capacity==null?'扣筋後不滿足拉力控制或內排降伏，不能套用此彎矩強度簡式。':
-   `扣筋後 φMn＝0.90×${f(net)}×${fy}×(${f(df)}−${f(residual.a)}/2)/10⁵＝${f(x.capacity)} tf·m，${x.capacity>=Math.abs(p.Mu)?'達到':'低於'} |Mu|＝${Math.abs(p.Mu)} tf·m。整排應變亦須通過。`,
+   `扣筋後 φMn＝0.90×${f(net)}×${fy}×(${f(df)}−${f(residual.a)}/2)/10⁵＝${f(x.capacity)} tf·m，${x.capacity>=Math.abs(p.Mu)?'達到':'低於'} |Mu|＝${Number(Math.abs(p.Mu).toPrecision(10))} tf·m。整排應變亦須通過。`,
   `每肢 D${p.tieSize} 的 Ab＝${g.tie.one} cm²。全部 ${p.legs} 肢合計須滿足 R。總量限距＝${p.legs}×${g.tie.one}/${f(m.rate)}×10＝${f(10*m.totalMax)} mm。另核外肢可否承受扭力，單壁限距＝${g.tie.one}/${f(m.at)}×10＝${f(m.wallMax*10)} mm。`,
   `比較 Vs 與 1.06√f′c bw d＝${f(2*g.Vc)} kgf，依表 9.7.6.2.2 取 ${m.high?'min(d/4,30 cm)':'min(d/2,60 cm)'}＝${f(m.shearMax*10)} mm。等分橫向肢距＝${f(g.bo)}/(${p.legs}−1)＝${f(x.cross)} cm，限 ${f(m.crossMax)} cm。橫向超限須改肢數或幾何。`,
   `扭力限距 min(ph/8,30 cm)＝${f(g.sMax*10)} mm。沿梁長四限取小得 ${f(m.ceiling*10)} mm，與自選 ${q.spacing} mm 比較。實配量＝${p.legs}×${g.tie.one}/${q.spacing/10}＝${f(x.supply)} cm²/cm，須達 R＝${f(m.rate)} cm²/cm。`,
   `每肢提供 u＝${g.tie.one}/${q.spacing/10}＝${f(x.wall)} cm²/cm。剪力預留 ${f(m.shearRate)} cm²/cm（含題設最低量）。先用 ${p.legs-2} 個內肢，兩外肢須另分擔 max(0, ${f(m.shearRate)}−${p.legs-2}×${f(x.wall)})＝${f(x.outerShear)} cm²/cm。`,
   `每壁可供抗扭量＝${f(x.wall)}−${f(x.outerShear)}/2＝${f(x.available)} cm²/cm，須達 ${f(m.at)} cm²/cm。負值代表連剪力份額都不足。增加內肢無法提高單一外肢本身的供給量。`,
-  x.ok?'此配置通過題設檢核。其他滿足同樣限制的配置也可採用。':'此配置不足。'+x.issues.join('。')+'。'
+  x.ok?(p.loading?'本組內力檢核通過，兩組均須滿足。':'此配置通過題設檢核。其他滿足同樣限制的配置也可採用。'):'此配置不足。'+x.issues.join('。')+'。'
  ];
  return {x,fields,steps,check};
 }

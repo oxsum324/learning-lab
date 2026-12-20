@@ -12,15 +12,17 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,17357);
+ assert.equal(summary.fields,17592);
  assert.equal(summary.matrices,670);
  assert.equal(summary.counts['剪扭交互'],85);
  assert.equal(summary.counts['彎剪扭聯合'],85);
  assert.equal(summary.counts['重新選配'],51);
  assert.equal(summary.counts['原梁尺寸'],30);
  assert.equal(summary.counts['斷面重設'],82);
+ assert.equal(summary.counts['自重原梁'],85);
+ assert.equal(summary.counts['自重重設'],150);
  assert.equal(summary.counts['彎曲控制'],350);
- assert.equal(summary.arithmetic,13125);
+ assert.equal(summary.arithmetic,13930);
  assert.equal(summary.counts['課程'],2215);
  assert.equal(summary.counts['變題'],3725);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);

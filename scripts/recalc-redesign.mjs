@@ -1,11 +1,11 @@
 // Independent reference, kgf and mm. Read the printed question and selected
 // arrangement. Resolve every individual bar's force and moment at its depth.
 const nominal={10:[9.53,71.33],13:[12.7,126.7],16:[15.9,198.6],19:[19.1,286.5],22:[22.2,387.1],25:[25.4,506.7],29:[28.7,646.9],32:[32.2,814.3]};
-export function solvePrintedPlan(stem,label,sectionOnly=false){
+export function solvePrintedPlan(stem,label,sectionOnly=false,actions=null){
  const num=re=>Number(stem.match(re)[1]);
  const c=num(/保護層 (\d+)/);
  const fc=num(/f′c＝(\d+)/),fy=num(/fyt＝(\d+)/),Es=num(/Es＝(\d+)/);
- const M=num(/Mu＝(-?[\d.]+)/)*1e6,V=num(/Vu＝([\d.]+)/)*1000,T=num(/Tu＝([\d.]+)/)*1e6;
+ const M=(actions?.Mu??num(/Mu＝(-?[\d.]+)/))*1e6,V=(actions?.Vu??num(/Vu＝([\d.]+)/))*1000,T=(actions?.Tu??num(/Tu＝([\d.]+)/))*1e6;
  if(label==null){
   const tension=M<0?'頂':'底',opposite=M<0?'底':'頂';
   const mark=key=>stem.match(new RegExp(key+'排 (\\d+-D\\d+)'))[1];

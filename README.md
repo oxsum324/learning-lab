@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.38.0　彎剪扭聯合設計的自重與內力
+
+[試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=loads&release=0.38.0)　[載重推導與標準解](docs/recalculation-v038.md)　[五科驗算表](docs/recalculation-v038.tsv)
+
+由梁跨、支承、附加靜載重、活載重及偏心距推算兩組同時作用的內力。改梁寬或梁深後重算自重及兩組內力，再檢查原配筋或自選配置。題設自重通過形心，外載相對偏心距固定。
+
 ## v0.37.0　彎剪扭聯合設計與梁斷面重設
 
 [試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=resize&release=0.37.0)　[標準解與設計假設](docs/recalculation-v037.md)　[五科驗算表](docs/recalculation-v037.tsv)

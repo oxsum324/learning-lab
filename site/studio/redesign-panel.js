@@ -1,9 +1,11 @@
-import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.37.0';
-import {bars} from '../rebar.js?v=0.37.0';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.37.0';
-import {examSolution} from './exam-bank.js?v=0.37.0';
-import {formulaReview} from './formula-review.js?v=0.37.0';
-import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.37.0';
+import {topTension} from '../rc-loading.js?v=0.38.0';
+import {loadingRules} from './loading-bank.js?v=0.38.0';
+import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.38.0';
+import {bars} from '../rebar.js?v=0.38.0';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.38.0';
+import {examSolution} from './exam-bank.js?v=0.38.0';
+import {formulaReview} from './formula-review.js?v=0.38.0';
+import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.38.0';
 
 function layoutFigure(c,q){
  const {box,dot,text,finish,path}=canvas(c);
@@ -45,10 +47,10 @@ function layoutFigure(c,q){
 
 export function redesignPanel(c,node,trendForm){
  const root=node('details',undefined,'redesign');
- root.append(node('summary',c.resize?'第 2 小題　15 分｜重設梁斷面與配筋':'延伸練習｜調整斷面、重新選配與驗算'));
+ root.append(node('summary',c.loading?'第 3 小題　10 分｜重算自重、內力與配筋':c.resize?'第 2 小題　15 分｜重設梁斷面與配筋':'延伸練習｜調整斷面、重新選配與驗算'));
  root.addEventListener('toggle',()=>{
   if(!root.open||root.childElementCount>1)return;
-  const p=c.params,start=initialPlan(p),q={...start},top=p.Mu<0;
+  const p=c.params,start=initialPlan(p),q={...start},top=topTension(p);
   const grid=node('div',undefined,'trend-fields'),controls={};
   function choices(name,items){
    const control=controls[name];
@@ -102,9 +104,9 @@ export function redesignPanel(c,node,trendForm){
    refresh();
   };
   begin.onclick=()=>{
-   const {x,fields,steps,check}=redesignAnswer(p,q);
+   const {x,fields,steps,check,load}=redesignAnswer(p,q);
    begin.disabled=true;
-   const heading=node('h4','① 重算斷面與剪扭應力');
+   const heading=node('h4',load?'① 新斷面自重與兩組內力':'① 重算斷面與剪扭應力');
    heading.tabIndex=-1;
    const next=node('div');
    const details=(rows,title)=>{
@@ -129,8 +131,8 @@ export function redesignPanel(c,node,trendForm){
      return verdict+'。';
     });
     form.setAttribute('aria-label',c.title+' 選配驗算');
-    next.append(node('h4','② 核對縱筋、箍筋與間距'),
-     node('p','應變用千分率。形心深度、間距上限與橫向肢距算至小數第 2 位。其他數值容許誤差 1%。請用未捨入的數值判斷。'),
+    next.append(node('h4',load?'③ 逐組核對縱筋與共用箍筋':'② 核對縱筋、箍筋與間距'),
+     node('p',(load?'An、彎曲所需 As 算至小數第 3 位。':'')+'應變用千分率。形心深度、間距上限與橫向肢距算至小數第 2 位。其他數值容許誤差 1%。請用未捨入的數值判斷。'),
      form,details(steps,'查看這組配置的逐步詳解'));
     return '斷面尺寸通過，請繼續驗算下方配筋。';
    });
@@ -142,8 +144,27 @@ export function redesignPanel(c,node,trendForm){
     controls.b.focus({preventScroll:true});
     controls.b.closest('label').scrollIntoView({block:'center'});
    };
-   work.replaceChildren(heading,node('p',planLabel(p,q)+'。d 算至小數第 2 位，其他數值容許誤差 1%。'),
-    geometry,details(check.steps,'查看斷面檢核推導'),next,back);
+   const section=node('div');
+   if(load)section.append(node('h4','② 重算斷面與兩組剪扭應力'));
+   section.append(node('p','d 算至小數第 2 位，'+(load?'合成應力算至第 3 位，':'')+'其他數值容許誤差 1%。'),
+    geometry,details(check.steps,'查看斷面檢核推導'),next);
+   work.replaceChildren(heading,node('p',planLabel(p,q)));
+   if(load){
+    const slot=node('div');
+    const actionsForm=trendForm({fields:load.fields,practice:true},(_,res)=>{
+     if(res.correct!==load.fields.length)return '請訂正自重、載重組合或同一切面的內力。';
+     if(!slot.childElementCount)slot.append(section);
+     return '兩組內力正確，請繼續檢核下方斷面。';
+    });
+    actionsForm.setAttribute('aria-label',c.title+' 自重與內力重算');
+    actionsForm.addEventListener('input',()=>{
+     slot.replaceChildren();next.replaceChildren();geometry.reset();
+     geometry.dispatchEvent(new Event('input'));
+    });
+    work.append(node('p','用選定的梁寬、梁深重算。A、B 分別按表 5.3.1(a)、(b)，填至小數第 3 位，請保留彎矩正負號。'),
+     actionsForm,details(load.steps,'查看自重、組合與內力推導'),slot);
+   }else work.append(section);
+   work.append(back);
    heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});
   };
   const sample=node('details',undefined,'redesign-example');
@@ -154,11 +175,11 @@ export function redesignPanel(c,node,trendForm){
    const example=examSolution(ref,'本組僅供對照。可嘗試其他符合條件的排法。',node,null,c);
    sample.append(node('p',planLabel(p,ref.q)),layoutFigure(c,ref.q),example.det);
   });
-  root.append(node('p','從原梁開始調整梁寬、梁深及配筋。保護層、材料與設計內力固定。先檢核斷面尺寸，再核對配筋。實務上改斷面須重評自重與內力。'),
+  root.append(node('p',c.loading?'保留梁跨、支承、附加載重、活載重及相對偏心距。改寬或改深後重算自重，再分別檢查兩組內力。若原梁已符合尺寸要求，可沿用斷面重新選配。':'從原梁開始調整梁寬、梁深及配筋。保護層、材料與設計內力固定。先檢核斷面尺寸，再核對配筋。實務上改斷面須重評自重與內力。'),
    node('p','外圍為垂直封閉箍筋，內肢假設各自有效錨定且等距，只承擔剪力。保留平衡扭矩全值，剪力另預留最低量。計算限本斷面，錨定與耐震細節另核。'),
    node('p','粗粒料標稱最大粒徑 20 mm。受拉筋同徑，內排與外排垂直對齊。兩支內排對齊兩端，其餘對稱置中。對面單排，兩側各自等分。箍距採 10 mm 整倍數。'),
    node('p','剪力及最小配筋用全受拉筋形心 d。僅外排分攤該面抗扭縱筋，彎曲改用扣筋後形心 df。整排與扣筋後均需拉力控制且各排降伏。'),
-   formulaReview('重新配筋',redesignRules,null,'複習選配公式與鋼筋表'),panes,actions,work,history,sample);
+   formulaReview('重新配筋',c.loading?[...loadingRules(p),...redesignRules]:redesignRules,null,'複習選配公式與鋼筋表'),panes,actions,work,history,sample);
   refresh();
  });
  return root;

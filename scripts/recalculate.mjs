@@ -1,3 +1,5 @@
+import {loadCases} from '../site/studio/loading-bank.js';
+import {solvePrintedLoads} from './recalc-loading.mjs';
 import {resizeCases} from '../site/studio/resize-bank.js';
 import {reference,planLabel} from '../site/studio/redesign-bank.js';
 import {solvePrintedPlan} from './recalc-redesign.mjs';
@@ -541,6 +543,29 @@ for(const c of [...combinedCases,...resizeCases]){
 }
 assert.equal(counts['重新選配'],51);
 assert.equal(counts['原梁尺寸'],30);
+for(const c of loadCases){
+ const {q,load,check,fields,steps,trials}=reference(c);
+ const original=solvePrintedLoads(c.prompt),updated=solvePrintedLoads(c.prompt,planLabel(c.params,q));
+ for(const [group,items,expected] of [
+  ['自重原梁',c.fields,{...original.values,...original.geometry}],
+  ['自重重設',load.fields,updated.values],
+  ['自重重設',check.fields,updated.geometry],
+  ['自重重設',fields,updated.steel]
+ ]){
+  assert.equal(assess(items,expected).correct,items.length);
+  for(const field of items)record(group,c.id,{...field,label:field.id+' '+field.label},expected[field.id],1e-9);
+ }
+ inspect(c.id,c.parts.flatMap(part=>part.steps).join('\n'));
+ inspect(c.id+'-design',steps.concat(check.steps).join('\n'));
+ assert.equal(updated.steel.ok,1);
+ for(const [i,{x}] of trials.entries()){
+  const cap=updated.cases[i].plan.capacity;
+  record('自重重設',c.id,{label:(i?'B':'A')+' 組扣筋後 φMn',unit:'tf·m',value:x.capacity},cap,1e-9);
+  assert.ok(steps.join(' ').includes(compact(cap)+' tf·m'));
+ }
+}
+assert.equal(counts['自重原梁'],85);
+assert.equal(counts['自重重設'],150);
 assert.equal(counts['斷面重設'],82);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
