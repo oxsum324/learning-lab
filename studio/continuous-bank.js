@@ -1,28 +1,28 @@
-import {name,spanName,units,fmt} from './continuous.js?v=0.39.0';
-import {designLayout} from '../rc-redesign.js?v=0.39.0';
-import {bars} from '../rebar.js?v=0.39.0';
-import {redesignAnswer,planLabel} from './redesign-bank.js?v=0.39.0';
+import {name,spanName,units,fmt} from './continuous.js?v=0.40.0';
+import {designLayout} from '../rc-redesign.js?v=0.40.0';
+import {designCuts,depthMm} from './continuous-cuts.js?v=0.40.0';
+import {redesignAnswer,planLabel} from './redesign-bank.js?v=0.40.0';
 
 // New practice cases. D0 excludes the beam. Eccentricities are signed cm.
 function span(L,dead,live,e,b,h,top,bottom,size,spacing){
  return {L,dead,live,e,b,h,top,bottom,topSize:size,bottomSize:size,sideSize:16,sides:1,tieSize:13,legs:2,spacing};
 }
-function exercise(id,title,fc,...plans){
+function exercise(id,title,fc,supports,...plans){
  const materials=`常重實心矩形梁，無軸力、無預力。保護層 40 mm 至最外箍筋外緣，骨材最大粒徑 20 mm。f′c＝${fc}、fy＝fyt＝4200、Es＝2040000 kgf/cm²。`;
- return {id:'rc-cont-'+id,title,interaction:true,continuous:true,materials,plans,fc};
+ return {id:'rc-cont-'+id,title,interaction:true,continuous:true,materials,plans,fc,supports};
 }
 export const continuousCases=[
- exercise(1,'兩跨等長梁｜比較滿載與單跨載重',280,
+ exercise(1,'兩跨等長梁｜比較滿載與單跨載重',280,[450,600,450],
   span(6,3.8,3,10,340,600,3,3,22,180),span(6,3.8,3,10,340,600,3,3,22,180)),
- exercise(2,'兩跨不等長梁｜短跨卸載與支承反力',350,
+ exercise(2,'兩跨不等長梁｜短跨卸載與支承反力',350,[500,650,550],
   span(4.6,2.8,2.4,12,370,650,4,3,25,160),span(7.2,4.2,3.6,9,330,590,3,3,25,160)),
- exercise(3,'三跨邊梁｜長中跨與隔跨載重',350,
+ exercise(3,'三跨邊梁｜長中跨與隔跨載重',350,[450,650,700,500],
   span(5.2,3.2,2.8,14,320,590,3,3,22,170),span(7,4.4,3.2,10,360,640,4,3,25,170),
   span(5.8,3.4,2.7,14,350,600,3,3,22,180)),
- exercise(4,'三跨轉向偏載｜追蹤扭矩變號',420,
+ exercise(4,'三跨轉向偏載｜追蹤扭矩變號',420,[600,750,650,500],
   span(6.4,4,3.6,16,330,590,3,3,22,190),span(5,3.5,2.8,-12,400,680,4,4,25,140),
   span(6.8,4.2,3.5,13,340,600,3,3,25,160)),
- exercise(5,'三跨變斷面｜內支承兩側分別設計',350,
+ exercise(5,'三跨變斷面｜內支承兩側分別設計',350,[500,800,650,600],
   span(7.2,4.7,3.4,12,310,570,3,3,22,200),span(5.6,3.1,2.2,7,400,690,4,4,25,150),
   span(6.6,4.5,3.7,16,340,600,3,3,22,170))
 ];
@@ -83,11 +83,11 @@ export function trial(tc,s,row,zeroTop=false){
  return {p,q,row,face:top?'頂':'底',x:designLayout(p,q)};
 }
 export function checkSpan(tc,beam,i,s){
- const tests=beam.stations.filter(st=>st.i===i).flatMap(st=>st.rows.flatMap(row=>
+ const tests=beam.cases.flatMap(c=>designCuts(tc,s,i,c).flatMap(row=>
   row.M===0?[trial(tc,s,row),trial(tc,s,row,true)]:[trial(tc,s,row)]));
  const peak=tests.reduce((a,b)=>b.x.g.demand>a.x.g.demand?b:a);
  const ok=tests.every(t=>t.x.ok===true);
- const depth=size=>(s.h-40-bars(1,s.tieSize).diameter-bars(1,size).diameter/2)/10;
+ const depth=size=>depthMm(s,size)/10;
  const fields=[field('dTop','頂筋受拉 d','cm',depth(s.topSize)),field('dBottom','底筋受拉 d','cm',depth(s.bottomSize)),
   field('stress','全跨指定切面最大剪扭合成應力','kgf/cm²',peak.x.g.demand)];
  const complete=tests.every(t=>t.x.m);
@@ -111,7 +111,7 @@ export function trialName(t){
 export function trialSteps(t){
  const {p,q,x,row}=t;
  const answer=redesignAnswer(p,q);
- return [`${trialName(t)}。同時內力 M＝${fmt(row.M)} tf·m、V＝${fmt(row.V)} tf、T＝${fmt(row.T)} tf·m。剪扭取絕對值。`+
+ return [`${trialName(t)}。從該跨左支承中心量 x＝${fmt(row.x)} m。同時內力 M＝${fmt(row.M)} tf·m、V＝${fmt(row.V)} tf、T＝${fmt(row.T)} tf·m。剪扭取絕對值。`+
   (row.M===0?'零彎矩處依題設輪流按兩面受拉檢核最低配筋與剪扭。':'依彎矩正負選定受拉面。'),
   ...(answer.steps?[answer.check.conversion,...answer.steps]:[...answer.check.steps,planLabel(p,q),...x.errors])];
 }

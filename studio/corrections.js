@@ -1,9 +1,9 @@
-import {revisedDays,previousAnswers} from './correction-data.js?v=0.39.0';
-import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.39.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.39.0';
-import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.39.0';
-import {hasWorkContent} from './state.js?v=0.39.0';
-import {hasClassicWork} from '../learning-flow.js?v=0.39.0';
+import {revisedDays,previousAnswers} from './correction-data.js?v=0.40.0';
+import {comparisons,classicNotes,revisedChecks} from './correction-notes.js?v=0.40.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.40.0';
+import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcLegacyDay,rcText} from '../rc-units.js?v=0.40.0';
+import {hasWorkContent} from './state.js?v=0.40.0';
+import {hasClassicWork} from '../learning-flow.js?v=0.40.0';
 
 export const classicVersions={'reinforced-concrete':'reinforced-concrete-2026-09-v4','steel-structures':'steel-structures-2026-12-v6','structural-dynamics':'structural-dynamics-2026-12-v5'};
 export const correctionSet='audit-0181';
@@ -25,12 +25,12 @@ export function submittedKeys(topic,r){
 
 export async function revisedQuestion(group,item,record){
  if(item.id==='rc-d02-numeric'){
-  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.39.0');
+  const {numericQuestion,numericQuestionFromParameters}=await import('../graded-numeric.js?v=0.40.0');
   const meta=attemptsFor(record,item.id).at(-1)?.question.numericMeta;
   return meta?numericQuestionFromParameters(group.topic,meta.parameters,meta.seed):numericQuestion(group.topic,'correction-review');
  }
  const rc=group.topic==='reinforced-concrete';
- const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.39.0'):await import('../graded-content/steel-structures-extra.js?v=0.39.0');
+ const bank=rc?await import('../graded-content/reinforced-concrete-extra.js?v=0.40.0'):await import('../graded-content/steel-structures-extra.js?v=0.40.0');
  const q=bank.questions.find(q=>q.day===group.day&&q.id===item.id);
  if(!q)throw Error('找不到對應的原版小題');
  if(!rc)return q;
