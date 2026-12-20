@@ -1,5 +1,5 @@
-import {beamSection} from '../beam-depth.js?v=0.45.0';
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.45.0';
+import {beamSection} from '../beam-depth.js?v=0.46.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.46.0';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');

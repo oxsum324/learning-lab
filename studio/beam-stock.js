@@ -1,5 +1,5 @@
-import {bars} from '../rebar.js?v=0.45.0';
-import {name,spanName} from './continuous.js?v=0.45.0';
+import {bars} from '../rebar.js?v=0.46.0';
+import {name,spanName} from './continuous.js?v=0.46.0';
 
 // The stock list follows physical steel. A successful force transfer alone
 // never makes two lapped or mechanically joined bars a single cut.
@@ -15,7 +15,7 @@ export function crank(width,rise,db){
 function terminal(face,dir,anchor,db,label){
  const {mode,available,bend,tail}=anchor;
  const x=face+(dir?1:-1)*available;
- if(mode!=='hook')return {x,label:label+mode,face,available,extra:0};
+ if(mode!=='hook')return {x,anchor:mode,label:label+mode,face,available,extra:0};
  const radius=(bend+db)/2;
  const trim=radius+db/2,arc=Math.PI/2*radius;
  return {x,label:label+'彎鉤',face,available,extra:arc+tail-trim,hook:{radius,trim,arc,tail}};
@@ -35,7 +35,7 @@ function endpoint(group,i,dir,slot){
  const x=(sleeve?p.x:dir?p.finish:p.start)*1000;
  // Only the incoming bar changes alignment in the column.
  const offset=v.i!==i&&v.distances[k]>1e-8?crank(v.width,v.distances[k],db):null;
- return {x,label:tag+(sleeve?p.kind+'筒心':dir?'搭接右界':'搭接左界'),offset,extra:offset?.extra??0};
+ return {x,sleeve:sleeve?p.kind:null,lap:!sleeve,label:tag+(sleeve?p.kind+'筒心':dir?'搭接右界':'搭接左界'),offset,extra:offset?.extra??0};
 }
 
 export function cutList(result){

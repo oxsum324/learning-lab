@@ -2022,3 +2022,20 @@ body:has(#practice-lab[open]){overflow:hidden}
 .stock-band{height:24px;background:repeating-linear-gradient(135deg,#eee7de,#eee7de 4px,#fbfaf7 4px,#fbfaf7 8px);border-radius:4px;overflow:hidden;display:flex}
 .stock-band span{display:block;box-sizing:border-box;color:white;background:#08695e;text-align:center;font:600 13px/24px system-ui}
 .stock-band span:nth-child(even){background:#215787}
+.cost-lab{background:#f5fafb;padding:12px;border:1px solid #bfd8dc;border-radius:10px;scroll-margin-top:70px;overflow-wrap:anywhere}
+.whole .cost-lab h4:first-child{margin-top:0}
+.cost-lab button.secondary,.whole .cost-save{margin:4px 6px 4px 0}
+.cost-lab button.cost-start,.cost-lab button.price-run{background:#08695e;color:#fff}
+.cost-lab .beam-choices{grid-template-columns:repeat(2,minmax(0,1fr));background:#e8f2f5}
+.cost-lab .beam-choices label:first-child{grid-column:auto}
+.cost-lab .beam-choices label{font-size:.93rem}
+.cost-row{background:white;border:1px solid #bdd0d9;border-radius:8px;margin:10px 0;padding:10px}
+.cost-row summary{color:#185875;cursor:pointer;font-weight:700}
+.cost-lab .stock-strips{background:white}
+.cost-lab [hidden]{display:none}
+@media(min-width:960px){.cost-lab .beam-choices{grid-template-columns:repeat(4,minmax(0,1fr))}.cost-quote .beam-choices:first-of-type{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.cost-lab .price-table{grid-column:1/-1;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums;border-collapse:collapse;background:white;min-width:0}
+.cost-lab .price-table caption{font-weight:700;margin:6px 0}
+.cost-lab .price-table td,.cost-lab .price-table th{text-align:right;padding:6px 4px;border-bottom:1px solid #d9e3ea;min-width:0}
+.cost-lab .price-table :is(td,th):first-child{text-align:left}
+.cost-lab .price-best{background:#dbf4eb;color:#134c3c;font-weight:700}

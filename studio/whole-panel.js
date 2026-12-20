@@ -1,19 +1,20 @@
-import {stockRules,stockExample,stockSteps} from './stock-exercise.js?v=0.45.0';
-import {stockPanel,strips} from './stock-panel.js?v=0.45.0';
-import {name,spanName,analyseBeam} from './continuous.js?v=0.45.0';
-import {schedule} from './continuous-bank.js?v=0.45.0';
-import {detailPlans} from './bar-practice.js?v=0.45.0';
-import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.45.0';
-import {mixed} from './couplers.js?v=0.45.0';
-import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.45.0';
-import {rodPicker,rodPlot} from './coupler-panel.js?v=0.45.0';
-import {batchPlans,batchRules} from './batch-exercise.js?v=0.45.0';
-import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.45.0';
-import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.45.0';
-import {barTable} from '../rebar.js?v=0.45.0';
-import {trendNumber} from './trends.js?v=0.45.0';
-import {formulaReview} from './formula-review.js?v=0.45.0';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.45.0';
+import {costPanel} from './cost-panel.js?v=0.46.0';
+import {stockRules,stockExample,stockSteps} from './stock-exercise.js?v=0.46.0';
+import {stockPanel,strips} from './stock-panel.js?v=0.46.0';
+import {name,spanName,analyseBeam} from './continuous.js?v=0.46.0';
+import {schedule} from './continuous-bank.js?v=0.46.0';
+import {detailPlans} from './bar-practice.js?v=0.46.0';
+import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.46.0';
+import {mixed} from './couplers.js?v=0.46.0';
+import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.46.0';
+import {rodPicker,rodPlot} from './coupler-panel.js?v=0.46.0';
+import {batchPlans,batchRules} from './batch-exercise.js?v=0.46.0';
+import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.46.0';
+import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.46.0';
+import {barTable} from '../rebar.js?v=0.46.0';
+import {trendNumber} from './trends.js?v=0.46.0';
+import {formulaReview} from './formula-review.js?v=0.46.0';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.46.0';
 
 function elevation({groups,x}){
  const g=canvas({model:'whole-beam',title:'全梁筋線及搭接示意'},true);
@@ -138,13 +139,16 @@ function batchPicker(node,pick,tag,title,box,reset){
 export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,mark,replace,seed}){
  const root=node('div',undefined,'whole'),form=node('form'),report=node('div'),info=node('p');
  const n=plans.length,readers={},stock=node('div');
- let current,sampleStock;
+ let current,sampleStock,currentInput;
+ const cost=costPanel({tc,node,button,solution,trendForm});
  const reference=()=>sampleStock??=stockExample(tc);
  info.setAttribute('role','status');
  root.append(node('h3','9　整梁配筋與端部錨定'),
   node('p','沿用第 1、6 步目前的斷面與配筋，在這裡一起安排各跨頂底筋。第 8 步是獨立試算。改斷面或配筋會清空本步。'),
+  cost.root,
+  node('h4','我的整梁配置'),
   ...plans.map((s,i)=>node('p',spanName(i)+'　'+schedule(s))),
-  node('p','定尺挑戰　預設 12 m。自行選接頭型式與位置，再按「依我的接頭練習定尺裁切」。頂底筋及兩側縱筋分號排料，彎鉤按中心線展開，側筋依各跨獨立端錨估料。假設不計鋸縫、車牙及端隙。'),
+  node('p','基本裁長練習　預設 12 m。自行選接頭型式與位置，再按「依我的接頭練習定尺裁切」。頂底筋及兩側縱筋分號排料，彎鉤按中心線展開，側筋依各跨獨立端錨估料。本練習不計鋸縫、車牙及端隙。進階比價另計鋸縫與車牙。'),
   formulaReview('定尺裁切、彎鉤及損耗',[barTable,...stockRules]),
   button('套用定尺練習配筋、截點及端錨，清空本題並自選接頭',()=>{
    const {plans:p,input}=reference();replace(p.map(s=>({...s})),input);
@@ -233,13 +237,20 @@ export function wholePanel({tc,beam,plans,node,pick,button,solution,trendForm,ma
   if(current)stock.scrollIntoView({block:'start'});
  });
  start.classList.add('stock-start');
- form.append(button('依我的整梁配置出題',()=>form.requestSubmit()),start,info);
+ const save=button('加入我的比價方案',()=>{
+  if(!current)form.requestSubmit();
+  if(current)try{cost.save(currentInput,current,plans);}
+  catch(e){info.textContent=e.message;}
+ });
+ save.classList.add('cost-save');
+ form.append(button('依我的整梁配置出題',()=>form.requestSubmit()),start,save,info);
  form.onsubmit=ev=>{
   ev.preventDefault();reset();
   let result;
   try{
    const input=Object.fromEntries(faces.map(face=>[face,readers[face]()]));
    current=result=wholeBeam(tc,beam,plans,input);
+   currentInput=input;
   }catch(e){info.textContent=e.message;return;}
   info.textContent='已依本次配置重算。請填至小數 3 位。無法採用的傳力區容量記 0，越界區間僅計淨跨內段。';
   const fields=wholeFields(result),done=new Set();
