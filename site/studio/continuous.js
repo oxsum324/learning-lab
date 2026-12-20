@@ -33,6 +33,11 @@ function solve(K,F){
  return {K,F,elimination,a,u:u.map(clean)};
 }
 
+export function atSection(c,i,x,label,kind){
+ const {ML,VL}=c.ends[i],{w,m,cum}=c.loads[i];
+ return {i,x,label,kind,code:c.code,M:clean(ML+VL*x-w*x*x/2),V:clean(VL-w*x),T:clean(c.TA-cum-m*x)};
+}
+
 export function analyse(spans,code){
  const n=spans.length+1;
  if(!loadPatterns(n-1).includes(code))throw Error('載重配置不符');
@@ -60,14 +65,13 @@ export function analyse(spans,code){
   reactions[i+1]+=w*L-VL;
   return {ML,MR,VL};
  });
- const cuts=spans.flatMap(({L},i)=>{
-  const {ML,MR,VL}=ends[i],{w,m,cum}=loads[i];
-  return [0,L/2,L].map((x,j)=>({
-   i,x,label:[name(i)+' 右側',spanName(i)+' 跨中',name(i+1)+' 左側'][j],
-   M:clean(j===2?MR:ML+VL*x-w*x*x/2),V:clean(VL-w*x),T:clean(TA-cum-m*x)
-  }));
- });
- return {code,system,loads,TA,reactions,ends,cuts};
+ const result={code,system,loads,TA,reactions,ends};
+ result.cuts=spans.flatMap(({L},i)=>[
+  atSection(result,i,0,name(i)+' 右側','leftAxis'),
+  atSection(result,i,L/2,spanName(i)+' 跨中','middle'),
+  atSection(result,i,L,name(i+1)+' 左側','rightAxis')
+ ]);
+ return result;
 }
 
 export const units={M:'tf·m',V:'tf',T:'tf·m'};

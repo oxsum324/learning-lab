@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import {byThreeMoments,independentBar} from './recalc-continuous.mjs';
+import {supportExercise,peakSteps,peakEnvelopeSteps,supportSteps} from '../site/studio/critical-steps.js';
+import {peakFields,peakEnvelopeFields,supportFields} from '../site/studio/continuous-cuts.js';
+import {byThreeMoments,independentBar,independentCuts} from './recalc-continuous.mjs';
 import {analyseBeam,units} from '../site/studio/continuous.js';
 import {continuousCases,referencePlans,propertyFields,loadFields,envelopeFields,checkSpan,trialSteps} from '../site/studio/continuous-bank.js';
 import {geometrySteps,matrixSteps,envelopeSteps,steelSteps} from '../site/studio/continuous-steps.js';
@@ -22,9 +24,36 @@ export function auditContinuous(record){
    const [k,i]=field.id;
    log('截面','',field,ref.spans[i][k]*('IJ'.includes(k)?1000:1));
   }
+  const sections=ref.cases.map(c=>plans.map((s,i)=>independentCuts(tc,s,i,c)));
+  prose(peakEnvelopeSteps(tc,beam));
+  for(const field of peakEnvelopeFields(tc,beam)){
+   const i=Number(field.id.at(-1)),values=sections.map(v=>v[i].peak.M);
+   const max=Math.max(...values),accepted=values.flatMap((v,j)=>Math.abs(max-v)<1e-9?[j+1]:[]);
+   if(field.accepted)assert.deepEqual(field.accepted,accepted);
+   log('正彎矩包絡','',field,field.accepted?accepted[0]:field.choices?(max>1e-10?1:2):max);
+  }
   beam.cases.forEach((c,j)=>{
    const alt=ref.cases[j],id='-'+c.code;
    assert.equal(c.code,alt.code);
+   prose(peakSteps(tc,beam,c));
+   for(const field of peakFields(tc,beam,c)){
+    const {peak}=sections[j][Number(field.id.at(-1))];
+    log('淨跨極值',id,field,field.choices?(peak.M>1e-10?1:2):field.id[0]==='x'?peak.x:peak.M);
+   }
+   plans.forEach((s,i)=>{
+    for(const side of [0,1]){
+     const ex=supportExercise(tc,s,i,c,side);
+     const alt=sections[j][i],face=side?alt.rightFace:alt.leftFace,dCut=side?alt.rightD:alt.leftD;
+     const values={mf:face.M,d:Math.abs(face.x-dCut.x)*100};
+     [face,dCut].forEach((cut,h)=>{
+      const {section}=independentBar(tc,s,cut,Math.abs(cut.M)<1e-10&&s.topSize>s.bottomSize);
+      values['x'+h]=cut.x;values['v'+h]=cut.V;values['t'+h]=cut.T;
+      values['stress'+h]=section.stress;values['ok'+h]=section.section;
+     });
+     for(const field of supportFields(ex.end,ex.checks))log('支承剪扭',id+ex.end.face.label,field,values[field.id]);
+     prose(supportSteps(tc,s,i,c,ex));
+    }
+   });
    const {K,F,a,u}=c.system;
    matrices++;
    prose(matrixSteps(beam,c));
@@ -64,8 +93,9 @@ export function auditContinuous(record){
    const results=result.tests.map(t=>{
     const {x,row,face,p}=t;
     const id='-'+row.code+row.label+face;
-    const alt=ref.cases.find(c=>c.code===row.code);
-    const cut=alt.cuts[3*i+(row.x===0?0:row.x===s.L?2:1)];
+    const cut=sections[ref.cases.findIndex(c=>c.code===row.code)][i][row.kind];
+    for(const [label,unit] of Object.entries({x:'m',...units}))
+     log('設計切面',id,{label,unit,value:row[label]},cut[label]);
     assert.equal(face,cut.M< -1e-10||p.zeroTop?'頂':'底');
     const {section,design}=independentBar(tc,s,cut,p.zeroTop);
     const check=(label,unit,value,v)=>log('配筋',id,{label,unit,value},v);

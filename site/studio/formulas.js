@@ -1,5 +1,5 @@
-import {endCases,kText} from './column-length.js?v=0.39.0';
-import {FORMULA_CARDS_EXTRA} from './formulas-extra.js?v=0.39.0';
+import {endCases,kText} from './column-length.js?v=0.40.0';
+import {FORMULA_CARDS_EXTRA} from './formulas-extra.js?v=0.40.0';
 // 五科高頻必背公式、考場常數與主動回憶抽考卡片（每科 40 張，共 200 張；每張含專屬圖解鍵、生活化白話理解與記憶口訣）
 export const FORMULA_CARDS={
  'structural-analysis':[

@@ -12,12 +12,16 @@ import {evaluateText} from '../scripts/recalc-prose.mjs';
 
 test('all five subjects match independent solutions, matrices, printed arithmetic and grading',async()=>{
  const {summary,ledger}=await import('../scripts/recalculate.mjs');
- assert.equal(summary.fields,29448);
+ assert.equal(summary.fields,44853);
  assert.equal(summary.matrices,744);
  assert.equal(summary.continuousMatrices,74);
  assert.equal(summary.counts['連續梁同時內力'],1818);
  assert.equal(summary.counts['連續梁包絡'],642);
- assert.equal(summary.counts['連續梁配筋'],7692);
+ assert.equal(summary.counts['連續梁配筋'],12709);
+ assert.equal(summary.counts['連續梁淨跨極值'],606);
+ assert.equal(summary.counts['連續梁正彎矩包絡'],78);
+ assert.equal(summary.counts['連續梁支承剪扭'],4848);
+ assert.equal(summary.counts['連續梁設計切面'],4848);
  assert.equal(summary.counts['剪扭交互'],85);
  assert.equal(summary.counts['彎剪扭聯合'],85);
  assert.equal(summary.counts['重新選配'],51);
@@ -26,7 +30,7 @@ test('all five subjects match independent solutions, matrices, printed arithmeti
  assert.equal(summary.counts['自重原梁'],85);
  assert.equal(summary.counts['自重重設'],150);
  assert.equal(summary.counts['彎曲控制'],350);
- assert.equal(summary.arithmetic,43127);
+ assert.equal(summary.arithmetic,76305);
  assert.equal(summary.counts['課程'],2215);
  assert.equal(summary.counts['變題'],3725);
  assert.equal(ledger.trimEnd().split('\n').length,summary.fields+1);

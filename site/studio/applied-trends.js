@@ -1,6 +1,6 @@
-import {independent,visibleNumbers} from './applied-practice.js?v=0.39.0';
-import {trendData} from './trends.js?v=0.39.0';
-import {compact} from './variant-bank.js?v=0.39.0';
+import {independent,visibleNumbers} from './applied-practice.js?v=0.40.0';
+import {trendData} from './trends.js?v=0.40.0';
+import {compact} from './variant-bank.js?v=0.40.0';
 
 // Independent design or verification step after the paper derivation.
 // The last entry is a symbolic reference, displayed only on request.

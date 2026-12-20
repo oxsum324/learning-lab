@@ -4,7 +4,9 @@ import {assess} from '../site/core.js';
 import {analyseBeam,loadPatterns} from '../site/studio/continuous.js';
 import {continuousCases,referencePlans,checkSpan,envelopeFields,trialSteps,propertyFields,loadFields} from '../site/studio/continuous-bank.js';
 import {matrixSteps} from '../site/studio/continuous-steps.js';
-import {byThreeMoments,independentBar} from '../scripts/recalc-continuous.mjs';
+import {peakCut,peakFields,peakEnvelope,peakEnvelopeFields,endCuts,designCuts,supportFields} from '../site/studio/continuous-cuts.js';
+import {peakSteps,supportExercise,supportSteps} from '../site/studio/critical-steps.js';
+import {byThreeMoments,independentBar,independentCuts} from '../scripts/recalc-continuous.mjs';
 
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-8,x+' ≠ '+y);
 const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -57,7 +59,7 @@ test('live load on adjacent spans and alternating spans can govern different com
  const tc=continuousCases[2],beam=analyseBeam(tc.plans),st=beam.stations[1];
  assert.deepEqual(['M','V','T'].map(k=>st.bounds[k].controls[0]),['B101','B110','B111']);
  const res=checkSpan(tc,beam,0,tc.plans[0]);
- assert.ok(res.tests.filter(t=>t.row.label===st.label).every(t=>st.rows.includes(t.row)));
+ assert.deepEqual(res.tests.filter(t=>t.row.kind==='middle').map(t=>t.row),st.rows);
  assert.ok(beam.stations[2].bounds.M.controls.includes('B110'));
  assert.ok(beam.stations[5].bounds.M.controls.includes('B011'));
  assert.ok(beam.stations[4].bounds.M.controls.includes('B010'));
@@ -88,9 +90,12 @@ test('both faces at zero moment, no division by zero at zero torsion or shear',(
  const tc=continuousCases[0],plans=referencePlans(tc).map(s=>({...s,e:0}));
  const beam=analyseBeam(plans);
  const result=checkSpan(tc,beam,0,plans[0]);
- const exterior=result.tests.filter(t=>t.row.x===0);
- assert.equal(exterior.length,10);
- assert.equal(new Set(exterior.map(t=>t.x.g.d)).size,2);
+ // For two equal spans under equal load the contraflexure point
+ // in AB is at 3L/4. Put the right face there to test both rows.
+ const fixture={...tc,supports:[450,3000,450]};
+ const zeroFace=checkSpan(fixture,beam,0,plans[0]).tests.filter(t=>t.row.kind==='rightFace'&&t.row.M===0);
+ assert.equal(zeroFace.length,6);
+ assert.equal(new Set(zeroFace.map(t=>t.x.g.d)).size,2);
  for(const t of result.tests){
   near(t.row.T,0);
   assert.doesNotMatch(trialSteps(t).join(''),/Infinity|NaN|undefined/);
@@ -100,7 +105,7 @@ test('both faces at zero moment, no division by zero at zero torsion or shear',(
  assert.ok(pinched.tests.some(t=>t.x.errors.some(s=>s.includes('淨距'))));
  const stub={...plans[0],L:4,live:0};
  const zero=analyseBeam([stub,stub,stub]);
- const mid=checkSpan(tc,zero,1,stub).tests.filter(t=>t.row.x===2);
+ const mid=checkSpan(tc,zero,1,stub).tests.filter(t=>t.row.kind==='middle');
  assert.equal(mid.length,9);
  for(const t of mid){
   assert.equal(t.row.V,0);
@@ -121,7 +126,7 @@ test('all reference plans and a second spacing pass independent concurrent steel
     assert.ok(result.ok,tc.id+' '+i);
     assert.equal(result.fields.length,8);
     for(const t of result.tests){
-     const c=alt.cases.find(c=>c.code===t.row.code),cut=c.cuts[i*3+(t.row.x===0?0:t.row.x===p.L?2:1)];
+     const c=alt.cases.find(c=>c.code===t.row.code),cut=independentCuts(tc,p,i,c)[t.row.kind];
      const {design}=independentBar(tc,p,cut,t.p.zeroTop);
      assert.equal(design.values.ok,1);
      near(design.capacity,t.x.capacity);
@@ -130,4 +135,82 @@ test('all reference plans and a second spacing pass independent concurrent steel
    });
   }
  }
+});
+test('interior maximum, midpoint deficit, governing live-load pattern and design steel',()=>{
+ const tc=continuousCases[0],beam=analyseBeam(tc.plans);
+ const s=tc.plans[0],c=beam.cases.at(-1),{w}=c.loads[0];
+ const {peak}=peakCut(tc,s,0,c);
+ near(peak.x,3*s.L/8);near(peak.V,0);
+ near(peak.M,9*w*s.L*s.L/128);
+ near(peak.M-c.cuts[1].M,w*(s.L/2-peak.x)**2/2);
+ const env=peakEnvelope(tc,beam,0);
+ assert.deepEqual(env.controls.map(r=>r.code),['B10']);
+ near(env.max,29.3925146612623);
+ const bottom=checkSpan(tc,beam,0,s).longitudinal.find(t=>t.face==='底');
+ assert.equal(bottom.control.row.kind,'peak');
+ assert.ok(bottom.control.row.T!==0);
+ const fields=peakEnvelopeFields(tc,beam);
+ assert.equal(assess(fields,{}).correct,0);
+ assert.equal(assess(fields,{case0:5}).correct,0);
+});
+
+test('outside stationary points, all-negative spans, and right-boundary mirror',()=>{
+ const tc=continuousCases[1],beam=analyseBeam(tc.plans),c=beam.cases[2];
+ const q=peakCut(tc,tc.plans[0],0,c);
+ assert.ok(q.root<0&&q.peak.M<0&&!q.positive);
+ near(q.peak.x,q.left);
+ const rev={...tc,plans:[...tc.plans].reverse(),supports:[...tc.supports].reverse()};
+ const mirror=peakCut(rev,rev.plans[1],1,analyseBeam(rev.plans).cases[3]);
+ near(mirror.peak.x,mirror.right);near(mirror.peak.M,q.peak.M);
+ const turn=continuousCases[3],a=analyseBeam(turn.plans);
+ const neg=peakCut(turn,turn.plans[1],1,a.cases[0]);
+ assert.ok(neg.root>neg.left&&neg.root<neg.right&&!neg.positive&&neg.peak.M<0);
+ assert.match(peakSteps(turn,a,a.cases[0]).join(''),/整段無正彎矩/);
+ const fields=peakFields(turn,a,a.cases[0]);
+ assert.equal(assess(fields,{mp1:0,positive1:1}).correct,0);
+ assert.equal(assess(fields,{mp1:neg.peak.M.toFixed(3),positive1:2}).correct,2);
+});
+
+test('actual support offsets, sign reversal, changing a bar moves d without changing the load model',()=>{
+ const tc=continuousCases[0],s=tc.plans[0],c=analyseBeam(tc.plans).cases[3];
+ const a=endCuts(tc,s,0,c,0),b=endCuts(tc,s,0,c,1);
+ near(a.face.x,.225);near(a.offset.x,.7612);
+ near(b.face.x,5.7);near(b.offset.x,5.1638);
+ near(b.face.V,-32.518944);near(b.offset.V,-27.185083776);
+ near(b.face.T,-.4392);near(b.offset.T,.0626832);
+ const resized={...s,topSize:32};
+ const l=endCuts(tc,resized,0,c,0),r=endCuts(tc,resized,0,c,1);
+ assert.deepEqual(l,a);assert.deepEqual(r.face,b.face);
+ near(r.offset.x-b.offset.x,.005);
+ const tie=endCuts(tc,{...s,tieSize:16},0,c,0);
+ near(tie.offset.x-a.offset.x,-.0032);
+ const larger=endCuts({...tc,supports:[650,600,450]},s,0,c,0);
+ near(larger.face.x-a.face.x,.1);near(larger.offset.x-a.offset.x,.1);
+ assert.throws(()=>endCuts({...tc,supports:[6000,5800,450]},s,0,c,1),/超出淨跨/);
+});
+
+test('all six demands are concurrent, local d follows sign, and every answer regrades after rounding',()=>{
+ let changed=0;
+ for(const tc of continuousCases)for(const p of [tc.plans,referencePlans(tc)]){
+  const beam=analyseBeam(p),alt=byThreeMoments(p);
+  beam.cases.forEach((c,j)=>p.forEach((s,i)=>{
+   const rows=designCuts(tc,s,i,c),independent=independentCuts(tc,s,i,alt.cases[j]);
+   assert.equal(rows.length,6);
+   for(const row of rows)for(const k of ['x','M','V','T'])near(row[k],independent[row.kind][k]);
+   for(const side of [0,1]){
+    const ex=supportExercise(tc,s,i,c,side);
+    const fields=supportFields(ex.end,ex.checks);
+    const v=Object.fromEntries(fields.map(t=>[t.id,t.value.toFixed(3)]));
+    assert.equal(assess(fields,v).correct,12);
+    assert.doesNotMatch(supportSteps(tc,s,i,c,ex).join(''),/NaN|undefined|Infinity/);
+    const [face,offset]=ex.checks;
+    if(face.row.M*offset.row.M<0&&s.topSize!==s.bottomSize){
+     changed++;
+     assert.notEqual(face.face,offset.face);
+     assert.notEqual(face.x.g.d,offset.x.g.d);
+    }
+   }
+  }));
+ }
+ assert.ok(changed>0);
 });

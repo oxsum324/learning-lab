@@ -1991,3 +1991,9 @@ body:has(#practice-lab[open]){overflow:hidden}
 .continuous .exam-part .beam-tabs button{white-space:nowrap;padding:6px 4px}
 .continuous .exam-solution>button{margin:0 12px 14px}
 .continuous .exam-part{scroll-margin-top:72px}
+.continuous>.beam-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.continuous>.beam-tabs button{padding:8px 2px}
+@media(max-width:820px){.continuous>.beam-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.beam-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px;padding:6px}
+.continuous .beam-figures .case-art{background:white;border:1px solid var(--line);border-radius:8px}
+.continuous .case-art[data-model="support-cuts"]{margin:12px auto}

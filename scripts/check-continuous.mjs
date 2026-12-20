@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {sectionOptions} from '../site/rc-redesign.js';
 import {analyseBeam} from '../site/studio/continuous.js';
 import {continuousCases,referencePlans,checkSpan} from '../site/studio/continuous-bank.js';
-import {byThreeMoments,independentBar} from './recalc-continuous.mjs';
+import {byThreeMoments,independentBar,independentCuts} from './recalc-continuous.mjs';
 
 const stats={beams:0,patterns:0,cuts:0,trials:0,passes:0};
 for(const tc of continuousCases){
@@ -21,8 +21,10 @@ for(const tc of continuousCases){
     });
    });
    changed.forEach((s,i)=>{
+    const expected=ref.cases.map(c=>independentCuts(tc,s,i,c));
     for(const {row,p,x} of checkSpan(tc,beam,i,s).tests){
-     const alt=ref.cases.find(c=>c.code===row.code).cuts[3*i+(row.x===0?0:row.x===s.L?2:1)];
+     const alt=expected[ref.cases.findIndex(c=>c.code===row.code)][row.kind];
+     for(const k of ['x','M','V','T'])assert.ok(Math.abs(row[k]-alt[k])<1e-8);
      const {section,design}=independentBar(tc,s,alt,p.zeroTop);
      stats.trials++;
      if(x.ok)stats.passes++;

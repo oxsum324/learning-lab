@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分只含通用教材與網頁程式。
 
+## v0.40.0　淨跨最大正彎矩與支承剪扭
+
+[試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.40.0)　[公式、矩陣與逐跨標準解](docs/recalculation-v040.md)　[五科驗算表](docs/recalculation-v040.tsv)
+
+逐組找淨跨最大彎矩與位置，檢查是否存在正彎矩，再驗兩端支承面及距面 d 的剪力與扭矩。換筋後按新 d 重新定位，配筋同時核對極值處及跨中。彎矩圖與數值詳解在展開答案後顯示。
+
 ## v0.39.0　兩跨與三跨連續梁的彎剪扭包絡
 
 [試做五題](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=reinforced-concrete&view=trends&set=continuous&release=0.39.0)　[矩陣推導及參考設計](docs/recalculation-v039.md)　[五科驗算表](docs/recalculation-v039.tsv)

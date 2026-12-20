@@ -51,3 +51,26 @@ export function independentBar(tc,s,cut,zeroTop=false){
  const actions={Mu:Math.abs(M)<1e-10?0:M,Vu:Math.abs(V),Tu:Math.abs(T),zeroTop};
  return {section:solvePrintedPlan(tc.materials,label,true,actions),design:solvePrintedPlan(tc.materials,label,false,actions)};
 }
+// Reconstruct the parabola from its centre-line moments and distance y
+// measured from the RIGHT axis. Find its maximum by checking both faces
+// plus the shear root if inside, rather than clamping the left coordinate.
+const db={10:9.53,13:12.7,16:15.9,19:19.1,22:22.2,25:25.4,29:28.7,32:32.2};
+export function independentCuts(tc,s,i,c){
+ const {w,m,L}=c.loads[i];
+ const a=c.cuts[3*i],b=c.cuts[3*i+2];
+ const at=y=>({
+  x:L-y,M:(y*a.M+(L-y)*b.M)/L+w*y*(L-y)/2,
+  V:b.V+w*y,T:b.T+m*y
+ });
+ const start=L-tc.supports[i]*.0005,end=tc.supports[i+1]*.0005;
+ const leftFace=at(start),rightFace=at(end);
+ const candidates=[leftFace,rightFace],zero=-b.V/w;
+ if(zero<=start&&zero>=end)candidates.push(at(zero));
+ const peak=candidates.reduce((a,b)=>a.M>b.M?a:b);
+ const depth=cut=>{
+  const size=Math.abs(cut.M)<1e-10?Math.max(s.topSize,s.bottomSize):cut.M<0?s.topSize:s.bottomSize;
+  return (2*s.h-80-2*db[s.tieSize]-db[size])/2000;
+ };
+ return {leftFace,leftD:at(start-depth(leftFace)),middle:at(L/2),peak,
+  rightD:at(end+depth(rightFace)),rightFace};
+}
