@@ -1,4 +1,4 @@
-import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.49.0';
+import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.50.0';
 
 // These are worked diagrams, never prompt graphics. Geometry follows the
 // stated free body or the displacement normalization used in the solution.
@@ -315,8 +315,8 @@ function forceSketch(g,subject,key,v){
    text(177,21,'端錨間 36 m');text(178,71,'第二腱',blue);text(80,139,'第一腱',rust);
    return finish('下偏為正 · 端斜率大小 4f / 36');
   }
-  if([1054,1074,1124].includes(key)){
-   const [d,h]=({1054:[45,60],1074:[55,70],1124:[22,25]})[key],y=29+142*d/h;
+  if([1054,1074,1124,1154].includes(key)){
+   const [d,h]=({1054:[45,60],1074:[55,70],1124:[22,25],1154:[80,100]})[key],y=29+142*d/h;
    box(45,29,106,142,'white');guide('M28 100H331');dot(98,y,7);
    arrow(304,y,157,y,'prestress');text(260,y-13,'P',rust);
    text(246,78,'形心軸');text(166,120,'e',blue);
@@ -418,8 +418,128 @@ function forceSketch(g,subject,key,v){
  }
 }
 
+// Diagrams use the same normalization and load directions as the worked text.
+function figures115(g,q,v){
+ const {path,text,guide,dot,box,arrow,finish}=g;
+ switch(q.topic+'-'+q.no){
+ case 'structural-dynamics-1':
+  path('M30 28V171H333',ink);
+  guide('M131 31V171');
+  for(const [z,tint] of [[.15,rust],[.4,teal]]){
+   path(series(t=>{
+    const r=3*t,b=2*z*r;
+    return [30+303*t,171-37*Math.hypot(1,b)/Math.hypot(1-r*r,b)];
+   },150),tint,2.5);
+  }
+  text(236,36,'ξ＝0.15',rust);text(236,66,'ξ＝0.40',teal);
+  text(34,21,'TR');text(131,190,'1');text(324,190,'β');
+  return finish('傳遞率 · 虛線標出 β＝1');
+ case 'structural-dynamics-2':
+  for(const [j,a] of [2/3,-1].entries()){
+   const y=48+89*j;
+   guide('M55 '+y+'H327');
+   text(22,y+6,'ϕ'+(j+1));
+   for(const [x,d,label] of [[117,a,'3m'],[262,1,'2m']]){
+    dot(x,y,6,blue);arrow(x,y-13,x+54*d,y-13,'motion');
+    text(x,y+27,label);
+   }
+  }
+  return finish('按原圖位置 · 左 u₂、右 u₁');
+ case 'structural-dynamics-3':
+  path('M39 19V166H332',ink);
+  path('M39 118L61 46H151',teal,3);
+  path(series(t=>[151+168*t,166-120/(1+1.5*t)]),blue,3);
+  guide('M151 46V166');text(151,188,'T₀');text(329,188,'T');
+  text(98,30,'SDS',teal);text(261,65,'SD1 / T',blue);
+  return finish('一般工址 · 僅繪短、中週期交界');
+ case 'structural-dynamics-4':
+  box(114,39,94,45);guide('M161 61V177');path('M161 61L232 156',ink,3);
+  dot(232,156,9);arrow(161,26,237,26,'x');arrow(232,156,232,191,'weight');
+  arrow(161,157,218,157,'offset',teal);text(257,30,'x');text(193,143,'Lθ',teal);
+  text(263,180,'mg',rust);text(73,61,'2kx',blue);arrow(113,74,42,74,'spring',blue);
+  return finish('擺錘水平位移約為 x＋Lθ');
+ case 'reinforced-concrete-1':
+  box(28,29,145,145,'white');box(28,29,145,145*.85*v[0]/60,sand,rust);
+  box(64.25,65.25,72.5,72.5,'white');
+  guide('M17 76.58H333');
+  for(let i=0;i<6;i++)dot(46+21.75*i,156,3,blue);
+  for(const x of [46,155])dot(x,137.75,3,blue);
+  arrow(296,49,184,49,'compression');arrow(184,151,296,151,'tension',blue);
+  text(272,28,'Cc＋Cs',rust);text(245,99,'中性軸');text(236,136,'T',blue);
+  return finish('壓力塊深入腹板 · 壓筋另計淨力');
+ case 'reinforced-concrete-2':
+  box(47,25,118,146,'white');box(47,25,118,146*.85*v[1]/50,sand,rust);
+  for(let j=0;j<4;j++)for(const y of [44,152])dot(63+29*j,y,4,ink);
+  guide('M23 173.36H325');
+  path('M218 25L315 173.36',teal,3);path('M315 25V173.36',grey);
+  text(254,106,'壓',rust);text(252,191,'中性軸在柱外');
+  return finish('遠排在壓力塊外 · 應變仍為壓縮');
+ case 'reinforced-concrete-3':
+  box(36,19,163,163,'white');box(48,31,139,139,pale,blue);
+  for(const i of [2,3]){
+   const d=48+27.8*i;
+   path('M48 '+(d-17)+'H187M'+d+' 31V170',teal,2.5);
+  }
+  for(let i=0;i<6;i++)for(const t of [0,5]){
+   dot(48+27.8*i,31+27.8*t,3);
+   if(i&&i<5)dot(48+27.8*t,31+27.8*i,3);
+  }
+  text(272,38,'北 ↑');text(272,83,'外閉合箍',blue);text(272,117,'各向兩繫筋',teal);
+  text(272,154,'D13@10');
+  return finish('20 支柱筋 · 僅示繫束位置，彎鉤略');
+ case 'steel-structures-1':
+  for(const x of [75,231]){
+   box(x-18,22,36,156);
+   for(const i of [0,1,2,3])for(const d of [-10,10])dot(x+d,56+30*i,3);
+  }
+  guide('M42 56H273');
+  arrow(48,40,48,153,'pull',blue);arrow(262,40,262,153,'pull',blue);
+  text(153,25,'兩翼栓接');text(153,81,'扣孔線');
+  return finish('兩翼展開示意 · 每一橫列共扣四孔');
+ case 'steel-structures-2':
+  for(const x of [69,217]){
+   guide('M'+x+' 48V168');
+   path(series(t=>[x+50*(x===69?Math.sin(Math.PI*t)**2:(1+Math.cos(Math.PI*t))/2),48+120*t]),teal,3);
+  }
+  text(96,26,'有撐');text(238,26,'無撐');text(90,187,'K＝0.65');text(241,187,'K＝1.2');
+  return finish('比較兩軸理想挫屈形狀與設計 K');
+ case 'steel-structures-4':
+  for(let i=0;i<3;i++){
+   const y=178-i*52;
+   path('M45 '+y+'v-52h104v52',ink,3);path('M45 '+y+'l52 -52 52 52',teal);
+   text(247,y-18,v[i+1].toFixed(2)+' tf',blue);
+  }
+  arrow(245,21,311,21,'direction');
+  return finish('右柱軸力 · 壓正拉負');
+ case 'soil-foundations-1':
+  box(45,23,93,150,'white');box(45,23+1.5*v[2],93,49.5,'#dbeaf9');
+  box(45,173-1.5*v[0],93,1.5*v[0],sand);
+  text(230,35,'空氣 '+v[2].toFixed(2));text(203,73,'水 33',blue);
+  text(229,137,'土粒 '+v[0].toFixed(2));
+  return finish('各相體積 cm³ · 補水排除空氣');
+ case 'soil-foundations-4':
+  path('M40 157V144H45L80 24H110V157Z',ink,2,sand);
+  path('M110 24V157H298Z',blue,2,'#dceaf8');
+  arrow(236,113,111,113,'thrust');arrow(81,52,81,135,'weight');
+  arrow(59,176,165,176,'resistance',teal);
+  text(226,91,'Pa',rust);text(60,107,'W',rust);text(217,182,'μN＋caB',teal);
+  return finish('壓力算至底板底 · 土壓合力距底 2 m');
+ case 'soil-foundations-2':
+  box(46,43,116,116,sand);
+  path('M28 160H178',ink,6);arrow(103,150,103,22,'drain',blue);
+  text(255,48,'頂面排水',blue);text(254,100,'Hdr＝8 m');text(254,157,'不透水岩盤');
+  return finish('單向排水 · 排水距離取全層厚');
+ case 'soil-foundations-3':
+  box(46,43,116,116,sand);
+  guide('M35 115H191');dot(103,115,4);path('M31 43H183',blue,3);arrow(182,157,182,45,'head',blue);
+  text(259,49,'新水位',blue);text(251,120,'觀察點 z');text(251,167,'原水位');
+  return finish('示意 · 觀察點在原水位以上 2 m');
+ }
+}
+
 export function specialtyFigure(q){
  const fn=({'soil-foundations':soil,'structural-analysis':analysis,'structural-dynamics':dynamics,'reinforced-concrete':concrete,'steel-structures':steel})[q.topic];
  const g=canvas({model:q.id,title:q.title},true),k=q.year*10+q.no,v=q.fields.map(f=>f.value);
+ if(q.year===115)return figures115(g,q,v)??forceSketch(g,q.topic,k,v);
  return fn?.(g,k,v)??forceSketch(g,q.topic,k,v);
 }

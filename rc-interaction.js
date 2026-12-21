@@ -1,6 +1,6 @@
-import {beamSection} from './beam-depth.js?v=0.49.0';
-import {closedSection} from './rc-torsion.js?v=0.49.0';
-import {bars} from './rebar.js?v=0.49.0';
+import {beamSection} from './beam-depth.js?v=0.50.0';
+import {closedSection} from './rc-torsion.js?v=0.50.0';
+import {bars} from './rebar.js?v=0.50.0';
 
 // 112 年版，常重實心非預力矩形梁，無軸力。圖面尺寸 mm，內部 kgf、cm。
 // 這組練習採表 22.5.5.1(a)。選定間距後須回驗最小量、周邊縱筋與肢距。

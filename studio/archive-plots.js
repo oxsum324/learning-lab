@@ -1,4 +1,4 @@
-import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.49.0';
+import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.50.0';
 
 // Solution figures are constructed only after opening the worked solution.
 // Tick pairs allow a joint name instead of a numerical abscissa.
@@ -34,6 +34,12 @@ export function archivePlots(q){
  const draw=(...args)=>chart(q,...args);
  const poly=(title,caption,x,y,points)=>draw(title,caption,x,y,[[points,teal,'none',true]]);
  switch(q.id.slice(5)){
+ case 'structural-analysis-115-2':{
+  const ordinate=(L,s)=>s*(s*s-L*L)/(56*L);
+  return [draw('B 截面矩影響線（m）','B 處左右斜率差 1 · 下向為正',[[0,'A'],[12,'B'],[28,'C']],[0,-1,-1.8],
+   [ [curve(0,12,x=>ordinate(12,x))],[curve(12,28,x=>ordinate(16,28-x))],
+    [[[12-v[0],v[1]]],rust,'none',true],[[[12+v[2],v[3]]],rust,'none',true] ])];
+ }
  case 'structural-analysis-105-1':
   return [poly('M（kN·m）','沿剛架各桿展開 · 每段 2 m',pairs([0,1,2,3,4],'ABCDE'),[-50,-25,0,25],pairs([0,1,2,3,4],[0,-2*v[0],0,2*v[0],-v[2]]))];
  case 'structural-analysis-105-2':

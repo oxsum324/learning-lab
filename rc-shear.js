@@ -1,4 +1,4 @@
-import {bars} from './rebar.js?v=0.49.0';
+import {bars} from './rebar.js?v=0.50.0';
 
 // Scope: normal weight, nonprestressed rectangular beams without axial force
 // or torsion. Geometry in mm, stress in kgf/cm², forces in tf.
