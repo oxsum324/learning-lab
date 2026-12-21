@@ -1,10 +1,11 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.49.0';
-import {frameFigure} from './exam-diagrams.js?v=0.49.0';
-import {examReader} from './exam-reader.js?v=0.49.0';
-import {elimination} from './past-elimination.js?v=0.49.0';
-import {archivePlots} from './archive-plots.js?v=0.49.0';
-import {examLink} from './advanced-trends.js?v=0.49.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.49.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.50.0';
+import {frameFigure} from './exam-diagrams.js?v=0.50.0';
+import {examReader} from './exam-reader.js?v=0.50.0';
+import {elimination} from './past-elimination.js?v=0.50.0';
+import {archivePlots} from './archive-plots.js?v=0.50.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.50.0';
+import {examLink} from './advanced-trends.js?v=0.50.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.50.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -61,7 +62,7 @@ export function pastSet(items,node,trendForm,choose){
  }
  tally();
  const row=node('div',undefined,'past-meta');
- row.append(total,reference(node,examLink(topic,year),year+' 年考選部原卷'));
+ row.append(total,reference(node,examLink(topic,year),year+' 年考選部原卷 PDF'));
  summary.append(row);
  if(topic==='structural-analysis'&&(year===114||items.length===1)){
   const other=node('button',year===114?'加練 108 年第三題 · 三跨連續梁沉陷':'返回 114 年整卷','secondary');
@@ -69,11 +70,11 @@ export function pastSet(items,node,trendForm,choose){
   summary.append(other);
  }
  const archive=node('details'),links=node('div',undefined,'past-years');
- archive.append(node('summary','105～114 年本科整卷詳解與考選部原卷'),links);
- for(let y=114;y>=105;y--){
+ archive.append(node('summary','105～'+latestYear+' 年本科整卷詳解與考選部原卷'),links);
+ for(const y of Object.keys(fullPapers[topic]).map(Number).sort((a,b)=>b-a)){
   const button=node('button',y+' 年整卷詳解','secondary');
   button.type='button';
-  button.onclick=()=>choose(y===114?'past':'past'+y);
+  button.onclick=()=>choose(paperKey(y));
   links.append(button,reference(node,examLink(topic,y),y+' 年原卷'));
  }
  summary.append(archive);

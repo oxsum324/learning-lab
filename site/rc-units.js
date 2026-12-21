@@ -1,10 +1,10 @@
-import {torsionAssumptions,torsionResults,torsionSteps} from './rc-torsion.js?v=0.49.0';
-import {shearAssumptions,shearResults,shearSteps} from './rc-shear.js?v=0.49.0';
-import {sectionFactors,shearRule} from './rc-strength.js?v=0.49.0';
-import {beamSection} from './beam-depth.js?v=0.49.0';
-import {bars} from './rebar.js?v=0.49.0';
+import {torsionAssumptions,torsionResults,torsionSteps} from './rc-torsion.js?v=0.50.0';
+import {shearAssumptions,shearResults,shearSteps} from './rc-shear.js?v=0.50.0';
+import {sectionFactors,shearRule} from './rc-strength.js?v=0.50.0';
+import {beamSection} from './beam-depth.js?v=0.50.0';
+import {bars} from './rebar.js?v=0.50.0';
 // Original sources and mechanics stay SI; current RC answer fields use Taiwan gravity units.
-import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.49.0';
+import {createGravityUnits,GRAVITY,STRESS} from './gravity-units.js?v=0.50.0';
 const rc=createGravityUnits({
  units:{
   MPa:['kgf/cm²',1/STRESS],
@@ -84,7 +84,7 @@ export function rcPreviousCourse(source){
 // stays exact for imported examples and the v1/v2 draft readers.
 export const barGrades=Object.freeze([2800,4200,5600]);
 export const concreteGrades=Object.freeze([210,280,350,420]);
-export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.49.0';
+export {concreteBeta1Kgf,betaDerivation} from './rc-strength.js?v=0.50.0';
 export const studioBarGrade=day=>day===6?barGrades[0]:day===7?barGrades[2]:barGrades[1];
 // Keep the v3 grade-only questions and their stored SI predecessors reproducible.
 export const rcGradeDay=source=>materialDay(source,false);

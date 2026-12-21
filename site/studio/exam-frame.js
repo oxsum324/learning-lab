@@ -19,7 +19,7 @@ function solve(a){
 }
 
 const dot=(u,v)=>u.reduce((s,x,i)=>s+x*v[i],0);
-export function analyze({nodes,members,loads={},EI=1,truss=false,reverse=false,EA,hinges={},springs={}}){
+export function analyze({nodes,members,loads={},EI=1,truss=false,reverse=false,EA,hinges={},springs={},links=[]}){
  const ids=Object.keys(nodes),base=ids.length*3;
  const extra=Object.keys(hinges),axial=base+extra.length,n=axial+members.length;
  const K=Array.from({length:n},()=>Array(n).fill(0)),F=Array(n).fill(0),fixed=new Map();
@@ -34,6 +34,11 @@ export function analyze({nodes,members,loads={},EI=1,truss=false,reverse=false,E
    const [k,y=0]=springs[id];
    K[i+1][i+1]+=k;F[i+1]+=k*y;
   }
+ }
+ // Vertical spring joining two moving nodes. Its extension is relative.
+ for(const [a,b,k] of links){
+  const p=dof(a)+1,q=dof(b)+1;
+  K[p][p]+=k;K[q][q]+=k;K[p][q]-=k;K[q][p]-=k;
  }
  extra.forEach((id,i)=>{
   // Separate rotations on either side of a hinge; zero stiffness = free.
@@ -73,7 +78,13 @@ export function analyze({nodes,members,loads={},EI=1,truss=false,reverse=false,E
    const [k,y0=0]=springs[id];
    reactions[1]+=k*(y0-U[i+1]);
   }
-  return {id,x,y,rest,hinge:hinges[id]===0,spring:!!springs[id],reactions,loads:loads[id]||[],u:U.slice(i,i+3)};
+  let spring=!!springs[id];
+  for(const [a,b,k] of links){
+   if(id!==a&&id!==b)continue;
+   reactions[1]+=k*(U[dof(id===a?b:a)+1]-U[i+1]);
+   spring=true;
+  }
+  return {id,x,y,rest,hinge:hinges[id]===0,spring,reactions,loads:loads[id]||[],u:U.slice(i,i+3)};
  });
  const bars=parts.map(({a,b,x,y,w,L,c,s,rigidity,idx,t,T,k,f})=>{
   const u=idx.map(i=>U[i]),v=T.map(row=>dot(row,u));

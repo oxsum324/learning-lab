@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 export function validateMedia(path,bytes,manifest){
  const entry=manifest[path];
  const limit=path.startsWith('site/assets/phase-')?120000:350000;
- const exam=/^site\/assets\/exams\/1(?:0[5-9]|1[0-4])-03\d\d-[1-4]\.webp$/.test(path);
+ const exam=/^site\/assets\/exams\/1(?:0[5-9]|1[0-5])-03\d\d-[1-4]\.webp$/.test(path);
  const valid=exam
   ? entry?.type==='image/webp'&&/^[a-f0-9]{64}$/.test(entry.pdfSha256)&&bytes.length>=20&&bytes.toString('ascii',0,4)==='RIFF'&&bytes.readUInt32LE(4)+8===bytes.length&&/^WEBPVP8[LX ]$/.test(bytes.toString('ascii',8,16))
   : entry?.type==='image/jpeg'&&bytes.length>=4&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff&&bytes.at(-2)===0xff&&bytes.at(-1)===0xd9;

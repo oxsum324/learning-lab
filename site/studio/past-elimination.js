@@ -3,6 +3,7 @@
 // local to the example, and round only for display.
 const pi=Math.PI;
 const systems={
+ 'structural-analysis-115-3':['a、b 為 A、B 順時針轉角乘 EI，列式取節點矩平衡。',['a','b'],[[1.25,.5,360],[.5,32/15,300]]],
  'structural-analysis-105-3':['柱端矩各乘 10。T＝EIθC，R＝EIψ。',['T','R'],[[2,-3,-253],[1,-3,-170]]],
  'structural-analysis-106-3':['最後一欄為移至右側的固定端矩與水平力項。',['b','c','u'],[[17,4,-9,1620],[4,17,-9,-1080],[1,1,-2,540]]],
  'structural-analysis-107-2':['各自由度均除以 PL²/EI，右側只餘固定端矩係數。',['u*','θB*','θC*'],[[24,6,-6,0],[6,8,2,1/8],[-6,2,8,-1/8]]],

@@ -1,4 +1,4 @@
-import {beamSection} from '../beam-depth.js?v=0.49.0';
+import {beamSection} from '../beam-depth.js?v=0.50.0';
 // 原卷只標示相關考點。題設、參數、解法與圖解均為自編。
 const fields=(...items)=>items.map(([label,unit,value,signed=false],i)=>({id:'t'+i,label,unit,value,signed}));
 const flange=beamSection(650,40,13,[[3,32],[2,32]],30);
@@ -169,14 +169,14 @@ export const ADVANCED_TRENDS={
  ]
 };
 
-// 民國 105 至 114 年。年度及科目代碼均以各年考選部試題清冊為準。
-const exams=[105170,106180,107180,108180,109180,110180,111180,112190,113190,114180];
+// 民國 105 至 115 年。年度及科目代碼均以各年考選部試題清冊為準。
+const exams=[105170,106180,107180,108180,109180,110180,111180,112190,113190,114180,115180];
 const codes={
- 'structural-analysis':[18,18,16,16,20,10,10,10,10,10],
- 'reinforced-concrete':[13,13,13,13,17,7,7,7,7,7],
- 'steel-structures':[14,14,14,14,18,8,8,9,9,9],
- 'structural-dynamics':[15,15,15,15,19,9,9,8,8,8],
- 'soil-foundations':[17,17,17,17,21,11,11,11,11,11]
+ 'structural-analysis':[18,18,16,16,20,10,10,10,10,10,10],
+ 'reinforced-concrete':[13,13,13,13,17,7,7,7,7,7,7],
+ 'steel-structures':[14,14,14,14,18,8,8,9,9,9,9],
+ 'structural-dynamics':[15,15,15,15,19,9,9,8,8,8,8],
+ 'soil-foundations':[17,17,17,17,21,11,11,11,11,11,11]
 };
 export function examLink(topic,year){
  const i=Number(year)-105,n=codes[topic]?.[i];

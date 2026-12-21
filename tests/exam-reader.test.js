@@ -2,22 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {validateMedia} from '../scripts/approved-media.mjs';
-import {papers,archive} from '../site/studio/past-papers.js';
+import {fullPapers} from '../site/studio/past-papers.js';
 import {examPages} from '../site/studio/exam-pages.js';
 import {paperFor} from '../site/studio/exam-reader.js';
 import {analyze} from '../site/studio/exam-frame.js';
 import {modelFor} from '../site/studio/exam-models.js';
 
-const all=Object.entries(papers).flatMap(([topic,items])=>[...items,...Object.values(archive[topic]).flat()]);
+const all=Object.values(fullPapers).flatMap(years=>Object.values(years).flat());
 const media=JSON.parse(readFileSync(new URL('../scripts/public-media.json',import.meta.url)));
 function near(actual,target,tol=1e-5){
  assert.ok(Math.abs(actual-target)<tol,`${actual} differs from ${target}`);
 }
 
-test('50 MOEX papers, exact page order, full set of question and reference regions',()=>{
+test('55 MOEX papers, exact page order, full set of question and reference regions',()=>{
  const pages=new Set(),seen=new Set(),continued=[];
- assert.equal(all.length,202);
- assert.equal(Object.keys(examPages).length,50);
+ assert.equal(all.length,222);
+ assert.equal(Object.keys(examPages).length,55);
  for(const q of all){
   const {question,references}=paperFor(q);
   assert.equal(question[0].page.number,q.page,q.id);
@@ -30,7 +30,7 @@ test('50 MOEX papers, exact page order, full set of question and reference regio
    pages.add(file);
   }
  }
- assert.equal(pages.size,124);
+ assert.equal(pages.size,137);
  assert.deepEqual(continued.sort(),['past-soil-foundations-108-2','past-soil-foundations-111-4',
   'past-steel-structures-108-3','past-structural-dynamics-107-2']);
  for(const [key,entries] of Object.entries(examPages)){
@@ -88,7 +88,7 @@ test('all solved diagrams satisfy whole-body equilibrium, end compatibility and 
   }
   near(X,0,.001);near(Y,0,.001);near(M,0,.001);
  }
- assert.equal(frames,46);assert.equal(trusses,5);
+ assert.equal(frames,50);assert.equal(trusses,5);
 });
 
 const at=(key,topic='structural-analysis')=>analyze(modelFor(all.find(q=>q.topic===topic&&q.year*10+q.no===key)));

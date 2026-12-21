@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
+## v0.50.0　115 年五科原卷及逐題詳解
+
+[試做 115 年結構學](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=past115&release=0.50.0)　[五科原卷下載、試做與驗算說明](docs/exam-reader-v050.md)
+
+新增 5 卷、13 頁、20 題，含原圖、非官方詳解、81 個數值核對欄及申論自評。105～115 年共 55 卷、137 頁、222 題。年度選單預設開啟 115 年，原有 114 年書籤仍可使用。
+
 ## v0.49.0　105～114 年五科原卷與詳解圖
 
 [開啟 110 年結構學原題與內力圖](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=past110&release=0.49.0)　[原卷來源、作圖約定與檢核](docs/exam-reader-v049.md)

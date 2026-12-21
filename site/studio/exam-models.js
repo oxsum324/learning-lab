@@ -14,6 +14,13 @@ function beam(L,w,caption,left=pin,end=roll,loads={}){
 }
 const normalized='採 L＝EI＝1，圖示為單位載重的相對量。';
 const analysis={
+ 1151:frame({A:[0,5,fix],B:[12,5],C:[12,0],D:[16,0,fix]},'AB5 CD5',{},
+  {EI:240000,links:[['B','C',10000]],caption:'彈簧連接 B 與 C，高差僅示意。圖表下梁由 C 向 D，詳解位置則自固定端 D 量。'}),
+ 1153:frame({C:[0,0,fix],B:[0,5],A:[0,9],D:[12,9,pin],E:[12,5,fix]},'AB BC AD20 BE25',{},
+  {caption:'各桿圖值為截面矩，換成順時針正的桿端矩時起點同號、終點反號。'}),
+ 1154:{nodes:{A:[0,0,fix],B:[0,6],C:[12,6],D:[12,2,fix]},
+  members:[['A','B',10,1.6],['B','C',5,1.2],['D','C',0,1]],EI:100000,
+  caption:'依原卷勁度求解的延伸檢核，考卷只要求組裝矩陣。'},
  1051:frame({A:[0,0,pin],B:[0,2],C:[2,2],D:[4,2],E:[4,0,fix]},'AB BC CD DE',{D:right(50)},{hinges:{C:0},reverse:true,caption:'依詳解沿 A 至 E 展開，截面矩取切開後左段順時針為正，剪力同步反號。'}),
  1052:frame({A:[0,0,fix],B:[0,1],I:[.5,1],C:[1,1,roll]},'AB BI IC',{I:down(1)},{caption:normalized+'移動力置於 BC 跨中 I。'}),
  1053:frame({C:[0,20],D:[0,0,fix]},'CD',{C:[2.115,0,25.3]},
@@ -93,6 +100,7 @@ function mechanism(L,mp,fixedLeft){
  return {...endMoments(L,w,fixedLeft?-mp:0,fixedLeft?0:-mp,'機構階段，以端偶矩表示塑鉸。折線為虛位移，非彈性撓度。'),collapse:fixedLeft?L-a:a};
 }
 const steel={
+ 1153:beam(6,10,'一階受力圖，另施加兩端同軸壓力。二階彎矩見 B₁ 計算。',pin,roll,{A:right(120),B:right(-120)}),
  1083:frame({A:[0,9,pin],B:[0,6,'x'],C:[0,0,pin]},'AB BC',{B:[0,-12,-12]},
   {unit:'tf',EA:2040*83.4,EI:2040*23500/10000,caption:'將偏心力移至 B，另加順時針 12 tf·m。強軸彎曲，AB 受拉、BC 受壓。'}),
  1092:mechanism(8,115.599,false),

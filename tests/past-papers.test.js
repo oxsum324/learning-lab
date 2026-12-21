@@ -26,13 +26,13 @@ test('114 papers preserve the printed order, pages, points and source discipline
  assert.equal(settlement.fields.at(-1).value,1/12);
 });
 
-test('all 50 original archive links resolve to the corresponding exam and section codes',()=>{
+test('all 55 original archive links resolve to the corresponding exam and section codes',()=>{
  const subjects={
-  'structural-analysis':'18 18 16 16 20 10 10 10 10 10',
-  'reinforced-concrete':'13 13 13 13 17 07 07 07 07 07',
-  'steel-structures':'14 14 14 14 18 08 08 09 09 09',
-  'structural-dynamics':'15 15 15 15 19 09 09 08 08 08',
-  'soil-foundations':'17 17 17 17 21 11 11 11 11 11'
+  'structural-analysis':'18 18 16 16 20 10 10 10 10 10 10',
+  'reinforced-concrete':'13 13 13 13 17 07 07 07 07 07 07',
+  'steel-structures':'14 14 14 14 18 08 08 09 09 09 09',
+  'structural-dynamics':'15 15 15 15 19 09 09 08 08 08 08',
+  'soil-foundations':'17 17 17 17 21 11 11 11 11 11 11'
  };
  for(const [topic,list] of Object.entries(subjects)){
   list.split(' ').forEach((suffix,i)=>{

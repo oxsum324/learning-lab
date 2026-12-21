@@ -19,7 +19,7 @@ pages=[]
 for i,r in enumerate(catalog):
     year=r['year']
     code=r['subject_code']
-    assert re.fullmatch(r'03\d{2}',code) and 105<=year<=114
+    assert re.fullmatch(r'03\d{2}',code) and 105<=year<=115
     name=f"{year}-{code}"
     pdf=source/r['folder']/f"{year}_{code}.pdf"
     assert sha(pdf.read_bytes())==r['pdf_sha256']
@@ -53,7 +53,7 @@ for i,r in enumerate(catalog):
         pages.append((i,name,k,img.resize((288,406),Image.Resampling.LANCZOS)))
 (out/'index.json').write_text(json.dumps(report,ensure_ascii=False),encoding='utf-8')
 for section in range(5):
-    subset=[t for t in pages if t[0]//10==section]
+    subset=[t for t in pages if t[0]//(len(catalog)//5)==section]
     for n in range(0,len(subset),12):
         sheet=Image.new("RGB",(4*318,3*440),"#e7edee")
         draw=ImageDraw.Draw(sheet)

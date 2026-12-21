@@ -1,4 +1,4 @@
-import {beamLayout} from '../beam-depth.js?v=0.49.0';
+import {beamLayout} from '../beam-depth.js?v=0.50.0';
 // Additional self-checks use the same diagram renderer and 25-point rubric
 // as the daily lessons and the existing multi-part practice.
 function challenge(id,title,relatedDays,model,params,units,prompt,check,rows){

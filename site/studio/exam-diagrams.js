@@ -1,5 +1,5 @@
-import {modelFor} from './exam-models.js?v=0.49.0';
-import {analyze} from './exam-frame.js?v=0.49.0';
+import {modelFor} from './exam-models.js?v=0.50.0';
+import {analyze} from './exam-frame.js?v=0.50.0';
 
 const ink='#243952',blue='#075f93',teal='#007660',rust='#b53d19',gray='#7d8e9f';
 const significant=x=>Math.abs(x)>1e-6;
@@ -103,6 +103,10 @@ function plot(model,{bars,joints},kind){
    }
   }
  });
+ if(force)for(const [a,b] of model.links||[]){
+  const [x,y]=xy(joints.find(j=>j.id===a)),[,end]=xy(joints.find(j=>j.id===b));
+  path(Array.from({length:15},(_,i)=>[x+(!i||i===14?0:i%2?7:-7),y+(end-y)*i/14]),gray,1.6);
+ }
  for(const {x,y,value} of values)text(x,y,fmt(value),color(value));
  for(const j of joints){
   const [x,y]=xy(j);
