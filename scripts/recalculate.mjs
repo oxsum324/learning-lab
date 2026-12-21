@@ -1,3 +1,4 @@
+import {auditArchive} from './audit-archive.mjs';
 import {auditPast} from './audit-past.mjs';
 import {auditContinuous} from './audit-continuous.mjs';
 import {loadCases} from '../site/studio/loading-bank.js';
@@ -572,6 +573,7 @@ assert.equal(counts['斷面重設'],82);
 assert.equal(counts['梁有效深度'],160);
 assert.equal(counts['彎曲控制'],350);
 auditPast(record);
+auditArchive(record);
 const continuousMatrices=auditContinuous(record);
 const tbody=[['類型','題號','計算量','單位','評分或詳解值','獨立驗算','差值絕對值'],...report];
 export const ledger=tbody.map(row=>row.join('\t')).join('\n')+'\n';
