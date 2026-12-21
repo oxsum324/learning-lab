@@ -1,12 +1,12 @@
 // 公式記憶卡專屬向量工程圖解引擎：依每張公式卡精準繪製對應受力、幾何、曲線或機構圖
-import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.48.0';
+import {formulaNotationParts,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.49.0';
 
-import {el} from './formula-art.js?v=0.48.0';
-import {analysisDrawings} from './formula-art-analysis.js?v=0.48.0';
-import {rcDrawings} from './formula-art-rc.js?v=0.48.0';
-import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.48.0';
-import {soilDrawings} from './formula-art-soil.js?v=0.48.0';
-import {steelDrawings} from './formula-art-steel.js?v=0.48.0';
+import {el} from './formula-art.js?v=0.49.0';
+import {analysisDrawings} from './formula-art-analysis.js?v=0.49.0';
+import {rcDrawings} from './formula-art-rc.js?v=0.49.0';
+import {dynamicsDrawings} from './formula-art-dynamics.js?v=0.49.0';
+import {soilDrawings} from './formula-art-soil.js?v=0.49.0';
+import {steelDrawings} from './formula-art-steel.js?v=0.49.0';
 
 const THEMES={
  'structural-analysis':{accent:'#1e6f78',soft:'#e2f2f3',warm:'#d15a2e',bg:'#fafdff',grid:'#d8eaec'},

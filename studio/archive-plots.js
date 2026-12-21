@@ -1,4 +1,4 @@
-import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.48.0';
+import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.49.0';
 
 // Solution figures are constructed only after opening the worked solution.
 // Tick pairs allow a joint name instead of a numerical abscissa.
@@ -58,6 +58,7 @@ export function archivePlots(q){
   const bar=(title,caption,labels,values,moment)=>draw(title,caption,[[0,''],...labels.map((l,i)=>[i+.5,l]),[values.length,'']],moment?[-200,0,200]:[-120,0,120],
    values.map((a,i)=>[[[i,a],[i+1,moment?-a:a]],i%2?rust:teal,'none',true]));
   return [bar('下弦 N（kN）','上弦對應軸力反號',['AB','BC','CD','DE'],[50,v[0],v[0],50],false),
+   bar('上下弦 V（kN）','各弦承擔一半格剪力',['AB','BC','CD','DE'],[75,25,-25,-75],false),
    bar('上下弦 M（kN·m）','各格獨立取端值',['AB','BC','CD','DE'],[-150,-50,50,150],true),
    bar('腹桿 N（kN）','受拉為正',['AF','BG','CH','DI','EJ'],[-75,50,50,50,-75],false),
    bar('腹桿 M（kN·m）','各腹桿由下至上',['AF','BG','CH','DI','EJ'],[150,200,0,-200,-150],true)];

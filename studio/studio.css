@@ -2084,3 +2084,43 @@ body:has(#practice-lab[open]){overflow:hidden}
 .view-banner #exam-intro a{color:#a5f3fc}
 @media(min-width:950px){.past-stem:has(svg){display:grid;grid-template-columns:minmax(0,3fr) minmax(260px,2fr);gap:20px;align-items:center}}
 @media(max-width:510px){.past-solution{padding:10px}.past-answers{font-size:.93rem;padding:4px}.past-card .trend-fields{grid-template-columns:1fr}}
+
+.exam-excerpt{margin-block:14px;padding:10px;border-radius:12px;background:#eef5f9;color:#164b67}
+.exam-excerpt .past-meta{padding:0 3px 6px}
+.exam-clip{display:block;position:relative;overflow:hidden;cursor:zoom-in;width:100%;min-height:0;border:none;padding:0;background:white;color:#124866;border-radius:5px}
+.exam-clip:hover{filter:none;box-shadow:0 0 0 2px #1488a1}
+.exam-clip img{display:block;position:absolute;max-width:none;height:auto}
+.exam-reference{margin-top:8px}
+.exam-reference summary{color:#095878;cursor:pointer;font-weight:700}
+.exam-reference .exam-clip{margin-top:6px}
+.exam-reader{padding:0;border:none;border-radius:12px;width:min(96vw,1150px);height:94dvh;max-width:100%;max-height:100%;color:#123653}
+.exam-reader[open]{display:flex;flex-direction:column}
+.exam-reader::backdrop{background:rgb(9 25 45/.82)}
+body:has(.exam-reader[open]){overflow:hidden}
+.exam-tools{display:flex;align-items:center;gap:6px;background:#edf5f8;padding:8px;flex-wrap:wrap}
+.exam-tools strong{flex:1}
+.exam-tools button,.exam-excerpt .secondary{font-size:.91rem;padding:5px 10px;min-height:40px}
+.exam-sheet{overflow:auto;overscroll-behavior:contain;flex:1}
+.exam-sheet img{display:block;max-width:none;height:auto}
+@media(max-width:670px){
+ .exam-excerpt{padding:6px;margin-inline:-6px}
+ .exam-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+ .exam-tools strong{grid-column:span 4}
+ .exam-tools button{padding-inline:0}
+}
+
+.exam-plot{margin:12px 0;padding:12px;background:#fff;border:1px solid #b8d7dc;border-radius:10px}
+.exam-plot svg{display:block;margin:auto;max-width:640px;width:100%;height:auto}
+.exam-plot figcaption,.exam-plot p{font-size:.94rem;color:#344b60;line-height:1.55}
+.exam-plot figcaption{margin-top:10px}
+.diagram-tools{display:flex;gap:5px;flex-wrap:wrap}
+.diagram-tools .secondary{margin:0;flex:1 0 auto;min-height:42px;padding:4px 8px;font-size:.94rem}
+.diagram-tools [aria-pressed=true]{color:white;background:#075f67;border-color:#075f67}
+.diagram-data{display:grid;grid-template-columns:auto 1fr;gap:1px;background:#dce9ed;font-size:.95rem;font-variant-numeric:tabular-nums;margin:6px 0}
+.diagram-data dt,.diagram-data dd{background:#f2f8f9;margin:0;padding:4px 10px}
+.diagram-data dt{font-weight:bold;color:#164c69}
+@media(max-width:510px){
+ .exam-plot{padding:7px;margin-inline:-5px}
+ .diagram-tools .secondary{padding-inline:3px;font-size:.82rem}
+ .diagram-data dt,.diagram-data dd{padding:4px 6px}
+}

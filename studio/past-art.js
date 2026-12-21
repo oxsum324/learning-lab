@@ -1,4 +1,4 @@
-import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.48.0';
+import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.49.0';
 
 // Only given geometry is drawn on the question side.
 export function paperFigure(q){
@@ -86,7 +86,7 @@ export function paperFigure(q){
   case 'plate':
    path('M65 164V89H140V14H215V89H290V164Z',ink,2,'#d9efe8');dot(140,89,5);text(126,77,'A',rust);
    text(176,56,'40 m');text(176,127,'120 m');depth(300,89,164,'40 m');
-   return finish('載重平面 · 數格請開原卷');
+   return finish('載重平面 · 數格見上方原題');
  }
 }
 
@@ -104,8 +104,8 @@ export function answerFigures(q){
  return lines.map(([label,...v],i)=>{
   const {path,dot,text,finish}=canvas({model:'ord-'+i,title:label+' 影響線'});
   const xs=i===4?[28,104,142,142,180,256,332]:[28,104,180,256,332];
-  const ys=v.map(y=>95-y*(i===3?15:i===1?32:54));
-  path('M20 95H340',grey,1.5);
+  const ys=v.map(y=>91-y*(i===3?13:i===1?26:47));
+  path('M20 91H340',grey,1.5);
   let d='';
   xs.forEach((x,j)=>{d+=(j===0||x===xs[j-1]?'M':'L')+x+' '+ys[j];});
   path(d,teal,3);
