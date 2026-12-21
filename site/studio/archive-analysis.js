@@ -1,4 +1,4 @@
-import {settlement} from './past-analysis.js?v=0.48.0';
+import {settlement} from './past-analysis.js?v=0.49.0';
 
 export default {
 105:[

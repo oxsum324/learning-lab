@@ -53,5 +53,873 @@
     "type": "image/jpeg",
     "purpose": "已視覺檢查的五科工程筆記風入口情境插畫；ImageGen 生成，僅裝飾，不作工程答案。",
     "sha256": "6ade16c758fffe71cbf1aa39d660ea1580dc2c5da62586fd00bb08357b446e75"
+  },
+  "site/assets/exams/105-0318-1.webp": {
+    "type": "image/webp",
+    "sha256": "117b83c69d154ac1ff974259fea1cb63a88895b33c785372c96af643981df4e5",
+    "pdfSha256": "cade35359613fde1306dd9bc1206c65a1697ffc60cffbee9de8ccff49018ca26",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0318&q=1",
+    "purpose": "考選部 105 年結構工程技師 0318 第 1 頁原卷"
+  },
+  "site/assets/exams/105-0318-2.webp": {
+    "type": "image/webp",
+    "sha256": "aedd404078c8bd428313ade1fdccd354bc177df03c3036fed6fdb11fdfc35e91",
+    "pdfSha256": "cade35359613fde1306dd9bc1206c65a1697ffc60cffbee9de8ccff49018ca26",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0318&q=1",
+    "purpose": "考選部 105 年結構工程技師 0318 第 2 頁原卷"
+  },
+  "site/assets/exams/106-0318-1.webp": {
+    "type": "image/webp",
+    "sha256": "fe597b984fa68806e5401ff27256bb88c94cfc922b55f49b0827f20f4cc76603",
+    "pdfSha256": "8a835d2151de3a355b118ff87f7ee6dc0d27cf582b8243b5dca929137499b3f7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0318&q=1",
+    "purpose": "考選部 106 年結構工程技師 0318 第 1 頁原卷"
+  },
+  "site/assets/exams/106-0318-2.webp": {
+    "type": "image/webp",
+    "sha256": "15cf8fe8137b663d7816db9645bd8d2eb622952a015a948606c007404ce7cb5f",
+    "pdfSha256": "8a835d2151de3a355b118ff87f7ee6dc0d27cf582b8243b5dca929137499b3f7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0318&q=1",
+    "purpose": "考選部 106 年結構工程技師 0318 第 2 頁原卷"
+  },
+  "site/assets/exams/107-0316-1.webp": {
+    "type": "image/webp",
+    "sha256": "5d3bffa8dce4ff3770ce63a9116cc90b3b8f2b4b2883f33380498f7c1bffafe3",
+    "pdfSha256": "a52154e609eec17adaa58d4f6caebd3b54697dae8c3fefd2138c29bc01e6d061",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0316&q=1",
+    "purpose": "考選部 107 年結構工程技師 0316 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0316-2.webp": {
+    "type": "image/webp",
+    "sha256": "4c0caeb8f403777d12114d4e7df2e5005c3a71230a56dea4e8c150afa6c7deec",
+    "pdfSha256": "a52154e609eec17adaa58d4f6caebd3b54697dae8c3fefd2138c29bc01e6d061",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0316&q=1",
+    "purpose": "考選部 107 年結構工程技師 0316 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0316-1.webp": {
+    "type": "image/webp",
+    "sha256": "d087af903d2dfd845f9f572d57328d36e60a0c8880de36fd54525125041c9412",
+    "pdfSha256": "f54b717acfdba92dcb331d0a6bd6f63255d55659cb46fa928a237d1f2e4d30b2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0316&q=1",
+    "purpose": "考選部 108 年結構工程技師 0316 第 1 頁原卷"
+  },
+  "site/assets/exams/108-0316-2.webp": {
+    "type": "image/webp",
+    "sha256": "d1a3d82a06ecb6a468daaefeace15954281c16dde6f87cc27c978bf2da3a8451",
+    "pdfSha256": "f54b717acfdba92dcb331d0a6bd6f63255d55659cb46fa928a237d1f2e4d30b2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0316&q=1",
+    "purpose": "考選部 108 年結構工程技師 0316 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0316-3.webp": {
+    "type": "image/webp",
+    "sha256": "af495b14c530290eea927797a8b9964c17eacd5f44b347b5f0ea04f34140691e",
+    "pdfSha256": "f54b717acfdba92dcb331d0a6bd6f63255d55659cb46fa928a237d1f2e4d30b2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0316&q=1",
+    "purpose": "考選部 108 年結構工程技師 0316 第 3 頁原卷"
+  },
+  "site/assets/exams/109-0320-1.webp": {
+    "type": "image/webp",
+    "sha256": "90e2d6ff6eb9a52d8dcf6546e519e943939e5a818a7b6b24f49b00b73e827fe2",
+    "pdfSha256": "705fb77b483f0652e701b59ad9c0ddcd0b3c4f3a047ab56a052cdfa3c6a6af04",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0320&q=1",
+    "purpose": "考選部 109 年結構工程技師 0320 第 1 頁原卷"
+  },
+  "site/assets/exams/109-0320-2.webp": {
+    "type": "image/webp",
+    "sha256": "6ffcae1bedede9a8f264782eaf6ea508b136db22ae01c79f6f637cb4b34eda68",
+    "pdfSha256": "705fb77b483f0652e701b59ad9c0ddcd0b3c4f3a047ab56a052cdfa3c6a6af04",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0320&q=1",
+    "purpose": "考選部 109 年結構工程技師 0320 第 2 頁原卷"
+  },
+  "site/assets/exams/110-0310-1.webp": {
+    "type": "image/webp",
+    "sha256": "1497cacce364e9d99134180103d809afa1e44dbf48fae7a527d1ee20f0a2604e",
+    "pdfSha256": "cac4a5099b3129079e838ee30edf99b9ccefae18a13ecda6b8064f1957c8262e",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0310&q=1",
+    "purpose": "考選部 110 年結構工程技師 0310 第 1 頁原卷"
+  },
+  "site/assets/exams/110-0310-2.webp": {
+    "type": "image/webp",
+    "sha256": "40b63baa1f969bc55591b9ae200c409bf3c180480775aca55b12d77871eff6b1",
+    "pdfSha256": "cac4a5099b3129079e838ee30edf99b9ccefae18a13ecda6b8064f1957c8262e",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0310&q=1",
+    "purpose": "考選部 110 年結構工程技師 0310 第 2 頁原卷"
+  },
+  "site/assets/exams/111-0310-1.webp": {
+    "type": "image/webp",
+    "sha256": "f11de3f3536c5783a83aad14d693788aabce38357640db8fec204317ff26ca52",
+    "pdfSha256": "9c4bc755d35021a83f665646805ea4240890e9b60bb1c0ba40ca9ed69f36b8a4",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0310&q=1",
+    "purpose": "考選部 111 年結構工程技師 0310 第 1 頁原卷"
+  },
+  "site/assets/exams/111-0310-2.webp": {
+    "type": "image/webp",
+    "sha256": "f140978c6b7f5a1a469e727846348a2c93e34803933787329103172d4f0e0378",
+    "pdfSha256": "9c4bc755d35021a83f665646805ea4240890e9b60bb1c0ba40ca9ed69f36b8a4",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0310&q=1",
+    "purpose": "考選部 111 年結構工程技師 0310 第 2 頁原卷"
+  },
+  "site/assets/exams/111-0310-3.webp": {
+    "type": "image/webp",
+    "sha256": "97c27022893995a3dc1b4c5e27382abcaba6aafc40b9ff3cc05c00f2cda467db",
+    "pdfSha256": "9c4bc755d35021a83f665646805ea4240890e9b60bb1c0ba40ca9ed69f36b8a4",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0310&q=1",
+    "purpose": "考選部 111 年結構工程技師 0310 第 3 頁原卷"
+  },
+  "site/assets/exams/112-0310-1.webp": {
+    "type": "image/webp",
+    "sha256": "44b08ea85de5897357c81005c8be8a4321edd05c7b6cfd61b618563e01a38d11",
+    "pdfSha256": "2028805b8edaf76f61fb154a76c47146bcaea5921a02c048312f42ae9a5c3be4",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0310&q=1",
+    "purpose": "考選部 112 年結構工程技師 0310 第 1 頁原卷"
+  },
+  "site/assets/exams/112-0310-2.webp": {
+    "type": "image/webp",
+    "sha256": "437fe3ab6e8cd48ee52c31d54d335d5d3a3d0c77465329251dcab9150a1680ed",
+    "pdfSha256": "2028805b8edaf76f61fb154a76c47146bcaea5921a02c048312f42ae9a5c3be4",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0310&q=1",
+    "purpose": "考選部 112 年結構工程技師 0310 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0310-1.webp": {
+    "type": "image/webp",
+    "sha256": "cc574d47745a2cfe3902d09e4f69f7160242ced9d291fcbb58ba348c7826f778",
+    "pdfSha256": "e41140d03b73f12f043ce547dc58e28b1dde91ce3e005aea4409cdea7bb91f8d",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0310&q=1",
+    "purpose": "考選部 113 年結構工程技師 0310 第 1 頁原卷"
+  },
+  "site/assets/exams/113-0310-2.webp": {
+    "type": "image/webp",
+    "sha256": "d6bcb6d0c35c541a1933f975acb8dd92d4115ce70ef475d88c24b8f09af5633f",
+    "pdfSha256": "e41140d03b73f12f043ce547dc58e28b1dde91ce3e005aea4409cdea7bb91f8d",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0310&q=1",
+    "purpose": "考選部 113 年結構工程技師 0310 第 2 頁原卷"
+  },
+  "site/assets/exams/114-0310-1.webp": {
+    "type": "image/webp",
+    "sha256": "a343efa55f9590e4d2a5698a983b488f7b4faac42908b44d17f433bd8624982b",
+    "pdfSha256": "f31512748a8231d12b81bedf25a87601384c1ebcef7029b39ec51850c41dabfd",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0310&q=1",
+    "purpose": "考選部 114 年結構工程技師 0310 第 1 頁原卷"
+  },
+  "site/assets/exams/114-0310-2.webp": {
+    "type": "image/webp",
+    "sha256": "4b905f5a4aa46e5700ca043c647af3568256440c53037fcb71282883fba09a6c",
+    "pdfSha256": "f31512748a8231d12b81bedf25a87601384c1ebcef7029b39ec51850c41dabfd",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0310&q=1",
+    "purpose": "考選部 114 年結構工程技師 0310 第 2 頁原卷"
+  },
+  "site/assets/exams/105-0313-1.webp": {
+    "type": "image/webp",
+    "sha256": "665ed79e5bdc81ca9ede2ea2baeb9e95fb4db5e277f3440d507839bcc2016f6c",
+    "pdfSha256": "923e7f40b4ea9fa031dc12a9337f3354c727345ed51412af32ff2d6db6e4411e",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0313&q=1",
+    "purpose": "考選部 105 年結構工程技師 0313 第 1 頁原卷"
+  },
+  "site/assets/exams/105-0313-2.webp": {
+    "type": "image/webp",
+    "sha256": "eb2907fb8e38601bc0c0dbf5c65f8534165ec2c9e82da912d2e7902ce7d0c31b",
+    "pdfSha256": "923e7f40b4ea9fa031dc12a9337f3354c727345ed51412af32ff2d6db6e4411e",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0313&q=1",
+    "purpose": "考選部 105 年結構工程技師 0313 第 2 頁原卷"
+  },
+  "site/assets/exams/106-0313-1.webp": {
+    "type": "image/webp",
+    "sha256": "ff68d6008fb8278b5158d2aee04755938581a9df62dfa821f75c8cf35e919658",
+    "pdfSha256": "0367cf6a97896192a69d36d55dcc5423fd4a6d16d30e0a04e6389aa58223be76",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0313&q=1",
+    "purpose": "考選部 106 年結構工程技師 0313 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0313-1.webp": {
+    "type": "image/webp",
+    "sha256": "f27bc14e897899719e0d09b6423d523dd6f723c40c8b7524659adaa653c00999",
+    "pdfSha256": "35b1385fd6765b667c83ce02f035759e4d005bfeb78ce9d9e53f88a1c87bdf31",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0313&q=1",
+    "purpose": "考選部 107 年結構工程技師 0313 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0313-2.webp": {
+    "type": "image/webp",
+    "sha256": "a74f97732095f2345f4b2ae3ba7d0f35b92053750b27195827590e742c918d96",
+    "pdfSha256": "35b1385fd6765b667c83ce02f035759e4d005bfeb78ce9d9e53f88a1c87bdf31",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0313&q=1",
+    "purpose": "考選部 107 年結構工程技師 0313 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0313-1.webp": {
+    "type": "image/webp",
+    "sha256": "f9ab70ada975aede1ffc26e57bb71ca0b20275f4b8efbb2007e9e486957d9515",
+    "pdfSha256": "c7ef37a4eb954037de9b8b2efa7f21bf903272cfa991d24c5cc7232b99b5f7e7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0313&q=1",
+    "purpose": "考選部 108 年結構工程技師 0313 第 1 頁原卷"
+  },
+  "site/assets/exams/108-0313-2.webp": {
+    "type": "image/webp",
+    "sha256": "8e1441ef24c676b3398bf92b3bb78b25c972d2eb1df79e098804d2bc009288af",
+    "pdfSha256": "c7ef37a4eb954037de9b8b2efa7f21bf903272cfa991d24c5cc7232b99b5f7e7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0313&q=1",
+    "purpose": "考選部 108 年結構工程技師 0313 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0313-3.webp": {
+    "type": "image/webp",
+    "sha256": "8821ff5ae0c7ee3c0d9b0282bfc3ee1999efd8ee750c9f68f802155030ffd012",
+    "pdfSha256": "c7ef37a4eb954037de9b8b2efa7f21bf903272cfa991d24c5cc7232b99b5f7e7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0313&q=1",
+    "purpose": "考選部 108 年結構工程技師 0313 第 3 頁原卷"
+  },
+  "site/assets/exams/108-0313-4.webp": {
+    "type": "image/webp",
+    "sha256": "848ccfce5d1416473e903c8ec993495750425a7e36351a5aad4d7a38d273ec27",
+    "pdfSha256": "c7ef37a4eb954037de9b8b2efa7f21bf903272cfa991d24c5cc7232b99b5f7e7",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0313&q=1",
+    "purpose": "考選部 108 年結構工程技師 0313 第 4 頁原卷"
+  },
+  "site/assets/exams/109-0317-1.webp": {
+    "type": "image/webp",
+    "sha256": "5fc805c30c783735090eedd02c8792d912a918812671574e10f15b35c88d57dd",
+    "pdfSha256": "d8061f8567d60dc392d1186d2aead67246894a5c048e5b1d3487305680d6f46b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0317&q=1",
+    "purpose": "考選部 109 年結構工程技師 0317 第 1 頁原卷"
+  },
+  "site/assets/exams/109-0317-2.webp": {
+    "type": "image/webp",
+    "sha256": "308d34a2fc822e09c9b9c19d7cd8f42a14a63f2dc7516fb610a76e649c35e6d1",
+    "pdfSha256": "d8061f8567d60dc392d1186d2aead67246894a5c048e5b1d3487305680d6f46b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0317&q=1",
+    "purpose": "考選部 109 年結構工程技師 0317 第 2 頁原卷"
+  },
+  "site/assets/exams/109-0317-3.webp": {
+    "type": "image/webp",
+    "sha256": "79095b5e245292f2ee6df81ce6e5009141c4c6ed0488a3ec6a6629c14344dd93",
+    "pdfSha256": "d8061f8567d60dc392d1186d2aead67246894a5c048e5b1d3487305680d6f46b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0317&q=1",
+    "purpose": "考選部 109 年結構工程技師 0317 第 3 頁原卷"
+  },
+  "site/assets/exams/109-0317-4.webp": {
+    "type": "image/webp",
+    "sha256": "4cea60fa946a626061c27c76ae6cbf0bf8e45506b60411b92f506d976f17915c",
+    "pdfSha256": "d8061f8567d60dc392d1186d2aead67246894a5c048e5b1d3487305680d6f46b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0317&q=1",
+    "purpose": "考選部 109 年結構工程技師 0317 第 4 頁原卷"
+  },
+  "site/assets/exams/110-0307-1.webp": {
+    "type": "image/webp",
+    "sha256": "faf6430f535729b7bef363c77f45a6f184542435741f9a90cfa75c137ace077d",
+    "pdfSha256": "a2cbd798388a777e54aa9f898f82a219156bfdb7ba9012b69c729b12345baf47",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0307&q=1",
+    "purpose": "考選部 110 年結構工程技師 0307 第 1 頁原卷"
+  },
+  "site/assets/exams/110-0307-2.webp": {
+    "type": "image/webp",
+    "sha256": "7e525bc0dfed3752cdbfaa27e0c84edb9d397710bf79e409072b26906ba9c347",
+    "pdfSha256": "a2cbd798388a777e54aa9f898f82a219156bfdb7ba9012b69c729b12345baf47",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0307&q=1",
+    "purpose": "考選部 110 年結構工程技師 0307 第 2 頁原卷"
+  },
+  "site/assets/exams/110-0307-3.webp": {
+    "type": "image/webp",
+    "sha256": "9ee60f00884153f02245a798dea2a42a027ee6928a75cede59b404217c89e78b",
+    "pdfSha256": "a2cbd798388a777e54aa9f898f82a219156bfdb7ba9012b69c729b12345baf47",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0307&q=1",
+    "purpose": "考選部 110 年結構工程技師 0307 第 3 頁原卷"
+  },
+  "site/assets/exams/110-0307-4.webp": {
+    "type": "image/webp",
+    "sha256": "afb6daa664c8fef11aa11f17a1e1469b679ad8a1ebdb6efd79f402e4b772cf80",
+    "pdfSha256": "a2cbd798388a777e54aa9f898f82a219156bfdb7ba9012b69c729b12345baf47",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0307&q=1",
+    "purpose": "考選部 110 年結構工程技師 0307 第 4 頁原卷"
+  },
+  "site/assets/exams/111-0307-1.webp": {
+    "type": "image/webp",
+    "sha256": "da7aece2f79ee4257a63074bdbccd96afb6a97bc9a7a768b17e54be250917d49",
+    "pdfSha256": "eb050e30d1b67fec0a63cc77f5697888f4611c69fd2fe6477306c9f0e916fe43",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0307&q=1",
+    "purpose": "考選部 111 年結構工程技師 0307 第 1 頁原卷"
+  },
+  "site/assets/exams/111-0307-2.webp": {
+    "type": "image/webp",
+    "sha256": "4f38c21de8c56fcd4845bc133f481fc04955f6b24d8b9282ea8e39f693eb252a",
+    "pdfSha256": "eb050e30d1b67fec0a63cc77f5697888f4611c69fd2fe6477306c9f0e916fe43",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0307&q=1",
+    "purpose": "考選部 111 年結構工程技師 0307 第 2 頁原卷"
+  },
+  "site/assets/exams/111-0307-3.webp": {
+    "type": "image/webp",
+    "sha256": "b3e41c658a656891bd2332eade39465ce84e257350eb0fc908c4d28a0f1057e4",
+    "pdfSha256": "eb050e30d1b67fec0a63cc77f5697888f4611c69fd2fe6477306c9f0e916fe43",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0307&q=1",
+    "purpose": "考選部 111 年結構工程技師 0307 第 3 頁原卷"
+  },
+  "site/assets/exams/111-0307-4.webp": {
+    "type": "image/webp",
+    "sha256": "c16e29404530c38932bb623aac6b15f624029d3635cc4eb41df32c0d6118fb30",
+    "pdfSha256": "eb050e30d1b67fec0a63cc77f5697888f4611c69fd2fe6477306c9f0e916fe43",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0307&q=1",
+    "purpose": "考選部 111 年結構工程技師 0307 第 4 頁原卷"
+  },
+  "site/assets/exams/112-0307-1.webp": {
+    "type": "image/webp",
+    "sha256": "143c615069f242c193c1e8c54abadb3942b4222b9b5cea196078c5266de5b798",
+    "pdfSha256": "0edc829a99646684ff147dd9a86e7e6182ee4b414c685f474012564108f29b2f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0307&q=1",
+    "purpose": "考選部 112 年結構工程技師 0307 第 1 頁原卷"
+  },
+  "site/assets/exams/112-0307-2.webp": {
+    "type": "image/webp",
+    "sha256": "b95fbf677e08d3b3959e5e931f5833f15125ddf79a0939cdebc7a0f6b51d148b",
+    "pdfSha256": "0edc829a99646684ff147dd9a86e7e6182ee4b414c685f474012564108f29b2f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0307&q=1",
+    "purpose": "考選部 112 年結構工程技師 0307 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0307-1.webp": {
+    "type": "image/webp",
+    "sha256": "9d615ce1db3fbf3d7c31d6539f405d4b98a9872c01bd4304112ba48942e0763e",
+    "pdfSha256": "423a936c17379d7c73f3296f83b1d13c0d3628fe87cc597c7e070c364230b9d9",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0307&q=1",
+    "purpose": "考選部 113 年結構工程技師 0307 第 1 頁原卷"
+  },
+  "site/assets/exams/113-0307-2.webp": {
+    "type": "image/webp",
+    "sha256": "420d9ca0fc091259a5e451d9d76c316792a303d59596c2a69af14b7111871e52",
+    "pdfSha256": "423a936c17379d7c73f3296f83b1d13c0d3628fe87cc597c7e070c364230b9d9",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0307&q=1",
+    "purpose": "考選部 113 年結構工程技師 0307 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0307-3.webp": {
+    "type": "image/webp",
+    "sha256": "784a66fe20f04d244e1528b2e011c1dbad03098fdc6a2345efd990f6f9ecafb7",
+    "pdfSha256": "423a936c17379d7c73f3296f83b1d13c0d3628fe87cc597c7e070c364230b9d9",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0307&q=1",
+    "purpose": "考選部 113 年結構工程技師 0307 第 3 頁原卷"
+  },
+  "site/assets/exams/114-0307-1.webp": {
+    "type": "image/webp",
+    "sha256": "2b7cbb10155fd370c1eef8e6af349837d667a6a03013e5e0e91d94f9281dc79d",
+    "pdfSha256": "27137b589909659dec9d63da14279e742d81b9b609f77c309a837bc18c1bd921",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0307&q=1",
+    "purpose": "考選部 114 年結構工程技師 0307 第 1 頁原卷"
+  },
+  "site/assets/exams/114-0307-2.webp": {
+    "type": "image/webp",
+    "sha256": "b192135feac9e05259fc8867b83fc3d1ea9bbd76eacb28fc05773eb8de698586",
+    "pdfSha256": "27137b589909659dec9d63da14279e742d81b9b609f77c309a837bc18c1bd921",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0307&q=1",
+    "purpose": "考選部 114 年結構工程技師 0307 第 2 頁原卷"
+  },
+  "site/assets/exams/105-0314-1.webp": {
+    "type": "image/webp",
+    "sha256": "366410c7f6e6577c77f6e60720127ea93c9b1267cf0d155a4d565f415d3c06a2",
+    "pdfSha256": "cb5870f96e95d3bef3da31b617581f3af6bbf9e000561183204e49affd0b1524",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0314&q=1",
+    "purpose": "考選部 105 年結構工程技師 0314 第 1 頁原卷"
+  },
+  "site/assets/exams/105-0314-2.webp": {
+    "type": "image/webp",
+    "sha256": "78d9112532016d3bc1b301199db0bcbf2d5d52367bb69f0239905788a4ddac97",
+    "pdfSha256": "cb5870f96e95d3bef3da31b617581f3af6bbf9e000561183204e49affd0b1524",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0314&q=1",
+    "purpose": "考選部 105 年結構工程技師 0314 第 2 頁原卷"
+  },
+  "site/assets/exams/106-0314-1.webp": {
+    "type": "image/webp",
+    "sha256": "d9876cd720fa032a303e6ac27a99c24635fc7d5809629029c8aba12a5d063ba7",
+    "pdfSha256": "c86bd8cca3a739c08ad3adb75d9c317ce2011d3f97975f779f27bbf02a296502",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0314&q=1",
+    "purpose": "考選部 106 年結構工程技師 0314 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0314-1.webp": {
+    "type": "image/webp",
+    "sha256": "d74f39c18dd297e76173ee600d652381c47fe676d3aefa1c13dff862baa7c7d5",
+    "pdfSha256": "4bae7472999c53ee9b38213fe249887b7946e2b30024dd52230e242eab280246",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0314&q=1",
+    "purpose": "考選部 107 年結構工程技師 0314 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0314-2.webp": {
+    "type": "image/webp",
+    "sha256": "519fe0c5438ae99adca8f84ca2b91d19433cc104752654c5caebf56039fa22b9",
+    "pdfSha256": "4bae7472999c53ee9b38213fe249887b7946e2b30024dd52230e242eab280246",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0314&q=1",
+    "purpose": "考選部 107 年結構工程技師 0314 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0314-1.webp": {
+    "type": "image/webp",
+    "sha256": "37f6b83cdefe0b25f1c34fc318a547b61f59d400ff5e7242790c529f0e2b47dc",
+    "pdfSha256": "100536e345dbd4751f7e521a5c46931ef895409fa15884f5c7bd2e45cb58b9be",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0314&q=1",
+    "purpose": "考選部 108 年結構工程技師 0314 第 1 頁原卷"
+  },
+  "site/assets/exams/108-0314-2.webp": {
+    "type": "image/webp",
+    "sha256": "a609f5e749c213d31eb55a308cd3bab1bbe5161cd16b5966fb7e8e7ead46e182",
+    "pdfSha256": "100536e345dbd4751f7e521a5c46931ef895409fa15884f5c7bd2e45cb58b9be",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0314&q=1",
+    "purpose": "考選部 108 年結構工程技師 0314 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0314-3.webp": {
+    "type": "image/webp",
+    "sha256": "3662c6841bd7112879635cae5e12195209d83dae2b64eb56539ec42ce58a29ad",
+    "pdfSha256": "100536e345dbd4751f7e521a5c46931ef895409fa15884f5c7bd2e45cb58b9be",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0314&q=1",
+    "purpose": "考選部 108 年結構工程技師 0314 第 3 頁原卷"
+  },
+  "site/assets/exams/109-0318-1.webp": {
+    "type": "image/webp",
+    "sha256": "bf0202896db00d6e794d2ebb593c4eeabb89444951a64ac7de97a3b8100f7853",
+    "pdfSha256": "f0ac501c42cfd03d72f3d142a78e1fc84103f6d3ece2ff8cc8688c46788b953d",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0318&q=1",
+    "purpose": "考選部 109 年結構工程技師 0318 第 1 頁原卷"
+  },
+  "site/assets/exams/109-0318-2.webp": {
+    "type": "image/webp",
+    "sha256": "556d51ae165dfb393e6244ab04428ece9e2ec94e162637afc1f6adbe99bbe192",
+    "pdfSha256": "f0ac501c42cfd03d72f3d142a78e1fc84103f6d3ece2ff8cc8688c46788b953d",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0318&q=1",
+    "purpose": "考選部 109 年結構工程技師 0318 第 2 頁原卷"
+  },
+  "site/assets/exams/109-0318-3.webp": {
+    "type": "image/webp",
+    "sha256": "ca20956cf2054e09b6dbe47f0160acae81bf9ee1b097d3aec72c6f2ea6a00228",
+    "pdfSha256": "f0ac501c42cfd03d72f3d142a78e1fc84103f6d3ece2ff8cc8688c46788b953d",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0318&q=1",
+    "purpose": "考選部 109 年結構工程技師 0318 第 3 頁原卷"
+  },
+  "site/assets/exams/110-0308-1.webp": {
+    "type": "image/webp",
+    "sha256": "89402a24601b2cae7431425b7c2ca2cf6b81674c26913d062b39874ae1a1ac26",
+    "pdfSha256": "a25a6db3af8e7a3b2b85408754decb7f6913bb5c811d76b2cc54616ddb4d892c",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0308&q=1",
+    "purpose": "考選部 110 年結構工程技師 0308 第 1 頁原卷"
+  },
+  "site/assets/exams/110-0308-2.webp": {
+    "type": "image/webp",
+    "sha256": "9ccfd3015f4a6539b4e649ed866136c10eaa4717b8b74d071f459556a1a47663",
+    "pdfSha256": "a25a6db3af8e7a3b2b85408754decb7f6913bb5c811d76b2cc54616ddb4d892c",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0308&q=1",
+    "purpose": "考選部 110 年結構工程技師 0308 第 2 頁原卷"
+  },
+  "site/assets/exams/110-0308-3.webp": {
+    "type": "image/webp",
+    "sha256": "2b8b1bea0e189065dc129919bb4314ec077b292a14b53c6e5d377423640237c1",
+    "pdfSha256": "a25a6db3af8e7a3b2b85408754decb7f6913bb5c811d76b2cc54616ddb4d892c",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0308&q=1",
+    "purpose": "考選部 110 年結構工程技師 0308 第 3 頁原卷"
+  },
+  "site/assets/exams/111-0308-1.webp": {
+    "type": "image/webp",
+    "sha256": "6ae33078a5114e0997b2ae4ea0723e82a8451b28dff277c43eb23feea13b22d8",
+    "pdfSha256": "b3522620a1f04b4b2de1902b8209fa09ee23e0ab8ac33ef3bd7a816870a46172",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0308&q=1",
+    "purpose": "考選部 111 年結構工程技師 0308 第 1 頁原卷"
+  },
+  "site/assets/exams/111-0308-2.webp": {
+    "type": "image/webp",
+    "sha256": "ba1609918a49cf363afc412b6142e88e1c5d8d7d7aa147e414779c8cf77588b2",
+    "pdfSha256": "b3522620a1f04b4b2de1902b8209fa09ee23e0ab8ac33ef3bd7a816870a46172",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0308&q=1",
+    "purpose": "考選部 111 年結構工程技師 0308 第 2 頁原卷"
+  },
+  "site/assets/exams/112-0309-1.webp": {
+    "type": "image/webp",
+    "sha256": "8839db406b074c3ae80e47b83d3181e15f97f905a91abc883f7a50103448780f",
+    "pdfSha256": "49bdade405061b1b75789648b97c8428ecdd741d13297b8912e56076215b9408",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0309&q=1",
+    "purpose": "考選部 112 年結構工程技師 0309 第 1 頁原卷"
+  },
+  "site/assets/exams/112-0309-2.webp": {
+    "type": "image/webp",
+    "sha256": "7098f5a238b8872abfa050e9dea8454c0ed9afaf4652a9e137f41fe42e237657",
+    "pdfSha256": "49bdade405061b1b75789648b97c8428ecdd741d13297b8912e56076215b9408",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0309&q=1",
+    "purpose": "考選部 112 年結構工程技師 0309 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0309-1.webp": {
+    "type": "image/webp",
+    "sha256": "e9aaf1f3667008b3143002dc0ffaad02e5173f6f94a600cfa4b349efeafeba92",
+    "pdfSha256": "e86a835bd4238a215250bf49ba9ee6de81e6ed1842188f6768b6195af2824efe",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0309&q=1",
+    "purpose": "考選部 113 年結構工程技師 0309 第 1 頁原卷"
+  },
+  "site/assets/exams/113-0309-2.webp": {
+    "type": "image/webp",
+    "sha256": "a6ab62668558d2d7d0dde54b7bd0eb59c3e2670f0d9bfb83c8ae7e7597f6243b",
+    "pdfSha256": "e86a835bd4238a215250bf49ba9ee6de81e6ed1842188f6768b6195af2824efe",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0309&q=1",
+    "purpose": "考選部 113 年結構工程技師 0309 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0309-3.webp": {
+    "type": "image/webp",
+    "sha256": "41bc325e06219e131027c099cb1ba512dbae0c1f8e199ef01c4fd97a30d3d834",
+    "pdfSha256": "e86a835bd4238a215250bf49ba9ee6de81e6ed1842188f6768b6195af2824efe",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0309&q=1",
+    "purpose": "考選部 113 年結構工程技師 0309 第 3 頁原卷"
+  },
+  "site/assets/exams/113-0309-4.webp": {
+    "type": "image/webp",
+    "sha256": "7ac12d8498d9984113a942b29c6525b11c2c9b2b600939eb6eaf6dc54aefa641",
+    "pdfSha256": "e86a835bd4238a215250bf49ba9ee6de81e6ed1842188f6768b6195af2824efe",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0309&q=1",
+    "purpose": "考選部 113 年結構工程技師 0309 第 4 頁原卷"
+  },
+  "site/assets/exams/114-0309-1.webp": {
+    "type": "image/webp",
+    "sha256": "8de1f9475e8424657f7cf9ef8b13c6a52735c101c5e89cc28d41dc60e03047e1",
+    "pdfSha256": "912bcb002197ce9a5d21892af3255773b0918da1d04590a4a018b9893087ec95",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0309&q=1",
+    "purpose": "考選部 114 年結構工程技師 0309 第 1 頁原卷"
+  },
+  "site/assets/exams/114-0309-2.webp": {
+    "type": "image/webp",
+    "sha256": "abb2470c72bfa697312e80a4f058e3848099714653f87ce34ba4a48ad0702afb",
+    "pdfSha256": "912bcb002197ce9a5d21892af3255773b0918da1d04590a4a018b9893087ec95",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0309&q=1",
+    "purpose": "考選部 114 年結構工程技師 0309 第 2 頁原卷"
+  },
+  "site/assets/exams/105-0315-1.webp": {
+    "type": "image/webp",
+    "sha256": "1f51868d25fd410dcb09c01c1dbfa0a58632b4af5eba1b08acd6d085053300ab",
+    "pdfSha256": "e6db90bd236e13818d7ccef9777f543d54b3fd7d81a3e296391abdf106eb8a0f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0315&q=1",
+    "purpose": "考選部 105 年結構工程技師 0315 第 1 頁原卷"
+  },
+  "site/assets/exams/105-0315-2.webp": {
+    "type": "image/webp",
+    "sha256": "6749940919f9d2fc4dceab5698bb31da0396d7d4d0b620322d2ba88f4109947b",
+    "pdfSha256": "e6db90bd236e13818d7ccef9777f543d54b3fd7d81a3e296391abdf106eb8a0f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0315&q=1",
+    "purpose": "考選部 105 年結構工程技師 0315 第 2 頁原卷"
+  },
+  "site/assets/exams/106-0315-1.webp": {
+    "type": "image/webp",
+    "sha256": "7d7b29e20376a119deeaa2bb8f1af7f63e7cb575c881ba8a9dd6a09ae884baeb",
+    "pdfSha256": "c296e7c662bb04279572b0e5c190bbb04e12fc014a176ad0c2b41a583b5d1b13",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0315&q=1",
+    "purpose": "考選部 106 年結構工程技師 0315 第 1 頁原卷"
+  },
+  "site/assets/exams/106-0315-2.webp": {
+    "type": "image/webp",
+    "sha256": "a8471c3d4b2a47516c9ac27b399e26ee56a53f878247071f059b1151640adba2",
+    "pdfSha256": "c296e7c662bb04279572b0e5c190bbb04e12fc014a176ad0c2b41a583b5d1b13",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0315&q=1",
+    "purpose": "考選部 106 年結構工程技師 0315 第 2 頁原卷"
+  },
+  "site/assets/exams/107-0315-1.webp": {
+    "type": "image/webp",
+    "sha256": "25b389885d2bd7c94b2af4633dd0ed13dc179fab9ea467b1bf819ca5ede8be08",
+    "pdfSha256": "07b6691afb9621609a85f727428a97f6b19d282b3df9fb052677725269e1a3a0",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0315&q=1",
+    "purpose": "考選部 107 年結構工程技師 0315 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0315-2.webp": {
+    "type": "image/webp",
+    "sha256": "67bfe0f86a393648681377928cc5c4faad4025f966556beaaeb13bd48a1019c0",
+    "pdfSha256": "07b6691afb9621609a85f727428a97f6b19d282b3df9fb052677725269e1a3a0",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0315&q=1",
+    "purpose": "考選部 107 年結構工程技師 0315 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0315-1.webp": {
+    "type": "image/webp",
+    "sha256": "7d9428d24562919c983c952f354cefca30bda06d460ec4818245bcb1ad2c975f",
+    "pdfSha256": "3a0beef6c65c3056175288e4515ec202e779e5f7653f440677c79b6440c77cf2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0315&q=1",
+    "purpose": "考選部 108 年結構工程技師 0315 第 1 頁原卷"
+  },
+  "site/assets/exams/108-0315-2.webp": {
+    "type": "image/webp",
+    "sha256": "0921d033d3f49b2a3eecde3f69f263a6ab99b811525098bd6a5c87cea08a36bb",
+    "pdfSha256": "3a0beef6c65c3056175288e4515ec202e779e5f7653f440677c79b6440c77cf2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0315&q=1",
+    "purpose": "考選部 108 年結構工程技師 0315 第 2 頁原卷"
+  },
+  "site/assets/exams/109-0319-1.webp": {
+    "type": "image/webp",
+    "sha256": "5ab761da1da4af2bcbe13081fa2baa2dbf453c2121be43d1112d60f9966e1c3a",
+    "pdfSha256": "88cdfe0ce02af3adb13deed8689019cc28afb2f1390c97cef4c74a04c7f487c1",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0319&q=1",
+    "purpose": "考選部 109 年結構工程技師 0319 第 1 頁原卷"
+  },
+  "site/assets/exams/109-0319-2.webp": {
+    "type": "image/webp",
+    "sha256": "6f19d6056a0e923eca64bc8ceb8d8298c924342fa0a59e485b255299fce8f963",
+    "pdfSha256": "88cdfe0ce02af3adb13deed8689019cc28afb2f1390c97cef4c74a04c7f487c1",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0319&q=1",
+    "purpose": "考選部 109 年結構工程技師 0319 第 2 頁原卷"
+  },
+  "site/assets/exams/109-0319-3.webp": {
+    "type": "image/webp",
+    "sha256": "aadb038797e283d82e5112832d7d1810eed5d900b373e369dda0e7f16df35872",
+    "pdfSha256": "88cdfe0ce02af3adb13deed8689019cc28afb2f1390c97cef4c74a04c7f487c1",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0319&q=1",
+    "purpose": "考選部 109 年結構工程技師 0319 第 3 頁原卷"
+  },
+  "site/assets/exams/110-0309-1.webp": {
+    "type": "image/webp",
+    "sha256": "2fd98616799a648cee627712bec83a85ac83c0ae7316c3910f10c094f74bc131",
+    "pdfSha256": "5779e779e41824a2f9d73a57a007a0afc233ee6b7a1973240eafdf37e3653880",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0309&q=1",
+    "purpose": "考選部 110 年結構工程技師 0309 第 1 頁原卷"
+  },
+  "site/assets/exams/110-0309-2.webp": {
+    "type": "image/webp",
+    "sha256": "e69da78489fdb36556b08b128a4f7fbdc29ee8e4dc924ffd9dceb127a86b846e",
+    "pdfSha256": "5779e779e41824a2f9d73a57a007a0afc233ee6b7a1973240eafdf37e3653880",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0309&q=1",
+    "purpose": "考選部 110 年結構工程技師 0309 第 2 頁原卷"
+  },
+  "site/assets/exams/111-0309-1.webp": {
+    "type": "image/webp",
+    "sha256": "701d2bbaed4f3445ace31d3bdb55db701894e89a6a1819863fcd38f9be9a6c33",
+    "pdfSha256": "d90a077f1e5b87b532ed7332937b94401514a1b57ef86ad87c205e7b87ff6ec1",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0309&q=1",
+    "purpose": "考選部 111 年結構工程技師 0309 第 1 頁原卷"
+  },
+  "site/assets/exams/111-0309-2.webp": {
+    "type": "image/webp",
+    "sha256": "98ab82a704be4fdc007007f3d44a4a06af5f8aad4a7e87c0b1535d05294e2713",
+    "pdfSha256": "d90a077f1e5b87b532ed7332937b94401514a1b57ef86ad87c205e7b87ff6ec1",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0309&q=1",
+    "purpose": "考選部 111 年結構工程技師 0309 第 2 頁原卷"
+  },
+  "site/assets/exams/112-0308-1.webp": {
+    "type": "image/webp",
+    "sha256": "928f26e52bbf5ede1353e6124497eefd6a5f290aee2750d38778b2da37249611",
+    "pdfSha256": "739576a2ee6a4e63cb945327ee863c940d28de3bf9dfd1aff6068b3d539c974f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0308&q=1",
+    "purpose": "考選部 112 年結構工程技師 0308 第 1 頁原卷"
+  },
+  "site/assets/exams/112-0308-2.webp": {
+    "type": "image/webp",
+    "sha256": "fd36c4395941dd9ccc6ac097ef77f2fe7218f78b67aed84ff28e704bbe16706e",
+    "pdfSha256": "739576a2ee6a4e63cb945327ee863c940d28de3bf9dfd1aff6068b3d539c974f",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0308&q=1",
+    "purpose": "考選部 112 年結構工程技師 0308 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0308-1.webp": {
+    "type": "image/webp",
+    "sha256": "74bcc662009686af981ddfb303789604d064b768b6feb3de94dcdae3a6b098e9",
+    "pdfSha256": "67d1a9393ce6fe73f3fd2075d4bc92233aab4000d4d10b661c01ff2a488340e5",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0308&q=1",
+    "purpose": "考選部 113 年結構工程技師 0308 第 1 頁原卷"
+  },
+  "site/assets/exams/113-0308-2.webp": {
+    "type": "image/webp",
+    "sha256": "142495ad31fe87fb3278e5cf7dd5e4d9f18f3fd50b4b7d4dd0e2a4c17d456aef",
+    "pdfSha256": "67d1a9393ce6fe73f3fd2075d4bc92233aab4000d4d10b661c01ff2a488340e5",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0308&q=1",
+    "purpose": "考選部 113 年結構工程技師 0308 第 2 頁原卷"
+  },
+  "site/assets/exams/114-0308-1.webp": {
+    "type": "image/webp",
+    "sha256": "2461b92d19fd39266db7660d84e53d894381f1c2f68c7ad74fef382cecaff7ab",
+    "pdfSha256": "3e3dcc3fcf76ed55a3ceef00ea68bbf013cef5d4a2c2f0a6278d87d383b04e51",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0308&q=1",
+    "purpose": "考選部 114 年結構工程技師 0308 第 1 頁原卷"
+  },
+  "site/assets/exams/114-0308-2.webp": {
+    "type": "image/webp",
+    "sha256": "0be66e864e5e7cd6dd132aee26b6e36a0e99043640d1de5f7b287603c483a238",
+    "pdfSha256": "3e3dcc3fcf76ed55a3ceef00ea68bbf013cef5d4a2c2f0a6278d87d383b04e51",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0308&q=1",
+    "purpose": "考選部 114 年結構工程技師 0308 第 2 頁原卷"
+  },
+  "site/assets/exams/105-0317-1.webp": {
+    "type": "image/webp",
+    "sha256": "7d92cb6b99a9a48c0e0d8ad825ca852c1283409a7b201cfa75127e5f2fec4cea",
+    "pdfSha256": "1fcdec011b56529d0f762411cfe75181a190049e65c03c1f71d4ddc3a1aa81ab",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0317&q=1",
+    "purpose": "考選部 105 年結構工程技師 0317 第 1 頁原卷"
+  },
+  "site/assets/exams/105-0317-2.webp": {
+    "type": "image/webp",
+    "sha256": "64a7e91197a7d185f2f50784ee76a3be797a28b4761208ebd65968c44a7e5646",
+    "pdfSha256": "1fcdec011b56529d0f762411cfe75181a190049e65c03c1f71d4ddc3a1aa81ab",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0317&q=1",
+    "purpose": "考選部 105 年結構工程技師 0317 第 2 頁原卷"
+  },
+  "site/assets/exams/105-0317-3.webp": {
+    "type": "image/webp",
+    "sha256": "f8f636773f6c02919cdc27ac5b6a286ce608be82946b5987c1905d8d3aa0fb59",
+    "pdfSha256": "1fcdec011b56529d0f762411cfe75181a190049e65c03c1f71d4ddc3a1aa81ab",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0317&q=1",
+    "purpose": "考選部 105 年結構工程技師 0317 第 3 頁原卷"
+  },
+  "site/assets/exams/105-0317-4.webp": {
+    "type": "image/webp",
+    "sha256": "ec605b85cc5681f34d305e0b3fdc88b9519cfe3a02bab9a96896ed657c6d3d24",
+    "pdfSha256": "1fcdec011b56529d0f762411cfe75181a190049e65c03c1f71d4ddc3a1aa81ab",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=105170&c=003&s=0317&q=1",
+    "purpose": "考選部 105 年結構工程技師 0317 第 4 頁原卷"
+  },
+  "site/assets/exams/106-0317-1.webp": {
+    "type": "image/webp",
+    "sha256": "1f484a4e3a36df51eb0791e2514774a3c8a1d51d3ecbea81819c05880477dc91",
+    "pdfSha256": "1a6c8abc2306a3eeab015f62d3daa0238f1e0a83f7d987d86a1a34ff6a6004e2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0317&q=1",
+    "purpose": "考選部 106 年結構工程技師 0317 第 1 頁原卷"
+  },
+  "site/assets/exams/106-0317-2.webp": {
+    "type": "image/webp",
+    "sha256": "f78226fe8d0fbfe60b26efb46c5a9762e955cdbbe96febdafc11c4499346c682",
+    "pdfSha256": "1a6c8abc2306a3eeab015f62d3daa0238f1e0a83f7d987d86a1a34ff6a6004e2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0317&q=1",
+    "purpose": "考選部 106 年結構工程技師 0317 第 2 頁原卷"
+  },
+  "site/assets/exams/106-0317-3.webp": {
+    "type": "image/webp",
+    "sha256": "023590391ff0142e4c4b4f8ec8f3cc2666824990df72eeae8d3db03d3af73aca",
+    "pdfSha256": "1a6c8abc2306a3eeab015f62d3daa0238f1e0a83f7d987d86a1a34ff6a6004e2",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=106180&c=003&s=0317&q=1",
+    "purpose": "考選部 106 年結構工程技師 0317 第 3 頁原卷"
+  },
+  "site/assets/exams/107-0317-1.webp": {
+    "type": "image/webp",
+    "sha256": "e0e256a2cee1f45c7069a633eeda02860d2a8e661e117b7c0b9a03f71672632c",
+    "pdfSha256": "730ba0744bfbff2ca5c2836436dbbd2ae5116b65d2b8d73da170f6fd9e636d7a",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0317&q=1",
+    "purpose": "考選部 107 年結構工程技師 0317 第 1 頁原卷"
+  },
+  "site/assets/exams/107-0317-2.webp": {
+    "type": "image/webp",
+    "sha256": "8f04888b1f73d9aac68f8110034cbe3216444c971e162b9db503a3f677b5fb4e",
+    "pdfSha256": "730ba0744bfbff2ca5c2836436dbbd2ae5116b65d2b8d73da170f6fd9e636d7a",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107180&c=003&s=0317&q=1",
+    "purpose": "考選部 107 年結構工程技師 0317 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0317-1.webp": {
+    "type": "image/webp",
+    "sha256": "0001fa94974468236b3f08a5f2082f8dbf6e88ef1ddbad46b6a7b7b402006e62",
+    "pdfSha256": "93ff52eebda0eee982448f3612a49b635e75d6610d21036249edc931018a38eb",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0317&q=1",
+    "purpose": "考選部 108 年結構工程技師 0317 第 1 頁原卷"
+  },
+  "site/assets/exams/108-0317-2.webp": {
+    "type": "image/webp",
+    "sha256": "c1c331d8c702ad7be53c199947fa2b9776408cc184b57cb61ef15ed305cd5c59",
+    "pdfSha256": "93ff52eebda0eee982448f3612a49b635e75d6610d21036249edc931018a38eb",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0317&q=1",
+    "purpose": "考選部 108 年結構工程技師 0317 第 2 頁原卷"
+  },
+  "site/assets/exams/108-0317-3.webp": {
+    "type": "image/webp",
+    "sha256": "015d4575edb94a7cf48d12003d81e271d43982f4f6a10b4ca413da8784f16b80",
+    "pdfSha256": "93ff52eebda0eee982448f3612a49b635e75d6610d21036249edc931018a38eb",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108180&c=003&s=0317&q=1",
+    "purpose": "考選部 108 年結構工程技師 0317 第 3 頁原卷"
+  },
+  "site/assets/exams/109-0321-1.webp": {
+    "type": "image/webp",
+    "sha256": "d691b5de8dd9f33e8512bf28b3bf093c49629bf42c9d0858660833e9a19779fc",
+    "pdfSha256": "e0493bcb1271982305afe20e53a9d001c277ff4b124b30418627c5e7034dd26b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0321&q=1",
+    "purpose": "考選部 109 年結構工程技師 0321 第 1 頁原卷"
+  },
+  "site/assets/exams/109-0321-2.webp": {
+    "type": "image/webp",
+    "sha256": "f394f3cf34692ce990573f199693937535e6b739c8c3da118973e0f9e33ae7d6",
+    "pdfSha256": "e0493bcb1271982305afe20e53a9d001c277ff4b124b30418627c5e7034dd26b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=109180&c=003&s=0321&q=1",
+    "purpose": "考選部 109 年結構工程技師 0321 第 2 頁原卷"
+  },
+  "site/assets/exams/110-0311-1.webp": {
+    "type": "image/webp",
+    "sha256": "812862d5a42c699e8a42ede31a171d3113aa12cbe37f5ec5561cf65472621331",
+    "pdfSha256": "91064f751d7a297b2cdf5a72ae4da254a3b207ddbdcf6b386a9694170ea4228b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0311&q=1",
+    "purpose": "考選部 110 年結構工程技師 0311 第 1 頁原卷"
+  },
+  "site/assets/exams/110-0311-2.webp": {
+    "type": "image/webp",
+    "sha256": "326a1e888f94a0ab4d1e2881807f3898d0c35b76d94490e2e4495164268ebded",
+    "pdfSha256": "91064f751d7a297b2cdf5a72ae4da254a3b207ddbdcf6b386a9694170ea4228b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0311&q=1",
+    "purpose": "考選部 110 年結構工程技師 0311 第 2 頁原卷"
+  },
+  "site/assets/exams/110-0311-3.webp": {
+    "type": "image/webp",
+    "sha256": "5bc8415603da02fd5f988d00acd3884b39e9bb8f9dac1838ff3b95f8936df4f0",
+    "pdfSha256": "91064f751d7a297b2cdf5a72ae4da254a3b207ddbdcf6b386a9694170ea4228b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0311&q=1",
+    "purpose": "考選部 110 年結構工程技師 0311 第 3 頁原卷"
+  },
+  "site/assets/exams/110-0311-4.webp": {
+    "type": "image/webp",
+    "sha256": "c8f59bc8c31a7f01ac2591479d5b9d1eeecf3d35f99ad23b064fa4a655944e75",
+    "pdfSha256": "91064f751d7a297b2cdf5a72ae4da254a3b207ddbdcf6b386a9694170ea4228b",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110180&c=003&s=0311&q=1",
+    "purpose": "考選部 110 年結構工程技師 0311 第 4 頁原卷"
+  },
+  "site/assets/exams/111-0311-1.webp": {
+    "type": "image/webp",
+    "sha256": "4e1fc70593de63514ae3021e33ec6d9fd76e76582c58effa161461529713ee32",
+    "pdfSha256": "fdbb18951061cb5f09f509bb0504d68f4f5bd2e1624d0aa429be7ab6dd1c9065",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0311&q=1",
+    "purpose": "考選部 111 年結構工程技師 0311 第 1 頁原卷"
+  },
+  "site/assets/exams/111-0311-2.webp": {
+    "type": "image/webp",
+    "sha256": "4ee0499a1882ba1d16dc508dd6ffd44ead23628857bf278efb380f9905dd6314",
+    "pdfSha256": "fdbb18951061cb5f09f509bb0504d68f4f5bd2e1624d0aa429be7ab6dd1c9065",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0311&q=1",
+    "purpose": "考選部 111 年結構工程技師 0311 第 2 頁原卷"
+  },
+  "site/assets/exams/111-0311-3.webp": {
+    "type": "image/webp",
+    "sha256": "59cd280ef5ae81f694df1ae592ec1db37714024aab8e831c9e0a00ddee98bcef",
+    "pdfSha256": "fdbb18951061cb5f09f509bb0504d68f4f5bd2e1624d0aa429be7ab6dd1c9065",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0311&q=1",
+    "purpose": "考選部 111 年結構工程技師 0311 第 3 頁原卷"
+  },
+  "site/assets/exams/111-0311-4.webp": {
+    "type": "image/webp",
+    "sha256": "3c385e334ef57977921acf42cda59c94bdadffdd49415a3c1e5bd0d2c81f4143",
+    "pdfSha256": "fdbb18951061cb5f09f509bb0504d68f4f5bd2e1624d0aa429be7ab6dd1c9065",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111180&c=003&s=0311&q=1",
+    "purpose": "考選部 111 年結構工程技師 0311 第 4 頁原卷"
+  },
+  "site/assets/exams/112-0311-1.webp": {
+    "type": "image/webp",
+    "sha256": "6d7ccfbbcdedc195f0c70bc7b1f78e928a0d925e8cae18d42f35d63fcb8485fe",
+    "pdfSha256": "4ad886708cdb8ea7fe77a2a92effad5f5dbffa2cb9c34daeb9958f7fd61736c5",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0311&q=1",
+    "purpose": "考選部 112 年結構工程技師 0311 第 1 頁原卷"
+  },
+  "site/assets/exams/112-0311-2.webp": {
+    "type": "image/webp",
+    "sha256": "85cafc864f59a3cb08a83948b9b95cfd2ba01bb74fac7a018a2bce9cd5ce92d1",
+    "pdfSha256": "4ad886708cdb8ea7fe77a2a92effad5f5dbffa2cb9c34daeb9958f7fd61736c5",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112190&c=003&s=0311&q=1",
+    "purpose": "考選部 112 年結構工程技師 0311 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0311-1.webp": {
+    "type": "image/webp",
+    "sha256": "4e4788fb098a5ab7ec0445ffbeaae616a7468fad6d001d37aeb935df5fac410e",
+    "pdfSha256": "0411e40147604a54a574395a1c6387ebb5f9e3ed7c85115c2548853d225e6934",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0311&q=1",
+    "purpose": "考選部 113 年結構工程技師 0311 第 1 頁原卷"
+  },
+  "site/assets/exams/113-0311-2.webp": {
+    "type": "image/webp",
+    "sha256": "970766251a674423519e479e4ea9fbeca9e8d3d5269af81af43900b21fbbf594",
+    "pdfSha256": "0411e40147604a54a574395a1c6387ebb5f9e3ed7c85115c2548853d225e6934",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0311&q=1",
+    "purpose": "考選部 113 年結構工程技師 0311 第 2 頁原卷"
+  },
+  "site/assets/exams/113-0311-3.webp": {
+    "type": "image/webp",
+    "sha256": "bfda3b44a9e2d8015e1ee20e0490d260ce11ec4699ac226fae21f2946d781dfc",
+    "pdfSha256": "0411e40147604a54a574395a1c6387ebb5f9e3ed7c85115c2548853d225e6934",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=113190&c=003&s=0311&q=1",
+    "purpose": "考選部 113 年結構工程技師 0311 第 3 頁原卷"
+  },
+  "site/assets/exams/114-0311-1.webp": {
+    "type": "image/webp",
+    "sha256": "868da5b16f85299b2516e8ca3d67a84cbb4cbcd038c34fbe0bfecafe846d3006",
+    "pdfSha256": "309ba8d0d5a1f060b27fd6f35410145b03a54bd0e2f0afc076b2ea06bb0ef704",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0311&q=1",
+    "purpose": "考選部 114 年結構工程技師 0311 第 1 頁原卷"
+  },
+  "site/assets/exams/114-0311-2.webp": {
+    "type": "image/webp",
+    "sha256": "4555f67dfeaf3faedcdc5f6c845896d983bcc70d2a20da5ac96d9ad957980898",
+    "pdfSha256": "309ba8d0d5a1f060b27fd6f35410145b03a54bd0e2f0afc076b2ea06bb0ef704",
+    "source": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=114180&c=003&s=0311&q=1",
+    "purpose": "考選部 114 年結構工程技師 0311 第 2 頁原卷"
   }
 }

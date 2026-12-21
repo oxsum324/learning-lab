@@ -1,7 +1,10 @@
-import {elimination} from './past-elimination.js?v=0.48.0';
-import {archivePlots} from './archive-plots.js?v=0.48.0';
-import {examLink} from './advanced-trends.js?v=0.48.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.48.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.49.0';
+import {frameFigure} from './exam-diagrams.js?v=0.49.0';
+import {examReader} from './exam-reader.js?v=0.49.0';
+import {elimination} from './past-elimination.js?v=0.49.0';
+import {archivePlots} from './archive-plots.js?v=0.49.0';
+import {examLink} from './advanced-trends.js?v=0.49.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.49.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -87,7 +90,7 @@ export function pastSet(items,node,trendForm,choose){
   body.append(workedLine(node,q.stem),node('p',q.ask,'past-ask'),note);
   prompt.append(body);
   if(q.figure)prompt.append(paperFigure(q));
-  card.append(line,title,prompt);
+  card.append(line,title,examReader(q,node),prompt);
   const notes=node('label',q.fields.length?'我的列式與判斷':'我的申論作答'),area=node('textarea');
   area.rows=q.fields.length?3:7;area.placeholder='可在紙上作答，或在這裡記下解題過程。';
   notes.append(area);card.append(notes);
@@ -107,6 +110,10 @@ export function pastSet(items,node,trendForm,choose){
   });
   reveal.ontoggle=()=>{
    if(!reveal.open||reveal.childElementCount>1)return;
+   const figure=frameFigure(q,node);
+   if(figure)reveal.append(figure);
+   const specialty=specialtyFigure(q);
+   if(specialty)reveal.append(specialty);
    for(const [i,[heading,...lines]] of q.steps.entries()){
     const section=node('section');
     section.append(node('h3',(i+1)+'　'+heading),...lines.map(t=>workedLine(node,t)));
