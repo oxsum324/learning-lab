@@ -2,11 +2,19 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
+## v0.52.0　特訓與加練作答紀錄
+
+[趨勢複合特訓](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=trends&set=focus&release=0.52.0)　[待重練](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=history&filter=review&release=0.52.0)
+
+- 25 題特訓與 150 題每日加練按科目、題目與小題自動保存輸入。未填齊或格式不符只存草稿。核對後可在「作答與重練 → 特訓與加練」查看當時題目、單位、輸入及核對結果。
+- 首頁顯示各科待重練小題數。最近一次核對有錯的小題列入「待重練」與 30 天路線的重練清單。可接續草稿或閉卷再做。該小題全對即移出待重練，之前的紀錄保留。不影響原課程五組題的完成數。
+- 同一瀏覽器的正式版與功能測試空間分開保存。兩個入口的本科完整 JSON 均包含這些紀錄。換裝置前請先匯出，再於新裝置合併。這部分不隨私人雲端同步。舊版已清除的試算無法追溯。
+
 ## v0.51.0　105～115 年五科考頻與趨勢複合特訓
 
 [五科考頻](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=route&radar=1&release=0.51.0)　[趨勢複合特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=focus&release=0.51.0)　[逐科趨勢、原題分類與驗算表](docs/exam-trends-v051.md)
 
-從 55 卷、222 題重算各類出題年數，分列前八年及近三年出現率。每科新增 5 題複合特訓，30 天路線每天加練 1 題，共 175 題、1,134 個核對欄。保留既有五組題、歷屆原卷與原作答紀錄。加練為本頁試算，重新整理或換科會清除。
+從 55 卷、222 題重算各類出題年數，分列前八年及近三年出現率。每科新增 5 題複合特訓，30 天路線每天加練 1 題，共 175 題、1,134 個核對欄。保留既有五組題、歷屆原卷與原作答紀錄。加練自 v0.52.0 起可跨頁保存。
 
 ## v0.50.0　115 年五科原卷及逐題詳解
 

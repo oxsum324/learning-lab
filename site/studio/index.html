@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.51.0"><link rel="stylesheet" href="studio.css?v=0.51.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.52.0"><link rel="stylesheet" href="studio.css?v=0.52.0"></head>
 <body class="studio is-loading"><a class="skip-link" href="#content">跳至練習內容</a>
 <header class="studio-header">
   <a id="classic-link" href="../" class="studio-brand">
@@ -91,7 +91,7 @@
       </header>
       <details id="focus-day" class="paper focus-day">
         <summary id="focus-caption"></summary>
-        <p class="muted">每五天輪練五類題型，每輪條件不同。加練供自行核對，切換課次保留本頁輸入，換科或重整會清除，不計入原五組提交。</p>
+        <p class="muted">每五天輪練五類題型，每輪條件不同。加練按小題自動儲存草稿和歷次核對，換科或重整後可續寫。錯題請到「作答與重練」查看，不計入原五組提交。</p>
         <div id="focus-question"></div>
       </details>
       <section id="warmup-panel" class="paper">
@@ -211,7 +211,7 @@
         <label>練習類型<select id="trend-mode"><option value="focus">趨勢複合特訓｜105～115 年</option><option value="exam">自編｜技師模擬大題</option><option value="warmup">自編｜暖身例題</option><option value="challenge">自編｜跨章整合挑戰</option></select></label>
         <label class="trend-picker">跳至題目<select id="trend-jump"></select></label>
       </div>
-      <div class="focus-actions"><button type="button" id="show-radar" class="secondary">五科考頻與趨勢</button><button type="button" id="show-focus">趨勢複合特訓</button></div>
+      <div class="focus-actions"><button type="button" id="show-radar" class="secondary">五科考頻與趨勢</button><button type="button" id="show-focus">趨勢複合特訓</button><button type="button" id="focus-mistakes" class="secondary" hidden>查看待重練</button></div>
       <p class="trend-disclosure">依歷屆考點自編，配分供練習參考。原卷連結可回查相關題型。換科或重新整理會清除本頁試算。</p>
       <div id="trends-list"></div>
     </section>
@@ -260,10 +260,10 @@
       <header class="view-banner">
         <p class="eyebrow">歷程快照與誤差追蹤</p>
         <h1>作答與重練</h1>
-        <p>原版與新版歷史共用；提交代表已留下紀錄，完整推導與圖解仍待審閱。</p>
+        <p>特訓與加練逐小題記錄。最近一次核對有錯就列入待重練，全對後仍可查看歷次作答。完整推導與圖解請對照詳解自評。</p>
       </header>
       <div class="history-toolbar paper-bar">
-        <div class="filter-bar" id="history-filters" role="group" aria-label="篩選作答紀錄"><button type="button" data-history-filter="all" aria-pressed="true">全部紀錄</button><button type="button" data-history-filter="review" aria-pressed="false">待重練</button><button type="button" data-history-filter="day" aria-pressed="false">僅看本課</button></div>
+        <div class="filter-bar" id="history-filters" role="group" aria-label="篩選作答紀錄"><button type="button" data-history-filter="all" aria-pressed="true">全部紀錄</button><button type="button" data-history-filter="focus" aria-pressed="false">特訓與加練</button><button type="button" data-history-filter="review" aria-pressed="false">待重練</button><button type="button" data-history-filter="day" aria-pressed="false">僅看本課</button></div>
         <div class="badge-group">
           <button type="button" id="revision-history" class="secondary">查看我做過的修正題</button>
           <button type="button" id="export-md-history" class="secondary">匯出教練回顧摘要 (.md)</button>
@@ -279,7 +279,7 @@
       </header>
       <article class="paper">
         <h2>完整本機紀錄封裝</h2>
-        <p>包含原版及新版作答、各組草稿、圖解、暖身首答、提示、補充註記及公式抽背進度。抽背進度和補充註記僅隨 JSON 備份，不會上傳至私人雲端。</p>
+        <p>包含原版及新版作答、各組草稿、圖解、暖身首答、提示、補充註記及公式抽背進度。特訓與加練的草稿及歷次核對也會匯出。這些紀錄、抽背進度和補充註記僅隨 JSON 備份，不會上傳至私人雲端。</p>
         <div class="backup-actions">
           <button id="export">匯出完整 JSON</button>
           <button type="button" id="export-md" class="secondary">匯出教練回顧摘要 (.md)</button>
@@ -304,8 +304,8 @@
         <button id="cloud-more" hidden>更多歷史</button>
       </article>
     </section>
-    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.51.0</span></footer>
+    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.52.0</span></footer>
   </main>
 </div>
-<script type="module" src="app.js?v=0.51.0"></script>
+<script type="module" src="app.js?v=0.52.0"></script>
 </body></html>

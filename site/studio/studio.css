@@ -2159,3 +2159,15 @@ body:has(.exam-reader[open]){overflow:hidden}
  .stat-rate{font-size:13px}
  .stat-refs button{width:100%}
 }
+
+/* Saved trend and course work */
+.exam-part{scroll-margin-top:90px}
+.focus-save{font-size:13px;line-height:1.6;color:var(--teal);margin:4px 0 10px}
+.focus-save:empty{display:none}
+.focus-save.warning{color:#a3291d}
+.focus-history-entry{overflow-wrap:anywhere}
+.focus-history-entry small{display:block;font-weight:400;margin-top:4px}
+.focus-history-entry .status-pill{margin-left:8px}
+.focus-history-entry .focus-key{margin:12px 0}
+.focus-retry button{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.matrix-quick-links .matrix-focus-review{grid-column:1/-1;min-height:38px;color:#923b08;background:#fff5e8;border-color:#f0c39d;font-size:13px}

@@ -1,4 +1,4 @@
-import {shearModes,modalProjection} from './worked-steps.js?v=0.51.0';
+import {shearModes,modalProjection} from './worked-steps.js?v=0.52.0';
 
 // The assumptions apply to the named exercise, not a general design check.
 const basis={
