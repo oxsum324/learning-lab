@@ -1,6 +1,6 @@
-// Local-only companion to the lesson state. Neither a lesson day nor a part's
+// Per-topic companion to the lesson state. Neither a lesson day nor a part's
 // position in a frequency ranking is a stable key for all these exercises.
-import {TOPICS} from '../topics.js?v=0.52.0';
+import {TOPICS} from '../topics.js?v=0.53.0';
 
 export function focusKey(topic,sandbox=false){
  if(!Object.hasOwn(TOPICS,topic))throw Error('無此科目');
@@ -23,6 +23,47 @@ const text=(s,max)=>typeof s==='string'&&s.length<=max;
 const time=t=>Number.isSafeInteger(t)&&t>0&&t<8640000000000000;
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
+// A draft is identified by browser and monotonically increasing time. Retain
+// the greatest superseded version per browser, so going offline, clearing a
+// field or submitting on another device cannot revive the old draft.
+const origin=d=>d.by??'legacy-'+d.at;
+const deviceId=id=>typeof id==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(id);
+const sourceId=id=>deviceId(id)||/^legacy-\d{1,16}$/.test(id);
+export const draftsOf=row=>row?.draft?[row.draft,...(row.others??[])]:[];
+
+function retire(row){
+ for(const d of draftsOf(row)){
+  row.closed??={};
+  row.closed[origin(d)]=Math.max(row.closed[origin(d)]??0,d.at);
+ }
+ row.draft=null;
+ delete row.others;
+}
+
+function mergeDrafts(dst,src,parallel){
+ const closed={...dst.closed};
+ for(const [id,at] of Object.entries(src.closed??{}))closed[id]=Math.max(closed[id]??0,at);
+ if(Object.keys(closed).length)dst.closed=closed;
+ const live=new Map();
+ for(const d of [...draftsOf(dst),...draftsOf(src)]){
+  if(d.at<=(closed[origin(d)]??0))continue;
+  // Pre-sync local JSON files did not track superseded drafts.
+  if(!d.by&&!parallel&&d.at<=(dst.attempts.at(-1)?.at??0))continue;
+  const key=origin(d)+'/'+d.at;
+  if(live.has(key)&&!equal(live.get(key).values,d.values))throw Error('同一小題的草稿不同，未覆蓋原紀錄。');
+  live.set(key,d);
+ }
+ const drafts=[...live.values()];
+ if(!parallel&&drafts.length>1&&!dst.others&&!src.others&&drafts.some(d=>!equal(d.values,drafts[0].values))){
+  throw Error('同一小題的草稿不同，請先核對目前草稿再合併。');
+ }
+ // Keep this device's active version first. The form offers an explicit
+ // choice for concurrent edits instead of relying on wall-clock order.
+ dst.draft=structuredClone(drafts[0]??null);
+ if(drafts.length>1)dst.others=structuredClone(drafts.slice(1));
+ else delete dst.others;
+}
+
 export function validateFocus(book,topic){
  const invalid=()=>{throw Error('特訓或加練紀錄格式有誤，請保留原始備份。');};
  if(book?.version!==1||book.topicId!==topic||!Array.isArray(book.items))invalid();
@@ -39,19 +80,25 @@ export function validateFocus(book,topic){
   if(entries.has(key))invalid();
   entries.add(key);
   const valid=entry=>time(entry?.at)&&Array.isArray(entry.values)&&entry.values.length===q.fields.length&&entry.values.every(v=>text(v,100));
-  if(!Array.isArray(row.attempts)||(!row.attempts.length&&!row.draft))invalid();
+  if(row.closed!==undefined&&(!row.closed||typeof row.closed!=='object'||Array.isArray(row.closed)||
+   !Object.entries(row.closed).every(([id,at])=>sourceId(id)&&time(at))))invalid();
+  if(!Array.isArray(row.attempts)||(!row.attempts.length&&!row.draft&&!Object.keys(row.closed??{}).length))invalid();
   let last=0;
   for(const a of row.attempts){
    if(!valid(a)||!text(a.id,100)||!a.id||ids.has(a.id)||a.at<last||
     !Array.isArray(a.ok)||a.ok.length!==q.fields.length||!a.ok.every(flag=>typeof flag==='boolean'))invalid();
    ids.add(a.id);last=a.at;
   }
-  if(row.draft!=null&&(!valid(row.draft)||row.draft.at<=last))invalid();
+  if(row.others!==undefined&&(!row.draft||!Array.isArray(row.others)))invalid();
+  if(row.draft!=null&&!valid(row.draft))invalid();
+  for(const d of draftsOf(row)){
+   if(!valid(d)||(d.by!==undefined&&!deviceId(d.by))||d.at<=(row.closed?.[origin(d)]??0))invalid();
+  }
  }
  return book;
 }
 
-export function mergeFocus(local,incoming){
+export function mergeFocus(local,incoming,{parallel=false}={}){
  const topic=local.topicId;
  const result=structuredClone(validateFocus(local,topic));
  const rows=new Map(result.items.map(r=>[identity(r.question),r]));
@@ -65,10 +112,7 @@ export function mergeFocus(local,incoming){
    if(!old)attempts.set(answer.id,structuredClone(answer));
   }
   dst.attempts=[...attempts.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
-  const last=dst.attempts.at(-1)?.at??0;
-  const drafts=[dst.draft,src.draft].filter(d=>d&&d.at>last);
-  if(drafts.length===2&&!equal(drafts[0].values,drafts[1].values))throw Error('同一小題的加練或特訓草稿不同，請先核對目前草稿再合併。');
-  dst.draft=structuredClone(drafts.sort((a,b)=>b.at-a.at)[0]??null);
+  mergeDrafts(dst,src,parallel);
  }
  return validateFocus(result,topic);
 }
@@ -83,7 +127,7 @@ export function focusDays(book){
  const days=new Map();
  for(const row of book.items){
   const {day}=row.question;
-  if(!day)continue;
+  if(!day||(!row.draft&&!row.attempts.length))continue;
   const info=days.get(day)??{started:true,review:false,draft:false};
   info.review||=needsRetry(row);
   info.draft||=!!row.draft;
@@ -109,7 +153,20 @@ export function focusHistory(book,filter='all',day){
 export function focusStore(topic,sandbox,getStorage=()=>localStorage){
  const key=focusKey(topic,sandbox);
  let book=empty(topic),expected=null,readable=true,saved=true;
- const index=new Map();
+ const index=new Map(),listeners=new Set();
+ const notify=immediate=>{for(const fn of listeners)fn(immediate);};
+ let device;
+ function browserId(){
+  if(device)return device;
+  try{
+   const storage=getStorage(),name=key+':browser';
+   const existing=storage.getItem(name);
+   if(deviceId(existing))return device=existing;
+   device=crypto.randomUUID();
+   storage.setItem(name,device);
+  }catch{device??=crypto.randomUUID();}
+  return device;
+ }
  function replace(next){
   book=next;
   index.clear();
@@ -138,18 +195,33 @@ export function focusStore(topic,sandbox,getStorage=()=>localStorage){
    book.items.push(row);index.set(id,row);
   }
   const latest=row.attempts.at(-1);
-  const at=Math.max(Date.now(),(latest?.at??0)+1,(row.draft?.at??0)+1);
+  const by=browserId();
+  let at=Math.max(Date.now(),(latest?.at??0)+1,(row.closed?.[by]??0)+1);
+  for(const draft of draftsOf(row))at=Math.max(at,draft.at+1);
   if(checks){
    // Repeated clicks on unchanged results are not new attempts.
    if(row.draft||!latest||!equal(latest.values,values)){
     row.attempts.push({id:crypto.randomUUID(),at,values:[...values],ok:checks.map(c=>c.ok)});
    }
-   row.draft=null;
-  }else if(!latest&&!values.some(Boolean)){
-   index.delete(id);book.items.splice(book.items.indexOf(row),1);
-  }else row.draft={at,values:[...values]};
+   retire(row);
+  }else{
+   retire(row);
+   if(latest||values.some(Boolean))row.draft={at,by,values:[...values]};
+  }
   try{write(book);}catch{saved=false;}
+  notify(!!checks);
  }
+ function syncMerge(books){
+  if(!saved||!readable)throw Error('本機紀錄尚未安全保存，請先備份再重試。');
+  const changed=refresh();
+  if(!saved)throw Error('無法讀取本機特訓與加練紀錄。');
+  const merged=books.reduce((acc,remote)=>mergeFocus(acc,remote,{parallel:true}),book);
+  if(equal(book,merged))return changed;
+  write(merged);
+  replace(merged);
+  return true;
+ }
+ function subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}
  // A JSON import must either update both stores or leave both untouched.
  // Validate and merge before touching the existing lesson backup.
  function withImport(data,saveLesson){
@@ -160,6 +232,7 @@ export function focusStore(topic,sandbox,getStorage=()=>localStorage){
   try{
    const result=saveLesson();
    replace(merged);
+   notify(true);
    return result;
   }catch(err){
    const store=getStorage();
@@ -179,7 +252,10 @@ export function focusStore(topic,sandbox,getStorage=()=>localStorage){
    return true;
   }catch{readable=false;saved=false;return false;}
  }
- return {key,update,withImport,refresh,book:()=>book,get:q=>index.get(identity(q)),
+ return {key,update,withImport,refresh,browserId,syncMerge,subscribe,book:()=>book,get(q){
+   const row=index.get(identity(q));
+   return row?.draft||row?.attempts.length?row:undefined;
+  },
   saved:()=>saved,readable:()=>readable,
   backup(){
    refresh();

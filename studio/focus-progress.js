@@ -1,4 +1,4 @@
-import {focusHistory,needsRetry,pendingParts} from './focus-records.js?v=0.52.0';
+import {draftsOf,focusHistory,needsRetry,pendingParts} from './focus-records.js?v=0.53.0';
 
 const date=at=>new Date(at).toLocaleString('zh-TW');
 const name=q=>(q.day?'D'+String(q.day).padStart(2,'0')+' 加練':'趨勢特訓')+' · '+q.title+' · 第 '+q.part+' 小題';
@@ -30,6 +30,24 @@ export function bindPart({book,question,form,inputs,actions,result,showChecks,no
  const link=button(node,'作答紀錄',()=>showHistory('focus'));
  link.classList.add('focus-log');
  actions.append(again,link);
+ const conflict=node('div',undefined,'focus-conflict');
+ form.append(conflict);
+ function versions(row){
+  conflict.replaceChildren();
+  const multiple=!!row?.others?.length;
+  conflict.hidden=!multiple;
+  for(const control of form.querySelectorAll('.trend-fields input,.trend-fields button,button[type=submit]'))control.disabled=multiple;
+  if(!multiple)return;
+  conflict.append(node('strong','不同裝置都有修改。請選一份接續，其他草稿將移除，歷次核對都會保留。'));
+  for(const [i,draft] of draftsOf(row).entries()){
+   const label=draft.values.map((v,j)=>question.fields[j].label+' '+(v||'未填')).join('、');
+   const choice=button(node,'接續第 '+(i+1)+' 份',()=>{
+    if(book.get(question)===row)book.update(question,draft.values);
+    restore();
+   });
+   conflict.append(node('p','第 '+(i+1)+' 份 · '+date(draft.at)+'　'+label),choice);
+  }
+ }
  function clear(){
   showChecks(null);
   result.textContent='';
@@ -53,6 +71,7 @@ export function bindPart({book,question,form,inputs,actions,result,showChecks,no
  function restore(){
   const row=book.get(question),last=row?.attempts.at(-1);
   const previous=row?.draft??last;
+  versions(row);
   clear();
   inputs.forEach((input,i)=>input.value=previous?.values[i]??'');
   if(last&&!row.draft){
@@ -93,10 +112,10 @@ export function renderFocusHistory(root,book,filter,day,node,resume){
    const q=item.question;
    const card=node('details',undefined,'paper history-card focus-history-entry');
    const head=node('summary',name(q));
-   const mark=draft?'草稿':pending?'待重練':answer.ok.every(Boolean)?'全對':'曾答錯';
+   const mark=draft?(item.others?.length?'請選擇草稿':'草稿'):pending?'待重練':answer.ok.every(Boolean)?'全對':'曾答錯';
    head.append(node('span',mark+(draft?'':' · '+count(answer)),'status-pill '+(draft?'is-draft':pending?'is-review':'is-done')),
     node('small',date(answer.at)));
-   const retry=button(node,item.draft?'接續草稿':'閉卷重練這一小題',()=>resume(item));
+   const retry=button(node,item.others?.length?'比較並選擇草稿':item.draft?'接續草稿':'閉卷重練這一小題',()=>resume(item));
    card.append(head,node('p',q.prompt),node('strong',q.ask));
    for(const [i,f] of q.fields.entries()){
     const value=answer.values[i];

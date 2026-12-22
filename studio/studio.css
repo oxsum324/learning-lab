@@ -2171,3 +2171,9 @@ body:has(.exam-reader[open]){overflow:hidden}
 .focus-history-entry .focus-key{margin:12px 0}
 .focus-retry button{white-space:normal;overflow-wrap:anywhere;text-align:left}
 .matrix-quick-links .matrix-focus-review{grid-column:1/-1;min-height:38px;color:#923b08;background:#fff5e8;border-color:#f0c39d;font-size:13px}
+.focus-cloud{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;padding:9px 12px;border:1px solid var(--line);background:#f3faf9;border-radius:10px;font-size:13px;color:#145954}
+.focus-cloud button{flex:none;font-size:13px;min-height:36px;padding:6px 10px}
+.focus-conflict{padding:12px;border:1px solid #e1b675;border-radius:10px;background:#fffbef;font-size:14px;overflow-wrap:anywhere}
+.focus-conflict p{margin:10px 0 4px}
+[data-focus-sync].warning{color:#9c3415}
+.focus-cloud[hidden],.focus-conflict[hidden]{display:none}

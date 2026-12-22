@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.52.0"><link rel="stylesheet" href="studio.css?v=0.52.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.53.0"><link rel="stylesheet" href="studio.css?v=0.53.0"></head>
 <body class="studio is-loading"><a class="skip-link" href="#content">跳至練習內容</a>
 <header class="studio-header">
   <a id="classic-link" href="../" class="studio-brand">
@@ -92,6 +92,7 @@
       <details id="focus-day" class="paper focus-day">
         <summary id="focus-caption"></summary>
         <p class="muted">每五天輪練五類題型，每輪條件不同。加練按小題自動儲存草稿和歷次核對，換科或重整後可續寫。錯題請到「作答與重練」查看，不計入原五組提交。</p>
+        <div class="focus-cloud"><span data-focus-sync>特訓與加練目前只存本機。</span><button class="secondary" type="button" data-focus-open>同步設定</button></div>
         <div id="focus-question"></div>
       </details>
       <section id="warmup-panel" class="paper">
@@ -213,6 +214,7 @@
       </div>
       <div class="focus-actions"><button type="button" id="show-radar" class="secondary">五科考頻與趨勢</button><button type="button" id="show-focus">趨勢複合特訓</button><button type="button" id="focus-mistakes" class="secondary" hidden>查看待重練</button></div>
       <p class="trend-disclosure">依歷屆考點自編，配分供練習參考。原卷連結可回查相關題型。換科或重新整理會清除本頁試算。</p>
+      <div id="trend-sync" class="focus-cloud" hidden><span data-focus-sync>特訓與加練目前只存本機。</span><button class="secondary" type="button" data-focus-open>同步設定</button></div>
       <div id="trends-list"></div>
     </section>
     <section id="formulas" class="view" hidden>
@@ -262,6 +264,7 @@
         <h1>作答與重練</h1>
         <p>特訓與加練逐小題記錄。最近一次核對有錯就列入待重練，全對後仍可查看歷次作答。完整推導與圖解請對照詳解自評。</p>
       </header>
+      <div class="focus-cloud"><span data-focus-sync>特訓與加練目前只存本機。</span><button class="secondary" type="button" data-focus-open>同步設定</button></div>
       <div class="history-toolbar paper-bar">
         <div class="filter-bar" id="history-filters" role="group" aria-label="篩選作答紀錄"><button type="button" data-history-filter="all" aria-pressed="true">全部紀錄</button><button type="button" data-history-filter="focus" aria-pressed="false">特訓與加練</button><button type="button" data-history-filter="review" aria-pressed="false">待重練</button><button type="button" data-history-filter="day" aria-pressed="false">僅看本課</button></div>
         <div class="badge-group">
@@ -279,7 +282,7 @@
       </header>
       <article class="paper">
         <h2>完整本機紀錄封裝</h2>
-        <p>包含原版及新版作答、各組草稿、圖解、暖身首答、提示、補充註記及公式抽背進度。特訓與加練的草稿及歷次核對也會匯出。這些紀錄、抽背進度和補充註記僅隨 JSON 備份，不會上傳至私人雲端。</p>
+        <p>包含原版及新版作答、各組草稿、圖解、暖身首答、提示、補充註記及公式抽背進度。特訓與加練的草稿及歷次核對也會匯出。抽背進度和補充註記僅隨 JSON 備份，不會上傳至私人雲端。</p>
         <div class="backup-actions">
           <button id="export">匯出完整 JSON</button>
           <button type="button" id="export-md" class="secondary">匯出教練回顧摘要 (.md)</button>
@@ -290,11 +293,11 @@
       </article>
       <article class="paper">
         <h2>私人 Google Drive 歷史庫</h2>
-        <p id="cloud-status" role="status"></p>
+        <p>連接 Google 後，本科特訓與加練的既有紀錄、草稿及錯題會自動雙向同步。換裝置前請等「已同步」，再於另一台連接同一帳戶。重整、換科或授權過期後須重新連接。</p><p data-focus-sync role="status">特訓與加練目前只存本機。</p><p id="cloud-status" role="status"></p>
         <span id="cloud-indicator"></span>
         <div class="backup-actions">
           <button id="cloud-connect" disabled>連接 Google</button>
-          <button id="cloud-backup" disabled>備份目前紀錄</button>
+          <button id="focus-sync-now" disabled>立即同步特訓與加練</button><button id="cloud-backup" disabled>備份目前紀錄</button>
           <button id="cloud-list" disabled>讀取雲端歷史</button>
           <button id="cloud-disconnect" hidden>中斷連線</button>
           <button id="cloud-retry">重新檢查設定</button>
@@ -304,8 +307,8 @@
         <button id="cloud-more" hidden>更多歷史</button>
       </article>
     </section>
-    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.52.0</span></footer>
+    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.53.0</span></footer>
   </main>
 </div>
-<script type="module" src="app.js?v=0.52.0"></script>
+<script type="module" src="app.js?v=0.53.0"></script>
 </body></html>
