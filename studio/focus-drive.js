@@ -1,4 +1,4 @@
-import {validateFocus} from './focus-records.js?v=0.53.0';
+import {validateFocus} from './focus-records.js?v=0.54.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -170,7 +170,7 @@ export function driveReplica({client,folderId,log,onMerge}){
 export function mountFocusSync({client,log,onMerge,controls}){
  const manual=document.getElementById('focus-sync-now');
  const outputs=document.querySelectorAll('[data-focus-sync]');
- let replica=null,timer=null,active=false,dirty=false,again=false;
+ let replica=null,timer=null,active=false,dirty=false,again=false,inFlight;
  const show=(text,warning=false)=>{
   for(const el of outputs){
    el.textContent=text;
@@ -188,10 +188,14 @@ export function mountFocusSync({client,log,onMerge,controls}){
   stop('Google 授權已過期，特訓與加練請重新連接同步。',true);
   controls();
  }
- async function run(){
+ function run(){
+  if(active){again=true;return inFlight;}
+  inFlight=exchange();
+  return inFlight;
+ }
+ async function exchange(){
   if(!replica)return;
   if(!client.connected())return expired();
-  if(active){again=true;return;}
   clearTimeout(timer);
   const current=replica;
   active=true;
@@ -233,6 +237,11 @@ export function mountFocusSync({client,log,onMerge,controls}){
  setInterval(()=>{if(replica&&!document.hidden&&!active)void run();},60000);
  return {
   stop,
+  async flush(){
+   if(!replica||!dirty)return;
+   if(active)await inFlight;
+   if(dirty)await run();
+  },
   connect(folderId){
    stop();
    replica=driveReplica({client,folderId,log,onMerge});

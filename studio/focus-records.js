@@ -1,6 +1,6 @@
 // Per-topic companion to the lesson state. Neither a lesson day nor a part's
 // position in a frequency ranking is a stable key for all these exercises.
-import {TOPICS} from '../topics.js?v=0.53.0';
+import {TOPICS} from '../topics.js?v=0.54.0';
 
 export function focusKey(topic,sandbox=false){
  if(!Object.hasOwn(TOPICS,topic))throw Error('無此科目');

@@ -1,0 +1,301 @@
+// One explicitly trusted browser, shared across subjects and both entries.
+// Never include this database in a progress backup. A non-extractable key
+// protects data at rest, but does not isolate scripts on the same origin.
+const DB='learning-lab-private-login-v1';
+const SLOT='active';
+const encoder=new TextEncoder();
+
+async function transaction(mode,action){
+ const db=await new Promise((resolve,reject)=>{
+  const open=indexedDB.open(DB,1);
+  open.onupgradeneeded=()=>open.result.createObjectStore('credentials');
+  open.onsuccess=()=>resolve(open.result);
+  open.onerror=()=>reject(open.error);
+  open.onblocked=()=>reject(Error('無法使用此瀏覽器的裝置儲存空間。'));
+ });
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('credentials',mode);
+   const store=tx.objectStore('credentials');
+   const read=store.get(SLOT);
+   let result;
+   read.onsuccess=()=>{result=action(store,read.result);};
+   tx.oncomplete=()=>resolve(result);
+   tx.onabort=()=>reject(tx.error??Error('裝置儲存失敗。'));
+  });
+ }finally{db.close();}
+}
+
+export function deviceVault(clientId){
+ const additionalData=encoder.encode(DB+'|'+clientId);
+ return {
+  async read(){
+   const record=await transaction('readonly',(_,value)=>value);
+   if(!record)return null;
+   const {key,iv,body,id}=record;
+   const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData},key,body);
+   const value=JSON.parse(new TextDecoder().decode(raw));
+   if(!['device','short'].includes(value.kind)||typeof value.secret!=='string'||!Number.isSafeInteger(value.until))throw Error('裝置紀錄格式無效。');
+   return {...value,id};
+  },
+  async save({kind,secret,until},expected){
+   const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+   const iv=crypto.getRandomValues(new Uint8Array(12)),id=expected??crypto.randomUUID();
+   const raw=encoder.encode(JSON.stringify({kind,secret,until}));
+   const body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,raw);
+   return transaction('readwrite',(store,old)=>{
+    if(expected&&old?.id!==expected)return null;
+    store.put({key,iv,body,id},SLOT);
+    return {kind,secret,until,id};
+   });
+  },
+  async remove(id){
+   return transaction('readwrite',(store,old)=>{
+    if(id&&old?.id!==id)return false;
+    store.delete(SLOT);
+    return true;
+   });
+  }
+ };
+}
+
+export async function deviceRequest(client,action,body){
+ const response=await client.fetcher(client.endpoint+'/device/'+action,{
+  method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+  headers:{'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'},
+  body:JSON.stringify(body),signal:AbortSignal.timeout(30000)
+ });
+ if(!response.ok){
+  const e=Error(response.status===401||response.status===403?'授權失效，請重新連接 Google。':'裝置服務暫時無法連接，請稍後重試。');
+  e.status=response.status;
+  throw e;
+ }
+ const result=await response.json();
+ if(action!=='logout'&&(!result.access_token||!(Number(result.expires_in)>60)||!Number.isFinite(Number(result.expires_in))))throw Error('裝置授權回應不完整。');
+ return result;
+}
+
+// Session restoration is independent of the popup library. A reload does
+// not request new Google consent or open a window without a user gesture.
+export function mountDriveLogin({client,status,history,sync,controls,reset}){
+ const $=id=>document.getElementById(id),remember=$('drive-remember'),note=$('drive-login-note');
+ const connect=$('cloud-connect'),disconnect=$('cloud-disconnect'),retry=$('cloud-retry');
+ const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(DB):null;
+ let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
+ const message=text=>{note.textContent=text;};
+ function devices(){
+  const persistent=config?.deviceSessions&&!!codeClient;
+  return persistent?'這台裝置閒置 30 天後須重新登入。Google 授權失效時也須重連。':
+   '目前可保持到 Google 短效授權到期，換科及重新整理會自動接續。';
+ }
+ function paint(){
+  connect.disabled=busy||!shortClient||!!(saved&&client.connected());
+  connect.textContent=client.connected()?(saved?'已連接 Google':'重新連接 Google'):'連接 Google';
+  disconnect.hidden=!client.token&&!saved&&!invalid;
+  disconnect.textContent=saved||invalid?'登出並忘記這台裝置':'中斷本頁連線';
+  remember.disabled=busy||!!saved||invalid;
+  retry.hidden=!!shortClient&&!invalid&&(!saved||client.connected());
+  retry.disabled=checking||busy;
+  controls();
+ }
+ function clearPage(){
+  clearTimeout(renewal);
+  sync?.stop();
+  client.disconnect();
+  reset();
+ }
+ function schedule(delay){
+  clearTimeout(renewal);
+  if(saved)renewal=setTimeout(()=>void resume(true),Math.max(1000,delay));
+ }
+ function report(){
+  if(saved?.kind==='device'){
+   message('已記住這台裝置，登入會自動續期。閒置 30 天或 Google 授權失效時須重新連接。');
+   schedule(client.expires-Date.now()-120000);
+  }else if(saved){
+   message('已記住至 '+new Date(saved.until).toLocaleString('zh-TW')+'，到期後須重新連接 Google。');
+   schedule(saved.until-Date.now());
+  }else if(!invalid)message(client.connected()?'本次連線僅限這個頁面。':devices());
+ }
+ function resetLocal(){
+  epoch++;busy=false;
+  clearPage();saved=null;invalid=false;
+  remember.checked=false;paint();report();
+ }
+ function signedOut(){
+  resetLocal();
+  status('這台裝置已登出。學習進度仍保留在本機與私人 Drive。');
+ }
+ if(channel)channel.onmessage=e=>{
+  if(e.data==='logout')signedOut();
+ };
+ async function logout(){
+  const old=saved;
+  resetLocal();
+  busy=true;paint();
+  let removed=true;
+  try{await vault?.remove();}catch{removed=false;invalid=true;}
+  channel?.postMessage('logout');
+  let remote=true;
+  if(old?.kind==='device'){
+   try{await deviceRequest(client,'logout',{handle:old.secret});}catch(e){remote=e.status===401;}
+  }
+  busy=false;paint();
+  if(!removed)status('此頁已中斷，但未能清除裝置登入。請清除網站資料或撤銷 Google 授權。',true);
+  else if(!remote)status('本機已忘記這台裝置。未能確認後端登出，請至 Google 帳戶檢查授權。',true);
+  else status('這台裝置已登出。學習進度仍保留在本機與私人 Drive。');
+ }
+ disconnect.onclick=logout;
+
+ async function activate(grant,ticket,restoring,keep){
+  if(ticket!==epoch)return;
+  const continuing=restoring&&client.connected()&&saved?.kind==='device';
+  if(continuing){
+   // Already verified on the server for this device and account. Preserve
+   // the active replica, unsent edits and in-flight request generation.
+   client.token=grant.access_token;
+   client.expires=Date.now()+(Number(grant.expires_in)-60)*1000;
+  }else{
+   clearPage();
+   client.setToken(grant.access_token,grant.expires_in);
+   if(restoring&&saved?.kind==='short')client.expires=saved.until;
+   status('正在確認私人資料夾…');
+   const session=await client.session();
+   if(ticket!==epoch)return;
+   if(!/^https:\/\/drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]+$/.test(session.folderUrl))throw Error('雲端資料夾網址無效。');
+   $('cloud-folder').href=session.folderUrl;$('cloud-folder').hidden=false;
+  }
+  let failed=false;
+  if(keep&&(!restoring||saved?.kind==='device')){
+   const entry=(grant.handle||restoring)?
+    {kind:'device',secret:grant.handle||saved.secret,until:grant.until}:
+    {kind:'short',secret:grant.access_token,until:client.expires};
+   let stored;
+   try{stored=await vault.save(entry,restoring?saved.id:undefined);}
+   catch{failed=true;}
+   if(ticket!==epoch){
+    if(stored)await vault.remove(stored.id);
+    return;
+   }
+   if(!failed&&!stored){signedOut();return;}
+   if(stored)saved=stored;
+   if(failed&&grant.handle)void deviceRequest(client,'logout',{handle:grant.handle}).catch(()=>{});
+  }
+  if(!continuing){
+   status(restoring?'已自動連接私人 Google Drive。':'私人雲端已連接。一般課程於提交時備份。');
+   sync?.connect($('cloud-folder').href.split('/').at(-1));
+   void history();
+  }
+  report();
+  if(failed)message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
+ }
+ async function attempt(getGrant,restoring,keep){
+  if(busy)return;
+  busy=true;const ticket=++epoch;paint();
+  try{await activate(await getGrant(),ticket,restoring,keep);}
+  catch(e){
+   if(ticket!==epoch)return;
+   const denied=e.status===401||e.status===403;
+   if(!client.connected()||!restoring||denied||saved?.kind==='short'||$('cloud-folder').hidden)clearPage();
+   if(restoring&&denied&&saved){
+    try{await vault.remove(saved.id);}catch{invalid=true;}
+    if(ticket!==epoch)return;
+    saved=null;remember.checked=false;
+    message('登入已到期，請再次連接 Google。');
+   }else if(saved)schedule(30000);
+   status(denied?'授權失效或帳戶不符，請重新連接 Google。':'雲端連線暫時失敗，本機紀錄仍保留。'+(saved?'稍後會自動重試。':''),true);
+  }finally{if(ticket===epoch){busy=false;paint();}}
+ }
+ async function resume(force=false){
+  if(!saved||busy)return;
+  if(saved.until<=Date.now()){
+   const id=saved.id;
+   resetLocal();
+   message('已到授權期限，請重新連接 Google。');
+   status('登入已到期，本機紀錄仍保留。',true);
+   try{await vault.remove(id);}catch{invalid=true;paint();}
+   return;
+  }
+  if(client.connected()&&(!force||saved.kind==='short')&&client.expires>Date.now()+120000)return;
+  if(saved.kind==='short'&&client.connected())return;
+  if(saved.kind==='device'&&!config.deviceSessions){
+   message('裝置續期服務暫時未啟用，請稍後再試。');paint();return;
+  }
+  await attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
+   deviceRequest(client,'resume',{handle:saved.secret}),true,true);
+ }
+ async function popup(){
+  if(!globalThis.google?.accounts?.oauth2)await new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='https://accounts.google.com/gsi/client';script.async=true;
+   script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('Google 登入元件未載入，請重新檢查雲端設定。'));};
+   document.head.append(script);
+  });
+  const failure=()=>status('Google 授權未完成，請重試。',true);
+  const options={client_id:config.clientId,scope:'openid email https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,error_callback:failure};
+  const oauth=google.accounts.oauth2;
+  shortClient=oauth.initTokenClient({...options,callback:r=>{
+   if(pendingPopup!==epoch)return;
+   if(r.error||!r.access_token)return failure();
+   void attempt(()=>r,false,remember.checked);
+  }});
+  if(config.deviceSessions&&oauth.initCodeClient)codeClient=oauth.initCodeClient({...options,ux_mode:'popup',select_account:true,callback:r=>{
+   if(pendingPopup!==epoch)return;
+   if(r.error||!r.code)return failure();
+   void attempt(()=>deviceRequest(client,'link',{code:r.code}),false,true);
+  }});
+  connect.onclick=()=>{
+   pendingPopup=epoch;
+   if(remember.checked&&codeClient)codeClient.requestCode();
+   else shortClient.requestAccessToken({prompt:'select_account'});
+  };
+ }
+ async function setup(){
+  if(checking||busy)return;
+  checking=true;paint();
+  try{
+   if(!client.connected())status('正在確認雲端設定…',false,'確認雲端狀態中');
+   const response=await client.fetcher(client.endpoint+'/config',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(15000)});
+   if(!response.ok)throw Error('雲端設定無法讀取。');
+   config=await response.json();
+   if(!config.ready||!config.clientId)throw Error('雲端尚未啟用。');
+   vault=deviceVault(config.clientId);
+   if(!client.connected()){
+    const ticket=epoch;
+    let existing;
+    try{existing=await vault.read();invalid=false;}
+    catch{invalid=true;message('無法讀取裝置登入。可改用單次連線，或先登出清除舊設定。');}
+    if(ticket!==epoch)return;
+    saved=existing;remember.checked=!!saved;
+    if(saved)await resume(true);
+    else status('尚未連接 Google，紀錄仍只存瀏覽器。');
+   }
+   if(!shortClient)await popup();
+   if(!saved&&!invalid)report();
+  }catch(e){
+   if(!client.connected())status('未能完成 Google 連線設定，請檢查網路後重試。',true);
+  }finally{checking=false;paint();}
+ }
+ retry.onclick=setup;
+ async function wake(){
+  if(!config?.ready)return setup();
+  if(!saved||busy)return;
+  const ticket=epoch;
+  try{
+   const stored=await vault.read();
+   if(ticket!==epoch)return;
+   if(!stored||stored.id!==saved.id)return signedOut();
+   saved=stored;
+  }catch{
+   if(ticket!==epoch)return;
+   resetLocal();invalid=true;paint();
+   message('無法驗證本機登入，已停止同步。請先清除舊登入設定。');
+   return;
+  }
+  return resume();
+ }
+ window.addEventListener('online',wake);
+ window.addEventListener('pageshow',e=>{if(e.persisted)wake();});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+ void setup();
+}
