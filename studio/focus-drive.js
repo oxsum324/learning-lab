@@ -1,4 +1,4 @@
-import {validateFocus} from './focus-records.js?v=0.55.3';
+import {validateFocus} from './focus-records.js?v=0.56.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -220,6 +220,7 @@ export function mountFocusSync({client,log,onMerge,controls}){
    dirty=again;
    const message=result.conflicts?result.conflicts+' 小題有多份草稿，請到「作答與重練」選擇。':'';
    show(dirty?'本機有新輸入，準備再同步。':'特訓與加練已同步 · '+new Date().toLocaleTimeString('zh-TW')+'　'+message,!!message);
+   return !dirty;
   }catch(e){
    if(current!==replica)return;
    if(!client.connected())return expired();
@@ -250,6 +251,14 @@ export function mountFocusSync({client,log,onMerge,controls}){
  setInterval(()=>{if(replica&&!document.hidden&&!active)void run();},60000);
  return {
   stop,
+  async confirm(){
+   const current=replica;
+   if(!current)return false;
+   let ok=await (active?inFlight:run());
+   // A merge or edit during the first pass can queue another upload.
+   if(current===replica&&ok===false)ok=await (active?inFlight:run());
+   return ok===true&&current===replica&&!dirty&&client.connected();
+  },
   async flush(){
    if(!replica||!dirty)return;
    if(active)await inFlight;

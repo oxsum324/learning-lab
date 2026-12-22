@@ -1,5 +1,5 @@
-import {driveReplica} from './focus-drive.js?v=0.55.3';
-import {focusStore,pendingParts} from './focus-records.js?v=0.55.3';
+import {driveReplica} from './focus-drive.js?v=0.56.0';
+import {focusStore,pendingParts} from './focus-records.js?v=0.56.0';
 
 // Exercise the same draft/attempt merge with a fresh browser store on each
 // side. Never pass the production log, or use the normal history folder.
@@ -8,7 +8,7 @@ function ephemeral(topic){
  return focusStore(topic,true,()=>({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}));
 }
 
-export async function verifyDriveRenewal(client,renew,progress){
+export async function verifyDriveRenewal(client,renew,progress,onFolder=()=>{}){
  const checks=[];
  const mark=(name,step)=>{checks.push(name);progress(step);};
  const start=new Date().toISOString();
@@ -19,6 +19,7 @@ export async function verifyDriveRenewal(client,renew,progress){
  const {folderUrl}=await client.request('/session?space=verification',{method:'POST'});
  const folderId=/^https:\/\/drive\.google\.com\/drive\/folders\/([A-Za-z0-9_-]+)$/.exec(folderUrl)?.[1];
  if(!folderId||generation!==client.generation)throw Error('無法確認私人驗證資料夾。');
+ onFolder(folderId);
  const topic=client.topicId,run=crypto.randomUUID();
  const a=ephemeral(topic),b=ephemeral(topic);
  const replica=log=>driveReplica({client,folderId,log,verificationRun:run,onMerge(){}});

@@ -1,6 +1,6 @@
-import {canvas,teal,blue,rust,grey} from './case-art.js?v=0.55.3';
-import {name,spanName,atSection} from './continuous.js?v=0.55.3';
-import {peakCut} from './continuous-cuts.js?v=0.55.3';
+import {canvas,teal,blue,rust,grey} from './case-art.js?v=0.56.0';
+import {name,spanName,atSection} from './continuous.js?v=0.56.0';
+import {peakCut} from './continuous-cuts.js?v=0.56.0';
 
 // Schematic only. No computed dimensions or response data before reveal.
 export function supportSketch(i,side){

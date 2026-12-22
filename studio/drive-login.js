@@ -1,3 +1,5 @@
+import {mountBrowserWeek} from './browser-week.js?v=0.56.0';
+
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
 // protects data at rest, but does not isolate scripts on the same origin.
@@ -32,21 +34,23 @@ export function deviceVault(clientId){
   async read(){
    const record=await transaction('readonly',(_,value)=>value);
    if(!record)return null;
-   const {key,iv,body,id}=record;
+   const {key,iv,body,id,week}=record;
    const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData},key,body);
    const value=JSON.parse(new TextDecoder().decode(raw));
    if(!['device','short'].includes(value.kind)||typeof value.secret!=='string'||!Number.isSafeInteger(value.until))throw Error('裝置紀錄格式無效。');
-   return {...value,id};
+   return {...value,id,week};
   },
-  async save({kind,secret,until},expected){
+  async save({kind,secret,until,deviceSince},expected){
    const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
    const iv=crypto.getRandomValues(new Uint8Array(12)),id=expected??crypto.randomUUID();
    const raw=encoder.encode(JSON.stringify({kind,secret,until}));
    const body=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData},key,raw);
    return transaction('readwrite',(store,old)=>{
     if(expected&&old?.id!==expected)return null;
-    store.put({key,iv,body,id},SLOT);
-    return {kind,secret,until,id};
+    const week=expected&&old.week?.since===deviceSince?old.week:
+     Number.isSafeInteger(deviceSince)?{since:deviceSince}:undefined;
+    store.put({key,iv,body,id,week},SLOT);
+    return {kind,secret,until,id,week};
    });
   },
   async remove(id){
@@ -95,6 +99,13 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(DB):null;
  let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
  const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
+ const week=mountBrowserWeek({client,sync,update:(id,change)=>transaction('readwrite',(store,record)=>{
+  if(record?.id!==id)return;
+  const value=change(record.week);
+  store.put({...record,week:value},SLOT);
+  if(saved?.id===id)saved.week=value;
+  return value;
+ })});
  let verifying=false;
  function updateCheck(){
   panel.hidden=!config?.deviceSessions;
@@ -106,7 +117,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.3');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.56.0');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -147,12 +158,13 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   client.disconnect();
   reset();
  }
- function schedule(delay){
+ function schedule(delay,retryOpening=false){
   clearTimeout(renewal);
-  if(saved)renewal=setTimeout(()=>void resume(true),Math.max(1000,delay));
+  if(saved)renewal=setTimeout(()=>void resume(true,retryOpening),Math.max(1000,delay));
  }
  function report(grant){
   if(saved?.kind==='device'){
+   if(grant)week.plan(grant,saved.week);
    const since=grant?.renewalSince,deadline=grant?.renewalDeadline;
    const date=ms=>new Date(ms).toLocaleString('zh-TW');
    const issued=Number.isSafeInteger(since)?'續期授權取得於 '+date(since)+'。':'';
@@ -166,7 +178,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  }
  function resetLocal(){
   epoch++;busy=false;
-  clearPage();saved=null;invalid=false;
+  clearPage();saved=null;invalid=false;week.reset();
   remember.checked=false;paint();report();
  }
  function signedOut(){
@@ -215,7 +227,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   let failed=false;
   if(keep&&(!restoring||saved?.kind==='device')){
    const entry=(grant.handle||restoring)?
-    {kind:'device',secret:grant.handle||saved.secret,until:grant.until}:
+    {kind:'device',secret:grant.handle||saved.secret,until:grant.until,deviceSince:grant.deviceSince}:
     {kind:'short',secret:grant.access_token,until:client.expires};
    let stored;
    try{stored=await vault.save(entry,restoring?saved.id:undefined);}
@@ -236,31 +248,39 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   report(grant);
   if(failed)message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
  }
- async function attempt(getGrant,restoring,keep){
+ async function attempt(getGrant,restoring,keep,opening=false){
   if(busy)return;
   busy=true;const ticket=++epoch;paint();
   try{
-   await activate(await getGrant(),ticket,restoring,keep);
-   return ticket===epoch&&client.connected()&&saved?.kind==='device';
+   const grant=await getGrant();
+   await activate(grant,ticket,restoring,keep);
+   const ok=ticket===epoch&&client.connected()&&saved?.kind==='device';
+   if(ok&&opening&&restoring){
+    const id=saved.id;
+    void week.opened(grant,id,()=>ticket===epoch&&saved?.id===id);
+   }
+   return ok;
   }
   catch(e){
    if(ticket!==epoch)return;
    const denied=e.status===401||e.status===403;
    if(!client.connected()||!restoring||denied||saved?.kind==='short'||$('cloud-folder').hidden)clearPage();
+   if(restoring&&saved?.kind==='device'&&(opening||denied))week.interrupted(denied);
    if(restoring&&denied&&saved){
     try{await vault.remove(saved.id);}catch{invalid=true;}
     if(ticket!==epoch)return;
     saved=null;remember.checked=false;
     message('登入已到期，請再次連接 Google。');
-   }else if(saved)schedule(30000);
+   }else if(saved)schedule(30000,opening);
    status(denied?'授權失效或帳戶不符，請重新連接 Google。':'雲端連線暫時失敗，本機紀錄仍保留。'+(saved?'稍後會自動重試。':''),true);
   }finally{if(ticket===epoch){busy=false;paint();}}
  }
- async function resume(force=false){
+ async function resume(force=false,opening=false){
   if(!saved||busy)return;
   if(saved.until<=Date.now()){
-   const id=saved.id;
+   const {id,kind}=saved;
    resetLocal();
+   if(kind==='device')week.interrupted(true);
    message('已到授權期限，請重新連接 Google。');
    status('登入已到期，本機紀錄仍保留。',true);
    try{await vault.remove(id);}catch{invalid=true;paint();}
@@ -269,10 +289,11 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   if(client.connected()&&(!force||saved.kind==='short')&&client.expires>Date.now()+120000)return;
   if(saved.kind==='short'&&client.connected())return;
   if(saved.kind==='device'&&!config.deviceSessions){
+   week.interrupted();
    message('裝置續期服務暫時未啟用，請稍後再試。');paint();return;
   }
   return attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
-   deviceRequest(client,'resume',{handle:saved.secret}),true,true);
+   deviceRequest(client,'resume',{handle:saved.secret}),true,true,opening);
  }
  async function popup(){
   if(!globalThis.google?.accounts?.oauth2)await new Promise((resolve,reject)=>{
@@ -317,18 +338,27 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
     catch{invalid=true;message('無法讀取裝置登入。可改用單次連線，或先登出清除舊設定。');}
     if(ticket!==epoch)return;
     saved=existing;remember.checked=!!saved;
-    if(saved)await resume(true);
+    if(saved?.kind==='device')week.plan({deviceSince:saved.week?.since??saved.until-30*86400000},saved.week);
+    if(saved)await resume(true,true);
     else status('尚未連接 Google，紀錄仍只存瀏覽器。');
    }
    if(!shortClient)await popup();
    if(!saved&&!invalid)report();
   }catch(e){
-   if(!client.connected())status('未能完成 Google 連線設定，請檢查網路後重試。',true);
+   if(!client.connected()){
+    status('未能完成 Google 連線設定，請檢查網路後重試。',true);
+    // An offline start can fail before we know the OAuth client ID. Display
+    // only the stored schedule. Never treat local metadata as a renewal.
+    if(!config?.ready){
+     const pending=await transaction('readonly',(_,record)=>record?.week).catch(()=>null);
+     if(pending){week.plan({deviceSince:pending.since},pending);week.interrupted();}
+    }
+   }
   }finally{checking=false;paint();}
  }
  retry.onclick=setup;
  async function wake(){
-  if(!config?.ready)return setup();
+  if(!config?.ready||!config?.clientId||!config.deviceSessions&&saved?.kind==='device')return setup();
   if(!saved||busy)return;
   const ticket=epoch;
   try{
@@ -336,13 +366,14 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    if(ticket!==epoch)return;
    if(!stored||stored.id!==saved.id)return signedOut();
    saved=stored;
+   if(saved.week?.passed)week.plan({deviceSince:saved.week.since},saved.week);
   }catch{
    if(ticket!==epoch)return;
    resetLocal();invalid=true;paint();
    message('無法驗證本機登入，已停止同步。請先清除舊登入設定。');
    return;
   }
-  return resume();
+  return resume(week.wantsOpen(),true);
  }
  window.addEventListener('online',wake);
  window.addEventListener('pageshow',e=>{if(e.persisted)wake();});

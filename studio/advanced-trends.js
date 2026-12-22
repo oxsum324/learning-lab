@@ -1,4 +1,4 @@
-import {beamSection} from '../beam-depth.js?v=0.55.3';
+import {beamSection} from '../beam-depth.js?v=0.56.0';
 // 原卷只標示相關考點。題設、參數、解法與圖解均為自編。
 const fields=(...items)=>items.map(([label,unit,value,signed=false],i)=>({id:'t'+i,label,unit,value,signed}));
 const flange=beamSection(650,40,13,[[3,32],[2,32]],30);

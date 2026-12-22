@@ -1,11 +1,11 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.55.3';
-import {frameFigure} from './exam-diagrams.js?v=0.55.3';
-import {examReader} from './exam-reader.js?v=0.55.3';
-import {elimination} from './past-elimination.js?v=0.55.3';
-import {archivePlots} from './archive-plots.js?v=0.55.3';
-import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.55.3';
-import {examLink} from './advanced-trends.js?v=0.55.3';
-import {paperFigure,answerFigures} from './past-art.js?v=0.55.3';
+import {specialtyFigure} from './exam-specialty.js?v=0.56.0';
+import {frameFigure} from './exam-diagrams.js?v=0.56.0';
+import {examReader} from './exam-reader.js?v=0.56.0';
+import {elimination} from './past-elimination.js?v=0.56.0';
+import {archivePlots} from './archive-plots.js?v=0.56.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.56.0';
+import {examLink} from './advanced-trends.js?v=0.56.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.56.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');

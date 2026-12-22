@@ -1,4 +1,4 @@
-import {byModel,topicStats,orderedTopics,summaryText} from './exam-statistics.js?v=0.55.3';
+import {byModel,topicStats,orderedTopics,summaryText} from './exam-statistics.js?v=0.56.0';
 
 const teachingNotes={
  // 結構學
