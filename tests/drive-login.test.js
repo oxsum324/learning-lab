@@ -11,21 +11,23 @@ import {deviceRequest,describeCheck} from '../site/studio/drive-login.js';
 test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整理狀態仍能看見未完成原因',async()=>{
  const controls=new Map();
  const get=id=>{
-  if(!controls.has(id))controls.set(id,{replaceChildren(){},click(){}});
+  if(!controls.has(id))controls.set(id,{replaceChildren(...items){this.items=items;},click(){}});
   return controls.get(id);
  };
  const script=readFileSync(new URL('../site/studio/drive-notify.js',import.meta.url),'utf8')
   .replace(/^import .*$/m,'').replaceAll('export function','function').replaceAll('import.meta.url',"'https://example.org/studio/drive-notify.js'");
  let permission='default',stage='subscribe';
  const Notification={permission:'default',requestPermission:async()=>permission};
- const registration={pushManager:{subscribe:async()=>{
+ let onFocus,sub=null;
+ const registration={active:{scriptURL:'https://example.org/drive-notify-sw.js'},pushManager:{
+  getSubscription:async()=>sub,subscribe:async()=>{
   if(stage==='subscribe')throw Error('must not render this');
-  return {toJSON:()=>({})};
+  sub={toJSON:()=>({})};return sub;
  }}};
  const mount=runInNewContext(script+'\nmountPush',{
-  window:{isSecureContext:true,Notification,PushManager:{}},Notification,
+  window:{isSecureContext:true,Notification,PushManager:{},addEventListener:(name,callback)=>{if(name==='focus')onFocus=callback;}},Notification,
   document:{getElementById:get,createElement:()=>({})},
-  navigator:{serviceWorker:{addEventListener(){},register:async()=>registration,ready:Promise.resolve(registration)}},
+  navigator:{serviceWorker:{addEventListener(){},getRegistration:async()=>registration,register:async()=>registration,ready:Promise.resolve(registration)}},
   URL,location:{href:'https://example.org/studio/'},atob,deviceNames:{desktop:'電腦'}
  });
  const calls=[];
@@ -42,7 +44,9 @@ test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整�
  permission='denied';await button.onclick();
  assert.match(note.textContent,/已封鎖/);
  assert.deepEqual(calls,[]);
- Notification.permission='granted';
+ Notification.permission='granted';onFocus();
+ assert.match(note.textContent,/已允許通知，尚未訂閱/);
+ assert.equal(calls.length,0);
  await button.onclick();
  assert.match(note.textContent,/瀏覽器無法建立/);
  stage='register';await button.onclick();push.update(true,false);
@@ -51,7 +55,23 @@ test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整�
  stage='success';await button.onclick();
  assert.match(note.textContent,/已訂閱/);
  assert.equal(testButton.hidden,false);
- push.reset();assert.ok(button.hidden);
+ const list=get('drive-probe-list');
+ const update=()=>push.update(true,true,[{kind:'desktop',here:true,enabled:true}]);
+ const settled=()=>new Promise(resolve=>setImmediate(resolve));
+ update();await settled();
+ assert.match(list.items[0].textContent,/已訂閱/);
+ Notification.permission='denied';onFocus();
+ assert.match(list.items[0].textContent,/網站通知未允許/);
+ assert.equal(testButton.hidden,true);
+ sub=null;Notification.permission='granted';onFocus();await settled();
+ assert.equal(button.textContent,'重新訂閱推播');
+ assert.match(list.items[0].textContent,/本機訂閱已失效/);
+ assert.ok(get('drive-probe').disabled);
+ await button.onclick();await settled();
+ assert.match(list.items[0].textContent,/已訂閱/);
+ assert.equal(get('drive-probe').disabled,false);
+ update();push.reset();await settled();
+ assert.ok(button.hidden);assert.equal(list.items.length,0);
 });
 
 test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=>{

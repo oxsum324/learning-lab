@@ -1,13 +1,13 @@
-import {engineeringInput} from './engineering-inputs.js?v=0.59.1';
-import {torsionSteps} from '../rc-torsion.js?v=0.59.1';
-import {shearSteps} from '../rc-shear.js?v=0.59.1';
-import {beamFactors} from '../rc-strength.js?v=0.59.1';
-import {beamLayout} from '../beam-depth.js?v=0.59.1';
-import {reinforcement} from '../rebar.js?v=0.59.1';
-import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.59.1';
-import {followUp} from './follow-up.js?v=0.59.1';
-import {MODELS,evaluate} from './models.js?v=0.59.1';
-import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.59.1';
+import {engineeringInput} from './engineering-inputs.js?v=0.59.2';
+import {torsionSteps} from '../rc-torsion.js?v=0.59.2';
+import {shearSteps} from '../rc-shear.js?v=0.59.2';
+import {beamFactors} from '../rc-strength.js?v=0.59.2';
+import {beamLayout} from '../beam-depth.js?v=0.59.2';
+import {reinforcement} from '../rebar.js?v=0.59.2';
+import {concreteGrades,concreteBeta1Kgf,betaDerivation} from '../rc-units.js?v=0.59.2';
+import {followUp} from './follow-up.js?v=0.59.2';
+import {MODELS,evaluate} from './models.js?v=0.59.2';
+import {beamResults,compact,twoLoads} from './variant-bank.js?v=0.59.2';
 
 // Compute from the physical givens, never from the subset of graded fields.
 // Keep intermediate precision until display. The same notation feeds text and matrix views.

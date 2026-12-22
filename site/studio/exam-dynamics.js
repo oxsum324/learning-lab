@@ -1,4 +1,4 @@
-import {problem,part} from './exam-format.js?v=0.59.1';
+import {problem,part} from './exam-format.js?v=0.59.2';
 
 export default [
 problem('sd-e1','兩層樓從自由體圖到初始位移反應',113,1,'運動方程與振態正規化',[9,10,12],

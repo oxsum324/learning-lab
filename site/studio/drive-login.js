@@ -1,7 +1,7 @@
-import {reasonFor,retention,activityName} from './drive-issues.js?v=0.59.1';
-import {activityAlerts} from './drive-notify.js?v=0.59.1';
-import {mountDeviceStatus} from './device-status.js?v=0.59.1';
-import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.1';
+import {reasonFor,retention,activityName} from './drive-issues.js?v=0.59.2';
+import {activityAlerts} from './drive-notify.js?v=0.59.2';
+import {mountDeviceStatus} from './device-status.js?v=0.59.2';
+import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.2';
 
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
@@ -103,6 +103,8 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
  const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
  const kind=browserKind(navigator);
+ const delivery=new URL(location.href).searchParams.get('delivery')==='1';
+ let guide=delivery;
  const alerts=activityAlerts();
  const alert=(type,reason)=>alerts.show('local-'+type,activityName(type),reason);
  // An offline observation belongs only to the login which made it. Queue
@@ -165,7 +167,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.1');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.2');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -223,7 +225,12 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   }else if(saved){
    message('已記住至 '+new Date(saved.until).toLocaleString('zh-TW')+'，到期後須重新連接 Google。');
    schedule(saved.until-Date.now());
-  }else if(!invalid)message(client.connected()?'本次連線僅限這個頁面。':devices());
+  }else if(!invalid){
+   message(delivery&&config?.deviceSessions&&codeClient?
+    '要在這台裝置收到推播，請勾選「在這台私人裝置保持登入」，連接同一個 Google 帳戶，再按「開啟失敗推播」。':
+    client.connected()?'本次連線僅限這個頁面。':devices());
+   if(guide&&codeClient){guide=false;remember.scrollIntoView({block:'center'});}
+  }
  }
  function resetLocal(){
   epoch++;busy=false;

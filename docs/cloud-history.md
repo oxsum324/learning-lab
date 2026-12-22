@@ -1,5 +1,9 @@
 # 私人雲端歷史與跨裝置練習
 
+## v0.59.2　回到平台後重新核對通知權限
+
+測試連結會引導未保持登入的裝置先完成登入。回到頁面時，平台會重新讀取[網站通知權限](https://developer.mozilla.org/en-US/docs/Web/API/PermissionStatus/change_event)，並用 [getSubscription](https://developer.mozilla.org/en-US/docs/Web/API/PushManager/getSubscription) 核對這台裝置是否仍保有學習平台訂閱。只有伺服器留有登記時，可按「重新訂閱推播」。其他裝置顯示的是伺服器最後的登記狀態，實際收件請以各自的關頁測試回報為準。
+
 ## v0.59.1　確認推播訂閱
 
 在各裝置以同一 Google 帳戶保持登入。按「開啟失敗推播」並允許通知，等到「這台」顯示已訂閱再關頁。只允許通知尚未完成訂閱。若未看到權限提示，可檢查網址列的通知圖示與該網站的通知權限，再回到平台重試。手機與電腦都列為已訂閱後，只需從一台安排關頁測試。

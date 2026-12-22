@@ -1,12 +1,12 @@
-import {engineeringInput} from './engineering-inputs.js?v=0.59.1';
-import {torsionRule} from '../rc-torsion.js?v=0.59.1';
-import {shearRule as beamShearRule} from '../rc-shear.js?v=0.59.1';
-import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.59.1';
-import {depthRule} from '../beam-depth.js?v=0.59.1';
-import {barTable} from '../rebar.js?v=0.59.1';
-import {MODELS,evaluate} from './models.js?v=0.59.1';
-import {beamResults} from './variant-bank.js?v=0.59.1';
-import {formulaNode} from './formula-notation.js?v=0.59.1';
+import {engineeringInput} from './engineering-inputs.js?v=0.59.2';
+import {torsionRule} from '../rc-torsion.js?v=0.59.2';
+import {shearRule as beamShearRule} from '../rc-shear.js?v=0.59.2';
+import {phiRule,betaRule,shearRule} from '../rc-strength.js?v=0.59.2';
+import {depthRule} from '../beam-depth.js?v=0.59.2';
+import {barTable} from '../rebar.js?v=0.59.2';
+import {MODELS,evaluate} from './models.js?v=0.59.2';
+import {beamResults} from './variant-bank.js?v=0.59.2';
+import {formulaNode} from './formula-notation.js?v=0.59.2';
 
 export function relatedFormulas(c){
  const m=MODELS[c.model];
