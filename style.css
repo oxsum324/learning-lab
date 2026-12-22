@@ -474,6 +474,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 #drive-devices .device-card p.issue{font-weight:500;margin:10px 0 0;padding:8px 10px;border-radius:7px;background:#fff3e6}
 #drive-devices .drive-push-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding:12px;border:1px solid #d0dee8;border-radius:10px}
 #drive-devices .drive-push-bar p{margin:0;flex:1 1 220px}
+#drive-devices .drive-probe-box{padding:14px;background:#f4f8fa;border-radius:10px;margin-top:10px}
+#drive-probe-list{padding-left:20px;font-size:14px;line-height:1.8;margin:8px 0 14px;overflow-wrap:anywhere}
+#drive-devices #drive-probe-note{margin:6px 0 0;font-weight:600;color:#115c5c}
 #drive-activity{margin:14px 0 0;background:white;padding:0;color:#183e50}
 #drive-activity summary{font-size:16px;line-height:1.5;font-weight:700;color:#115c5c;padding:12px 0;cursor:pointer}
 #drive-activity .drive-filters{display:flex;align-items:end;gap:8px;flex-wrap:wrap}

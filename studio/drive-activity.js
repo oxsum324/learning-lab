@@ -1,11 +1,15 @@
-import {TOPICS} from '../topics.js?v=0.58.0';
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.58.0';
-import {mountPush} from './drive-notify.js?v=0.58.0';
+import {TOPICS} from '../topics.js?v=0.59.0';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.0';
+import {mountPush} from './drive-notify.js?v=0.59.0';
 
 export function mountActivity({panel,request,time}){
  const box=document.createElement('div');
  box.className='drive-activity';
  box.innerHTML=`<div class="drive-push-bar"><p id="drive-push-note" role="status"></p><button type="button" class="secondary" id="drive-push" hidden>開啟失敗推播</button><button type="button" id="drive-push-test" class="secondary" hidden>測試推播</button></div><p id="drive-push-result" role="status"></p>
+ <section class="drive-probe-box"><h4>關閉平台後的推播測試</h4>
+ <p>60 秒後發送一則模擬同步失敗通知給已訂閱的裝置。請關閉平台所有分頁，保留登入與網路。實測不會改動作答或失敗歷程。</p>
+ <ul id="drive-probe-list"></ul><button type="button" id="drive-probe" class="secondary" disabled>安排關頁測試</button>
+ <p id="drive-probe-note" role="status"></p></section>
  <details id="drive-activity"><summary>最近 30 天 · 續期與同步歷程</summary>
  <div class="drive-filters">
  <label>裝置<select id="drive-log-kind"><option value="">所有裝置</option><option value="phone">手機</option><option value="desktop">電腦</option><option value="tablet">平板</option><option value="unknown">尚未辨識</option></select></label>
@@ -64,7 +68,7 @@ export function mountActivity({panel,request,time}){
  return {
   update(report,remembered){
    active=true;
-   push.update(remembered,report.pushEnabled);
+   push.update(remembered,report.pushEnabled,report.delivery);
    if(fromPush){fromPush=false;details.open=true;filter.value='failed';details.scrollIntoView({block:'start'});}
    const at=Math.max(0,...report.devices.map(d=>Math.max(d.auto?.at||0,d.sync?.at||0)));
    if(details.open&&latest!==at&&latest&&pages<=1)void load();

@@ -1,6 +1,6 @@
 // 公式記憶卡的間隔重複（Leitner 五盒）與抽背排程。儲存操作集中於 formulaStore。
 // 第 n 盒答對後隔 BOX_DAYS[n-1] 日再考；忘了退回第 1 盒。
-import {plainFormulaNotation} from './formula-notation.js?v=0.58.0';
+import {plainFormulaNotation} from './formula-notation.js?v=0.59.0';
 export const BOX_DAYS=[1,2,4,7,15];
 export const MAX_BOX=BOX_DAYS.length;
 export const GRADES=['again','hard','good'];

@@ -1,6 +1,6 @@
-import {mountDriveLogin} from './studio/drive-login.js?v=0.58.0';
-import {mountFocusSync} from './studio/focus-drive.js?v=0.58.0';
-import {validateState,mergeStates} from './core.js?v=0.58.0';
+import {mountDriveLogin} from './studio/drive-login.js?v=0.59.0';
+import {mountFocusSync} from './studio/focus-drive.js?v=0.59.0';
+import {validateState,mergeStates} from './core.js?v=0.59.0';
 
 // Public service address only. Access tokens never enter localStorage or exports.
 export const CLOUD_ENDPOINT='https://learning-lab-history.oxsum324-learning.workers.dev';

@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.58.0';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.0';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,14 +39,64 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.58.0',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.0',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+
+const at=t=>new Date(t).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hourCycle:'h23'});
+export function probeText(d){
+ const c=d.probe;
+ if(!c)return d.enabled?'已訂閱，尚未測試':'未訂閱推播';
+ if(c.state==='scheduled')return '預定 '+at(c.due)+' 發送，請關閉平台所有分頁。';
+ if(c.state==='received'){
+  const when=at(c.received);
+  if(c.windows!==0)return when+' 已收件，但仍有 '+c.windows+' 個平台頁面，請關頁再測。';
+  return c.visible?when+' 已確認關頁收件，通知已列出。':when+' 關頁時已收件，未確認通知仍在清單。';
+ }
+ if(c.state==='accepted')return '推播服務已接受，等待裝置回報。';
+ if(c.state==='rejected')return '推播服務拒絕或連線失敗，請確認權限並重新訂閱。';
+ if(c.state==='timeout')return '五分鐘內未確認收件，請確認通知設定及網路後再測。';
+ return '測試已逾時，請重新測試。';
+}
 
 export function mountPush(request){
  const button=document.getElementById('drive-push'),note=document.getElementById('drive-push-note');
  const test=document.getElementById('drive-push-test'),result=document.getElementById('drive-push-result');
- let enabled=false,epoch=0,busy=false,stored=false,expected,received;
+ const send=document.getElementById('drive-probe'),message=document.getElementById('drive-probe-note'),list=document.getElementById('drive-probe-list');
+ let enabled=false,epoch=0,busy=false,stored=false,expected,received,upgraded=false,scheduled=false;
+ let scroll=new URL(location.href).searchParams.get('delivery')==='1';
+ send.onclick=async()=>{
+  const ticket=epoch;
+  send.disabled=true;
+  try{
+   const receipt=await request('push-background',{});
+   if(ticket!==epoch)return;
+   message.textContent='已排定 '+receipt.count+' 台，台灣時間 '+at(receipt.due)+' 發送。請立即關閉所有學習平台頁面，收到後再開啟查看。';
+   scheduled=true;
+   document.getElementById('drive-device-refresh').click();
+  }catch(e){
+   if(ticket!==epoch)return;
+   message.textContent=e.status===429?'已有測試排程或剛發送，請稍後再試。':'請確認裝置已連線並訂閱推播。';
+   send.disabled=false;
+  }
+ };
+ function show(rows){
+  const items=rows.map(row=>{
+   const li=document.createElement('li');
+   li.textContent=deviceNames[row.kind]+(row.here?'（這台）':'')+' · '+probeText(row);
+   return li;
+  });
+  if(!rows.some(row=>row.kind==='phone')){
+   const li=document.createElement('li');
+   li.textContent='手機 · 尚未回報，請在手機保持登入並開啟失敗推播。';items.push(li);
+  }
+  list.replaceChildren(...items);
+  const pending=rows.some(row=>row.probe?.state==='scheduled');
+  if(scheduled&&!pending){message.textContent='';scheduled=false;}
+  send.hidden=!stored;
+  send.disabled=pending||!rows.some(row=>row.enabled);
+  if(scroll){scroll=false;list.scrollIntoView({block:'center'});}
+ }
  function confirm(){
   if(expected&&received===expected){
    result.textContent='已確認這台瀏覽器收到測試推播並顯示通知。';
@@ -115,13 +165,21 @@ export function mountPush(request){
     note.textContent='推播設定未完成。請檢查通知權限及網路，站內提醒仍有效。';
    }
    return;
-  }finally{if(ticket===epoch&&busy){busy=false;paint();}}
+  }finally{if(ticket===epoch&&busy){busy=false;paint();document.getElementById('drive-device-refresh').click();}}
  };
  return {
-  update(persistent,value){
+  update(persistent,value,rows=[]){
    if(busy)return;
-   stored=persistent;enabled=!!value;paint();
+   stored=persistent;enabled=!!value;paint();show(rows);
+   if(stored&&enabled&&supported()&&!upgraded&&Notification.permission==='granted'){
+    upgraded=true;
+    navigator.serviceWorker.register(sw.href,{scope:new URL('../',import.meta.url).href})
+     .catch(()=>{upgraded=false;note.textContent='推播程式未更新，請確認網路後重新整理。';});
+   }
   },
-  reset(){epoch++;stored=enabled=busy=test.disabled=false;paint();}
+  reset(){
+   epoch++;stored=enabled=busy=test.disabled=scheduled=false;
+   list.replaceChildren();message.textContent='';paint();
+  }
  };
 }
