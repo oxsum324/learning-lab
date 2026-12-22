@@ -1,12 +1,39 @@
 # 私人雲端歷史與跨裝置練習
 
+## v0.54.0　保持登入
+
+在私人手機與電腦各自勾選一次「在這台私人裝置保持登入」，再連接同一指定 Google 帳戶。只在正式學習區讀寫裝置登入。原版與工作台共用，驗證區與 `sandbox=1` 不讀取。自動接續時重新檢查帳戶和私人資料夾，成功後同步該科特訓、加練與錯題。若工作台首頁有草稿，按「接續」回到最近一份。離線期間先留在本機。
+
+| 選項下方的訊息 | 可用範圍 |
+| --- | --- |
+| 本次連線僅限這個頁面 | 未勾選保持登入。離開頁面後不自動恢復。 |
+| 已記住至某時間 | 換科、重整、關閉重開可沿用本次短效授權。期限不因重開而延長。 |
+| 登入會自動續期 | 後端已啟用且取得 Google 更新憑證。單一裝置閒置 30 天、撤銷授權或 Google 使憑證失效時需要重新授權。 |
+
+- 短效模式依 [Google 權杖模式](https://developers.google.com/identity/oauth2/web/guides/use-token-model) 取得授權。勾選後僅在原效期內保留加密的短效存取憑證。無法續期時不自動開彈窗。
+- 自動續期使用 [Google 授權碼流程](https://developers.google.com/identity/oauth2/web/guides/use-code-model)。後端核對來源、帳戶、授權範圍及用戶端。Cloudflare Durable Object 保存 Google 更新憑證、裝置識別摘要及閒置期限。瀏覽器只保留加密的隨機裝置憑證，當次 Google 存取憑證只在記憶體中使用。最後一個裝置登出或到期後會清理授權。若 Google 未發新更新憑證且後端沒有同一帳戶的有效授權，沿用短效模式。
+- 瀏覽器透過 IndexedDB 保存 AES-GCM 密文及不可匯出金鑰，作答匯出、網址及 localStorage 都不含登入憑證。同一來源的程式仍可能使用金鑰，請限用可信任的私人瀏覽器。按「登出並忘記這台裝置」會清除這個瀏覽器的授權並通知其他分頁。若網路中斷無法確認伺服器登出，可至 [Google 帳戶的第三方連線](https://myaccount.google.com/connections) 撤銷授權，這會影響其他裝置。
+- 若 Google OAuth 應用仍在 Testing 狀態，Google 可能較早使更新憑證失效。請依 [Google 更新憑證到期規則](https://developers.google.com/identity/protocols/oauth2#expiration) 確認。
+
+### 管理者啟用跨日續期
+
+GitHub Pages 只發布前端。正式 Worker 的 `/config` 必須回傳 `deviceSessions: true`，已登入短效模式的使用者也要在每台裝置登出後重新勾選授權一次。一般使用者不需要安裝 Wrangler。
+
+在專案根目錄以 PowerShell 執行下列指令。加上 `-CheckOnly` 可先驗證打包及檢查正式設定，不登入、不部署。
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\enable-drive-sessions.ps1
+```
+
+腳本核對現有 `learning-lab-history` Worker、Google 用戶端及允許帳戶設定，必要時啟動 Cloudflare 登入。請在 Wrangler 提示中輸入該 Google OAuth 網頁用戶端的 `GOOGLE_CLIENT_SECRET`，或事先在 Cloudflare Worker 設定同名 Secret。不要貼到對話、指令參數或 Git。腳本透過 [Wrangler 的 Secret 管理](https://developers.cloudflare.com/workers/configuration/secrets/) 及 [Durable Object 遷移](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/) 部署，完成後再檢查服務能力。請另以實際 Google 帳戶驗證授權和續期，模擬測試不代表已啟用正式服務。
+
 ## v0.53.0　趨勢複合特訓與 30 天加練
 
 1. 在正式網站選科目，從「同步設定」或「備份與還原」連接指定 Google 帳戶。連接成功即合併本科既有及新增紀錄。測試網址帶有 `sandbox=1` 時停用。
 2. 輸入暫停約 1.6 秒會同步草稿。核對後立即排入同步。切換裝置前等「特訓與加練已同步」，必要時按「立即同步特訓與加練」。
 3. 另一台裝置選同一科、連接同一帳戶。從「作答與重練 → 特訓與加練」接續草稿。最近一次核對有錯的小題列入「待重練」，訂正全對後移出，原錯答仍保留。
 4. 同一小題在兩端各自修改時，按「比較並選擇草稿」，選擇接續其中一份。兩端核對過的紀錄都保留。各裝置請使用自動校時，核對先後以紀錄時間排序。
-5. 連線時回到頁面、網路恢復或前景每分鐘都會重讀。未連線時先存本機，請在原裝置重新連接補同步。換科、重整與授權過期時重新連接。一般課程的「合併作答」仍保留本機草稿。
+5. 連線時回到頁面、網路恢復或前景每分鐘都會重讀。未連線時先存本機，請在原裝置重新連接補同步。未保持登入時，換科、重整與授權過期時重新連接。一般課程的「合併作答」仍保留本機草稿。
 
 ### 資料與權限
 
@@ -32,7 +59,7 @@ Chrome 與 Codex 內建瀏覽器的獨立儲存環境已完成真實雲端備份
 3. 第一次連接不傳送既有作答。按「備份目前紀錄」保存該科作答、圖解、當時草稿、時間及錯因。
 4. 本頁授權有效期間，每次提交作答會自動新增一份版本。未提交的草稿仍需手動備份。
 5. 換裝置後連接同一帳戶，再「查看這一科的雲端歷史」。「合併作答」只加入歷史作答，保留目前草稿。欲還原當時草稿，先下載完整版本，再以原有 JSON 匯入功能合併。
-6. 重新整理、切換科目或授權到期後重新連線。不在背景保存 refresh token，也不宣稱無人值守同步。
+6. 保持登入依本頁 v0.54.0 說明。未保持登入時，重新整理、切換科目或授權到期後重新連線。
 
 本機刪除不追溯刪除雲端版本。Drive 空間用量隨版本累積；使用者可在私人資料夾自行管理。沒有定期 AI 回饋或新的計費服務訂閱。
 

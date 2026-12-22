@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker,DriveSessions} from '../backend/worker.js';
+import {deviceRequest} from '../site/studio/drive-login.js';
+
+test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=>{
+ const entry=await import('../backend/entry.js');
+ assert.deepEqual(Object.keys(entry).sort(),['DriveSessions','default']);
+ assert.equal(typeof entry.default.fetch,'function');
+ assert.equal(entry.DriveSessions,DriveSessions);
+});
+
+const origin='https://learning.example';
+const scope='openid email https://www.googleapis.com/auth/drive.file';
+function fixture(){
+ const store=new Map(),accounts=new Map(),requests=[];
+ const env={GOOGLE_CLIENT_SECRET:'test-server-secret',GOOGLE_CLIENT_ID:'test-client',ALLOWED_EMAIL:'owner@example.com',ALLOWED_ORIGINS:origin};
+ const user={sub:'12345',email_verified:true,email:env.ALLOWED_EMAIL,expires_in:3600,scope,aud:env.GOOGLE_CLIENT_ID};
+ const answer={access_token:'synthetic-access-token',refresh_token:'synthetic-refresh-token',expires_in:3600};
+ const json=(o,status=200)=>new Response(JSON.stringify(o),{status});
+ const net=async(url,options)=>{
+  requests.push({url,options});
+  if(url==='https://oauth2.googleapis.com/token'){
+   assert.equal(options.body.get('client_secret'),env.GOOGLE_CLIENT_SECRET);
+   if(options.body.has('code')){
+    assert.equal(options.body.get('redirect_uri'),origin);
+    assert.equal(options.body.get('grant_type'),'authorization_code');
+   }else assert.equal(options.body.get('grant_type'),'refresh_token');
+   return json(answer,answer.error?400:200);
+  }
+  if(url.startsWith('https://oauth2.googleapis.com/tokeninfo?'))return json(user);
+  throw Error('unexpected URL');
+ };
+ const storage={get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),delete:async k=>store.delete(k),setAlarm:async n=>store.set('alarm',n),deleteAlarm:async()=>store.delete('alarm')};
+ env.DRIVE_SESSIONS={idFromName:x=>x,get:id=>{
+  if(!accounts.has(id)){
+   const object=new DriveSessions({storage},env);
+   object.net=net;
+   accounts.set(id,object);
+  }
+  return {fetch:(url,options)=>accounts.get(id).fetch(new Request(url,options))};
+ }};
+ const worker=createWorker(net);
+ const call=(path,init={})=>worker.fetch(new Request('https://worker.example'+path,{...init,headers:{Origin:origin,...init.headers}}),env);
+ const client={endpoint:'',fetcher:call};
+ const login=()=>deviceRequest(client,'link',{code:'test-code'});
+ const resume=handle=>deviceRequest(client,'resume',{handle});
+ const logout=handle=>deviceRequest(client,'logout',{handle});
+ return {env,user,answer,store,accounts,call,requests,login,resume,logout};
+}
+
+test('裝置登入限定正式來源、專屬請求標頭、正確帳戶與 Drive 權限',async()=>{
+ const f=fixture();
+ const config=await (await f.call('/config')).json();
+ assert.ok(config.deviceSessions);
+ assert.ok(!JSON.stringify(config).includes(f.env.GOOGLE_CLIENT_SECRET));
+ assert.equal((await (await f.call('/config?space=verification')).json()).deviceSessions,false);
+ const headers={'Content-Type':'application/json','X-Requested-With':'XMLHttpRequest'};
+ for(const override of [{Origin:'https://other.example'},{Origin:''},{'X-Requested-With':''},{'Content-Type':'text/plain'}]){
+  assert.equal((await f.call('/device/link',{method:'POST',headers:{...headers,...override},body:'{"code":"example"}'})).status,403);
+ }
+ assert.equal(f.requests.length,0);
+ assert.match((await f.call('/device/link',{method:'OPTIONS'})).headers.get('Access-Control-Allow-Headers'),/X-Requested-With/);
+ for(const [key,val] of [['email','not.allowed@example.com'],['aud','wrong-client'],['scope','openid email'],['email_verified',false],['expires_in',0]]){
+  const old=f.user[key];f.user[key]=val;
+  await assert.rejects(f.login());
+  f.user[key]=old;
+  assert.equal(f.store.size,0);
+ }
+ delete f.env.GOOGLE_CLIENT_SECRET;
+ assert.equal((await (await f.call('/config')).json()).deviceSessions,false);
+ await assert.rejects(f.login(),e=>e.status===503);
+});
+
+test('伺服器保留更新憑證，兩台裝置各自續期與登出，最後一台登出即清除',async()=>{
+ const f=fixture();
+ const pc=await f.login();
+ assert.ok(pc.until>Date.now());
+ assert.match(pc.handle,/^[a-f0-9]{64}$/);
+ assert.ok(!JSON.stringify(pc).includes('synthetic-refresh-token'));
+ assert.ok(!JSON.stringify(f.store.get('grant')).includes(pc.handle));
+ delete f.answer.refresh_token;
+ const mobile=await f.login();
+ assert.notEqual(mobile.handle,pc.handle);
+ f.answer.access_token='new-access-token';
+ const grant=await f.resume(mobile.handle);
+ assert.equal(grant.access_token,f.answer.access_token);
+ assert.equal(grant.refresh_token,undefined);
+ assert.equal(f.requests.at(-2).options.body.get('refresh_token'),'synthetic-refresh-token');
+ await f.logout(pc.handle);
+ await assert.rejects(f.resume(pc.handle),e=>e.status===401);
+ await f.resume(mobile.handle);
+ await f.logout(mobile.handle);
+ assert.equal(f.store.size,0);
+ await assert.rejects(f.resume(mobile.handle),e=>e.status===401);
+});
+
+test('短效回退、授權撤銷、閒置失效與更新憑證輪替',async()=>{
+ const f=fixture();
+ delete f.answer.refresh_token;
+ const temporary=await f.login();assert.ok(temporary.temporary);assert.equal(f.store.size,0);
+ f.answer.refresh_token='first-grant';
+ const pc=await f.login();
+ f.answer.refresh_token='new-grant';await f.resume(pc.handle);
+ assert.equal(f.store.get('grant').refresh,'new-grant');
+ f.answer.error='invalid_grant';
+ await assert.rejects(f.resume(pc.handle),e=>e.status===401);
+ assert.equal(f.store.size,0);
+ delete f.answer.error;await f.login();
+ for(const session of Object.values(f.store.get('grant').devices))session.until=Date.now()-1;
+ await [...f.accounts.values()][0].alarm();
+ assert.equal(f.store.size,0);
+});

@@ -2177,3 +2177,9 @@ body:has(.exam-reader[open]){overflow:hidden}
 .focus-conflict p{margin:10px 0 4px}
 [data-focus-sync].warning{color:#9c3415}
 .focus-cloud[hidden],.focus-conflict[hidden]{display:none}
+
+#drive-options{padding:12px 14px;border:1px solid #bfdddf;background:#f2faf9;border-radius:10px;margin:12px 0;color:#183e50}
+#drive-options label{display:flex;align-items:center;gap:9px;font-size:15px;line-height:1.5;font-weight:700;cursor:pointer;min-height:36px}
+#drive-options input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:#087d84}
+#drive-options small{display:block;line-height:1.65;margin-top:4px;font-size:13px}
+#drive-options #drive-login-note{color:#115c5c;font-weight:600}

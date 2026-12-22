@@ -22,19 +22,133 @@ export function assertPrivate(file){
  if(file.trashed||!file.ownedByMe||!Array.isArray(file.permissions)||file.permissions.length!==1||file.permissions[0].type!=='user'||file.permissions[0].role!=='owner')fail(409,'雲端資料夾或檔案已有分享權限，已停止存取。請在 Google Drive 改回限制存取。');
 }
 
+async function verifyGoogle(net,token,env){
+  // Google's endpoint validates expiry, audience and scope. Never log this URL or token.
+  const r=await net('https://oauth2.googleapis.com/tokeninfo?access_token='+encodeURIComponent(token),{signal:AbortSignal.timeout(15000)});
+  if(!r.ok)fail(401,'Google 授權已失效，請重新連接。');
+  const info=await r.json();
+  if(info.aud!==env.GOOGLE_CLIENT_ID||!Number.isFinite(Number(info.expires_in))||Number(info.expires_in)<=0||!/^\d{1,100}$/.test(info.sub??''))fail(401,'Google 授權無效，請重新連接。');
+  if(![true,'true'].includes(info.email_verified)||info.email?.toLowerCase()!==env.ALLOWED_EMAIL.toLowerCase())fail(403,'請使用管理者設定的 Google 帳戶。');
+  if(!info.scope?.split(' ').includes('https://www.googleapis.com/auth/drive.file'))fail(403,'尚未授權學習紀錄的檔案存取。');
+  return {token,sub:info.sub};
+ }
+
+// Only the Worker may call the per-account Durable Object. A browser gets
+// a revocable random handle. No Google refresh token leaves this object.
+const MAX_AGE=30*24*60*60*1000;
+const devicesEnabled=env=>!!(env.DRIVE_SESSIONS&&env.GOOGLE_CLIENT_SECRET&&env.ALLOWED_EMAIL&&env.GOOGLE_CLIENT_ID);
+const validHandle=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const newHandle=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+async function deviceRoute(request,env,url){
+ if(!devicesEnabled(env))fail(503,'此服務尚未啟用裝置續期。');
+ const origin=request.headers.get('Origin');
+ if(!origin||request.headers.get('X-Requested-With')!=='XMLHttpRequest'||request.method!=='POST'||
+  !request.headers.get('Content-Type')?.startsWith('application/json')||url.search)fail(403,'裝置連線來源或格式無效。');
+ const action=url.pathname.slice(8);
+ if(!['link','resume','logout'].includes(action))fail(404,'查無裝置操作。');
+ let payload;
+ try{payload=JSON.parse(await limitedText(request,8192));}catch{fail(400,'裝置連線內容無效。');}
+ if(action==='link'){
+  if(typeof payload?.code!=='string'||!payload.code||payload.code.length>4096)fail(400,'授權碼無效。');
+ }else if(!validHandle(payload?.handle))fail(401,'裝置憑證無效。');
+ const account=await digest(env.GOOGLE_CLIENT_ID+'|'+env.ALLOWED_EMAIL.toLowerCase());
+ const stub=env.DRIVE_SESSIONS.get(env.DRIVE_SESSIONS.idFromName(account));
+ const result=await stub.fetch('https://sessions.internal/'+action,{method:'POST',body:JSON.stringify({origin,action,code:payload.code,handle:payload.handle})});
+ // Do not forward internal error pages or headers.
+ return json(await result.json(),result.status);
+}
+
+export class DriveSessions {
+ constructor(state,env){
+  this.storage=state.storage;
+  this.env=env;
+  this.net=(...args)=>fetch(...args);
+  this.queue=Promise.resolve();
+ }
+ serialize(task){
+  const next=this.queue.then(task,task);
+  this.queue=next.catch(()=>{});
+  return next;
+ }
+ async save(data){
+  const dates=Object.values(data.devices).map(d=>d.until);
+  if(!dates.length){
+   await this.storage.delete('grant');
+   await this.storage.deleteAlarm();
+   return;
+  }
+  await this.storage.setAlarm(Math.min(...dates));
+  await this.storage.put('grant',data);
+ }
+ async current(){
+  const grant=await this.storage.get('grant')??{devices:{}};
+  let changed=false;
+  for(const [key,d] of Object.entries(grant.devices)){
+   if(d.until<=Date.now()){delete grant.devices[key];changed=true;}
+  }
+  if(changed)await this.save(grant);
+  return Object.keys(grant.devices).length?grant:{devices:{}};
+ }
+ alarm(){return this.serialize(async()=>{await this.save(await this.current());});}
+ async exchange(parameters,data){
+  const response=await this.net('https://oauth2.googleapis.com/token',{
+   method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({client_id:this.env.GOOGLE_CLIENT_ID,client_secret:this.env.GOOGLE_CLIENT_SECRET,...parameters}),
+   signal:AbortSignal.timeout(15000)
+  });
+  const oauth=await response.json();
+  if(!response.ok){
+   if(oauth.error==='invalid_grant'){
+    if(parameters.grant_type==='refresh_token')await this.save({devices:{}});
+    fail(401,'Google 授權已失效，請重新連接。');
+   }
+   fail(502,'Google 續期暫時無法完成，請稍後重試。');
+  }
+  if(typeof oauth.access_token!=='string'||!Number.isFinite(Number(oauth.expires_in))||Number(oauth.expires_in)<=60)fail(502,'Google 授權回應異常。');
+  const user=await verifyGoogle(this.net,oauth.access_token,this.env);
+  if(data.sub&&data.sub!==user.sub)fail(403,'授權帳戶已變更，未續期。');
+  data.sub=user.sub;
+  if(oauth.refresh_token)data.refresh=oauth.refresh_token;
+  return {access_token:oauth.access_token,expires_in:Number(oauth.expires_in)};
+ }
+ async handle({origin,action,code,handle}){
+  const data=await this.current();
+  let hash,result;
+  if(action==='link'){
+   result=await this.exchange({grant_type:'authorization_code',redirect_uri:origin,code},data);
+   if(!data.refresh)return json({...result,temporary:true});
+   if(Object.keys(data.devices).length>=32)fail(409,'已連接的裝置過多，請先登出未使用的裝置。');
+   result.handle=newHandle();
+   hash=await digest(result.handle);
+  }else{
+   hash=await digest(handle);
+   if(!data.refresh||data.devices[hash]?.origin!==origin)fail(401,'此裝置已登出或登入已到期。');
+   if(action==='logout'){
+    delete data.devices[hash];await this.save(data);return json({ok:true});
+   }
+   result=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+  }
+  result.until=Date.now()+MAX_AGE;
+  data.devices[hash]={origin,until:result.until};
+  await this.save(data);
+  return json(result);
+ }
+ async fetch(request){
+  try{
+   const input=await request.json();
+   return await this.serialize(()=>this.handle(input));
+  }catch(e){
+   return e instanceof Failure?json({error:e.message},e.status):json({error:'裝置登入服務暫時無法使用。'},502);
+  }
+ }
+}
+
 export function createWorker(net=fetch){
  async function auth(request,env){
   if(!env.GOOGLE_CLIENT_ID||!env.ALLOWED_EMAIL)fail(503,'Google 登入尚待管理者設定，紀錄仍保留於本機。');
   const token=request.headers.get('Authorization')?.match(/^Bearer ([A-Za-z0-9._~-]{10,4096})$/)?.[1];
   if(!token)fail(401,'請先連接 Google。');
-  // Google's endpoint validates expiry, audience and scope. Never log this URL or token.
-  const r=await net('https://oauth2.googleapis.com/tokeninfo?access_token='+encodeURIComponent(token),{signal:AbortSignal.timeout(15000)});
-  if(!r.ok)fail(401,'Google 授權已失效，請重新連接。');
-  const info=await r.json();
-  if(info.aud!==env.GOOGLE_CLIENT_ID||Number(info.expires_in)<=0||!/^\d{1,100}$/.test(info.sub??''))fail(401,'Google 授權無效，請重新連接。');
-  if(![true,'true'].includes(info.email_verified)||info.email?.toLowerCase()!==env.ALLOWED_EMAIL.toLowerCase())fail(403,'請使用管理者設定的 Google 帳戶。');
-  if(!info.scope?.split(' ').includes('https://www.googleapis.com/auth/drive.file'))fail(403,'尚未授權學習紀錄的檔案存取。');
-  return {token,sub:info.sub};
+  return verifyGoogle(net,token,env);
  }
  async function api(user,path,options={}){
   const r=await net(DRIVE+path,{...options,headers:{...options.headers,Authorization:'Bearer '+user.token},signal:AbortSignal.timeout(25000)});
@@ -68,8 +182,9 @@ export function createWorker(net=fetch){
   const url=new URL(request.url);
   const space=url.searchParams.get('space');
   if(url.searchParams.getAll('space').length>1||space!==null&&space!=='verification')fail(400,'雲端空間參數無效。');
-  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES});
+  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,deviceSessions:!space&&devicesEnabled(env),verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES});
   if(!['GET','POST'].includes(request.method))fail(405,'不支援此操作。');
+  if(!space&&url.pathname.startsWith('/device/'))return deviceRoute(request,env,url);
   const user=await auth(request,env);
   user.app=space==='verification'?VERIFY_APP:APP;
   if(url.pathname==='/verification-receipts'||url.pathname.startsWith('/verification-receipts/')){
@@ -136,7 +251,7 @@ export function createWorker(net=fetch){
   let response;
   try{response=request.method==='OPTIONS'?new Response(null,{status:204}):await handle(request,env);}catch(e){response=json({error:e instanceof Failure?e.message:'連線暫時失敗，請稍後重試；本機紀錄仍保留。'},e instanceof Failure?e.status:502);}
   if(origin){response.headers.set('Access-Control-Allow-Origin',origin);response.headers.set('Vary','Origin');}
-  response.headers.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');response.headers.set('Access-Control-Allow-Headers','Authorization, Content-Type');return response;
+  response.headers.set('Access-Control-Allow-Methods','GET, POST, OPTIONS');response.headers.set('Access-Control-Allow-Headers','Authorization, Content-Type, X-Requested-With');return response;
  }};
 }
 export default createWorker();

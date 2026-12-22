@@ -7,3 +7,4 @@ firebase-debug.log
 private/
 .codex/
 .claude/
+.wrangler/

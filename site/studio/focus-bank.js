@@ -1,9 +1,9 @@
-import analysis from './focus-analysis.js?v=0.53.0';
-import concrete from './focus-concrete.js?v=0.53.0';
-import steel from './focus-steel.js?v=0.53.0';
-import dynamics from './focus-dynamics.js?v=0.53.0';
-import soil from './focus-soil.js?v=0.53.0';
-import {topicStats} from './exam-statistics.js?v=0.53.0';
+import analysis from './focus-analysis.js?v=0.54.0';
+import concrete from './focus-concrete.js?v=0.54.0';
+import steel from './focus-steel.js?v=0.54.0';
+import dynamics from './focus-dynamics.js?v=0.54.0';
+import soil from './focus-soil.js?v=0.54.0';
+import {topicStats} from './exam-statistics.js?v=0.54.0';
 
 // Each five-day cycle revisits the five selected exam tasks in a different order.
 // Each digit points to the corresponding subject's generator (one-based).

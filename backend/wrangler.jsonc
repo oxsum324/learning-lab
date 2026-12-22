@@ -1,9 +1,11 @@
 {
   "name": "learning-lab-history",
-  "main": "worker.js",
+  "main": "entry.js",
   "compatibility_date": "2026-09-18",
   "workers_dev": true,
   "observability": { "enabled": false },
+  "durable_objects": {"bindings": [{"name": "DRIVE_SESSIONS", "class_name": "DriveSessions"}]},
+  "migrations": [{"tag": "drive-sessions-v1", "new_sqlite_classes": ["DriveSessions"]}],
   "vars": {
     "ALLOWED_ORIGINS": "https://oxsum324.github.io",
     "GOOGLE_CLIENT_ID": "241580228285-68le8sgdkgta3btmajeak0fl868ni9u1.apps.googleusercontent.com"
