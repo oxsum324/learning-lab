@@ -1,4 +1,5 @@
-import {mountBrowserWeek} from './browser-week.js?v=0.56.0';
+import {mountDeviceStatus} from './device-status.js?v=0.57.0';
+import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.57.0';
 
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
@@ -75,7 +76,7 @@ export async function deviceRequest(client,action,body){
   throw e;
  }
  const result=await response.json();
- if(action!=='logout'&&(!result.access_token||!(Number(result.expires_in)>60)||!Number.isFinite(Number(result.expires_in))))throw Error('裝置授權回應不完整。');
+ if(['link','resume'].includes(action)&&(!result.access_token||!(Number(result.expires_in)>60)||!Number.isFinite(Number(result.expires_in))))throw Error('裝置授權回應不完整。');
  return result;
 }
 
@@ -99,7 +100,11 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(DB):null;
  let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
  const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
- const week=mountBrowserWeek({client,sync,update:(id,change)=>transaction('readwrite',(store,record)=>{
+ const kind=browserKind(navigator);
+ const devicesPanel=mountDeviceStatus({client,request:event=>saved?.kind==='device'?
+  deviceRequest(client,'status',{handle:saved.secret,...event}):client.request('/devices')});
+ sync?.onResult(outcome=>devicesPanel.send({event:'sync',topic:client.topicId,outcome}));
+ const week=mountBrowserWeek({client,sync,report:outcome=>devicesPanel.send({event:'week',outcome}),update:(id,change)=>transaction('readwrite',(store,record)=>{
   if(record?.id!==id)return;
   const value=change(record.week);
   store.put({...record,week:value},SLOT);
@@ -117,13 +122,13 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.56.0');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.57.0');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
     if(!stored||stored.kind!=='device'||stored.id!==saved?.id)return false;
     saved=stored;
-    return resume(true);
+    return resume(true,false,false);
    },progress);
    const a=document.createElement('a');
    a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));
@@ -153,6 +158,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   controls();
  }
  function clearPage(){
+  devicesPanel.stop();
   clearTimeout(renewal);
   sync?.stop();
   client.disconnect();
@@ -240,6 +246,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    if(stored)saved=stored;
    if(failed&&grant.handle)void deviceRequest(client,'logout',{handle:grant.handle}).catch(()=>{});
   }
+  if(config.deviceSessions)devicesPanel.start(saved?.kind==='device',saved?.week?.passed);
   if(!continuing){
    status(restoring?'已自動連接私人 Google Drive。':'私人雲端已連接。一般課程於提交時備份。');
    sync?.connect($('cloud-folder').href.split('/').at(-1));
@@ -275,7 +282,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    status(denied?'授權失效或帳戶不符，請重新連接 Google。':'雲端連線暫時失敗，本機紀錄仍保留。'+(saved?'稍後會自動重試。':''),true);
   }finally{if(ticket===epoch){busy=false;paint();}}
  }
- async function resume(force=false,opening=false){
+ async function resume(force=false,opening=false,automatic=true){
   if(!saved||busy)return;
   if(saved.until<=Date.now()){
    const {id,kind}=saved;
@@ -293,7 +300,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    message('裝置續期服務暫時未啟用，請稍後再試。');paint();return;
   }
   return attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
-   deviceRequest(client,'resume',{handle:saved.secret}),true,true,opening);
+   deviceRequest(client,'resume',{handle:saved.secret,kind,automatic}),true,true,opening);
  }
  async function popup(){
   if(!globalThis.google?.accounts?.oauth2)await new Promise((resolve,reject)=>{
@@ -313,7 +320,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   if(config.deviceSessions&&oauth.initCodeClient)codeClient=oauth.initCodeClient({...options,ux_mode:'popup',select_account:true,callback:r=>{
    if(pendingPopup!==epoch)return;
    if(r.error||!r.code)return failure();
-   void attempt(()=>deviceRequest(client,'link',{code:r.code}),false,true);
+   void attempt(()=>deviceRequest(client,'link',{code:r.code,kind}),false,true);
   }});
   connect.onclick=()=>{
    pendingPopup=epoch;

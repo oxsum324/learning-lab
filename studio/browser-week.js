@@ -1,5 +1,5 @@
-import {verifyDriveRenewal} from './drive-check.js?v=0.56.0';
-import {saveReceipt} from './drive-receipt.js?v=0.56.0';
+import {verifyDriveRenewal} from './drive-check.js?v=0.57.0';
+import {saveReceipt} from './drive-receipt.js?v=0.57.0';
 
 const WEEK=7*86400000;
 const labels={phone:'手機',desktop:'電腦',tablet:'平板'};
@@ -54,7 +54,7 @@ export async function verifyOpening({client,grant,device,sync,current}){
  return evidence;
 }
 
-export function mountBrowserWeek({client,sync,update}){
+export function mountBrowserWeek({client,sync,update,report}){
  const line=document.getElementById('drive-browser-week');
  const device=browserKind(navigator),label=labels[device]+'・七天免登入驗證';
  let due,done=false,running=false,toast,offset=0;
@@ -115,10 +115,14 @@ export function mountBrowserWeek({client,sync,update}){
     const stored=await update(id,old=>old?.lease===lease?{since,passed}:old);
     if(!current()||stored?.passed!==passed)return;
     done=true;
+    report('passed');
     show(local(passed)+' 已自動續期，草稿、錯題、訂正與同步均通過。',true);
    }catch{
     await update(id,old=>old?.lease===lease?{since}:old);
-    if(current())show('已續期，同步或驗證收據未確認。再次開啟時自動重試。',true);
+    if(current()){
+     report('failed');
+     show('已續期，同步或驗證收據未確認。再次開啟時自動重試。',true);
+    }
    }
   };
   try{

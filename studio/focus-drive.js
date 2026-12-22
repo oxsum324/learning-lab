@@ -1,4 +1,4 @@
-import {validateFocus} from './focus-records.js?v=0.56.0';
+import {validateFocus} from './focus-records.js?v=0.57.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -184,6 +184,7 @@ export function mountFocusSync({client,log,onMerge,controls}){
  const manual=document.getElementById('focus-sync-now');
  const outputs=document.querySelectorAll('[data-focus-sync]');
  let replica=null,timer=null,active=false,dirty=false,again=false,inFlight;
+ let notify=()=>{};
  const show=(text,warning=false)=>{
   for(const el of outputs){
    el.textContent=text;
@@ -220,9 +221,11 @@ export function mountFocusSync({client,log,onMerge,controls}){
    dirty=again;
    const message=result.conflicts?result.conflicts+' 小題有多份草稿，請到「作答與重練」選擇。':'';
    show(dirty?'本機有新輸入，準備再同步。':'特訓與加練已同步 · '+new Date().toLocaleTimeString('zh-TW')+'　'+message,!!message);
+   if(!dirty)notify(result.conflicts?'conflict':'synced');
    return !dirty;
   }catch(e){
    if(current!==replica)return;
+   notify('failed');
    if(!client.connected())return expired();
    show('特訓與加練尚未同步。'+(e instanceof TypeError||e.name==='TimeoutError'?'請確認網路，回到本頁會重試。':e.message),true);
   }finally{
@@ -251,6 +254,7 @@ export function mountFocusSync({client,log,onMerge,controls}){
  setInterval(()=>{if(replica&&!document.hidden&&!active)void run();},60000);
  return {
   stop,
+  onResult(callback){notify=callback;},
   async confirm(){
    const current=replica;
    if(!current)return false;
