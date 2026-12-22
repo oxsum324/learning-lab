@@ -1,10 +1,11 @@
 import {verifyOpening,browserKind,dueOnResume} from '../site/studio/browser-week.js';
 import test from 'node:test';
+import {activityDatabase} from './drive-storage.js';
 import assert from 'node:assert/strict';
 import {focusStore,focusHistory,pendingParts,snapshot,focusKey,validateFocus,mergeFocus} from '../site/studio/focus-records.js';
 import {focusCases,dayCase} from '../site/studio/focus-bank.js';
 import {verifyDriveRenewal} from '../site/studio/drive-check.js';
-import {driveReplica} from '../site/studio/focus-drive.js';
+import {driveReplica,driveIssue} from '../site/studio/focus-drive.js';
 import {DriveSessions} from '../backend/worker.js';
 import {armCheck,beginCheck,finishCheck,WEEK} from '../backend/renewal-check.js';
 import {CloudHistory} from '../site/cloud-history.js';
@@ -63,6 +64,12 @@ function service(){
  };
  return state;
 }
+test('Drive 失敗原因採標準分類，不保留回應的私人文字',async()=>{
+ for(const [status,code,issue] of [[401,'','auth'],[403,'storageQuotaExceeded','quota'],[403,'userRateLimitExceeded','limited'],[403,'other','permission'],[404,'','missing'],[429,'','limited'],[503,'','service']]){
+  const response=Response.json({error:{message:'private test data',errors:[{reason:code}]}},{status});
+  assert.equal(await driveIssue(response),issue);
+ }
+});
 function tablet(s,db=disk(),id=topic){
  const log=store(db,id),client=new CloudHistory({topicId:id,fetcher:s.fetcher});
  client.setToken('fake-token',3600);
@@ -240,7 +247,7 @@ test('雲端計時器獨立於裝置，逾期直接執行七天實測並讀回�
  const data={devices:{private:{until}},sub:'1234',refresh:'old-private-grant',renewalSince:baseline};
  armCheck(data,env,baseline+100);
  const store=new Map();
- const storage={get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),
+ const storage={sql:activityDatabase(),get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),
   delete:async k=>store.delete(k),setAlarm:async n=>store.set('alarm',n),deleteAlarm:async()=>store.delete('alarm')};
  const serviceWorker=new DriveSessions({storage},env);
  let renewals=0;

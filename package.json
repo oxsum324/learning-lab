@@ -1,6 +1,6 @@
 {
   "name": "learning-lab",
-  "version": "0.57.0",
+  "version": "0.58.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,5 +15,8 @@
   "devDependencies": {
     "acorn": "8.15.0",
     "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@block65/webcrypto-web-push": "2.0.0"
   }
 }

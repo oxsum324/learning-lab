@@ -1,3 +1,6 @@
+import {DriveActivity} from './drive-activity.js';
+import {signingKey,subscription,pushNotice} from './drive-push.js';
+import {reasonFor,validReason,retention} from '../site/studio/drive-issues.js';
 import {WEEK,armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './renewal-check.js';
 import {validateState} from '../site/core.js';
 import {TOPICS} from '../site/topics.js';
@@ -36,7 +39,7 @@ async function verifyGoogle(net,token,env){
 
 // Only the Worker may call the per-account Durable Object. A browser gets
 // a revocable random handle. No Google refresh token leaves this object.
-const MAX_AGE=30*24*60*60*1000;
+const MAX_AGE=retention;
 const devicesEnabled=env=>!!(env.DRIVE_SESSIONS&&env.GOOGLE_CLIENT_SECRET&&env.ALLOWED_EMAIL&&env.GOOGLE_CLIENT_ID);
 const validHandle=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const newHandle=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -51,7 +54,12 @@ function deviceSummary(data,origin,here){
   devices.push({kind:d.kind??'unknown',here:hash===here,since,due:since+WEEK,
    auto:d.auto??null,sync:d.sync??null,week:d.week??null});
  }
- return json({asOf:Date.now(),devices});
+ return json({asOf:Date.now(),devices,pushEnabled:!!data.devices[here]?.push});
+}
+function historyQuery({kind,filter,before}){
+ if(kind&&!kinds.includes(kind)&&kind!=='unknown'||filter&&!['auto','sync','failed'].includes(filter)||
+    before&&(typeof before!=='string'||!/^\d{1,15}-\d{1,15}$/.test(before)))fail(400,'歷程篩選條件無效。');
+ return {kind,filter,before};
 }
 async function sessionCall(env,input){
  const account=await digest(env.GOOGLE_CLIENT_ID+'|'+env.ALLOWED_EMAIL.toLowerCase());
@@ -65,13 +73,25 @@ async function deviceRoute(request,env,url){
  if(!origin||request.headers.get('X-Requested-With')!=='XMLHttpRequest'||request.method!=='POST'||
   !request.headers.get('Content-Type')?.startsWith('application/json')||url.search)fail(403,'裝置連線來源或格式無效。');
  const action=url.pathname.slice(8);
- if(!['link','resume','logout','status'].includes(action))fail(404,'查無裝置操作。');
+ if(!['link','resume','logout','status','history','push-key','push','push-test','delayed'].includes(action))fail(404,'查無裝置操作。');
  let payload;
  try{payload=JSON.parse(await limitedText(request,8192));}catch{fail(400,'裝置連線內容無效。');}
  if(action==='link'){
   if(typeof payload?.code!=='string'||!payload.code||payload.code.length>4096)fail(400,'授權碼無效。');
  }else if(!validHandle(payload?.handle))fail(401,'裝置憑證無效。');
  const input={origin,action,code:payload.code,handle:payload.handle};
+ if(action==='history')input.query=historyQuery(payload);
+ if(action==='push'){
+  input.push=payload.subscription===null?null:subscription(payload.subscription);
+  if(payload.subscription!==null&&!input.push)fail(400,'無法確認推播服務。');
+ }
+ if(action==='delayed'){
+  const {activity,at,topic,reason,request}=payload;
+  if(!['auto','sync'].includes(activity)||!Number.isSafeInteger(at)||!validReason(reason)||
+   typeof request!=='string'||!/^[a-f0-9-]{36}$/.test(request)||
+   activity==='sync'&&(typeof topic!=='string'||!Object.hasOwn(TOPICS,topic)))fail(400,'離線紀錄無效。');
+  input.event={activity,at,topic:activity==='sync'?topic:'',reason,request,delayed:true,outcome:'failed'};
+ }
  if(action==='link'||action==='resume'){
   if(payload.kind!==undefined&&!kinds.includes(payload.kind))fail(400,'裝置類別無效。');
   input.kind=payload.kind;
@@ -81,6 +101,7 @@ async function deviceRoute(request,env,url){
   const {event,outcome,topic}=payload;
   if(event==='sync'&&['synced','conflict','failed'].includes(outcome)&&typeof topic==='string'&&Object.hasOwn(TOPICS,topic)){
    input.event={type:event,outcome,topic};
+   if(outcome==='failed')input.event.reason=validReason(payload.reason)?payload.reason:'unknown';
   }else if(event==='week'&&['passed','failed'].includes(outcome)){
    input.event={type:event,outcome};
   }else fail(400,'裝置回報無效。');
@@ -91,6 +112,8 @@ async function deviceRoute(request,env,url){
 export class DriveSessions {
  constructor(state,env){
   this.storage=state.storage;
+  this.activity=new DriveActivity(state.storage.sql);
+  this.background=task=>state.waitUntil(task.catch(()=>{}));
   this.env=env;
   this.net=(...args)=>fetch(...args);
   this.queue=Promise.resolve();
@@ -100,13 +123,35 @@ export class DriveSessions {
   this.queue=next.catch(()=>{});
   return next;
  }
+ record(data,device,event){
+  if(!this.activity.record(data.sub,device,event))return;
+  const recipients=Object.entries(data.devices).filter(([,d])=>d.origin===device.origin&&d.until>Date.now()&&d.push);
+  if(!recipients.length)return;
+  this.background((async()=>{
+   const keys=await this.storage.get('notification-key');
+   if(!keys)return;
+   await Promise.allSettled(recipients.map(async([hash,d])=>{
+    const code=await pushNotice(this.net,keys,d.push,{...event,kind:device.kind??'unknown'});
+    if(code!==404&&code!==410)return;
+    await this.serialize(async()=>{
+     const latest=await this.storage.get('grant');
+     if(latest?.devices[hash]?.push?.endpoint!==d.push.endpoint)return;
+     delete latest.devices[hash].push;
+     await this.storage.put('grant',latest);
+    });
+   }));
+  })());
+ }
  async save(data){
   const dates=Object.values(data.devices).map(d=>d.until);
+  const cleanup=this.activity.prune();
   if(!dates.length){
    await this.storage.delete('grant');
-   await this.storage.deleteAlarm();
+   if(cleanup)await this.storage.setAlarm(cleanup);
+   else await this.storage.deleteAlarm();
    return;
   }
+  if(cleanup)dates.push(cleanup);
   const check=pendingCheck(data,this.env);
   if(check)dates.push(check.next);
   await this.storage.setAlarm(Math.min(...dates));
@@ -114,7 +159,8 @@ export class DriveSessions {
  }
  async current(){
   const grant=await this.storage.get('grant')??{devices:{}};
-  let changed=false;
+  let changed=!!grant.sub&&!grant.historyReady;
+  if(changed)this.activity.seed(grant);
   for(const [key,d] of Object.entries(grant.devices)){
    if(d.until<=Date.now()){delete grant.devices[key];changed=true;}
   }
@@ -194,10 +240,11 @@ export class DriveSessions {
   if(Number.isSafeInteger(data.renewalDeadline))grant.renewalDeadline=data.renewalDeadline;
   return grant;
  }
- async handle({origin,action,code,handle,kind,automatic,event,sub}){
+ async handle({origin,action,code,handle,kind,automatic,event,sub,query,push}){
   const data=await this.current();
   if(action==='summary'){
    if(!sub||data.sub&&data.sub!==sub)fail(403,'授權帳戶不符。');
+   if(query)return json(this.activity.page(sub,origin,query));
    return deviceSummary(data,origin);
   }
   const started=Date.now();
@@ -215,10 +262,45 @@ export class DriveSessions {
     delete data.devices[hash];await this.save(data);return json({ok:true});
    }
    const device=data.devices[hash];
+   if(action==='history')return json(this.activity.page(data.sub,origin,query));
+   if(action==='push-key')return json({key:(await signingKey(this.storage)).publicKey});
+   if(action==='push-test'){
+    if(!device.push)fail(409,'請先訂閱推播。');
+    if(device.testedAt>started-30000)fail(429,'請稍後再試。');
+    device.testedAt=started;
+    await this.storage.put('grant',data);
+    const test=crypto.randomUUID();
+    const code=await pushNotice(this.net,await signingKey(this.storage),device.push,{test});
+    if(code===404||code===410){
+     delete device.push;
+     await this.storage.put('grant',data);
+    }
+    if(code<200||code>=300)fail(502,'推播服務未接受測試。');
+    return json({test});
+   }
+   if(action==='push'){
+    if(push){
+     if(!await this.storage.get('notification-key'))fail(409,'尚未建立推播金鑰。');
+     for(const d of Object.values(data.devices))if(d.push?.endpoint===push.endpoint)delete d.push;
+     device.push=push;
+    }else delete device.push;
+    await this.storage.put('grant',data);
+    return json({enabled:!!push});
+   }
+   if(action==='delayed'){
+    if(event.at>=device.since&&event.at<=started&&event.at>started-retention){
+     this.record(data,device,event);
+     await this.save(data);
+    }
+    return json({ok:true});
+   }
    if(action==='status'){
     if(event){
      const at=Date.now();
-     if(event.type==='sync')device.sync={at,outcome:event.outcome,topic:event.topic};
+     if(event.type==='sync'){
+      device.sync={at,outcome:event.outcome,topic:event.topic,reason:event.reason};
+      this.record(data,device,{activity:'sync',...device.sync});
+     }
      if(event.type==='week'){
       if(!device.auto?.ok||device.auto.at<device.since+WEEK)fail(409,'尚未完成滿七天的自動續期。');
       if(device.week?.outcome==='passed')return deviceSummary(data,origin,hash);
@@ -234,11 +316,11 @@ export class DriveSessions {
    }catch(e){
     // An invalid_grant may have deleted every device. Never restore it.
     if(automatic){
+     const reason=reasonFor(e);
+     this.record(data,device,{activity:'auto',at:started,outcome:'failed',reason});
      const latest=await this.storage.get('grant');
-     if(latest?.devices[hash]){
-      latest.devices[hash].auto={at:started,ok:false};
-      await this.storage.put('grant',latest);
-     }
+     if(latest?.devices[hash])latest.devices[hash].auto={at:started,ok:false,reason};
+     await this.save(latest??{devices:{}});
     }
     throw e;
    }
@@ -251,7 +333,11 @@ export class DriveSessions {
   if(action==='resume')result.deviceResumedAt=started;
   const device={...old,origin,until:result.until,since:result.deviceSince};
   if(kind)device.kind=kind;
-  if(automatic)device.auto={at:started,ok:true};
+  if(automatic){
+   device.auto={at:started,ok:true};
+   this.record(data,device,{activity:'auto',at:started,outcome:'success'});
+  }
+  data.historyReady=true;
   data.devices[hash]=device;
   if(action==='resume')armCheck(data,this.env,Date.now());
   const check=data.check;
@@ -315,10 +401,12 @@ export function createWorker(net=fetch){
   if(!['GET','POST'].includes(request.method))fail(405,'不支援此操作。');
   if(!space&&url.pathname.startsWith('/device/'))return deviceRoute(request,env,url);
   const user=await auth(request,env);
-  if(!space&&url.pathname==='/devices'&&request.method==='GET'){
+  if(!space&&['/devices','/devices/history'].includes(url.pathname)&&request.method==='GET'){
    const origin=request.headers.get('Origin');
-   if(!origin||!devicesEnabled(env)||url.search)fail(403,'裝置狀態不適用。');
-   return sessionCall(env,{origin,action:'summary',sub:user.sub});
+   const history=url.pathname==='/devices/history';
+   if(!origin||!devicesEnabled(env)||!history&&url.search)fail(403,'裝置狀態不適用。');
+   const query=history?historyQuery(Object.fromEntries(url.searchParams)):undefined;
+   return sessionCall(env,{origin,action:'summary',sub:user.sub,query});
   }
   user.app=space==='verification'?VERIFY_APP:APP;
   if(url.pathname==='/verification-receipts'||url.pathname.startsWith('/verification-receipts/')){

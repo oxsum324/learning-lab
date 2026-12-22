@@ -1,5 +1,6 @@
 import {deviceCards} from '../site/studio/device-status.js';
 import test from 'node:test';
+import {activityDatabase} from './drive-storage.js';
 import assert from 'node:assert/strict';
 import {createWorker,DriveSessions} from '../backend/worker.js';
 import {deviceRequest,describeCheck} from '../site/studio/drive-login.js';
@@ -14,7 +15,7 @@ test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=
 const origin='https://learning.example';
 const scope='openid email https://www.googleapis.com/auth/drive.file';
 function fixture(){
- const store=new Map(),accounts=new Map(),requests=[];
+ const store=new Map(),accounts=new Map(),requests=[],background=[];
  const env={GOOGLE_CLIENT_SECRET:'test-server-secret',GOOGLE_CLIENT_ID:'test-client',ALLOWED_EMAIL:'owner@example.com',ALLOWED_ORIGINS:origin};
  const user={sub:'12345',email_verified:true,email:env.ALLOWED_EMAIL,expires_in:3600,scope,aud:env.GOOGLE_CLIENT_ID};
  const answer={access_token:'synthetic-access-token',refresh_token:'synthetic-refresh-token',expires_in:3600};
@@ -32,10 +33,10 @@ function fixture(){
   if(url.startsWith('https://oauth2.googleapis.com/tokeninfo?'))return json(user);
   throw Error('unexpected URL');
  };
- const storage={get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),delete:async k=>store.delete(k),setAlarm:async n=>store.set('alarm',n),deleteAlarm:async()=>store.delete('alarm')};
+ const storage={sql:activityDatabase(),get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),delete:async k=>store.delete(k),setAlarm:async n=>store.set('alarm',n),deleteAlarm:async()=>store.delete('alarm')};
  env.DRIVE_SESSIONS={idFromName:x=>x,get:id=>{
   if(!accounts.has(id)){
-   const object=new DriveSessions({storage},env);
+   const object=new DriveSessions({storage,waitUntil:task=>background.push(task)},env);
    object.net=net;
    accounts.set(id,object);
   }
@@ -49,7 +50,7 @@ function fixture(){
  const logout=handle=>deviceRequest(client,'logout',{handle});
  const device=(action,options)=>deviceRequest(client,action,options);
  const status=(handle,report={})=>device('status',{handle,...report});
- return {env,user,answer,store,accounts,call,requests,login,resume,logout,device,status};
+ return {env,user,answer,store,accounts,call,requests,login,resume,logout,device,status,background};
 }
 
 test('裝置登入限定正式來源、專屬請求標頭、正確帳戶與 Drive 權限',async()=>{
@@ -282,7 +283,14 @@ test('暫時續期失敗和同步未完成如實回報，七天驗證成功後�
  assert.equal((await f.status(phone.handle)).devices[0].week.outcome,'passed');
  f.answer.error='invalid_grant';
  await assert.rejects(renew(),e=>e.status===401);
- assert.equal(f.store.size,0);
+ assert.deepEqual([...f.store.keys()],['alarm']);
+ assert.ok(f.store.get('alarm')>Date.now()+29*86400000);
+ await assert.rejects(f.status(pc.handle),e=>e.status===401);
+ delete f.answer.error;
+ const again=await f.login();
+ const log=await f.device('history',{handle:again.handle});
+ assert.equal(log.events[0].reason,'auth');
+ assert.equal(log.events[0].outcome,'failed');
 });
 
 test('台灣時間、同類多瀏覽器、尚未回報與同步失敗各自顯示',()=>{
@@ -297,4 +305,102 @@ test('台灣時間、同類多瀏覽器、尚未回報與同步失敗各自顯�
  assert.match(cards[2].rows[0][1],/17:57:05/);
  assert.match(cards[2].rows[1][1],/12\/29/);
  assert.match(cards[2].rows.at(-1)[1],/未完成.*鋼結構/);
+});
+
+test('30 天歷程按裝置、活動與結果分頁，僅同來源同帳戶可讀，舊摘要只遷移一次',async()=>{
+ const f=fixture();
+ const phone=await f.device('link',{kind:'phone',code:'a'});
+ const pc=await f.device('link',{kind:'desktop',code:'b'});
+ const grant=f.store.get('grant');
+ delete grant.historyReady;
+ Object.values(grant.devices)[0].auto={at:Date.now(),ok:true};
+ const history=(query={})=>f.device('history',{handle:pc.handle,...query});
+ for(let i=0;i<24;i++)await f.status(phone.handle,{event:'sync',topic:'structural-analysis',outcome:i===2?'failed':'synced',reason:'private'});
+ await f.device('resume',{handle:pc.handle,automatic:true,kind:'desktop'});
+ await f.device('resume',{handle:pc.handle,automatic:false});
+ const a=await history(),b=await history({before:a.next});
+ assert.equal(a.events.length,20);
+ assert.equal(b.events.length,6);
+ assert.equal(b.next,null);
+ assert.equal(new Set([...a.events,...b.events].map(e=>e.id)).size,26);
+ assert.equal((await history({kind:'phone',filter:'auto'})).events.length,1);
+ assert.equal((await history({kind:'desktop',filter:'auto'})).events.length,1);
+ assert.deepEqual((await history({filter:'failed'})).events.map(e=>e.reason),['private']);
+ const headers={Authorization:'Bearer synthetic-access-token'};
+ const temp=await (await f.call('/devices/history?kind=phone&filter=failed',{headers})).json();
+ assert.equal(temp.events.length,1);
+ assert.equal((await f.call('/devices/history')).status,401);
+ assert.equal((await f.call('/devices/history?space=verification',{headers})).status,404);
+ f.env.ALLOWED_ORIGINS+=',https://other.example';
+ assert.deepEqual((await (await f.call('/devices/history',{headers:{...headers,Origin:'https://other.example'}})).json()).events,[]);
+ await assert.rejects(history({before:'bad'}),e=>e.status===400);
+ for(const secret of [f.user.email,origin,pc.handle,phone.handle,f.answer.access_token,f.answer.refresh_token])assert.ok(!JSON.stringify(a).includes(secret));
+});
+
+test('過期記錄在 30 天邊界移除，離線重送不重複、不改寫較新的成功結果',async()=>{
+ const f=fixture(),pc=await f.login();
+ Object.values(f.store.get('grant').devices)[0].since-=31*86400000;
+ const request=crypto.randomUUID(),at=Date.now()-86400000;
+ const entry={handle:pc.handle,activity:'sync',reason:'offline',topic:'structural-analysis',request,at};
+ await f.status(pc.handle,{event:'sync',topic:entry.topic,outcome:'synced'});
+ await f.device('delayed',entry);await f.device('delayed',entry);
+ await f.device('delayed',{...entry,request:crypto.randomUUID(),at:at-30*86400000});
+ const log=await f.device('history',{handle:pc.handle});
+ assert.deepEqual(log.events.map(e=>e.outcome),['synced','failed']);
+ assert.equal(log.events[1].delayed,1);
+ assert.equal((await f.status(pc.handle)).devices[0].sync.outcome,'synced');
+ const {activity}=Array.from(f.accounts.values())[0];
+ const cutoff=at+30*86400000;
+ assert.equal(activity.page(f.user.sub,origin,{},cutoff-1).events.length,2);
+ assert.equal(activity.page(f.user.sub,origin,{},cutoff).events.length,1);
+ assert.ok(activity.prune(cutoff)>cutoff);
+ assert.equal(activity.prune(cutoff+2*86400000),null);
+ await f.logout(pc.handle);
+ assert.equal(f.store.size,0);
+});
+
+test('推播僅接受瀏覽器服務，重複失敗只通知一次，恢復後再失敗才重發',async()=>{
+ const f=fixture(),pc=await f.device('link',{code:'example',kind:'desktop'});
+ const phone=await f.device('link',{code:'example',kind:'phone'});
+ const {key}=await f.device('push-key',{handle:pc.handle});
+ assert.equal(key.length,87);
+ const b64=b=>Buffer.from(b).toString('base64url');
+ const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+ const sub={endpoint:'https://fcm.googleapis.com/fcm/send/test',keys:{
+  p256dh:b64(await crypto.subtle.exportKey('raw',pair.publicKey)),auth:b64(crypto.getRandomValues(new Uint8Array(16)))}};
+ const push=subscription=>f.device('push',{handle:pc.handle,subscription});
+ for(const endpoint of ['http://fcm.googleapis.com/fcm/a','https://example.com/not-push','https://fcm.googleapis.com:9999/fcm/a']){
+  await assert.rejects(push({...sub,endpoint}),e=>e.status===400);
+ }
+ assert.equal((await push(sub)).enabled,true);
+ const object=[...f.accounts.values()][0],send=object.net;
+ const messages=[];
+ object.net=async(url,opts)=>{
+  if(url!==sub.endpoint)return send(url,opts);
+  messages.push(opts);
+  return new Response(null,{status:messages.length===2?410:201});
+ };
+ const sync=async outcome=>{
+  await f.status(phone.handle,{event:'sync',topic:'structural-analysis',outcome,reason:'permission'});
+  await Promise.all(f.background);
+ };
+ await sync('failed');await sync('failed');
+ assert.equal(messages.length,1);
+ assert.equal(messages[0].redirect,'manual');
+ assert.equal(messages[0].method.toUpperCase(),'POST');
+ const snapshot=await f.status(pc.handle);
+ assert.ok(snapshot.pushEnabled);
+ assert.ok(!JSON.stringify(snapshot).includes(sub.endpoint));
+ await sync('synced');await sync('failed');
+ assert.equal(messages.length,2);
+ assert.equal((await f.status(pc.handle)).pushEnabled,false);
+ await push(sub);
+ const test=await f.device('push-test',{handle:pc.handle});
+ assert.ok(test.test);
+ await assert.rejects(f.device('push-test',{handle:pc.handle}),e=>e.status===429);
+ assert.equal(messages.length,3);
+ const log=await f.device('history',{handle:pc.handle,filter:'failed'});
+ assert.equal(log.events.length,3);
+ await push(null);
+ assert.equal((await f.status(pc.handle)).pushEnabled,false);
 });

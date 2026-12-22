@@ -1,7 +1,23 @@
-import {validateFocus} from './focus-records.js?v=0.57.0';
+import {reasonFor,advice} from './drive-issues.js?v=0.58.0';
+import {validateFocus} from './focus-records.js?v=0.58.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
+const problem=(reason,message)=>Object.assign(Error(message),{reason});
+export async function driveIssue(response){
+ const {status}=response;
+ if(status===401)return 'auth';
+ if(status===404)return 'missing';
+ if(status===429)return 'limited';
+ if(status===403){
+  let code;
+  try{code=(await response.json()).error?.errors?.[0]?.reason;}catch{}
+  if(code==='storageQuotaExceeded')return 'quota';
+  if(['rateLimitExceeded','userRateLimitExceeded','dailyLimitExceeded'].includes(code))return 'limited';
+  return 'permission';
+ }
+ return status>=500?'service':'unknown';
+}
 const API='https://www.googleapis.com';
 const MAX=4*1024*1024;
 const fields='id,ownedByMe,trashed,mimeType,parents,permissions(type,role),appProperties,size,version';
@@ -9,12 +25,12 @@ const safeId=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,200}$/.test(s);
 const privateFile=f=>{
  const p=f?.permissions;
  if(!f?.ownedByMe||f.trashed!==false||!Array.isArray(p)||p.length!==1||p[0].type!=='user'||p[0].role!=='owner'){
-  throw Error('無法確認資料夾與進度檔僅限本人存取，已停止同步。請檢查 Drive 共用權限。');
+  throw problem('private','無法確認資料夾與進度檔僅限本人存取，已停止同步。請檢查 Drive 共用權限。');
  }
 };
 async function digest(s){
  const data=new TextEncoder().encode(s);
- if(data.length>MAX)throw Error('特訓與加練進度超過 4 MB，未同步。請保留完整 JSON。');
+ if(data.length>MAX)throw problem('large','特訓與加練進度超過 4 MB，未同步。請保留完整 JSON。');
  const hash=await crypto.subtle.digest('SHA-256',data);
  return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
@@ -23,11 +39,11 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
  if(verificationRun!==undefined&&!/^[0-9a-f-]{36}$/.test(verificationRun))throw Error('驗證批次格式不符。');
  const APP=verificationRun?'learning-lab-focus-check-'+verificationRun:'learning-lab-focus-v1';
  const HISTORY=verificationRun?'learning-lab-verification-v1':'learning-lab-history-v1';
- if(!safeId(folderId))throw Error('私人資料夾編號無效。');
+ if(!safeId(folderId))throw problem('invalid','私人資料夾編號無效。');
  const topic=log.book().topicId,device=log.browserId(),generation=client.generation;
  const controller=new AbortController(),cache=new Map();
  const check=()=>{
-  if(controller.signal.aborted||generation!==client.generation||!client.connected())throw Error('Google 連線已變更或過期，請重新連接。');
+  if(controller.signal.aborted||generation!==client.generation||!client.connected())throw problem('auth','Google 連線已變更或過期，請重新連接。');
  };
  async function request(path,{method='GET',body,type,media=false}={}){
   check();
@@ -38,10 +54,10 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   });
   check();
   if(!response.ok){
-   if(response.status===401){client.disconnect();throw Error('Google 授權已失效，請重新連接。');}
-   throw Error('Google Drive 暫時無法同步（'+response.status+'）。請確認授權、連線及可用空間。');
+   if(response.status===401){client.disconnect();throw problem('auth','Google 授權已失效，請重新連接。');}
+   throw problem(await driveIssue(response),'Google Drive 暫時無法同步（'+response.status+'）。請確認授權、連線及可用空間。');
   }
-  if(media&&Number(response.headers.get('content-length'))>MAX)throw Error('雲端進度檔過大，未載入。');
+  if(media&&Number(response.headers.get('content-length'))>MAX)throw problem('large','雲端進度檔過大，未載入。');
   let data;
   if(media){
    const reader=response.body.getReader(),decoder=new TextDecoder();
@@ -51,7 +67,7 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
     const {done,value}=await reader.read();
     if(done)break;
     size+=value.byteLength;
-    if(size>MAX){await reader.cancel();throw Error('雲端進度檔過大，未載入。');}
+    if(size>MAX){await reader.cancel();throw problem('large','雲端進度檔過大，未載入。');}
     data+=decoder.decode(value,{stream:true});
    }
    data+=decoder.decode();
@@ -63,7 +79,7 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   const f=await request('/drive/v3/files/'+folderId+'?fields='+fields);
   privateFile(f);
   if(f.id!==folderId||f.mimeType!=='application/vnd.google-apps.folder'||f.appProperties?.app!==HISTORY){
-   throw Error('無法確認私人學習歷史資料夾。');
+   throw problem('invalid','無法確認私人學習歷史資料夾。');
   }
  }
  function inspect(file){
@@ -71,14 +87,14 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   const a=file.appProperties;
   if(!safeId(file.id)||file.mimeType!=='application/json'||!file.parents?.includes(folderId)||
     a?.app!==APP||a.topic!==topic||!safeId(a.device)||!/^[a-f0-9]{64}$/.test(a.sha256)||!(Number(file.size)<=MAX)){
-   throw Error('私人進度檔來源或格式異常，未合併。');
+   throw problem('invalid','私人進度檔來源或格式異常，未合併。');
   }
   return a;
  }
  async function metadata(id){
-  if(!safeId(id))throw Error('進度檔編號無效。');
+  if(!safeId(id))throw problem('invalid','進度檔編號無效。');
   const f=await request('/drive/v3/files/'+id+'?fields='+fields);
-  if(f.id!==id)throw Error('Drive 進度檔編號不符。');
+  if(f.id!==id)throw problem('invalid','Drive 進度檔編號不符。');
   inspect(f);
   return f;
  }
@@ -90,13 +106,13 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   let page;
   do{
    page=await request('/drive/v3/files?'+params);
-   if(page.incompleteSearch||!Array.isArray(page.files))throw Error('Drive 清單不完整，已暫停同步。');
+   if(page.incompleteSearch||!Array.isArray(page.files))throw problem('service','Drive 清單不完整，已暫停同步。');
    for(const f of page.files){
     if(!f.permissions)files.push(await metadata(f.id));
     else{inspect(f);files.push(f);}
    }
    if(page.nextPageToken){
-    if(params.get('pageToken')===page.nextPageToken)throw Error('Drive 分頁重複，請重試。');
+    if(params.get('pageToken')===page.nextPageToken)throw problem('service','Drive 分頁重複，請重試。');
     params.set('pageToken',page.nextPageToken);
    }
   }while(page.nextPageToken);
@@ -107,10 +123,10 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   const cached=cache.get(file.id);
   if(file.version&&cached?.version===file.version&&cached.hash===a.sha256)return cached.book;
   const raw=await request('/drive/v3/files/'+file.id+'?alt=media',{media:true});
-  if(await digest(raw)!==a.sha256)throw Error('Drive 進度檔已變動，未覆寫。請稍後重新同步。');
+  if(await digest(raw)!==a.sha256)throw problem('changed','Drive 進度檔已變動，未覆寫。請稍後重新同步。');
   let book;
   try{book=validateFocus(JSON.parse(raw),topic);}
-  catch{throw Error('Drive 特訓與加練紀錄格式無效，保留本機原稿。');}
+  catch{throw problem('invalid','Drive 特訓與加練紀錄格式無效，保留本機原稿。');}
   cache.set(file.id,{version:file.version,hash:a.sha256,book});
   return book;
  }
@@ -121,7 +137,7 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
    const assertBase=current=>{
     const props=inspect(current);
     if(current.id!==mine.id||props.device!==device||props.sha256!==mine.appProperties.sha256){
-     throw Error('雲端已有其他版本，請再同步一次。');
+     throw problem('changed','雲端已有其他版本，請再同步一次。');
     }
    };
    const current=await metadata(mine.id);
@@ -144,7 +160,7 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
    {method:mine?'PATCH':'POST',type:'multipart/related; boundary='+boundary,body});
   const saved=await metadata(result.id);
   const props=inspect(saved);
-  if((mine&&saved.id!==mine.id)||props.device!==device||props.sha256!==sha256)throw Error('未能確認雲端進度，請重試。');
+  if((mine&&saved.id!==mine.id)||props.device!==device||props.sha256!==sha256)throw problem('changed','未能確認雲端進度，請重試。');
   cache.delete(saved.id);
   await read(saved);
  }
@@ -225,9 +241,10 @@ export function mountFocusSync({client,log,onMerge,controls}){
    return !dirty;
   }catch(e){
    if(current!==replica)return;
-   notify('failed');
+   const reason=reasonFor(e,navigator.onLine);
+   notify('failed',reason);
    if(!client.connected())return expired();
-   show('特訓與加練尚未同步。'+(e instanceof TypeError||e.name==='TimeoutError'?'請確認網路，回到本頁會重試。':e.message),true);
+   show('特訓與加練尚未同步。'+advice(reason),true);
   }finally{
    if(current===replica){
     active=false;
