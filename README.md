@@ -2,6 +2,10 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
+## v0.57.0　跨裝置查看登入與同步
+
+在手機或電腦開啟[備份與還原](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=backup&release=0.57.0)，連接同一私人 Google 帳戶，就能查看各瀏覽器保持登入的起算、預計驗證時間、最近自動續期與特訓同步結果。新版本初次使用時，請各裝置開啟一次以辨識類別。無須登出重連。
+
 ## v0.56.0　手機、電腦分別驗證免登入
 
 在各自的私人瀏覽器勾選「在這台私人裝置保持登入」並連接一次。[備份與還原](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=backup&release=0.56.0) 會顯示這個瀏覽器的到期時間。滿 168 小時第一次開啟或回到前景時自動驗證，請保持網頁開啟至收到結果。換科與重整沿用同一紀錄。

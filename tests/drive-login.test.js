@@ -1,3 +1,4 @@
+import {deviceCards} from '../site/studio/device-status.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorker,DriveSessions} from '../backend/worker.js';
@@ -46,7 +47,9 @@ function fixture(){
  const login=()=>deviceRequest(client,'link',{code:'test-code'});
  const resume=handle=>deviceRequest(client,'resume',{handle});
  const logout=handle=>deviceRequest(client,'logout',{handle});
- return {env,user,answer,store,accounts,call,requests,login,resume,logout};
+ const device=(action,options)=>deviceRequest(client,action,options);
+ const status=(handle,report={})=>device('status',{handle,...report});
+ return {env,user,answer,store,accounts,call,requests,login,resume,logout,device,status};
 }
 
 test('裝置登入限定正式來源、專屬請求標頭、正確帳戶與 Drive 權限',async()=>{
@@ -194,4 +197,104 @@ test('以各瀏覽器自己的最早可確認時間起算七天，只有續期�
  await f.logout(pc.handle);
  assert.ok((await f.login()).deviceSince>baseline);
  assert.equal((await f.resume(phone.handle)).deviceSince,phone.deviceSince);
+});
+
+test('兩台互看各自的起算、到期、續期及特訓同步，不會延長閒置或曝露登入資料',async()=>{
+ const f=fixture(),week=604800000;
+ const pc=await f.device('link',{code:'a',kind:'desktop'}),phone=await f.device('link',{code:'b',kind:'phone'});
+ const grant=f.store.get('grant'),first=Object.values(grant.devices)[0];
+ first.since-=2*86400000;
+ const early=await f.status(phone.handle);
+ assert.equal(early.devices[0].auto,null);
+ assert.equal(early.devices[0].sync,null);
+ assert.equal(early.devices[0].due,first.since+week);
+ assert.equal(early.devices[1].due,phone.deviceSince+week);
+ await f.device('resume',{handle:pc.handle,kind:'desktop',automatic:true});
+ await f.device('resume',{handle:phone.handle,kind:'phone',automatic:false});
+ const {devices}=f.store.get('grant'),alarm=f.store.get('alarm'),count=f.requests.length;
+ const sync={event:'sync',topic:'structural-analysis',outcome:'synced'};
+ const fromPC=await f.status(pc.handle,{...sync,at:1,kind:'phone',since:1});
+ assert.equal(fromPC.devices[0].kind,'desktop');
+ assert.equal(fromPC.devices[0].here,true);
+ assert.equal(fromPC.devices[0].auto.ok,true);
+ assert.equal(fromPC.devices[0].since,first.since);
+ assert.equal(fromPC.devices[1].auto,null);
+ assert.ok(fromPC.devices[0].sync.at>1);
+ const fromPhone=await f.status(phone.handle,{...sync,topic:'reinforced-concrete',outcome:'conflict'});
+ assert.deepEqual(fromPhone.devices.map(d=>d.here),[false,true]);
+ assert.deepEqual(fromPhone.devices[0].sync,fromPC.devices[0].sync);
+ const latest=await f.status(pc.handle);
+ assert.equal(latest.devices[1].sync.topic,'reinforced-concrete');
+ assert.equal(latest.devices[1].sync.outcome,'conflict');
+ assert.equal(f.requests.length,count);
+ assert.equal(f.store.get('alarm'),alarm);
+ assert.deepEqual(Object.values(f.store.get('grant').devices).map(d=>d.until),Object.values(devices).map(d=>d.until));
+ const wire=JSON.stringify(latest);
+ for(const secret of [pc.handle,phone.handle,pc.access_token,f.answer.refresh_token,f.user.email,...Object.keys(devices)])assert.ok(!wire.includes(secret));
+ assert.deepEqual(Object.keys(latest.devices[0]).sort(),['auto','due','here','kind','since','sync','week']);
+ await f.logout(phone.handle);
+ assert.equal((await f.status(pc.handle)).devices.length,1);
+ await assert.rejects(f.status(phone.handle),e=>e.status===401);
+});
+
+test('裝置狀態須同帳戶及來源，臨時登入唯讀，狀態回報限本機且不可偽造到期',async()=>{
+ const f=fixture(),pc=await f.login(),other='https://other.example';
+ f.env.ALLOWED_ORIGINS=origin+','+other;
+ const read=async(extra={})=>f.call('/devices',{headers:{Authorization:'Bearer synthetic-access-token',...extra}});
+ assert.equal((await f.call('/devices')).status,401);
+ const valid=await read();
+ assert.equal(valid.headers.get('Cache-Control'),'no-store');
+ const [row]=(await valid.json()).devices;
+ assert.equal(row.kind,'unknown');
+ assert.equal(row.here,false);
+ assert.deepEqual((await (await read({Origin:other})).json()).devices,[]);
+ assert.equal((await read({Origin:''})).status,403);
+ assert.equal((await f.call('/device/status',{method:'POST'})).status,403);
+ await assert.rejects(f.status('1'.repeat(64)),e=>e.status===401);
+ await assert.rejects(f.device('resume',{handle:pc.handle,kind:'private data'}),e=>e.status===400);
+ for(const event of [{event:'sync',topic:'__proto__',outcome:'synced'},{event:'sync',topic:'reinforced-concrete',outcome:'other'},{event:'other'}]){
+  await assert.rejects(f.status(pc.handle,event),e=>e.status===400);
+ }
+ await f.device('resume',{handle:pc.handle,kind:'phone',automatic:true});
+ await assert.rejects(f.status(pc.handle,{event:'week',outcome:'passed',at:Date.now()+864000000}),e=>e.status===409);
+ assert.equal((await f.status(pc.handle)).devices[0].week,null);
+ f.user.sub='98765';
+ assert.equal((await read()).status,403);
+});
+
+test('暫時續期失敗和同步未完成如實回報，七天驗證成功後保留，撤銷授權不復活',async()=>{
+ const f=fixture(),pc=await f.login(),phone=await f.login();
+ Object.values(f.store.get('grant').devices)[0].since-=8*86400000;
+ const renew=()=>f.device('resume',{handle:pc.handle,kind:'desktop',automatic:true});
+ f.answer.error='temporarily_unavailable';
+ await assert.rejects(renew(),e=>e.status===502);
+ assert.equal((await f.status(phone.handle)).devices[0].auto.ok,false);
+ delete f.answer.error;
+ await renew();
+ await f.status(pc.handle,{event:'sync',topic:'steel-structures',outcome:'failed'});
+ await f.status(pc.handle,{event:'week',outcome:'failed'});
+ const after=await f.status(phone.handle);
+ assert.equal(after.devices[0].auto.ok,true);
+ assert.equal(after.devices[0].sync.outcome,'failed');
+ assert.equal(after.devices[0].week.outcome,'failed');
+ await f.status(pc.handle,{event:'week',outcome:'passed'});
+ await renew();
+ assert.equal((await f.status(phone.handle)).devices[0].week.outcome,'passed');
+ f.answer.error='invalid_grant';
+ await assert.rejects(renew(),e=>e.status===401);
+ assert.equal(f.store.size,0);
+});
+
+test('台灣時間、同類多瀏覽器、尚未回報與同步失敗各自顯示',()=>{
+ const since=Date.UTC(2026,11,22,9,57,5),due=since+604800000;
+ const row={kind:'desktop',since,due,sync:{at:since,topic:'steel-structures',outcome:'failed'}};
+ const cards=deviceCards({asOf:due,devices:[{...row,here:true},{...row,since:since-1,week:{at:due,outcome:'passed'}}]});
+ assert.equal(cards[0].missing,true);
+ assert.equal(cards[1].name,'電腦 1');
+ assert.equal(cards[1].phase,'已通過');
+ assert.equal(cards[2].here,true);
+ assert.match(cards[2].phase,/待驗證/);
+ assert.match(cards[2].rows[0][1],/17:57:05/);
+ assert.match(cards[2].rows[1][1],/12\/29/);
+ assert.match(cards[2].rows.at(-1)[1],/未完成.*鋼結構/);
 });

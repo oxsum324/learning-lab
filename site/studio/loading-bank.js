@@ -1,6 +1,6 @@
-import {beamActions,supportNames} from '../rc-loading.js?v=0.56.0';
-import {interactionSection} from '../rc-interaction.js?v=0.56.0';
-import {sectionCheck} from './resize-bank.js?v=0.56.0';
+import {beamActions,supportNames} from '../rc-loading.js?v=0.57.0';
+import {interactionSection} from '../rc-interaction.js?v=0.57.0';
+import {sectionCheck} from './resize-bank.js?v=0.57.0';
 
 const f=n=>Number(n.toPrecision(10));
 const precise={absoluteTolerance:.00050001};

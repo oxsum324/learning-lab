@@ -1,4 +1,4 @@
-import {armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './renewal-check.js';
+import {WEEK,armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './renewal-check.js';
 import {validateState} from '../site/core.js';
 import {TOPICS} from '../site/topics.js';
 import {validateReceipt,receiptProgress,RECEIPT_MAX_BYTES,validRun} from '../site/verification/receipt-model.js';
@@ -40,23 +40,52 @@ const MAX_AGE=30*24*60*60*1000;
 const devicesEnabled=env=>!!(env.DRIVE_SESSIONS&&env.GOOGLE_CLIENT_SECRET&&env.ALLOWED_EMAIL&&env.GOOGLE_CLIENT_ID);
 const validHandle=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const newHandle=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+const kinds=['phone','desktop','tablet'];
+function deviceSummary(data,origin,here){
+ // Only project activity for this account and site. Never return handles,
+ // digests, Google identifiers, access tokens or any practice data.
+ const devices=[];
+ for(const [hash,d] of Object.entries(data.devices)){
+  if(d.origin!==origin)continue;
+  const since=d.since??d.until-MAX_AGE;
+  devices.push({kind:d.kind??'unknown',here:hash===here,since,due:since+WEEK,
+   auto:d.auto??null,sync:d.sync??null,week:d.week??null});
+ }
+ return json({asOf:Date.now(),devices});
+}
+async function sessionCall(env,input){
+ const account=await digest(env.GOOGLE_CLIENT_ID+'|'+env.ALLOWED_EMAIL.toLowerCase());
+ const stub=env.DRIVE_SESSIONS.get(env.DRIVE_SESSIONS.idFromName(account));
+ const result=await stub.fetch('https://sessions.internal/'+input.action,{method:'POST',body:JSON.stringify(input)});
+ return json(await result.json(),result.status);
+}
 async function deviceRoute(request,env,url){
  if(!devicesEnabled(env))fail(503,'此服務尚未啟用裝置續期。');
  const origin=request.headers.get('Origin');
  if(!origin||request.headers.get('X-Requested-With')!=='XMLHttpRequest'||request.method!=='POST'||
   !request.headers.get('Content-Type')?.startsWith('application/json')||url.search)fail(403,'裝置連線來源或格式無效。');
  const action=url.pathname.slice(8);
- if(!['link','resume','logout'].includes(action))fail(404,'查無裝置操作。');
+ if(!['link','resume','logout','status'].includes(action))fail(404,'查無裝置操作。');
  let payload;
  try{payload=JSON.parse(await limitedText(request,8192));}catch{fail(400,'裝置連線內容無效。');}
  if(action==='link'){
   if(typeof payload?.code!=='string'||!payload.code||payload.code.length>4096)fail(400,'授權碼無效。');
  }else if(!validHandle(payload?.handle))fail(401,'裝置憑證無效。');
- const account=await digest(env.GOOGLE_CLIENT_ID+'|'+env.ALLOWED_EMAIL.toLowerCase());
- const stub=env.DRIVE_SESSIONS.get(env.DRIVE_SESSIONS.idFromName(account));
- const result=await stub.fetch('https://sessions.internal/'+action,{method:'POST',body:JSON.stringify({origin,action,code:payload.code,handle:payload.handle})});
- // Do not forward internal error pages or headers.
- return json(await result.json(),result.status);
+ const input={origin,action,code:payload.code,handle:payload.handle};
+ if(action==='link'||action==='resume'){
+  if(payload.kind!==undefined&&!kinds.includes(payload.kind))fail(400,'裝置類別無效。');
+  input.kind=payload.kind;
+  input.automatic=action==='resume'&&payload.automatic===true;
+ }
+ if(action==='status'&&payload.event!==undefined){
+  const {event,outcome,topic}=payload;
+  if(event==='sync'&&['synced','conflict','failed'].includes(outcome)&&typeof topic==='string'&&Object.hasOwn(TOPICS,topic)){
+   input.event={type:event,outcome,topic};
+  }else if(event==='week'&&['passed','failed'].includes(outcome)){
+   input.event={type:event,outcome};
+  }else fail(400,'裝置回報無效。');
+ }
+ return sessionCall(env,input);
 }
 
 export class DriveSessions {
@@ -165,8 +194,12 @@ export class DriveSessions {
   if(Number.isSafeInteger(data.renewalDeadline))grant.renewalDeadline=data.renewalDeadline;
   return grant;
  }
- async handle({origin,action,code,handle}){
+ async handle({origin,action,code,handle,kind,automatic,event,sub}){
   const data=await this.current();
+  if(action==='summary'){
+   if(!sub||data.sub&&data.sub!==sub)fail(403,'授權帳戶不符。');
+   return deviceSummary(data,origin);
+  }
   const started=Date.now();
   let hash,result;
   if(action==='link'){
@@ -181,7 +214,34 @@ export class DriveSessions {
    if(action==='logout'){
     delete data.devices[hash];await this.save(data);return json({ok:true});
    }
-   result=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+   const device=data.devices[hash];
+   if(action==='status'){
+    if(event){
+     const at=Date.now();
+     if(event.type==='sync')device.sync={at,outcome:event.outcome,topic:event.topic};
+     if(event.type==='week'){
+      if(!device.auto?.ok||device.auto.at<device.since+WEEK)fail(409,'尚未完成滿七天的自動續期。');
+      if(device.week?.outcome==='passed')return deviceSummary(data,origin,hash);
+      device.week={at,outcome:event.outcome};
+     }
+     // Reporting never extends an idle deadline or re-arms the cloud test.
+     await this.storage.put('grant',data);
+    }
+    return deviceSummary(data,origin,hash);
+   }
+   try{
+    result=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+   }catch(e){
+    // An invalid_grant may have deleted every device. Never restore it.
+    if(automatic){
+     const latest=await this.storage.get('grant');
+     if(latest?.devices[hash]){
+      latest.devices[hash].auto={at:started,ok:false};
+      await this.storage.put('grant',latest);
+     }
+    }
+    throw e;
+   }
   }
   result.until=Date.now()+MAX_AGE;
   // Expiry slides on every renewal. The browser's observation window does
@@ -189,7 +249,10 @@ export class DriveSessions {
   const old=data.devices[hash];
   result.deviceSince=old?(old.since??old.until-MAX_AGE):result.until-MAX_AGE;
   if(action==='resume')result.deviceResumedAt=started;
-  data.devices[hash]={origin,until:result.until,since:result.deviceSince};
+  const device={...old,origin,until:result.until,since:result.deviceSince};
+  if(kind)device.kind=kind;
+  if(automatic)device.auto={at:started,ok:true};
+  data.devices[hash]=device;
   if(action==='resume')armCheck(data,this.env,Date.now());
   const check=data.check;
   if(check&&check.due===Date.parse(this.env.DRIVE_CHECK_AT)){
@@ -252,6 +315,11 @@ export function createWorker(net=fetch){
   if(!['GET','POST'].includes(request.method))fail(405,'不支援此操作。');
   if(!space&&url.pathname.startsWith('/device/'))return deviceRoute(request,env,url);
   const user=await auth(request,env);
+  if(!space&&url.pathname==='/devices'&&request.method==='GET'){
+   const origin=request.headers.get('Origin');
+   if(!origin||!devicesEnabled(env)||url.search)fail(403,'裝置狀態不適用。');
+   return sessionCall(env,{origin,action:'summary',sub:user.sub});
+  }
   user.app=space==='verification'?VERIFY_APP:APP;
   if(url.pathname==='/verification-receipts'||url.pathname.startsWith('/verification-receipts/')){
    if(space!=='verification')fail(403,'驗證收據只可存取私人測試空間。');

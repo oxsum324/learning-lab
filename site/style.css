@@ -453,5 +453,23 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 #drive-options input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:#087d84}
 #drive-options small{display:block;line-height:1.65;margin-top:4px;font-size:13px}
 #drive-options #drive-login-note{color:#115c5c;font-weight:600}
+#drive-devices{margin:22px 0;padding:16px 0;border-block:1px solid #d5e2e7;color:#163549;font-variant-numeric:tabular-nums}
+#drive-devices .device-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#drive-device-title{margin:0;font-size:18px;color:#15354d}
+#drive-device-refresh{min-height:40px;padding:6px 12px;font-size:14px}
+#drive-device-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:12px}
+#drive-devices p{color:#465f73;font-size:14px;line-height:1.65;margin:6px 0 12px}
+#drive-devices .device-hint{margin:10px 0 0}
+#drive-devices .device-card{min-width:0;border:1px solid #d0dee8;border-radius:12px;padding:14px;background:#f7fafc}
+#drive-devices .is-here{background:#f1faf8;border-color:#87c7bc}
+#drive-devices h4{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:17px;letter-spacing:0;line-height:1.55;margin:0 0 8px}
+#drive-devices .device-here{border-radius:6px;background:#126964;color:white;font-size:12px;padding:1px 7px}
+#drive-devices .device-phase{margin-left:auto;font-size:13px;color:#39546a}
+#drive-devices dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;line-height:1.5;margin:0;border-top:1px solid #d5e2e7;padding-top:10px;font-size:14px}
+#drive-devices dt{color:#39546a}
+#drive-devices dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#drive-devices dd small{display:block;font-size:13px;font-weight:400;color:#39546a}
+#drive-devices .ok{color:#106450;font-weight:700}
+#drive-devices .issue{color:#963e14;font-weight:700}
 #drive-week-notice{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:min(490px,94vw);padding:14px 16px;border-radius:12px;background:#103c4e;color:white;box-shadow:0 4px 22px #001a2933;font-size:15px;line-height:1.6}
 #drive-week-notice button{flex:none;min-height:44px;padding:6px 12px;border:1px solid #a5d6d8;color:white;background:#185766;border-radius:8px}
