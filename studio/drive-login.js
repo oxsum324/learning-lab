@@ -94,7 +94,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.0');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.1');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();

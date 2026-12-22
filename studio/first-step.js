@@ -1,9 +1,9 @@
-import {engineeringInput} from './engineering-inputs.js?v=0.55.0';
-import {reinforcement} from '../rebar.js?v=0.55.0';
-import {columnData,kText} from './column-length.js?v=0.55.0';
-import {compact} from './variant-bank.js?v=0.55.0';
-import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.55.0';
-import {evaluate} from './models.js?v=0.55.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.55.1';
+import {reinforcement} from '../rebar.js?v=0.55.1';
+import {columnData,kText} from './column-length.js?v=0.55.1';
+import {compact} from './variant-bank.js?v=0.55.1';
+import {resultStep,compactionStep,releaseAcceleration} from './review-step.js?v=0.55.1';
+import {evaluate} from './models.js?v=0.55.1';
 
 // Use a meaningful intermediate quantity where possible. When a change
 // reduces it to a given or zero, ask for a derived result instead.
