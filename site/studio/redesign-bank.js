@@ -1,9 +1,9 @@
-import {loadExercise,loadSection} from './loading-bank.js?v=0.59.3';
-import {sectionCheck} from './resize-bank.js?v=0.59.3';
-import {initialPlan,designLayout,selectedBeam} from '../rc-redesign.js?v=0.59.3';
-import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.59.3';
-import {barTable} from '../rebar.js?v=0.59.3';
-import {betaRule} from '../rc-strength.js?v=0.59.3';
+import {loadExercise,loadSection} from './loading-bank.js?v=0.59.4';
+import {sectionCheck} from './resize-bank.js?v=0.59.4';
+import {initialPlan,designLayout,selectedBeam} from '../rc-redesign.js?v=0.59.4';
+import {sectionSteps,demandSteps,longitudinalSteps} from './interaction-bank.js?v=0.59.4';
+import {barTable} from '../rebar.js?v=0.59.4';
+import {betaRule} from '../rc-strength.js?v=0.59.4';
 
 const f=x=>Number(x.toPrecision(7));
 const examples={

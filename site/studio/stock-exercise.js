@@ -1,9 +1,9 @@
-import {wholeBeam} from './beam-run.js?v=0.59.3';
-import {exampleWhole} from './whole-exercise.js?v=0.59.3';
-import {hybridPlans} from './coupler-exercise.js?v=0.59.3';
-import {analyseBeam} from './continuous.js?v=0.59.3';
-import {stockPlan} from './beam-stock.js?v=0.59.3';
-import {bars} from '../rebar.js?v=0.59.3';
+import {wholeBeam} from './beam-run.js?v=0.59.4';
+import {exampleWhole} from './whole-exercise.js?v=0.59.4';
+import {hybridPlans} from './coupler-exercise.js?v=0.59.4';
+import {analyseBeam} from './continuous.js?v=0.59.4';
+import {stockPlan} from './beam-stock.js?v=0.59.4';
+import {bars} from '../rebar.js?v=0.59.4';
 
 export const stockRules=[
  '全梁縱筋計頂、底及兩側，箍筋另計。側筋按每側支數、每跨獨立端錨估料，錨具另驗。端柱從柱面用滿柱寬減 40 mm，內柱分側各用半柱寬減 30 mm。直筋、機錨量到切面。伸展需求是下限，不能再加到實配長上。',

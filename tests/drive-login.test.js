@@ -74,6 +74,64 @@ test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整�
  assert.ok(button.hidden);assert.equal(list.items.length,0);
 });
 
+test('已允許時在點擊當下訂閱，辨別權限退回、推播拒絕與雲端登記中斷',async()=>{
+ const script=readFileSync(new URL('../site/studio/drive-notify.js',import.meta.url),'utf8')
+  .replace(/^import .*$/m,'').replaceAll('export function','function').replaceAll('import.meta.url',"'https://example.org/studio/drive-notify.js'");
+ const nodes=new Map(),get=id=>{
+  if(!nodes.has(id))nodes.set(id,{click(){},replaceChildren(){},getClientRects:()=>[{}]});
+  return nodes.get(id);
+ };
+ const Notification={permission:'granted'};
+ let stage='revoke',sub=null,attempts=0,focus;
+ const worker={active:{scriptURL:'https://example.org/drive-notify-sw.js'},pushManager:{
+  getSubscription:async()=>sub,
+  subscribe:async()=>{
+   attempts++;
+   if(stage==='revoke')Notification.permission='default';
+   if(stage!=='offline')throw Object.assign(Error('never show private endpoint'),{name:'NotAllowedError'});
+   sub={toJSON:()=>({})};
+   return sub;
+  }
+ }};
+ const mount=runInNewContext(script+'\nmountPush',{
+  window:{Notification,PushManager:{},isSecureContext:true,addEventListener(name,f){if(name==='focus')focus=f;}},
+  navigator:{serviceWorker:{register:async()=>worker,addEventListener(){}}},Notification,
+  document:{getElementById:get,createElement:()=>({})},location:{href:'https://example.org/studio/'},atob,URL
+ });
+ const calls=[];
+ const push=mount(async action=>{
+  calls.push(action);
+  if(action==='push-key')return {key:'AQ'};
+  if(stage==='offline')throw Error('never show private endpoint');
+  return {enabled:true};
+ });
+ const button=get('drive-push'),note=get('drive-push-note');
+ const settled=()=>new Promise(resolve=>setImmediate(resolve));
+ push.update(true,false);await settled();
+ assert.deepEqual(calls,['push-key']);assert.equal(attempts,0);
+ const pending=button.onclick();
+ assert.equal(attempts,1);await pending;
+ push.update(true,false);assert.match(note.textContent,/允許.*退回.*詢問.*NotAllowedError/);
+ assert.doesNotMatch(note.textContent,/private/);assert.ok(!calls.includes('push'));
+ Notification.permission='granted';stage='deny';focus();await settled();
+ await button.onclick();await settled();
+ assert.match(note.textContent,/已允許.*拒絕推播/);assert.ok(!calls.includes('push'));
+ stage='offline';await button.onclick();await settled();
+ assert.match(note.textContent,/伺服器尚未完成登記/);assert.doesNotMatch(note.textContent,/private/);
+ stage='success';await button.onclick();
+ assert.equal(attempts,3);assert.match(note.textContent,/已訂閱/);
+ assert.equal(calls.filter(x=>x==='push').length,2);
+});
+
+test('僅允許小型推播登記請求在關頁後繼續傳送',async()=>{
+ const requests=[];
+ const client={endpoint:'https://example.org',fetcher:async(url,opts)=>{
+  requests.push(opts.keepalive);return Response.json({ok:true});
+ }};
+ for(const action of ['status','push','push-key','push-pair'])await deviceRequest(client,action,{});
+ assert.deepEqual(requests,[false,true,false,false]);
+});
+
 test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=>{
  const entry=await import('../backend/entry.js');
  assert.deepEqual(Object.keys(entry).sort(),['DriveSessions','default']);

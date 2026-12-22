@@ -1,9 +1,9 @@
-import {engineeringInput} from './engineering-inputs.js?v=0.59.3';
-import {beamLayout} from '../beam-depth.js?v=0.59.3';
-import {followUp} from './follow-up.js?v=0.59.3';
-import {variant,compact} from './variant-bank.js?v=0.59.3';
-import {compareCases} from './noon.js?v=0.59.3';
-import {MODELS,evaluate} from './models.js?v=0.59.3';
+import {engineeringInput} from './engineering-inputs.js?v=0.59.4';
+import {beamLayout} from '../beam-depth.js?v=0.59.4';
+import {followUp} from './follow-up.js?v=0.59.4';
+import {variant,compact} from './variant-bank.js?v=0.59.4';
+import {compareCases} from './noon.js?v=0.59.4';
+import {MODELS,evaluate} from './models.js?v=0.59.4';
 
 // Keep the full derivation on paper. Only independently derived numbers
 // belong in the self-check. This also handles accidental rounding matches.

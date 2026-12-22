@@ -1,6 +1,6 @@
-import {beamFactors} from '../rc-strength.js?v=0.59.3';
-import {MODELS,evaluate} from './models.js?v=0.59.3';
-import {beamResults,compact} from './variant-bank.js?v=0.59.3';
+import {beamFactors} from '../rc-strength.js?v=0.59.4';
+import {MODELS,evaluate} from './models.js?v=0.59.4';
+import {beamResults,compact} from './variant-bank.js?v=0.59.4';
 
 // Use the course's own units and solution branch, including the drill's
 // non-third-point beam geometry. Never extract numbers from solution prose.

@@ -1,4 +1,4 @@
-import {build,sub,f} from './focus-format.js?v=0.59.3';
+import {build,sub,f} from './focus-format.js?v=0.59.4';
 
 export default [
  n=>{

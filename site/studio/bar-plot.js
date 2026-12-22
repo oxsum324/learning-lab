@@ -1,7 +1,7 @@
-import {canvas,teal,blue,rust,grey} from './case-art.js?v=0.59.3';
-import {atSection,spanName} from './continuous.js?v=0.59.3';
-import {clearEnds} from './continuous-cuts.js?v=0.59.3';
-import {inflections} from './bar-envelope.js?v=0.59.3';
+import {canvas,teal,blue,rust,grey} from './case-art.js?v=0.59.4';
+import {atSection,spanName} from './continuous.js?v=0.59.4';
+import {clearEnds} from './continuous-cuts.js?v=0.59.4';
+import {inflections} from './bar-envelope.js?v=0.59.4';
 
 // Rendering samples are never used for grading. Bounds and sign changes
 // in bar-envelope.js use the exact parabolas of all whole-span patterns.

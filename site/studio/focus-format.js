@@ -1,6 +1,6 @@
 // Each item is solved from its own inputs. Round only for display.
 // The three subquestions total 25 points. No solution values go into the prompts.
-import {problem,part} from './exam-format.js?v=0.59.3';
+import {problem,part} from './exam-format.js?v=0.59.4';
 
 export const f=x=>Number(x.toPrecision(8)).toString().replace('e-','×10^-');
 export const sub=(ask,fields,...lines)=>({ask,fields,lines});
