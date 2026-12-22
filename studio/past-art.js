@@ -1,4 +1,4 @@
-import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.59.2';
+import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.59.3';
 
 // Only given geometry is drawn on the question side.
 export function paperFigure(q){
