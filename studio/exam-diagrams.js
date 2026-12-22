@@ -1,5 +1,5 @@
-import {modelFor} from './exam-models.js?v=0.59.3';
-import {analyze} from './exam-frame.js?v=0.59.3';
+import {modelFor} from './exam-models.js?v=0.59.4';
+import {analyze} from './exam-frame.js?v=0.59.4';
 
 const ink='#243952',blue='#075f93',teal='#007660',rust='#b53d19',gray='#7d8e9f';
 const significant=x=>Math.abs(x)>1e-6;

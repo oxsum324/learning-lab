@@ -1,9 +1,9 @@
-import {matrixReview} from './matrix-review.js?v=0.59.3';
-import analysis from './morning-analysis.js?v=0.59.3';
-import concrete from './morning-concrete.js?v=0.59.3';
-import steel from './morning-steel.js?v=0.59.3';
-import dynamics from './morning-dynamics.js?v=0.59.3';
-import soil from './morning-soil.js?v=0.59.3';
+import {matrixReview} from './matrix-review.js?v=0.59.4';
+import analysis from './morning-analysis.js?v=0.59.4';
+import concrete from './morning-concrete.js?v=0.59.4';
+import steel from './morning-steel.js?v=0.59.4';
+import dynamics from './morning-dynamics.js?v=0.59.4';
+import soil from './morning-soil.js?v=0.59.4';
 
 const applications={...analysis,...concrete,...steel,...dynamics,...soil};
 

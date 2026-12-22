@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.3';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.4';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.3',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.4',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -59,12 +59,21 @@ export function probeText(d){
  return '測試已逾時，請重新測試。';
 }
 
-function setupError(step,error){
+function setupError(step,error,active){
+ // Only report fixed categories. Errors can contain an endpoint or an authorization URL.
+ if(step==='subscribe'){
+  const current=Notification.permission;
+  const code=['NotAllowedError','AbortError','InvalidStateError','NotSupportedError','NetworkError','SecurityError'].includes(error?.name)?'（'+error.name+'）':'';
+  if(current!=='granted')return '訂閱時，網站通知從「允許」退回「'+(current==='denied'?'封鎖':'詢問')+'」'+code+'。瀏覽器未完成訂閱，未送出伺服器登記。請檢查此網站的通知設定。';
+  if(error?.name==='NotAllowedError')return '網站通知已允許，但瀏覽器拒絕推播訂閱'+code+'。'+(active===false?'請點擊按鈕再試。':'請檢查系統通知與瀏覽器的推播限制。');
+  if(error?.name==='InvalidStateError')return '瀏覽器保留了不同的推播設定，請重新整理再試。';
+  return '瀏覽器無法建立推播訂閱'+code+'。請檢查網路與系統通知設定後再試。';
+ }
  if(error?.status===401||error?.status===403)return '裝置登入已失效。請重新連接 Google 再試。';
  if(step==='register'&&error?.status===400)return '伺服器無法辨識此推播訂閱。請更新瀏覽器後再試。';
- if(step==='permission'||error?.name==='NotAllowedError')return '通知權限尚未開啟。請在此網站允許通知後再試。';
+ if(step==='permission')return '通知權限尚未開啟。請在此網站允許通知後再試。';
  if(step==='worker')return '背景程式尚未就緒。請確認網路並重新整理頁面。';
- if(step==='subscribe')return '瀏覽器無法建立推播訂閱。請檢查網路與系統通知設定後再試。';
+ if(step==='key')return '無法取得推播公鑰，請確認網路後重試。';
  if(step==='disable')return '未能完整移除推播，請檢查連線並更新狀態。';
  return '推播伺服器尚未完成登記。請確認網路連線後再試。';
 }
@@ -79,14 +88,49 @@ export function mountPush(request){
  let setup='',rows=[],local='unknown',checking=0;
  const permission=()=>supported()?Notification.permission:'unsupported';
  let previous=permission();
+ const scope=new URL('../',import.meta.url).href;
+ let prepared,preparing;
+ // Keep the actual subscription call in the click handler. Loading the
+ // worker and the public key does not prompt or subscribe this browser.
+ function prepare(){
+  if(preparing)return preparing;
+  const ticket=epoch;
+  const load=async()=>{
+   let step='key';
+   try{
+    const {key}=await request('push-key',{});
+    if(ticket!==epoch)return;
+    const options={userVisibleOnly:true,applicationServerKey:decode(key)};
+    step='worker';
+    const worker=await navigator.serviceWorker.register(sw.href,{scope});
+    const registration=worker.active?worker:await navigator.serviceWorker.ready;
+    if(ticket!==epoch)return;
+    if(registration.active?.scriptURL.split('?')[0]!==sw.href.split('?')[0]||
+       registration.scope&&registration.scope!==scope)throw Error('scope');
+    const current=await registration.pushManager.getSubscription();
+    if(ticket!==epoch)return;
+    prepared={registration,options,current};
+    return prepared;
+   }catch(error){return {failure:setupError(step,error)};}
+   finally{if(ticket===epoch)preparing=null;}
+  };
+  preparing=load();
+  return preparing;
+ }
+ function warm(){
+  if(stored&&!enabled&&!busy&&!prepared&&permission()==='granted'&&button.getClientRects?.().length)void prepare();
+ }
+ if(typeof IntersectionObserver==='function'){
+  new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))warm();}).observe(button);
+ }
  function refreshPermission(){
   const next=permission();
   if(busy||!stored)return;
   if(next!==previous){
-   setup='';previous=next;local='unknown';
+   setup='';previous=next;local='unknown';prepared=null;
    paint();show(rows);
   }
-  void checkSubscription();
+  warm();void checkSubscription();
  }
  // A site grant and an existing server row do not guarantee the browser
  // still holds its subscription after permission or profile changes.
@@ -111,7 +155,7 @@ export function mountPush(request){
   window.addEventListener?.('focus',refreshPermission);
  }
  const ready=()=>permission()==='granted'&&local==='present';
- const repair=()=>enabled&&permission()==='granted'&&local==='missing';
+ const repair=()=>enabled&&(permission()!=='granted'||local==='missing');
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
  pair.onclick=async()=>{
   if(booking||!stored||waiting&&!waiting.here)return;
@@ -170,7 +214,7 @@ export function mountPush(request){
   });
   if(!rows.some(row=>row.kind==='phone')){
    const li=document.createElement('li');
-   li.textContent='手機 · 尚未回報，請在手機保持登入並開啟失敗推播。';items.push(li);
+   li.textContent='手機 · 尚無手機登入紀錄。請在手機瀏覽器連接同一帳戶並確認顯示「已記住這台裝置」。';items.push(li);
   }
   list.replaceChildren(...items);
   const pending=rows.some(row=>row.probe?.state==='scheduled');
@@ -178,7 +222,7 @@ export function mountPush(request){
   send.hidden=!stored;
   showReservation();
   send.disabled=booking||pending||rows.some(row=>row.probe?.state==='accepted')||!rows.some(row=>row.enabled&&(!row.here||ready()));
-  if(scroll){scroll=false;list.scrollIntoView({block:'center'});}
+  if(scroll&&stored){scroll=false;list.scrollIntoView({block:'center'});}
  }
  function confirm(){
   if(expected&&received===expected){
@@ -207,7 +251,7 @@ export function mountPush(request){
  };
  function paint(){
   button.hidden=!stored||!supported();
-  button.disabled=busy;
+  button.disabled=busy||enabled&&permission()==='granted'&&local==='unknown';
   test.hidden=button.hidden||!enabled||!ready();
   if(!enabled){expected=null;result.textContent='';}
   button.textContent=repair()?'重新訂閱推播':enabled?'關閉背景推播':'開啟失敗推播';
@@ -225,14 +269,14 @@ export function mountPush(request){
   if(!stored||busy)return;
   const disable=enabled&&!repair();
   checking++;
-  let step=disable?'disable':'permission';
+  let active,step=disable?'disable':'permission';
   setup=disable?'正在移除推播訂閱…':'請在瀏覽器的通知提示中選擇「允許」。';
   busy=true;paint();
   try{
    if(disable){
     await request('push',{subscription:null});
     if(ticket!==epoch)return;
-    enabled=false;local='unknown';
+    enabled=false;local='unknown';prepared=null;
     rows=rows.map(row=>row.here?{...row,enabled:false,probe:null}:row);
     setup='';
     const registration=await navigator.serviceWorker.getRegistration(new URL('../',import.meta.url).href);
@@ -248,16 +292,26 @@ export function mountPush(request){
       '瀏覽器尚未允許通知。請查看網址列的通知圖示，或在網站設定允許通知後重試。';
      return;
     }
-    step='key';
     setup='已允許通知，正在建立訂閱。請先不要關頁。';paint();
-    const {key}=await request('push-key',{});
+    const plan=prepared||await prepare();
     if(ticket!==epoch)return;
-    step='worker';
-    await navigator.serviceWorker.register(sw.href,{scope:new URL('../',import.meta.url).href});
-    const registration=await navigator.serviceWorker.ready;
-    if(ticket!==epoch)return;
+    if(plan.failure){setup=plan.failure;return;}
+    const {registration,options,current}=plan;
+    prepared=null;
     step='subscribe';
-    const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(key)});
+    const old=current?.options?.applicationServerKey;
+    if(old){
+     const bytes=new Uint8Array(old),key=options.applicationServerKey;
+     if(bytes.length!==key.length||bytes.some((b,i)=>b!==key[i])){
+      // A previous server key cannot receive new pushes. Only remove
+      // this app's stale subscription after an explicit enable click.
+      await current.unsubscribe();
+      if(ticket!==epoch)return;
+      setup='已清除本平台舊公鑰的訂閱，請再按一次建立新訂閱。';return;
+     }
+    }
+    active=navigator.userActivation?.isActive;
+    const sub=current||await registration.pushManager.subscribe(options);
     if(ticket!==epoch)return;
     step='register';
     const response=await request('push',{subscription:sub.toJSON()});
@@ -273,9 +327,9 @@ export function mountPush(request){
     setup=enabled?'':setupError(step);
    }
   }catch(error){
-   if(ticket===epoch)setup=setupError(step,error);
+   if(ticket===epoch)setup=setupError(step,error,active);
   }finally{if(ticket===epoch){
-   busy=false;previous=permission();paint();show(rows);
+   busy=false;previous=permission();paint();show(rows);warm();
    if(!setup||step==='disable')document.getElementById('drive-device-refresh').click();
   }}
  };
@@ -284,11 +338,11 @@ export function mountPush(request){
    if(busy||booking)return;
    waiting=plan;
    if(!persistent||enabled!==!!value||previous!==permission()){
-    setup='';local='unknown';
+    setup='';local='unknown';prepared=null;
    }
    previous=permission();
    stored=persistent;enabled=!!value;paint();show(rows);
-   if(stored)void checkSubscription();
+   warm();if(stored)void checkSubscription();
    if(stored&&enabled&&supported()&&!upgraded&&Notification.permission==='granted'){
     upgraded=true;
     navigator.serviceWorker.register(sw.href,{scope:new URL('../',import.meta.url).href})
@@ -297,7 +351,7 @@ export function mountPush(request){
   },
   reset(){
    waiting=null;booking=false;pair.hidden=true;pairNote.textContent=pairError.textContent='';
-   epoch++;checking++;setup='';rows=[];local='unknown';stored=enabled=busy=test.disabled=scheduled=false;
+   epoch++;checking++;prepared=preparing=null;setup='';rows=[];local='unknown';stored=enabled=busy=test.disabled=scheduled=false;
    list.replaceChildren();message.textContent='';paint();
   }
  };

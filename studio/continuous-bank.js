@@ -1,7 +1,7 @@
-import {name,spanName,units,fmt} from './continuous.js?v=0.59.3';
-import {designLayout} from '../rc-redesign.js?v=0.59.3';
-import {designCuts,depthMm} from './continuous-cuts.js?v=0.59.3';
-import {redesignAnswer,planLabel} from './redesign-bank.js?v=0.59.3';
+import {name,spanName,units,fmt} from './continuous.js?v=0.59.4';
+import {designLayout} from '../rc-redesign.js?v=0.59.4';
+import {designCuts,depthMm} from './continuous-cuts.js?v=0.59.4';
+import {redesignAnswer,planLabel} from './redesign-bank.js?v=0.59.4';
 
 // New practice cases. D0 excludes the beam. Eccentricities are signed cm.
 function span(L,dead,live,e,b,h,top,bottom,size,spacing){
