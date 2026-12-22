@@ -54,7 +54,12 @@ function deviceSummary(data,origin,here){
   devices.push({kind:d.kind??'unknown',here:hash===here,since,due:since+WEEK,
    auto:d.auto??null,sync:d.sync??null,week:d.week??null});
  }
- return json({asOf:Date.now(),devices,pushEnabled:!!data.devices[here]?.push});
+ const delivery=Object.entries(data.devices).filter(([,d])=>d.origin===origin).map(([hash,d])=>{
+  const c=d.probe;
+  return {kind:d.kind??'unknown',here:hash===here,enabled:!!d.push,
+   probe:c?{state:c.state,due:c.due,sent:c.sent,received:c.received,windows:c.windows,visible:c.visible}:null};
+ });
+ return json({asOf:Date.now(),devices,pushEnabled:!!data.devices[here]?.push,delivery});
 }
 function historyQuery({kind,filter,before}){
  if(kind&&!kinds.includes(kind)&&kind!=='unknown'||filter&&!['auto','sync','failed'].includes(filter)||
@@ -73,9 +78,14 @@ async function deviceRoute(request,env,url){
  if(!origin||request.headers.get('X-Requested-With')!=='XMLHttpRequest'||request.method!=='POST'||
   !request.headers.get('Content-Type')?.startsWith('application/json')||url.search)fail(403,'裝置連線來源或格式無效。');
  const action=url.pathname.slice(8);
- if(!['link','resume','logout','status','history','push-key','push','push-test','delayed'].includes(action))fail(404,'查無裝置操作。');
+ if(!['link','resume','logout','status','history','push-key','push','push-test','push-background','push-receipt','delayed'].includes(action))fail(404,'查無裝置操作。');
  let payload;
  try{payload=JSON.parse(await limitedText(request,8192));}catch{fail(400,'裝置連線內容無效。');}
+ if(action==='push-receipt'){
+  if(!validHandle(payload?.proof)||!Number.isSafeInteger(payload.windows)||payload.windows<0||payload.windows>10000||
+     typeof payload.visible!=='boolean')fail(400,'收件回報無效。');
+  return sessionCall(env,{action,origin,receipt:{hash:await digest(payload.proof),windows:payload.windows,visible:payload.visible}});
+ }
  if(action==='link'){
   if(typeof payload?.code!=='string'||!payload.code||payload.code.length>4096)fail(400,'授權碼無效。');
  }else if(!validHandle(payload?.handle))fail(401,'裝置憑證無效。');
@@ -113,6 +123,7 @@ export class DriveSessions {
  constructor(state,env){
   this.storage=state.storage;
   this.activity=new DriveActivity(state.storage.sql);
+  this.probeSender=pushNotice;
   this.background=task=>state.waitUntil(task.catch(()=>{}));
   this.env=env;
   this.net=(...args)=>fetch(...args);
@@ -154,6 +165,10 @@ export class DriveSessions {
   if(cleanup)dates.push(cleanup);
   const check=pendingCheck(data,this.env);
   if(check)dates.push(check.next);
+  for(const {probe} of Object.values(data.devices)){
+   if(probe?.state==='scheduled')dates.push(probe.due);
+   if(probe?.state==='accepted')dates.push(probe.expires);
+  }
   await this.storage.setAlarm(Math.min(...dates));
   await this.storage.put('grant',data);
  }
@@ -167,9 +182,36 @@ export class DriveSessions {
   if(changed)await this.save(grant);
   return Object.keys(grant.devices).length?grant:{devices:{}};
  }
+ async sendProbes(data,now){
+  const targets=[];
+  for(const d of Object.values(data.devices)){
+   const p=d.probe;
+   if(p?.state==='accepted'&&p.expires<=now){p.state='timeout';delete p.hash;}
+   if(p?.state!=='scheduled'||now<p.due)continue;
+   if(!d.push||now>p.due+180000){p.state='expired';continue;}
+   // Claim before contacting the service. A retried alarm cannot send twice.
+   const proof=newHandle();
+   Object.assign(p,{state:'accepted',sent:now,expires:now+300000,hash:await digest(proof)});
+   targets.push({d,p,proof});
+  }
+  if(!targets.length)return;
+  await this.save(data);
+  const keys=await this.storage.get('notification-key');
+  await Promise.all(targets.map(async({d,p,proof})=>{
+   let code;
+   try{
+    code=await this.probeSender(this.net,keys,d.push,{proof,kind:d.kind??'unknown',activity:'sync',reason:'service'});
+   }catch{}
+   if(code>=200&&code<300)return;
+   p.state='rejected';
+   delete p.hash;
+   if(code===404||code===410)delete d.push;
+  }));
+ }
  async alarm(){
   const run=await this.serialize(async()=>{
    const data=await this.current();
+   await this.sendProbes(data,Date.now());
    const claim=beginCheck(data,this.env,Date.now());
    await this.save(data);
    return claim;
@@ -240,8 +282,20 @@ export class DriveSessions {
   if(Number.isSafeInteger(data.renewalDeadline))grant.renewalDeadline=data.renewalDeadline;
   return grant;
  }
- async handle({origin,action,code,handle,kind,automatic,event,sub,query,push}){
+ async handle({origin,action,code,handle,kind,automatic,event,sub,query,push,receipt}){
   const data=await this.current();
+  if(action==='push-receipt'){
+   // One encrypted challenge authorizes only its own delivery receipt.
+   const at=Date.now();
+   const d=Object.values(data.devices).find(d=>d.origin===origin&&d.push&&d.probe?.state==='accepted'&&
+    d.probe.expires>at&&d.probe.hash===receipt.hash);
+   if(!d)fail(403,'收件回報已過期或不適用。');
+   const p=d.probe;
+   delete p.hash;
+   Object.assign(p,{state:'received',received:at,windows:receipt.windows,visible:receipt.visible});
+   await this.save(data);
+   return json({ok:true});
+  }
   if(action==='summary'){
    if(!sub||data.sub&&data.sub!==sub)fail(403,'授權帳戶不符。');
    if(query)return json(this.activity.page(sub,origin,query));
@@ -264,6 +318,15 @@ export class DriveSessions {
    const device=data.devices[hash];
    if(action==='history')return json(this.activity.page(data.sub,origin,query));
    if(action==='push-key')return json({key:(await signingKey(this.storage)).publicKey});
+   if(action==='push-background'){
+    const recipients=Object.values(data.devices).filter(d=>d.origin===origin&&d.push);
+    if(!recipients.length)fail(409,'尚未訂閱推播。');
+    if(recipients.some(d=>d.probe?.state==='scheduled'||d.probe?.sent>started-30000))fail(429,'請稍候再測試。');
+    const due=started+60000;
+    for(const d of recipients)d.probe={state:'scheduled',due};
+    await this.save(data);
+    return json({due,count:recipients.length});
+   }
    if(action==='push-test'){
     if(!device.push)fail(409,'請先訂閱推播。');
     if(device.testedAt>started-30000)fail(429,'請稍後再試。');
@@ -281,9 +344,10 @@ export class DriveSessions {
    if(action==='push'){
     if(push){
      if(!await this.storage.get('notification-key'))fail(409,'尚未建立推播金鑰。');
-     for(const d of Object.values(data.devices))if(d.push?.endpoint===push.endpoint)delete d.push;
+     if(device.push?.endpoint!==push.endpoint)delete device.probe;
+     for(const d of Object.values(data.devices))if(d!==device&&d.push?.endpoint===push.endpoint){delete d.push;delete d.probe;}
      device.push=push;
-    }else delete device.push;
+    }else{delete device.push;delete device.probe;}
     await this.storage.put('grant',data);
     return json({enabled:!!push});
    }

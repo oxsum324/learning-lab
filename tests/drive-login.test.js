@@ -1,3 +1,6 @@
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {probeText} from '../site/studio/drive-notify.js';
 import {deviceCards} from '../site/studio/device-status.js';
 import test from 'node:test';
 import {activityDatabase} from './drive-storage.js';
@@ -403,4 +406,91 @@ test('推播僅接受瀏覽器服務，重複失敗只通知一次，恢復後�
  assert.equal(log.events.length,3);
  await push(null);
  assert.equal((await f.status(pc.handle)).pushEnabled,false);
+});
+
+test('關頁測試分開判斷送件、收件及通知顯示，確認碼限原來源用一次',async()=>{
+ const f=fixture(),captured=[];
+ const pc=await f.device('link',{code:'example',kind:'desktop'});
+ const phone=await f.device('link',{code:'example',kind:'phone'});
+ const obj=[...f.accounts.values()][0];
+ const grant=f.store.get('grant');
+ for(const d of Object.values(grant.devices))d.push={endpoint:d.kind};
+ obj.probeSender=async(net,key,subscription,{proof,activity})=>{
+  assert.equal(activity,'sync');
+  captured.push({kind:subscription.endpoint,proof});
+  return 201;
+ };
+ const test=()=>f.device('push-background',{handle:pc.handle});
+ const start=Date.now(),run=await test();
+ assert.ok(run.due>=start+60000&&run.count===2);
+ assert.equal(f.store.get('alarm'),run.due);
+ await assert.rejects(test(),e=>e.status===429);
+ await obj.alarm();
+ assert.equal(captured.length,0);
+ for(const d of Object.values(f.store.get('grant').devices))d.probe.due=Date.now()-1;
+ await obj.alarm();await obj.alarm();
+ assert.equal(captured.length,2);
+ const pending=await f.status(pc.handle);
+ assert.ok(pending.delivery.every(d=>d.probe.state==='accepted'));
+ for(const c of captured)assert.ok(!JSON.stringify(pending).includes(c.proof));
+ const receipt=(c,windows,visible=true)=>f.device('push-receipt',{proof:c.proof,windows,visible});
+ await assert.rejects(receipt(captured[0],-1),e=>e.status===400);
+ await assert.rejects(receipt({proof:'f'.repeat(64)},0),e=>e.status===403);
+ await receipt(captured[0],0);await receipt(captured[1],1);
+ await assert.rejects(receipt(captured[0],1),e=>e.status===403);
+ const result=await f.status(phone.handle);
+ assert.match(probeText(result.delivery[0]),/已確認關頁收件/);
+ assert.match(probeText(result.delivery[1]),/仍有 1 個平台頁面/);
+ assert.equal((await f.device('history',{handle:pc.handle})).events.length,0);
+ assert.ok(!JSON.stringify(result).includes('proof'));
+});
+
+test('通知先顯示再回報，背景分頁也計入，排除同站其他工具',async()=>{
+ const source=readFileSync(new URL('../site/drive-notify-sw.js',import.meta.url),'utf8');
+ for(const count of [0,1]){
+  const listeners={},steps=[];
+  const scope='https://learning.example/learning-lab/';
+  const self={addEventListener:(name,fn)=>listeners[name]=fn,registration:{scope,
+   showNotification:async()=>steps.push('shown'),getNotifications:async()=>[{tag:'learning-lab-background'}]},
+   clients:{matchAll:async()=>[{url:'https://learning.example/other/'},...Array(count).fill({url:scope+'studio/',visibilityState:'hidden'})]}};
+  const fetch=async(url,options)=>{
+   assert.equal(options.credentials,'omit');
+   assert.equal(options.redirect,'error');
+   assert.ok(url.endsWith('/device/push-receipt'));
+   steps.push(JSON.parse(options.body));return {ok:true};
+  };
+  runInNewContext(source,{self,AbortSignal,fetch});
+  let pending;
+  listeners.push({data:{json:()=>({proof:'mock',tag:'learning-lab-background'})},waitUntil:p=>pending=p});
+  await pending;
+  assert.deepEqual(steps,['shown',{proof:'mock',windows:count,visible:true}]);
+ }
+});
+
+test('未收到回報、推播端點失效及取消訂閱均不冒充成功，保留七天計時器',async()=>{
+ const f=fixture(),pc=await f.device('link',{code:'example',kind:'desktop'});
+ const obj=[...f.accounts.values()][0];
+ const grant=f.store.get('grant'),d=Object.values(grant.devices)[0];
+ const due=Date.now()+600000;
+ f.env.DRIVE_CHECK_AT=new Date(due).toISOString();
+ grant.check={phase:'final',due,next:due,attempt:0};
+ d.push={endpoint:'example'};
+ d.probe={state:'accepted',expires:Date.now()-1,hash:'fake'};
+ await obj.alarm();
+ const status=async()=> (await f.status(pc.handle)).delivery[0];
+ assert.equal((await status()).probe.state,'timeout');
+ assert.equal(f.store.get('alarm'),due);
+ const record=()=>Object.values(f.store.get('grant').devices)[0];
+ record().probe={state:'scheduled',due:Date.now()-1};
+ obj.probeSender=async()=>410;
+ await obj.alarm();
+ assert.equal((await status()).probe.state,'rejected');
+ assert.equal((await status()).enabled,false);
+ record().push={endpoint:'example'};
+ record().probe.sent-=31000;
+ await f.device('push-background',{handle:pc.handle});
+ await f.device('push',{handle:pc.handle,subscription:null});
+ await obj.alarm();
+ assert.equal((await status()).probe,null);
+ assert.equal(f.store.get('alarm'),due);
 });

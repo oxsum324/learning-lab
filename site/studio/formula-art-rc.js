@@ -1,5 +1,5 @@
-import {bars,sizes} from '../rebar.js?v=0.58.0';
-import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.58.0';
+import {bars,sizes} from '../rebar.js?v=0.59.0';
+import {ink,blue,teal,rust,ice,peach,path,guide,dot,box,arrow,label,sketch,axes,dots} from './formula-art.js?v=0.59.0';
 
 function areas(svg){
  for(const [i,size] of sizes.entries()){

@@ -30,9 +30,10 @@ export function subscription(value){
 }
 
 export async function pushNotice(net,keys,sub,event){
- const data=JSON.stringify(event.test?{title:'學習平台 · 推播測試',body:'這台裝置可以收到續期與同步失敗通知。',tag:'learning-lab-test',test:event.test}:{title:'學習平台 · '+deviceNames[event.kind]+' '+activityName(event.activity)+'失敗',
-  body:advice(event.reason),tag:'learning-lab-'+event.kind+'-'+event.activity});
- const payload=await buildPushPayload({data,options:{ttl:900}},sub,keys);
+ const data=JSON.stringify(event.test?{title:'學習平台 · 推播測試',body:'這台裝置可以收到續期與同步失敗通知。',tag:'learning-lab-test',test:event.test}:{title:(event.proof?'【關頁測試】':'')+'學習平台 · '+deviceNames[event.kind]+' '+activityName(event.activity)+'失敗',
+  body:event.proof?'模擬同步失敗，正式紀錄未變更。'+advice(event.reason):advice(event.reason),
+  proof:event.proof,tag:event.proof?'learning-lab-background':'learning-lab-'+event.kind+'-'+event.activity});
+ const payload=await buildPushPayload({data,options:{ttl:event.proof?240:900}},sub,keys);
  const response=await net(sub.endpoint,{...payload,redirect:'manual',signal:AbortSignal.timeout(10000)});
  return response.status;
 }

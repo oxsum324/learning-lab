@@ -1,4 +1,4 @@
-import {twoLoads,compact} from './variant-bank.js?v=0.58.0';
+import {twoLoads,compact} from './variant-bank.js?v=0.59.0';
 
 const supports={
  pin:'鉸支承限制水平與鉛直位移，可自由轉動。自由體圖要列兩個反力分量。',
