@@ -1,4 +1,20 @@
-# 私人雲端歷史（v0.12.0）
+# 私人雲端歷史與跨裝置練習
+
+## v0.53.0　趨勢複合特訓與 30 天加練
+
+1. 在正式網站選科目，從「同步設定」或「備份與還原」連接指定 Google 帳戶。連接成功即合併本科既有及新增紀錄。測試網址帶有 `sandbox=1` 時停用。
+2. 輸入暫停約 1.6 秒會同步草稿。核對後立即排入同步。切換裝置前等「特訓與加練已同步」，必要時按「立即同步特訓與加練」。
+3. 另一台裝置選同一科、連接同一帳戶。從「作答與重練 → 特訓與加練」接續草稿。最近一次核對有錯的小題列入「待重練」，訂正全對後移出，原錯答仍保留。
+4. 同一小題在兩端各自修改時，按「比較並選擇草稿」，選擇接續其中一份。兩端核對過的紀錄都保留。各裝置請使用自動校時，核對先後以紀錄時間排序。
+5. 連線時回到頁面、網路恢復或前景每分鐘都會重讀。未連線時先存本機，請在原裝置重新連接補同步。換科、重整與授權過期時重新連接。一般課程的「合併作答」仍保留本機草稿。
+
+### 資料與權限
+
+- 沿用原 Google 授權與 Worker 的 `/session` 指定帳戶驗證。取得私人資料夾後，瀏覽器用同一短效授權直接存取 Google Drive，無須擴大權限或改動 Worker。參考 [Google 權杖模式](https://developers.google.com/identity/oauth2/web/guides/use-token-model)。
+- 每科每個寫入的瀏覽器以隨機識別碼建立進度檔，在私人「Learning Lab 私人學習歷史」資料夾內僅更新自己的檔案。以 [appProperties](https://developers.google.com/workspace/drive/api/guides/properties) 區分特訓與一般課程。檔案以 [multipart 上傳](https://developers.google.com/workspace/drive/api/guides/manage-uploads)，不會列在一般課程的歷史版本中。
+- 讀寫檢查本人、資料夾、分享權限、科目及檔案大小。每份上限 4 MiB，寫入後讀回內容核對 SHA-256。雲端檔案被分享、檢查失敗或本機儲存衝突時停止並顯示原因。一般課程的歷史版本不變，公式抽背及補充註記仍僅隨完整 JSON 匯出。
+- 同一題依原題快照比對，核對紀錄依唯一編號合併。記住各裝置已取代的草稿版本，避免已核對或清空的草稿在舊裝置重連時回復。個別移除 Drive 檔案不會清除其他裝置的副本。
+- 自動化測試使用模擬 Google 授權和 Drive 服務，涵蓋五科、雙裝置、舊資料與連線異常。未驗證真實私人帳戶或實體手機。
 
 ## 啟用進度（2026-10-11）
 
@@ -8,7 +24,7 @@ Google OAuth 網站用戶端、本人測試帳戶及 Drive API 已設定完成�
 
 Chrome 與 Codex 內建瀏覽器的獨立儲存環境已完成真實雲端備份、雙向列表／下載、雲端作答合併、JSON 還原、重複匯入及相同內容備份去重。讀回的作答、計時、核對結果與對應原稿一致；合併保留目的端原有草稿，含草稿的備份亦完整讀回。實體手機／平板尚未測試；本次真實資料未包含非空圖形，因此不把既有圖解程式測試視為真實雲端圖形驗收。
 
-## 使用方式
+## 一般課程歷史版本使用方式
 
 1. 打開「備份與還原」→「連接 Google」。由使用者自行完成 Google 授權，不提供密碼給維護者。
    - 除登入識別，須允許「透過這個應用程式使用的特定 Google 雲端硬碟檔案」。若漏選，重新連接並補授權；不需要開放整個雲端硬碟。
@@ -20,7 +36,7 @@ Chrome 與 Codex 內建瀏覽器的獨立儲存環境已完成真實雲端備份
 
 本機刪除不追溯刪除雲端版本。Drive 空間用量隨版本累積；使用者可在私人資料夾自行管理。沒有定期 AI 回饋或新的計費服務訂閱。
 
-## 部署架構
+## 一般課程部署架構
 
 GitHub Pages 前端 → HTTPS / Bearer token → Cloudflare Worker → Google Drive 私人 JSON 版本。
 
@@ -32,7 +48,7 @@ GitHub Pages 前端 → HTTPS / Bearer token → Cloudflare Worker → Google Dr
 - `backend/wrangler.jsonc` 不含私人帳戶資料。部署時填入用戶端 ID、以 secret 設定帳戶，再更新 `site/cloud-history.js` 的公開服務網址。
 - 打包指令：`npm run build:backend`；輸出 `output/history-worker.mjs`。將此檔作為 ES module Worker 的 main module，停用應用程式 observability，避免收集授權及內容。
 
-## 保護與限制
+## 一般課程保護與限制
 
 - 每次請求由 Google 驗證 token 的 audience、期限、email、verified flag、scope；不記錄 token。
 - `drive.file` 權限只涵蓋本應用建立／獲授權的檔案。appProperties 再以應用、帳戶、科目分類；檔案須由本人擁有、置於所屬資料夾。

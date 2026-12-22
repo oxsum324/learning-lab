@@ -1,62 +1,62 @@
-import {continuousCases} from './continuous-bank.js?v=0.52.0';
-import {continuousCard} from './continuous-panel.js?v=0.52.0';
-import {loadCases,loadingRules} from './loading-bank.js?v=0.52.0';
-import {resizeCases} from './resize-bank.js?v=0.52.0';
-import {redesignPanel} from './redesign-panel.js?v=0.52.0';
-import {combinedCases,combinedRules} from './combined-bank.js?v=0.52.0';
-import {interactionCases,interactionRules} from './interaction-bank.js?v=0.52.0';
-import {interactionFigure} from './interaction-figure.js?v=0.52.0';
-import {practiceCourse} from './applied-practice.js?v=0.52.0';
-import {appliedTrend,trendReference} from './applied-trends.js?v=0.52.0';
-import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.52.0';
-import {hasWorkContent} from './state.js?v=0.52.0';
-import {columnReference} from './column-reference.js?v=0.52.0';
-import {mountDailyDeck,resolveInitialStudioView,STUDIO_VIEWS} from './daily-deck.js?v=0.52.0';
-import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.52.0';
-import {mountCorrections} from './correction-view.js?v=0.52.0';
-import {previousSteelDay} from '../steel-previous.js?v=0.52.0';
-import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.52.0';
-import {TOPICS,storageKey} from '../topics.js?v=0.52.0';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.52.0';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.52.0';
-import {emptyWorkspace} from '../drawing-model.js?v=0.52.0';
-import {lessonLayout} from '../drawing-layouts.js?v=0.52.0';
-import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.52.0';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.52.0';
-import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.52.0';
-import {sessionKind} from '../session-phases.js?v=0.52.0';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.52.0';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.52.0';
-import {lessonInsight,caseDifficulty,sortLessons} from './insights.js?v=0.52.0';
-import {stepRow} from './step-row.js?v=0.52.0';
-import {exampleSteps,workedSteps} from './worked-steps.js?v=0.52.0';
-import {trendSteps} from './trend-steps.js?v=0.52.0';
-import {fullPapers,paperKey,latestYear,extraPaper} from './past-papers.js?v=0.52.0';
-import {pastSet} from './past-panel.js?v=0.52.0';
-import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.52.0';
-import {focusStore,pendingParts,focusDays,snapshot,identity} from './focus-records.js?v=0.52.0';
-import {bindPart,renderFocusHistory,renderFocusQueue} from './focus-progress.js?v=0.52.0';
-import {focusCases,dayCase,studyAdvice} from './focus-bank.js?v=0.52.0';
-import {rateText,summaryText} from './exam-statistics.js?v=0.52.0';
-import {buildRadar} from './focus-radar.js?v=0.52.0';
-import {EXTRA_CASES} from './extra-bank.js?v=0.52.0';
-import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.52.0';
-import {readDiagram} from './read-diagram.js?v=0.52.0';
-import {examSketch} from './exam-sketches.js?v=0.52.0';
-import {examLink} from './advanced-trends.js?v=0.52.0';
-import {TREND_CASES,trendNumber} from './trends.js?v=0.52.0';
-import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.52.0';
-import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.52.0';
-import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.52.0';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.52.0';
-import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.52.0';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.52.0';
-import {mergeLocalBackup} from './local-backup.js?v=0.52.0';
-import {mountFormulaDrill} from './formula-drill.js?v=0.52.0';
-import {trendDiagram} from './case-trends.js?v=0.52.0';
-import {problemDiagram} from './diagram.js?v=0.52.0';
-import {rcLegacyDay} from '../rc-units.js?v=0.52.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.52.0';
+import {continuousCases} from './continuous-bank.js?v=0.53.0';
+import {continuousCard} from './continuous-panel.js?v=0.53.0';
+import {loadCases,loadingRules} from './loading-bank.js?v=0.53.0';
+import {resizeCases} from './resize-bank.js?v=0.53.0';
+import {redesignPanel} from './redesign-panel.js?v=0.53.0';
+import {combinedCases,combinedRules} from './combined-bank.js?v=0.53.0';
+import {interactionCases,interactionRules} from './interaction-bank.js?v=0.53.0';
+import {interactionFigure} from './interaction-figure.js?v=0.53.0';
+import {practiceCourse} from './applied-practice.js?v=0.53.0';
+import {appliedTrend,trendReference} from './applied-trends.js?v=0.53.0';
+import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.53.0';
+import {hasWorkContent} from './state.js?v=0.53.0';
+import {columnReference} from './column-reference.js?v=0.53.0';
+import {mountDailyDeck,resolveInitialStudioView,STUDIO_VIEWS} from './daily-deck.js?v=0.53.0';
+import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.53.0';
+import {mountCorrections} from './correction-view.js?v=0.53.0';
+import {previousSteelDay} from '../steel-previous.js?v=0.53.0';
+import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.53.0';
+import {TOPICS,storageKey} from '../topics.js?v=0.53.0';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.53.0';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.53.0';
+import {emptyWorkspace} from '../drawing-model.js?v=0.53.0';
+import {lessonLayout} from '../drawing-layouts.js?v=0.53.0';
+import {mountCloudHistory,mergeCloudRecords} from '../cloud-history.js?v=0.53.0';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview} from '../practice-notes.js?v=0.53.0';
+import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.53.0';
+import {sessionKind} from '../session-phases.js?v=0.53.0';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.53.0';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.53.0';
+import {lessonInsight,caseDifficulty,sortLessons} from './insights.js?v=0.53.0';
+import {stepRow} from './step-row.js?v=0.53.0';
+import {exampleSteps,workedSteps} from './worked-steps.js?v=0.53.0';
+import {trendSteps} from './trend-steps.js?v=0.53.0';
+import {fullPapers,paperKey,latestYear,extraPaper} from './past-papers.js?v=0.53.0';
+import {pastSet} from './past-panel.js?v=0.53.0';
+import {EXAM_CASES,examSolution} from './exam-bank.js?v=0.53.0';
+import {focusStore,pendingParts,focusDays,snapshot,identity} from './focus-records.js?v=0.53.0';
+import {bindPart,renderFocusHistory,renderFocusQueue} from './focus-progress.js?v=0.53.0';
+import {focusCases,dayCase,studyAdvice} from './focus-bank.js?v=0.53.0';
+import {rateText,summaryText} from './exam-statistics.js?v=0.53.0';
+import {buildRadar} from './focus-radar.js?v=0.53.0';
+import {EXTRA_CASES} from './extra-bank.js?v=0.53.0';
+import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.53.0';
+import {readDiagram} from './read-diagram.js?v=0.53.0';
+import {examSketch} from './exam-sketches.js?v=0.53.0';
+import {examLink} from './advanced-trends.js?v=0.53.0';
+import {TREND_CASES,trendNumber} from './trends.js?v=0.53.0';
+import {deepGuideForModel,deepGuideForTrend,TREND_GUIDE_MAP} from './deep-guides.js?v=0.53.0';
+import {visualForModel,renderVisualSvg} from './guide-visuals.js?v=0.53.0';
+import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.53.0';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.53.0';
+import {mountCompactFormulaDiagram,renderFormulaDiagramSvg} from './formula-diagrams.js?v=0.53.0';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.53.0';
+import {mergeLocalBackup} from './local-backup.js?v=0.53.0';
+import {mountFormulaDrill} from './formula-drill.js?v=0.53.0';
+import {trendDiagram} from './case-trends.js?v=0.53.0';
+import {problemDiagram} from './diagram.js?v=0.53.0';
+import {rcLegacyDay} from '../rc-units.js?v=0.53.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.53.0';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -232,7 +232,7 @@ async function retryCheck(group,item,record){
  box.replaceChildren(loading);modal.showModal();
  try{
   const [{createPractice,selectQuestion},{renderGradedPractice}]=await Promise.all([
-   import('../graded-practice.js?v=0.52.0'),import('../graded-ui.js?v=0.52.0')
+   import('../graded-practice.js?v=0.53.0'),import('../graded-ui.js?v=0.53.0')
   ]);
   const question=await revisedQuestion(group,item,record);
   if(!modal.open||!loading.isConnected)return;
@@ -382,6 +382,12 @@ const focusLog=focusStore(TOPIC_ID,SANDBOX),focusForms=new Set();
 function restoreFocus(){
  for(const part of focusForms)part.restore();
 }
+function refreshFocusViews(){
+ restoreFocus();
+ if(currentView==='history')renderHistory();
+ if(currentView==='route')renderRoute();
+ if(currentView==='daily')dailyDeck?.refresh();
+}
 function showFocusHistory(filter){
  view('history');
  if(currentView==='history')document.querySelector('[data-history-filter="'+filter+'"]').click();
@@ -411,6 +417,10 @@ function resumeFocus(item){
  }
 }
 $('focus-mistakes').onclick=()=>showFocusHistory('review');
+for(const b of document.querySelectorAll('[data-focus-open]'))b.onclick=()=>{
+ view('backup');
+ $('focus-sync-now').closest('article').scrollIntoView({block:'center'});
+};
 const dayCards=new Map();
 function showDayFocus(n){
  const panel=$('focus-day'),q=dayCase(TOPIC_ID,n);
@@ -562,8 +572,9 @@ function renderTrends(){
   items.forEach((tc,i)=>picker.append(new Option((tc.no??(i+1))+' · '+tc.title,tc.id)));
   $('exam-intro').hidden=false;
   document.querySelector('#trends h1').textContent=historical?'歷屆試題與詳解':mode.selectedOptions[0].textContent;
-  disclaimer.textContent=historical?'點原題可放大、翻頁。下方文字重述題意與作答約定。詳解為非官方參考解，讀圖與假設不同時請依計算過程自評。換科或重新整理會清除試算。':key==='focus'?'按小題自動儲存草稿與核對紀錄，換科、重整後仍保留。答錯會列入待重練，該小題全對後移出。紀錄只存於本機瀏覽器，可用完整 JSON 備份。':mock;
+  disclaimer.textContent=historical?'點原題可放大、翻頁。下方文字重述題意與作答約定。詳解為非官方參考解，讀圖與假設不同時請依計算過程自評。換科或重新整理會清除試算。':key==='focus'?'按小題自動儲存草稿與核對紀錄，換科、重整後仍保留。答錯會列入待重練，該小題全對後移出。到「備份與還原」連接 Google，即可跨裝置同步。':mock;
   $('focus-mistakes').hidden=key!=='focus';
+  $('trend-sync').hidden=key!=='focus';
   $('show-focus').hidden=key==='focus';
   if(historical){
    const year=items[0].year;
@@ -684,6 +695,7 @@ function trendForm(tc,onSubmit){
   };
   form.onsubmit=ev=>{
    ev.preventDefault();
+   if(submitBtn.disabled)return;
    const vals=Object.fromEntries(inputs.map(i=>[i.dataset.tfield,trendNumber(i.value)]));
    const invalid=inputs.find(i=>!Number.isFinite(vals[i.dataset.tfield]));
    if(invalid){
@@ -993,11 +1005,7 @@ $('focus').onclick=()=>{document.body.classList.toggle('focus-canvas');const foc
 for(const button of readingButtons)button.onclick=()=>{prefs.largeText=!prefs.largeText;applyPrefs();storePrefs();};
 $('duration').onchange=()=>{prefs.minutes=Number($('duration').value);applyPrefs();if(course)clock();storePrefs();document.querySelector('.preferences').open=false;};
 window.addEventListener('storage',e=>{
- if(e.key===focusLog.key&&focusLog.refresh()){
-  restoreFocus();
-  if(currentView==='history')renderHistory();
-  if(currentView==='route')renderRoute();
- }
+ if(e.key===focusLog.key&&focusLog.refresh())refreshFocusViews();
  if(e.key===key){pause();writable=false;status('另一個分頁有新紀錄，已停止覆寫；請匯出目前草稿後再重新整理。',true);}});
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&course){pause();if(delay)flush();}
@@ -1006,7 +1014,7 @@ setInterval(()=>{if(course&&tick!==null)clock();},500);
 setInterval(()=>{if(course&&tick!==null){capture();persist();}},5000);
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;$('topic').value=TOPIC_ID;topicChange(target);};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const r=await fetch('content/'+TOPIC_ID+'.json?v=0.52.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const r=await fetch('content/'+TOPIC_ID+'.json?v=0.53.0');if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  course=practiceCourse(course);
  // An untouched workspace is pre-created on visit. Keep any actual work,
  // including submitted snapshots, with its own problem and grading key.
@@ -1039,7 +1047,7 @@ async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.
    requestAnimationFrame(()=>answer.closest('article').scrollIntoView({block:'start'}));
   }
  }
- cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,getState:()=>{if(!flush())throw Error('本機儲存尚未完成，請先匯出紀錄。');return state;},onMerge:remote=>{if(!pauseForChange())throw Error('本機尚未保存，未合併。');const merged=mergeCloudRecords(state,remote);state=merged;if(!persist())throw Error('合併結果未保存，請匯出。');loadDay(day);if(currentView==='corrections')renderCorrections();},download});
+ cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,focusLog,onFocusMerge:refreshFocusViews,getState:()=>state,beforeBackup:()=>{if(!flush())throw Error('本機儲存尚未完成，請先匯出紀錄。');},onMerge:remote=>{if(!pauseForChange())throw Error('本機尚未保存，未合併。');const merged=mergeCloudRecords(state,remote);state=merged;if(!persist())throw Error('合併結果未保存，請匯出。');loadDay(day);if(currentView==='corrections')renderCorrections();},download});
 }
 init().catch(e=>{
  status(e.message,true);
