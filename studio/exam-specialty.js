@@ -1,4 +1,4 @@
-import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.55.2';
+import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.55.3';
 
 // These are worked diagrams, never prompt graphics. Geometry follows the
 // stated free body or the displacement normalization used in the solution.
