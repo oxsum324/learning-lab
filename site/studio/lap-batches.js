@@ -1,6 +1,6 @@
-import {atSection} from './continuous.js?v=0.55.0';
-import {fy} from './bar-envelope.js?v=0.55.0';
-import {bendingDemand} from '../rc-combined.js?v=0.55.0';
+import {atSection} from './continuous.js?v=0.55.1';
+import {fy} from './bar-envelope.js?v=0.55.1';
+import {bendingDemand} from '../rc-combined.js?v=0.55.1';
 
 const eps=1e-9;
 

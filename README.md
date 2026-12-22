@@ -2,9 +2,9 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
-## v0.55.0　私人 Drive 續期與同步驗證
+## v0.55.1　私人 Drive 續期與同步驗證
 
-在[備份與還原](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=backup&release=0.55.0)勾選保持登入並連接 Google。若原先只保留短效授權，服務啟用後可按「啟用自動續期」。看到「登入會自動續期」後，按「驗證並下載結果」。程式會向 Google 續期，使用兩份隔離測試紀錄檢查草稿、待重練及訂正。詳見[驗證與結果判讀](docs/cloud-history.md)。
+在[備份與還原](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=backup&release=0.55.1)勾選保持登入並連接 Google。若原先只保留短效授權，服務啟用後可按「啟用自動續期」。看到「登入會自動續期」後，按「驗證並下載結果」。程式會向 Google 續期，使用兩份隔離測試紀錄檢查草稿、待重練及訂正。詳見[驗證與結果判讀](docs/cloud-history.md)。
 
 ## v0.54.0　私人裝置保持登入與接續草稿
 

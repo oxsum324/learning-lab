@@ -39,7 +39,7 @@ function service(){
    if(folder.appProperties.app==='learning-lab-verification-v1')assert.ok(q.includes("value='learning-lab-focus-check-"));
    else assert.ok(q.includes("value='learning-lab-focus-v1'"));
    const selected=[...files.values()].filter(f=>q.includes("value='"+f.meta.appProperties.topic+"'"));
-   return json({files:selected.map(f=>f.meta),incompleteSearch:!!state.incomplete});
+   return json({files:selected.map(f=>state.listMeta?.(f.meta)??f.meta),incompleteSearch:!!state.incomplete});
   }
   if(u.pathname.startsWith('/upload/drive/v3/files')){
    assert.equal(u.searchParams.get('uploadType'),'multipart');
@@ -55,7 +55,8 @@ function service(){
   }
   const f=files.get(id);
   assert.ok(f);
-  return u.searchParams.get('alt')==='media'?new Response(f.body):json(f.meta);
+  if(u.searchParams.get('alt')==='media')return new Response(f.body);
+  return json(state.getMeta?.(f)??f.meta);
  };
  return state;
 }
@@ -181,6 +182,40 @@ test('手動驗證實際要求續期，兩個空白資料庫讀回測試草稿�
  assert.ok(s.events.some(e=>e.startsWith('PATCH ')));
  assert.ok(messages.at(-1).includes('通過'));
 });
+test('Drive 清單版本落後或下載後僅版本遞增，須重新比對原始內容再寫回',async()=>{
+ const s=service(),a=tablet(s);
+ a.log.update(day,values(day,'8'));await a.run();
+ s.listMeta=meta=>({...meta,version:'0'});
+ s.getMeta=f=>({...f.meta,version:String(Number(f.meta.version)+1)});
+ a.log.update(day,values(day,'9'));
+ const before=s.events.length;
+ await a.run();
+ const writes=s.events.slice(before);
+ const patch=writes.findIndex(e=>e.startsWith('PATCH '));
+ assert.ok(patch>0);
+ assert.ok(writes.slice(0,patch).some(e=>e.includes('alt=media')));
+ assert.equal(JSON.parse(s.files.get('work0').body).items[0].draft.values[0],'9');
+});
+
+test('上傳前若遠端內容或裝置已更換，版本差異不得放行覆寫',async()=>{
+ for(const mode of ['body','sha256','device','permissions']){
+  const s=service(),a=tablet(s);
+  a.log.update(day,values(day,'8'));await a.run();
+  a.log.update(day,values(day,'9'));
+  s.getMeta=f=>{
+   f.meta.version='3';
+   if(mode==='body')f.body+=' ';
+   if(mode==='sha256')f.meta.appProperties.sha256='f'.repeat(64);
+   if(mode==='device')f.meta.appProperties.device='other';
+   if(mode==='permissions')f.meta.permissions.push({role:'reader',type:'anyone'});
+   return f.meta;
+  };
+  await assert.rejects(a.run());
+  assert.ok(!s.events.some(e=>e.startsWith('PATCH ')));
+  assert.equal(a.log.get(day).draft.values[0],'9');
+ }
+});
+
 test('未續期、正式資料夾或權限變更不可判定驗證通過',async()=>{
  const s=service(),{client}=tablet(s);
  client.request=async()=>({folderUrl:'https://drive.google.com/drive/folders/myFolder'});

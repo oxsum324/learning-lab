@@ -1,4 +1,4 @@
-import {validateFocus} from './focus-records.js?v=0.55.0';
+import {validateFocus} from './focus-records.js?v=0.55.1';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -118,10 +118,21 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   // Never overwrite a replica belonging to a different browser.
   await folder();
   if(mine){
+   const assertBase=current=>{
+    const props=inspect(current);
+    if(current.id!==mine.id||props.device!==device||props.sha256!==mine.appProperties.sha256){
+     throw Error('雲端已有其他版本，請再同步一次。');
+    }
+   };
    const current=await metadata(mine.id);
-   const props=inspect(current);
-   if(current.id!==mine.id||props.device!==device||current.version!==mine.version||props.sha256!==mine.appProperties.sha256){
-    throw Error('其他分頁剛更新了進度，請再同步一次。');
+   assertBase(current);
+   // Drive's version also changes for metadata-only updates. Never rely on
+   // appProperties alone: re-read the bytes without the cache, then check
+   // ownership, sharing, device and digest again immediately before PATCH.
+   if(!mine.version||current.version!==mine.version){
+    cache.delete(mine.id);
+    await read(current);
+    assertBase(await metadata(mine.id));
    }
   }
   const meta={appProperties:{app:APP,topic,device,sha256}};
