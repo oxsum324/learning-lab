@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.4';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.5';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.4',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.5',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -59,15 +59,24 @@ export function probeText(d){
  return '測試已逾時，請重新測試。';
 }
 
+// Web pages cannot inspect the OS notification switch. Give a path to
+// check it without attributing every browser refusal to a system setting.
+export function notificationHelp({userAgent='',userAgentData}){
+ const platform=userAgentData?.platform||userAgent;
+ if(/Windows/i.test(platform))return '請檢查 Windows「設定 → 系統 → 通知」總開關及瀏覽器通知，再回來重試。';
+ if(/Android/i.test(platform))return '請在 Android「設定 → 應用程式」確認此瀏覽器可傳送通知，再檢查網站通知。';
+ return '請檢查系統通知與此網站的通知設定。';
+}
+
 function setupError(step,error,active){
  // Only report fixed categories. Errors can contain an endpoint or an authorization URL.
  if(step==='subscribe'){
   const current=Notification.permission;
   const code=['NotAllowedError','AbortError','InvalidStateError','NotSupportedError','NetworkError','SecurityError'].includes(error?.name)?'（'+error.name+'）':'';
-  if(current!=='granted')return '訂閱時，網站通知從「允許」退回「'+(current==='denied'?'封鎖':'詢問')+'」'+code+'。瀏覽器未完成訂閱，未送出伺服器登記。請檢查此網站的通知設定。';
-  if(error?.name==='NotAllowedError')return '網站通知已允許，但瀏覽器拒絕推播訂閱'+code+'。'+(active===false?'請點擊按鈕再試。':'請檢查系統通知與瀏覽器的推播限制。');
+  if(current!=='granted')return '訂閱時，網站通知從「允許」退回「'+(current==='denied'?'封鎖':'詢問')+'」'+code+'。瀏覽器未完成訂閱，未送出伺服器登記。'+notificationHelp(navigator);
+  if(error?.name==='NotAllowedError')return '網站通知已允許，但瀏覽器拒絕推播訂閱'+code+'。'+(active===false?'請點擊按鈕再試。':notificationHelp(navigator));
   if(error?.name==='InvalidStateError')return '瀏覽器保留了不同的推播設定，請重新整理再試。';
-  return '瀏覽器無法建立推播訂閱'+code+'。請檢查網路與系統通知設定後再試。';
+  return '瀏覽器無法建立推播訂閱'+code+'。請確認網路。'+notificationHelp(navigator);
  }
  if(error?.status===401||error?.status===403)return '裝置登入已失效。請重新連接 Google 再試。';
  if(step==='register'&&error?.status===400)return '伺服器無法辨識此推播訂閱。請更新瀏覽器後再試。';
@@ -136,14 +145,14 @@ export function mountPush(request){
  // still holds its subscription after permission or profile changes.
  async function checkSubscription(){
   const check=++checking;
-  if(!enabled||permission()!=='granted'||!navigator.serviceWorker.getRegistration)return;
+  if(!enabled||permission()!=='granted')return;
   let state;
   try{
    const registration=await navigator.serviceWorker.getRegistration(new URL('../',import.meta.url).href);
    const sub=registration?.active?.scriptURL.split('?')[0]===sw.href.split('?')[0]?
     await registration.pushManager.getSubscription():null;
    state=sub?'present':'missing';
-  }catch{state='unknown';}
+  }catch{state='unavailable';}
   if(check!==checking||busy||!stored||!enabled||permission()!=='granted')return;
   if(local!==state){local=state;paint();show(rows);}
  }
@@ -155,7 +164,7 @@ export function mountPush(request){
   window.addEventListener?.('focus',refreshPermission);
  }
  const ready=()=>permission()==='granted'&&local==='present';
- const repair=()=>enabled&&(permission()!=='granted'||local==='missing');
+ const repair=()=>enabled&&(permission()!=='granted'||local==='missing'||local==='unavailable');
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
  pair.onclick=async()=>{
   if(booking||!stored||waiting&&!waiting.here)return;
@@ -258,6 +267,8 @@ export function mountPush(request){
   note.textContent=setup||(!stored?'站內提醒已開啟。保持登入後可設定背景推播。':
    !supported()?'站內提醒已開啟。此瀏覽器無法啟用推播，iPhone 可從主畫面開啟平台再試。':
    Notification.permission==='denied'?'此網站的通知已封鎖。請在 '+location.hostname+' 的網站設定將「通知」改為「允許」。':
+   enabled&&Notification.permission==='default'?'伺服器有登記，網站通知已退回「詢問」。請按「重新訂閱推播」。':
+   enabled&&local==='unavailable'?'無法讀取瀏覽器訂閱，請更新狀態。伺服器登記仍保留。':
    repair()?'伺服器已登記，但瀏覽器未保留訂閱。請按「重新訂閱推播」。':
    enabled&&Notification.permission==='granted'&&!ready()?'伺服器已登記，尚未確認本機訂閱。請按「更新狀態」再確認。':
    enabled&&Notification.permission==='granted'?'這台裝置已訂閱續期與同步失敗通知。':
@@ -266,7 +277,7 @@ export function mountPush(request){
  }
  button.onclick=async()=>{
   const ticket=epoch;
-  if(!stored||busy)return;
+  if(!stored||busy||button.disabled)return;
   const disable=enabled&&!repair();
   checking++;
   let active,step=disable?'disable':'permission';
@@ -313,6 +324,7 @@ export function mountPush(request){
     active=navigator.userActivation?.isActive;
     const sub=current||await registration.pushManager.subscribe(options);
     if(ticket!==epoch)return;
+    if(Notification.permission!=='granted'){setup=setupError(step);return;}
     step='register';
     const response=await request('push',{subscription:sub.toJSON()});
     if(ticket!==epoch)return;

@@ -1,12 +1,18 @@
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import {probeText} from '../site/studio/drive-notify.js';
+import {probeText,notificationHelp} from '../site/studio/drive-notify.js';
 import {deviceCards} from '../site/studio/device-status.js';
 import test from 'node:test';
 import {activityDatabase} from './drive-storage.js';
 import assert from 'node:assert/strict';
 import {createWorker,DriveSessions} from '../backend/worker.js';
 import {deviceRequest,describeCheck} from '../site/studio/drive-login.js';
+
+test('推播遭拒時依實際裝置提供系統檢查路徑，不推斷系統總開關',()=>{
+ assert.match(notificationHelp({userAgent:'Windows NT 10.0'}),/Windows.*總開關/);
+ assert.match(notificationHelp({userAgentData:{platform:'Android'}}),/Android.*應用程式/);
+ assert.doesNotMatch(notificationHelp({userAgent:'Other'}),/Windows|Android|已關閉/);
+});
 
 test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整理狀態仍能看見未完成原因',async()=>{
  const controls=new Map();
@@ -95,7 +101,7 @@ test('已允許時在點擊當下訂閱，辨別權限退回、推播拒絕與�
  }};
  const mount=runInNewContext(script+'\nmountPush',{
   window:{Notification,PushManager:{},isSecureContext:true,addEventListener(name,f){if(name==='focus')focus=f;}},
-  navigator:{serviceWorker:{register:async()=>worker,addEventListener(){}}},Notification,
+  navigator:{userAgent:'Windows NT',serviceWorker:{register:async()=>worker,addEventListener(){}}},Notification,
   document:{getElementById:get,createElement:()=>({})},location:{href:'https://example.org/studio/'},atob,URL
  });
  const calls=[];
@@ -115,7 +121,7 @@ test('已允許時在點擊當下訂閱，辨別權限退回、推播拒絕與�
  assert.doesNotMatch(note.textContent,/private/);assert.ok(!calls.includes('push'));
  Notification.permission='granted';stage='deny';focus();await settled();
  await button.onclick();await settled();
- assert.match(note.textContent,/已允許.*拒絕推播/);assert.ok(!calls.includes('push'));
+ assert.match(note.textContent,/已允許.*拒絕推播.*Windows.*總開關/);assert.ok(!calls.includes('push'));
  stage='offline';await button.onclick();await settled();
  assert.match(note.textContent,/伺服器尚未完成登記/);assert.doesNotMatch(note.textContent,/private/);
  stage='success';await button.onclick();

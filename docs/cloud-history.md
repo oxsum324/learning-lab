@@ -1,5 +1,9 @@
 # 私人雲端歷史與跨裝置練習
 
+## v0.59.5　檢查系統通知與瀏覽器訂閱
+
+當網站通知已允許、但推播註冊遭瀏覽器拒絕，請先查看 [Windows 的系統通知與應用程式設定](https://support.microsoft.com/en-gb/windows/experience/notifications-and-do-not-disturb-in-windows) 或 [Android 上的 Chrome 通知設定](https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DAndroid&hl=zh-Hant)。網頁只能提供對應裝置的檢查路徑，無法讀取或變更系統總開關。伺服器保留登記但無法讀取本機訂閱時，不會標示已驗證收件。
+
 ## v0.59.4　釐清允許通知後仍未訂閱的原因
 
 [推播檢查頁](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=backup&delivery=1)會顯示目前裝置、網站通知及登入進度。只勾選保持登入、短效登入、完成裝置登入是不同階段。手機請在一般瀏覽器開啟，確認「已記住這台裝置」再開啟失敗推播。電腦若查不到手機登入紀錄，無法代為確認手機權限。

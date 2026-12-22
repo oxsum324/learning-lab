@@ -1,5 +1,5 @@
-import {designInteraction} from '../rc-interaction.js?v=0.59.4';
-import {barTable} from '../rebar.js?v=0.59.4';
+import {designInteraction} from '../rc-interaction.js?v=0.59.5';
+import {barTable} from '../rebar.js?v=0.59.5';
 
 const f=x=>Number(x.toPrecision(7));
 const titles=['邊梁支承面','平臺外梁','走廊邊梁','轉換層支承梁','挑檐支承梁'];

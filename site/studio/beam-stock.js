@@ -1,5 +1,5 @@
-import {bars} from '../rebar.js?v=0.59.4';
-import {name,spanName} from './continuous.js?v=0.59.4';
+import {bars} from '../rebar.js?v=0.59.5';
+import {name,spanName} from './continuous.js?v=0.59.5';
 
 // The stock list follows physical steel. A successful force transfer alone
 // never makes two lapped or mechanically joined bars a single cut.

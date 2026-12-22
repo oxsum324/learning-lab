@@ -1,8 +1,8 @@
-import {atSection} from './continuous.js?v=0.59.4';
-import {clearEnds,depthMm,peakCut} from './continuous-cuts.js?v=0.59.4';
-import {bars} from '../rebar.js?v=0.59.4';
-import {closedSection} from '../rc-torsion.js?v=0.59.4';
-import {sectionFactors} from '../rc-strength.js?v=0.59.4';
+import {atSection} from './continuous.js?v=0.59.5';
+import {clearEnds,depthMm,peakCut} from './continuous-cuts.js?v=0.59.5';
+import {bars} from '../rebar.js?v=0.59.5';
+import {closedSection} from '../rc-torsion.js?v=0.59.5';
+import {sectionFactors} from '../rc-strength.js?v=0.59.5';
 
 const eps=1e-9;
 export const fy=4200;

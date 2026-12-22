@@ -1,15 +1,15 @@
-import annual115 from './past-115.js?v=0.59.4';
-import analysis from './archive-analysis.js?v=0.59.4';
-import rc from './archive-rc.js?v=0.59.4';
-import steel from './archive-steel.js?v=0.59.4';
-import dynamics from './archive-dynamics.js?v=0.59.4';
-import soil from './archive-soil.js?v=0.59.4';
-import {analysisPaper,settlement} from './past-analysis.js?v=0.59.4';
-import {rcPaper} from './past-rc.js?v=0.59.4';
-import {steelPaper} from './past-steel.js?v=0.59.4';
-import {dynamicsPaper} from './past-dynamics.js?v=0.59.4';
-import {soilPaper} from './past-soil.js?v=0.59.4';
-import {examLink} from './advanced-trends.js?v=0.59.4';
+import annual115 from './past-115.js?v=0.59.5';
+import analysis from './archive-analysis.js?v=0.59.5';
+import rc from './archive-rc.js?v=0.59.5';
+import steel from './archive-steel.js?v=0.59.5';
+import dynamics from './archive-dynamics.js?v=0.59.5';
+import soil from './archive-soil.js?v=0.59.5';
+import {analysisPaper,settlement} from './past-analysis.js?v=0.59.5';
+import {rcPaper} from './past-rc.js?v=0.59.5';
+import {steelPaper} from './past-steel.js?v=0.59.5';
+import {dynamicsPaper} from './past-dynamics.js?v=0.59.5';
+import {soilPaper} from './past-soil.js?v=0.59.5';
+import {examLink} from './advanced-trends.js?v=0.59.5';
 
 function question(topic,q){
  const year=q.year??114;
