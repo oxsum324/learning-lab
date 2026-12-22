@@ -94,7 +94,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.1');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.2');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -139,9 +139,13 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   clearTimeout(renewal);
   if(saved)renewal=setTimeout(()=>void resume(true),Math.max(1000,delay));
  }
- function report(){
+ function report(grant){
   if(saved?.kind==='device'){
-   message('已記住這台裝置，登入會自動續期。閒置 30 天或 Google 授權失效時須重新連接。');
+   const since=grant?.renewalSince,deadline=grant?.renewalDeadline;
+   const date=ms=>new Date(ms).toLocaleString('zh-TW');
+   const issued=Number.isSafeInteger(since)?'續期授權取得於 '+date(since)+'。':'';
+   const limit=Number.isSafeInteger(deadline)?'Google 授權期限為 '+date(deadline)+'。':'';
+   message('已記住這台裝置，登入會自動續期。'+issued+limit+'閒置 30 天或 Google 授權失效時須重新連接。');
    schedule(client.expires-Date.now()-120000);
   }else if(saved){
    message('已記住至 '+new Date(saved.until).toLocaleString('zh-TW')+'，到期後須重新連接 Google。');
@@ -217,7 +221,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    sync?.connect($('cloud-folder').href.split('/').at(-1));
    void history();
   }
-  report();
+  report(grant);
   if(failed)message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
  }
  async function attempt(getGrant,restoring,keep){

@@ -1,6 +1,6 @@
-import {atSection} from './continuous.js?v=0.55.1';
-import {trial} from './continuous-bank.js?v=0.55.1';
-import {fy,sides} from './bar-envelope.js?v=0.55.1';
+import {atSection} from './continuous.js?v=0.55.2';
+import {trial} from './continuous-bank.js?v=0.55.2';
+import {fy,sides} from './bar-envelope.js?v=0.55.2';
 
 const eps=1e-8;
 const highest=(items,key)=>items.reduce((a,b)=>a[key]>=b[key]?a:b);

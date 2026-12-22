@@ -1,9 +1,9 @@
-import {assignInputs} from './engineering-inputs.js?v=0.55.1';
-import {torsionSteps} from '../rc-torsion.js?v=0.55.1';
-import {assignDepth} from '../beam-depth.js?v=0.55.1';
-import {assignBars,reinforcement} from '../rebar.js?v=0.55.1';
-import {columnEnd,columnLabel} from './column-length.js?v=0.55.1';
-import {MODELS,evaluate} from './models.js?v=0.55.1';
+import {assignInputs} from './engineering-inputs.js?v=0.55.2';
+import {torsionSteps} from '../rc-torsion.js?v=0.55.2';
+import {assignDepth} from '../beam-depth.js?v=0.55.2';
+import {assignBars,reinforcement} from '../rebar.js?v=0.55.2';
+import {columnEnd,columnLabel} from './column-length.js?v=0.55.2';
+import {MODELS,evaluate} from './models.js?v=0.55.2';
 
 // Each pair changes two independent givens, keeping strengths, units and
 // model-specific constraints explicit. Only the supplementary drill uses these.
