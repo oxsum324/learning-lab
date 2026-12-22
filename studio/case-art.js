@@ -1,7 +1,7 @@
 // Shared units for authored question diagrams. SVG y increases downwards.
 // The prompt never uses an answer key or the withheld parameter of an inverse problem.
-import {columnData} from './column-length.js?v=0.59.0';
-import {el} from './formula-art.js?v=0.59.0';
+import {columnData} from './column-length.js?v=0.59.1';
+import {el} from './formula-art.js?v=0.59.1';
 export const ink='#203e50',teal='#11695e',rust='#ad431f',blue='#245888',grey='#657d85',
  pale='#d9efe8',water='#dbeaf9',sand='#f6e4c7';
 const number=x=>String(Number(x.toPrecision(7))).replace('-','−');

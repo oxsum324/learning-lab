@@ -1,6 +1,6 @@
-import {beamFactors} from '../rc-strength.js?v=0.59.0';
-import {resultStep} from './review-step.js?v=0.59.0';
-import {twoLoads} from './variant-bank.js?v=0.59.0';
+import {beamFactors} from '../rc-strength.js?v=0.59.1';
+import {resultStep} from './review-step.js?v=0.59.1';
+import {twoLoads} from './variant-bank.js?v=0.59.1';
 
 // Each follow-up uses the base problem's actual solution, even on inverse
 // and changed-boundary tasks. @ denotes a new, independent design datum.
