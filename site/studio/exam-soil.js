@@ -1,4 +1,4 @@
-import {problem,part} from './exam-format.js?v=0.50.0';
+import {problem,part} from './exam-format.js?v=0.51.0';
 
 export default [
 problem('sf-e1','同一組三軸試驗，兩種包絡線與破壞面',114,2,'壓密不排水試驗',[11,12,25],

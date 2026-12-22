@@ -88,7 +88,7 @@ test('all 150 studio lessons map to explicit MODEL_INSIGHTS and sortLessons rank
    const model=l.cases[0].model;
    assert.ok(Object.hasOwn(MODEL_INSIGHTS,model),`missing insight for ${topic} D${l.day} model ${model}`);
    const ins=lessonInsight(l);
-   assert.ok(ins.freq>=1&&ins.freq<=10);
+   assert.ok(ins.freq>=0&&ins.freq<=11&&ins.recent<=3&&ins.category);
    assert.ok(ins.diff>=1&&ins.diff<=5);
    assert.ok(ins.pitfall.length>=8);
    assert.ok(caseDifficulty(l,3).level>=ins.diff&&caseDifficulty(l,3).level<=5);

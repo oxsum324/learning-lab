@@ -2,6 +2,12 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
+## v0.51.0　105～115 年五科考頻與趨勢複合特訓
+
+[五科考頻](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=route&radar=1&release=0.51.0)　[趨勢複合特訓](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=focus&release=0.51.0)　[逐科趨勢、原題分類與驗算表](docs/exam-trends-v051.md)
+
+從 55 卷、222 題重算各類出題年數，分列前八年及近三年出現率。每科新增 5 題複合特訓，30 天路線每天加練 1 題，共 175 題、1,134 個核對欄。保留既有五組題、歷屆原卷與原作答紀錄。加練為本頁試算，重新整理或換科會清除。
+
 ## v0.50.0　115 年五科原卷及逐題詳解
 
 [試做 115 年結構學](https://oxsum324.github.io/learning-lab/studio/?sandbox=1&topic=structural-analysis&view=trends&set=past115&release=0.50.0)　[五科原卷下載、試做與驗算說明](docs/exam-reader-v050.md)

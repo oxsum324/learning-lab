@@ -1,4 +1,4 @@
-import {fy} from './bar-envelope.js?v=0.50.0';
+import {fy} from './bar-envelope.js?v=0.51.0';
 
 // Fictional test data for D19–D32, not commercial component approvals.
 // Strength and elongation are minima of all listed tests. For a reducer

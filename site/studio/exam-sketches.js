@@ -1,4 +1,5 @@
 // 題設示意圖僅標示已知條件，避免在閉卷作答前揭露未知量。
+import {focusSketch} from './focus-sketches.js?v=0.51.0';
 const ink='#213f50',teal='#14695f',accent='#ad4927',pale='#e1efea',sand='#f4e4c9',blue='#296b92';
 export function examSketch(id){
  const el=(name,attributes)=>{
@@ -25,6 +26,11 @@ export function examSketch(id){
  const bars=(x,y,n,dx)=>{for(let i=0;i<n;i++)dot(x+i*dx,y,4,accent);};
  const datum=(x,y,u,v)=>path('M'+x+' '+y+'L'+u+' '+v,blue,1.5,true);
  let title='';
+ if(id.startsWith('focus:')){
+  title=focusSketch(id.slice(6),{path,rect,dot,label,arrow,pin,bars,datum,ink,teal,accent,sand,blue});
+  svg.setAttribute('aria-label',title+'（示意，尺寸依題設）');
+  return svg;
+ }
  switch(id){
   case 'sa-e1':
   case 'sa-e5':{
