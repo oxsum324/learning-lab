@@ -1,6 +1,6 @@
 // 五科高頻核心（≥7/11年）與 Lv.4～Lv.5 魔王題型深度教學補強（物理機制／拆題 SOP／考場自檢點／變題延伸）
-import {CASE_GUIDES} from './case-guides.js?v=0.54.0';
-import {TREND_LESSONS} from './trend-lessons.js?v=0.54.0';
+import {CASE_GUIDES} from './case-guides.js?v=0.55.0';
+import {TREND_LESSONS} from './trend-lessons.js?v=0.55.0';
 export const DEEP_GUIDES={
  ...TREND_LESSONS,
  'p-delta':{
