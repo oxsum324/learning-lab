@@ -1,5 +1,5 @@
-import {interactionSection} from '../rc-interaction.js?v=0.54.0';
-import {sectionSteps} from './interaction-bank.js?v=0.54.0';
+import {interactionSection} from '../rc-interaction.js?v=0.55.0';
+import {sectionSteps} from './interaction-bank.js?v=0.55.0';
 
 // Original section check and the learner's revision use the same fields.
 // Even a failed trial remains a solvable exercise and has no spacing answer.

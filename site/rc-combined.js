@@ -1,6 +1,6 @@
-import {interactionRequirements} from './rc-interaction.js?v=0.54.0';
-import {sectionFactors} from './rc-strength.js?v=0.54.0';
-import {bars} from './rebar.js?v=0.54.0';
+import {interactionRequirements} from './rc-interaction.js?v=0.55.0';
+import {sectionFactors} from './rc-strength.js?v=0.55.0';
+import {bars} from './rebar.js?v=0.55.0';
 
 // The net flexural lever arm can differ from the physical centroid when
 // only the outer layer contributes to the torsion cage.

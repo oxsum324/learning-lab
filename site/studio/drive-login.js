@@ -82,6 +82,35 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  const connect=$('cloud-connect'),disconnect=$('cloud-disconnect'),retry=$('cloud-retry');
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(DB):null;
  let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
+ const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
+ let verifying=false;
+ function updateCheck(){
+  panel.hidden=!config?.deviceSessions;
+  verify.disabled=busy||verifying||saved?.kind!=='device'||!client.connected();
+ }
+ verify.onclick=async()=>{
+  if(verify.disabled||verifying)return;
+  verifying=true;
+  updateCheck();
+  const progress=text=>{reportLine.textContent=text;};
+  try{
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.0');
+   const receipt=await verifyDriveRenewal(client,async()=>{
+    if(!saved||saved.kind!=='device'||busy)return false;
+    const stored=await vault.read();
+    if(!stored||stored.kind!=='device'||stored.id!==saved?.id)return false;
+    saved=stored;
+    return resume(true);
+   },progress);
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}));
+   a.download='learning-lab-renewal-'+Date.now()+'.json';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }catch(e){
+   progress('驗證未通過。'+(e instanceof TypeError?'請確認連線後再試。':e.message));
+  }finally{verifying=false;updateCheck();}
+ };
  const message=text=>{note.textContent=text;};
  function devices(){
   const persistent=config?.deviceSessions&&!!codeClient;
@@ -89,8 +118,10 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    '目前可保持到 Google 短效授權到期，換科及重新整理會自動接續。';
  }
  function paint(){
-  connect.disabled=busy||!shortClient||!!(saved&&client.connected());
-  connect.textContent=client.connected()?(saved?'已連接 Google':'重新連接 Google'):'連接 Google';
+  updateCheck();
+  const upgrade=saved?.kind==='short'&&!!codeClient;
+  connect.disabled=busy||!shortClient||!!(saved&&client.connected()&&!upgrade);
+  connect.textContent=upgrade?'啟用自動續期':client.connected()?(saved?'已連接 Google':'重新連接 Google'):'連接 Google';
   disconnect.hidden=!client.token&&!saved&&!invalid;
   disconnect.textContent=saved||invalid?'登出並忘記這台裝置':'中斷本頁連線';
   remember.disabled=busy||!!saved||invalid;
@@ -192,7 +223,10 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  async function attempt(getGrant,restoring,keep){
   if(busy)return;
   busy=true;const ticket=++epoch;paint();
-  try{await activate(await getGrant(),ticket,restoring,keep);}
+  try{
+   await activate(await getGrant(),ticket,restoring,keep);
+   return ticket===epoch&&client.connected()&&saved?.kind==='device';
+  }
   catch(e){
    if(ticket!==epoch)return;
    const denied=e.status===401||e.status===403;
@@ -221,7 +255,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   if(saved.kind==='device'&&!config.deviceSessions){
    message('裝置續期服務暫時未啟用，請稍後再試。');paint();return;
   }
-  await attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
+  return attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
    deviceRequest(client,'resume',{handle:saved.secret}),true,true);
  }
  async function popup(){

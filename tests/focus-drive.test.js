@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {focusStore,focusHistory,pendingParts,snapshot,focusKey,validateFocus,mergeFocus} from '../site/studio/focus-records.js';
 import {focusCases,dayCase} from '../site/studio/focus-bank.js';
+import {verifyDriveRenewal} from '../site/studio/drive-check.js';
 import {driveReplica} from '../site/studio/focus-drive.js';
 import {CloudHistory} from '../site/cloud-history.js';
 import {TOPICS} from '../site/topics.js';
@@ -34,7 +35,9 @@ function service(){
   if(id===folder.id)return json(folder);
   if(u.pathname==='/drive/v3/files'){
    const q=u.searchParams.get('q');
-   assert.ok(q.includes("'myFolder' in parents")&&q.includes("value='learning-lab-focus-v1'"));
+   assert.ok(q.includes("'myFolder' in parents"));
+   if(folder.appProperties.app==='learning-lab-verification-v1')assert.ok(q.includes("value='learning-lab-focus-check-"));
+   else assert.ok(q.includes("value='learning-lab-focus-v1'"));
    const selected=[...files.values()].filter(f=>q.includes("value='"+f.meta.appProperties.topic+"'"));
    return json({files:selected.map(f=>f.meta),incompleteSearch:!!state.incomplete});
   }
@@ -157,4 +160,35 @@ test('私人目錄、來源、分享狀態、完整性及儲存衝突檢查失�
   Object.assign(file,structuredClone(original));
  }
  assert.equal(s.files.size,1);
+});
+
+test('手動驗證實際要求續期，兩個空白資料庫讀回測試草稿與錯題訂正，收據不含憑證',async()=>{
+ const s=service(),{client}=tablet(s);
+ s.folder.appProperties.app='learning-lab-verification-v1';
+ let renewed=0;
+ const messages=[];
+ client.request=async(path)=>{
+  assert.equal(renewed,1);
+  assert.equal(path,'/session?space=verification');
+  return {folderUrl:'https://drive.google.com/drive/folders/myFolder'};
+ };
+ const report=await verifyDriveRenewal(client,async()=>{renewed++;return true;},msg=>messages.push(msg));
+ assert.deepEqual(report.checks,['renewed','folder','drafts','retry','correction']);
+ assert.equal(report.attempts,2);assert.equal(report.pending,0);
+ assert.deepEqual(Object.keys(report),['version','start','end','checks','stores','attempts','pending']);
+ assert.equal(s.files.size,2);
+ assert.ok([...s.files.values()].every(f=>f.meta.appProperties.app.startsWith('learning-lab-focus-check-')));
+ assert.ok(s.events.some(e=>e.startsWith('PATCH ')));
+ assert.ok(messages.at(-1).includes('通過'));
+});
+test('未續期、正式資料夾或權限變更不可判定驗證通過',async()=>{
+ const s=service(),{client}=tablet(s);
+ client.request=async()=>({folderUrl:'https://drive.google.com/drive/folders/myFolder'});
+ await assert.rejects(verifyDriveRenewal(client,async()=>false,()=>{}),/續期/);
+ assert.equal(s.events.length,0);
+ await assert.rejects(verifyDriveRenewal(client,async()=>true,()=>{}),/無法確認/);
+ s.folder.appProperties.app='learning-lab-verification-v1';
+ s.folder.permissions.push({type:'anyone',role:'reader'});
+ await assert.rejects(verifyDriveRenewal(client,async()=>true,()=>{}),/權限/);
+ assert.equal(s.files.size,0);
 });

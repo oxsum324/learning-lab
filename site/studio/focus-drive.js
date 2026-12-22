@@ -1,8 +1,7 @@
-import {validateFocus} from './focus-records.js?v=0.54.0';
+import {validateFocus} from './focus-records.js?v=0.55.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
-const APP='learning-lab-focus-v1',HISTORY='learning-lab-history-v1';
 const API='https://www.googleapis.com';
 const MAX=4*1024*1024;
 const fields='id,ownedByMe,trashed,mimeType,parents,permissions(type,role),appProperties,size,version';
@@ -20,7 +19,10 @@ async function digest(s){
  return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
 
-export function driveReplica({client,folderId,log,onMerge}){
+export function driveReplica({client,folderId,log,onMerge,verificationRun}){
+ if(verificationRun!==undefined&&!/^[0-9a-f-]{36}$/.test(verificationRun))throw Error('驗證批次格式不符。');
+ const APP=verificationRun?'learning-lab-focus-check-'+verificationRun:'learning-lab-focus-v1';
+ const HISTORY=verificationRun?'learning-lab-verification-v1':'learning-lab-history-v1';
  if(!safeId(folderId))throw Error('私人資料夾編號無效。');
  const topic=log.book().topicId,device=log.browserId(),generation=client.generation;
  const controller=new AbortController(),cache=new Map();
@@ -123,7 +125,7 @@ export function driveReplica({client,folderId,log,onMerge}){
    }
   }
   const meta={appProperties:{app:APP,topic,device,sha256}};
-  if(!mine)Object.assign(meta,{name:'特訓與加練-'+topic+'-'+device.slice(0,8)+'.json',mimeType:'application/json',parents:[folderId]});
+  if(!mine)Object.assign(meta,{name:(verificationRun?'同步驗證-'+verificationRun.slice(0,8)+'-':'特訓與加練-')+topic+'-'+device.slice(0,8)+'.json',mimeType:'application/json',parents:[folderId]});
   const boundary='focus_'+crypto.randomUUID();
   const body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(meta),
    '--'+boundary,'Content-Type: application/json; charset=UTF-8','',raw,'--'+boundary+'--',''].join('\r\n');
