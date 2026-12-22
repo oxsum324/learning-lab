@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.1';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.2';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.1',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.2',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -74,7 +74,42 @@ export function mountPush(request){
  const test=document.getElementById('drive-push-test'),result=document.getElementById('drive-push-result');
  const send=document.getElementById('drive-probe'),message=document.getElementById('drive-probe-note'),list=document.getElementById('drive-probe-list');
  let enabled=false,epoch=0,busy=false,stored=false,expected,received,upgraded=false,scheduled=false;
- let setup='';
+ let setup='',rows=[],local='unknown',checking=0;
+ const permission=()=>supported()?Notification.permission:'unsupported';
+ let previous=permission();
+ function refreshPermission(){
+  const next=permission();
+  if(busy||!stored)return;
+  if(next!==previous){
+   setup='';previous=next;local='unknown';
+   paint();show(rows);
+  }
+  void checkSubscription();
+ }
+ // A site grant and an existing server row do not guarantee the browser
+ // still holds its subscription after permission or profile changes.
+ async function checkSubscription(){
+  const check=++checking;
+  if(!enabled||permission()!=='granted'||!navigator.serviceWorker.getRegistration)return;
+  let state;
+  try{
+   const registration=await navigator.serviceWorker.getRegistration(new URL('../',import.meta.url).href);
+   const sub=registration?.active?.scriptURL.split('?')[0]===sw.href.split('?')[0]?
+    await registration.pushManager.getSubscription():null;
+   state=sub?'present':'missing';
+  }catch{state='unknown';}
+  if(check!==checking||busy||!stored||!enabled||permission()!=='granted')return;
+  if(local!==state){local=state;paint();show(rows);}
+ }
+ if(supported()){
+  navigator.permissions?.query?.({name:'notifications'}).then(status=>{
+   status.addEventListener('change',refreshPermission);
+  }).catch(()=>{});
+  document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refreshPermission();});
+  window.addEventListener?.('focus',refreshPermission);
+ }
+ const ready=()=>permission()==='granted'&&local==='present';
+ const repair=()=>enabled&&permission()==='granted'&&local==='missing';
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
  send.onclick=async()=>{
   const ticket=epoch;
@@ -91,10 +126,15 @@ export function mountPush(request){
    send.disabled=false;
   }
  };
- function show(rows){
+ function show(current){
+  rows=current;
   const items=rows.map(row=>{
    const li=document.createElement('li');
-   li.textContent=deviceNames[row.kind]+(row.here?'（這台）':'')+' · '+probeText(row);
+   const label=row.here&&row.enabled&&!ready()?
+    (permission()!=='granted'?'伺服器已登記，網站通知未允許':local==='missing'?'本機訂閱已失效，請重新訂閱':'伺服器已登記，尚未確認本機訂閱'):
+    row.probe?(row.enabled?'已訂閱':'未訂閱')+' · '+probeText(row):probeText(row);
+   const last=row.here&&row.probe&&row.enabled&&!ready()?' · '+probeText(row):'';
+   li.textContent=deviceNames[row.kind]+(row.here?'（這台）':'')+' · '+label+last;
    return li;
   });
   if(!rows.some(row=>row.kind==='phone')){
@@ -105,7 +145,7 @@ export function mountPush(request){
   const pending=rows.some(row=>row.probe?.state==='scheduled');
   if(scheduled&&!pending){message.textContent='';scheduled=false;}
   send.hidden=!stored;
-  send.disabled=pending||!rows.some(row=>row.enabled);
+  send.disabled=pending||!rows.some(row=>row.enabled&&(!row.here||ready()));
   if(scroll){scroll=false;list.scrollIntoView({block:'center'});}
  }
  function confirm(){
@@ -129,18 +169,21 @@ export function mountPush(request){
    result.textContent='推播服務已接受，等候這台瀏覽器確認收件。';
    confirm();
   }catch(e){
+   if(ticket===epoch&&(e.status===409||e.status===502))document.getElementById('drive-device-refresh').click();
    if(ticket===epoch)result.textContent=e.status===429?'請間隔 30 秒後再試。':'測試推播未送達，請確認權限或重新訂閱。';
   }finally{if(ticket===epoch)test.disabled=false;}
  };
  function paint(){
   button.hidden=!stored||!supported();
   button.disabled=busy;
-  test.hidden=button.hidden||!enabled;
+  test.hidden=button.hidden||!enabled||!ready();
   if(!enabled){expected=null;result.textContent='';}
-  button.textContent=enabled?'關閉背景推播':'開啟失敗推播';
+  button.textContent=repair()?'重新訂閱推播':enabled?'關閉背景推播':'開啟失敗推播';
   note.textContent=setup||(!stored?'站內提醒已開啟。保持登入後可設定背景推播。':
    !supported()?'站內提醒已開啟。此瀏覽器無法啟用推播，iPhone 可從主畫面開啟平台再試。':
-   Notification.permission==='denied'?'站內提醒已開啟。請在瀏覽器的網站設定允許通知。':
+   Notification.permission==='denied'?'此網站的通知已封鎖。請在 '+location.hostname+' 的網站設定將「通知」改為「允許」。':
+   repair()?'伺服器已登記，但瀏覽器未保留訂閱。請按「重新訂閱推播」。':
+   enabled&&Notification.permission==='granted'&&!ready()?'伺服器已登記，尚未確認本機訂閱。請按「更新狀態」再確認。':
    enabled&&Notification.permission==='granted'?'這台裝置已訂閱續期與同步失敗通知。':
    Notification.permission==='granted'?'已允許通知，尚未訂閱。請按「開啟失敗推播」，等候顯示已訂閱再關頁。':
    '站內提醒已開啟。允許通知後，請等候這台裝置顯示已訂閱再關頁。');
@@ -148,14 +191,17 @@ export function mountPush(request){
  button.onclick=async()=>{
   const ticket=epoch;
   if(!stored||busy)return;
-  let step=enabled?'disable':'permission';
-  setup=enabled?'正在移除推播訂閱…':'請在瀏覽器的通知提示中選擇「允許」。';
+  const disable=enabled&&!repair();
+  checking++;
+  let step=disable?'disable':'permission';
+  setup=disable?'正在移除推播訂閱…':'請在瀏覽器的通知提示中選擇「允許」。';
   busy=true;paint();
   try{
-   if(enabled){
+   if(disable){
     await request('push',{subscription:null});
     if(ticket!==epoch)return;
-    enabled=false;
+    enabled=false;local='unknown';
+    rows=rows.map(row=>row.here?{...row,enabled:false,probe:null}:row);
     setup='';
     const registration=await navigator.serviceWorker.getRegistration(new URL('../',import.meta.url).href);
     if(registration&&registration.active?.scriptURL.split('?')[0]===sw.href.split('?')[0]){
@@ -185,20 +231,28 @@ export function mountPush(request){
     const response=await request('push',{subscription:sub.toJSON()});
     if(ticket!==epoch)return;
     enabled=response.enabled===true;
+    if(enabled){
+     local='present';
+     rows=rows.map(row=>row.here?{...row,enabled:true,probe:null}:row);
+    }
     setup=enabled?'':setupError(step);
    }
   }catch(error){
    if(ticket===epoch)setup=setupError(step,error);
   }finally{if(ticket===epoch){
-   busy=false;paint();
+   busy=false;previous=permission();paint();show(rows);
    if(!setup||step==='disable')document.getElementById('drive-device-refresh').click();
   }}
  };
  return {
   update(persistent,value,rows=[]){
    if(busy)return;
-   if(!persistent||enabled!==!!value)setup='';
+   if(!persistent||enabled!==!!value||previous!==permission()){
+    setup='';local='unknown';
+   }
+   previous=permission();
    stored=persistent;enabled=!!value;paint();show(rows);
+   if(stored)void checkSubscription();
    if(stored&&enabled&&supported()&&!upgraded&&Notification.permission==='granted'){
     upgraded=true;
     navigator.serviceWorker.register(sw.href,{scope:new URL('../',import.meta.url).href})
@@ -206,7 +260,7 @@ export function mountPush(request){
    }
   },
   reset(){
-   epoch++;setup='';stored=enabled=busy=test.disabled=scheduled=false;
+   epoch++;checking++;setup='';rows=[];local='unknown';stored=enabled=busy=test.disabled=scheduled=false;
    list.replaceChildren();message.textContent='';paint();
   }
  };

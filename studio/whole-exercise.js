@@ -1,10 +1,10 @@
-import {hybridExample,couplerFields,couplerSteps} from './coupler-exercise.js?v=0.59.1';
-import {batchFields,batchSteps,staggerExample} from './batch-exercise.js?v=0.59.1';
-import {fmt as f,name,spanName} from './continuous.js?v=0.59.1';
-import {schedule} from './continuous-bank.js?v=0.59.1';
-import {exampleDetail,decisionSteps,limitSteps} from './bar-practice.js?v=0.59.1';
-import {faces,faceLabel,wholeBeam} from './beam-run.js?v=0.59.1';
-import {endings,connections,lapMode,devices} from './beam-anchors.js?v=0.59.1';
+import {hybridExample,couplerFields,couplerSteps} from './coupler-exercise.js?v=0.59.2';
+import {batchFields,batchSteps,staggerExample} from './batch-exercise.js?v=0.59.2';
+import {fmt as f,name,spanName} from './continuous.js?v=0.59.2';
+import {schedule} from './continuous-bank.js?v=0.59.2';
+import {exampleDetail,decisionSteps,limitSteps} from './bar-practice.js?v=0.59.2';
+import {faces,faceLabel,wholeBeam} from './beam-run.js?v=0.59.2';
+import {endings,connections,lapMode,devices} from './beam-anchors.js?v=0.59.2';
 
 export const wholeRules=[
  '梁頂齊平、中心線對齊。自 A 軸向右累加各跨長為 X。橫向筋心 y 由梁中線量，z 由梁頂向下。邊距 u＝40＋箍筋直徑＋db/2，y＝u−b/2＋j(b−2u)/(n−1)，頂 z＝u，底 z＝h−u。截筋後保持原位，含兩角筋等分原格點，半格向右取整。',

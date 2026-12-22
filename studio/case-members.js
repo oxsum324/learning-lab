@@ -1,6 +1,6 @@
-import {beamLayout} from '../beam-depth.js?v=0.59.1';
-import {kText} from './column-length.js?v=0.59.1';
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.59.1';
+import {beamLayout} from '../beam-depth.js?v=0.59.2';
+import {kText} from './column-length.js?v=0.59.2';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.59.2';
 
 function flexure({id,p,alt,worked,box,path,text,dot,depth,dim,val,arrow}){
  const t=id==='tbeam',b=t?p.bf:p.b*(alt?2:1),w=t?218:alt?181:115;
