@@ -1,6 +1,6 @@
-import {TOPICS} from '../topics.js?v=0.59.5';
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.5';
-import {mountPush} from './drive-notify.js?v=0.59.5';
+import {TOPICS} from '../topics.js?v=0.59.6';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.6';
+import {mountPush} from './drive-notify.js?v=0.59.6';
 
 export function mountActivity({panel,request,time}){
  const box=document.createElement('div');
@@ -12,7 +12,14 @@ export function mountActivity({panel,request,time}){
  <p id="drive-probe-note" role="status"></p>
  <p id="drive-pair-note" role="status"></p>
  <button type="button" id="drive-pair" class="secondary" hidden>預約兩台關頁測試</button>
- <p id="drive-pair-error" role="status"></p></section>
+ <p id="drive-pair-error" role="status"></p>
+ <details id="drive-phone-guide" hidden><summary>用手機掃碼開啟登入頁</summary>
+  <div class="phone-connect"><img width="180" height="180" alt="手機登入頁 QR Code" src="${new URL('./phone-push.svg',import.meta.url).href}">
+   <div><strong>在 Android 用 Chrome 開啟</strong>
+    <p>按「連接 Google 並記住這台手機」，選擇與電腦相同的帳戶。看見「已記住這台裝置」後，按「開啟失敗推播」。</p>
+    <p>已預約測試時，等手機顯示預定發送時間，再關閉手機上所有學習平台分頁。</p>
+    <a href="https://oxsum324.github.io/learning-lab/studio/?view=backup&delivery=1&setup=phone">手機登入頁</a>只包含公開網址，不含登入資料。</div>
+  </div></details></section>
  <details id="drive-activity"><summary>最近 30 天 · 續期與同步歷程</summary>
  <div class="drive-filters">
  <label>裝置<select id="drive-log-kind"><option value="">所有裝置</option><option value="phone">手機</option><option value="desktop">電腦</option><option value="tablet">平板</option><option value="unknown">尚未辨識</option></select></label>

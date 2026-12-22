@@ -1,16 +1,16 @@
-import {wholePanel} from './whole-panel.js?v=0.59.5';
-import {rootFields,rootSteps,barRules,detailPlans,exampleDetail} from './bar-practice.js?v=0.59.5';
-import {barPlot} from './bar-plot.js?v=0.59.5';
-import {detailPanel} from './bar-panel.js?v=0.59.5';
-import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.59.5';
-import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.59.5';
-import {supportSketch,momentSketch} from './critical-art.js?v=0.59.5';
-import {analyseBeam,name,spanName} from './continuous.js?v=0.59.5';
-import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.59.5';
-import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.59.5';
-import {sectionOptions,options} from '../rc-redesign.js?v=0.59.5';
-import {formulaReview} from './formula-review.js?v=0.59.5';
-import {canvas,teal,blue} from './case-art.js?v=0.59.5';
+import {wholePanel} from './whole-panel.js?v=0.59.6';
+import {rootFields,rootSteps,barRules,detailPlans,exampleDetail} from './bar-practice.js?v=0.59.6';
+import {barPlot} from './bar-plot.js?v=0.59.6';
+import {detailPanel} from './bar-panel.js?v=0.59.6';
+import {peakFields,peakEnvelopeFields,supportFields} from './continuous-cuts.js?v=0.59.6';
+import {criticalRules,peakSteps,peakEnvelopeSteps,supportExercise,supportSteps} from './critical-steps.js?v=0.59.6';
+import {supportSketch,momentSketch} from './critical-art.js?v=0.59.6';
+import {analyseBeam,name,spanName} from './continuous.js?v=0.59.6';
+import {referencePlans,schedule,propertyFields,loadFields,envelopeFields,checkSpan,trialName,trialSteps} from './continuous-bank.js?v=0.59.6';
+import {continuousRules,geometrySteps,matrixSteps,envelopeSteps,steelSteps} from './continuous-steps.js?v=0.59.6';
+import {sectionOptions,options} from '../rc-redesign.js?v=0.59.6';
+import {formulaReview} from './formula-review.js?v=0.59.6';
+import {canvas,teal,blue} from './case-art.js?v=0.59.6';
 
 function diagram(plans,pattern){
  const g=canvas({model:'continuous',title:'連續梁整跨活載配置'});

@@ -1,12 +1,12 @@
-import {torsionAssumptions,torsionResults,torsionRule,torsionChange} from '../rc-torsion.js?v=0.59.5';
-import {shearAssumptions,shearChange,shearResults,shearRule} from '../rc-shear.js?v=0.59.5';
-import {factorTask} from '../rc-strength.js?v=0.59.5';
-import {bars} from '../rebar.js?v=0.59.5';
+import {torsionAssumptions,torsionResults,torsionRule,torsionChange} from '../rc-torsion.js?v=0.59.6';
+import {shearAssumptions,shearChange,shearResults,shearRule} from '../rc-shear.js?v=0.59.6';
+import {factorTask} from '../rc-strength.js?v=0.59.6';
+import {bars} from '../rebar.js?v=0.59.6';
 // Authored teaching models. Coefficients explicitly supplied in a problem are not code lookups.
-import {columnChange} from './column-length.js?v=0.59.5';
-import {blockShear,beamColumn} from '../steel-strength.js?v=0.59.5';
-import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.59.5';
-import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.59.5';
+import {columnChange} from './column-length.js?v=0.59.6';
+import {blockShear,beamColumn} from '../steel-strength.js?v=0.59.6';
+import {rcUnit,rcDisplay,rcCanonical,rcText,barGrades} from '../rc-units.js?v=0.59.6';
+import {steelText,steelExamUnit,steelExamDisplay,steelExamCanonical} from '../steel-units.js?v=0.59.6';
 export const MODELS={};
 const v=(symbol,label,unit,value)=>({symbol,label,unit,value});
 const out=(label,value,unit,formula)=>({label,value,unit,formula});

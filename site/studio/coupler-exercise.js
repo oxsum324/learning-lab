@@ -1,6 +1,6 @@
-import {batchPlans} from './batch-exercise.js?v=0.59.5';
-import {fmt as f} from './continuous.js?v=0.59.5';
-import {profiles,projectRules,types,specimens,fu} from './couplers.js?v=0.59.5';
+import {batchPlans} from './batch-exercise.js?v=0.59.6';
+import {fmt as f} from './continuous.js?v=0.59.6';
+import {profiles,projectRules,types,specimens,fu} from './couplers.js?v=0.59.6';
 
 // The same section sizes, materials and loads as the staged lap exercises.
 // Only this optional example changes the tie pitch in case 4.

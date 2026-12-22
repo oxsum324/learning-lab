@@ -1,8 +1,8 @@
-import {initialQuote} from './beam-cost.js?v=0.59.5';
-import {endText} from './stock-exercise.js?v=0.59.5';
-import {bars} from '../rebar.js?v=0.59.5';
-import {stockExample} from './stock-exercise.js?v=0.59.5';
-import {wholeBeam} from './beam-run.js?v=0.59.5';
+import {initialQuote} from './beam-cost.js?v=0.59.6';
+import {endText} from './stock-exercise.js?v=0.59.6';
+import {bars} from '../rebar.js?v=0.59.6';
+import {stockExample} from './stock-exercise.js?v=0.59.6';
+import {wholeBeam} from './beam-run.js?v=0.59.6';
 
 // A separate ordinary-beam cost problem. Same geometry, force envelope,
 // tie pitch, anchorage and detailing requirements for all three bids.

@@ -1,5 +1,15 @@
 # 私人雲端歷史與跨裝置練習
 
+## v0.59.6　Android 手機登入與關頁收件
+
+在電腦「備份與還原」展開「用手機掃碼開啟登入頁」，或在 Android Chrome 一般分頁直接開啟[手機登入頁](https://oxsum324.github.io/learning-lab/studio/?view=backup&delivery=1&setup=phone)。QR Code 僅含這個公開網址。它不轉移登入、帳戶或推播訂閱。
+
+1. 在私人手機按「連接 Google 並記住這台手機」，選擇與電腦相同的帳戶。僅連接本頁不會建立可續期的裝置。回到原分頁時，平台會重新讀取這個瀏覽器已保存的裝置登入，再向伺服器確認。其他分頁只傳遞狀態變更訊息。
+2. 若授權視窗中斷，可按「取消等待並重試登入」，舊回呼會失效。畫面會區分 [Google 視窗未開啟或提前關閉](https://developers.google.com/identity/oauth2/web/reference/js-reference)、帳戶不符、私人資料夾驗證失敗和裝置儲存失敗。
+3. 等「已記住這台裝置」出現，再按「開啟失敗推播」。若電腦已預約兩台關頁測試，手機顯示預定時間後立即關閉所有平台分頁。重新開頁後可在任一已登入裝置查看各自的收件狀態。測試使用模擬同步失敗通知，正式歷程不變。
+
+若沒有手機登記紀錄，無法單憑電腦端的清單判定原因。推播權限、登入、訂閱及關頁收件須分開核對。
+
 ## v0.59.5　檢查系統通知與瀏覽器訂閱
 
 當網站通知已允許、但推播註冊遭瀏覽器拒絕，請先查看 [Windows 的系統通知與應用程式設定](https://support.microsoft.com/en-gb/windows/experience/notifications-and-do-not-disturb-in-windows) 或 [Android 上的 Chrome 通知設定](https://support.google.com/chrome/answer/3220216?co=GENIE.Platform%3DAndroid&hl=zh-Hant)。網頁只能提供對應裝置的檢查路徑，無法讀取或變更系統總開關。伺服器保留登記但無法讀取本機訂閱時，不會標示已驗證收件。

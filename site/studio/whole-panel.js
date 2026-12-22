@@ -1,20 +1,20 @@
-import {costPanel} from './cost-panel.js?v=0.59.5';
-import {stockRules,stockExample,stockSteps} from './stock-exercise.js?v=0.59.5';
-import {stockPanel,strips} from './stock-panel.js?v=0.59.5';
-import {name,spanName,analyseBeam} from './continuous.js?v=0.59.5';
-import {schedule} from './continuous-bank.js?v=0.59.5';
-import {detailPlans} from './bar-practice.js?v=0.59.5';
-import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.59.5';
-import {mixed} from './couplers.js?v=0.59.5';
-import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.59.5';
-import {rodPicker,rodPlot} from './coupler-panel.js?v=0.59.5';
-import {batchPlans,batchRules} from './batch-exercise.js?v=0.59.5';
-import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.59.5';
-import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.59.5';
-import {barTable} from '../rebar.js?v=0.59.5';
-import {trendNumber} from './trends.js?v=0.59.5';
-import {formulaReview} from './formula-review.js?v=0.59.5';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.59.5';
+import {costPanel} from './cost-panel.js?v=0.59.6';
+import {stockRules,stockExample,stockSteps} from './stock-exercise.js?v=0.59.6';
+import {stockPanel,strips} from './stock-panel.js?v=0.59.6';
+import {name,spanName,analyseBeam} from './continuous.js?v=0.59.6';
+import {schedule} from './continuous-bank.js?v=0.59.6';
+import {detailPlans} from './bar-practice.js?v=0.59.6';
+import {conditions,wholeRules,exampleWhole,wholeFields,wholeSteps,rowSteps} from './whole-exercise.js?v=0.59.6';
+import {mixed} from './couplers.js?v=0.59.6';
+import {hybridPlans,reportData,couplerRules} from './coupler-exercise.js?v=0.59.6';
+import {rodPicker,rodPlot} from './coupler-panel.js?v=0.59.6';
+import {batchPlans,batchRules} from './batch-exercise.js?v=0.59.6';
+import {endings,connections,lapMode,batched} from './beam-anchors.js?v=0.59.6';
+import {wholeBeam,faceLabel,faces} from './beam-run.js?v=0.59.6';
+import {barTable} from '../rebar.js?v=0.59.6';
+import {trendNumber} from './trends.js?v=0.59.6';
+import {formulaReview} from './formula-review.js?v=0.59.6';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.59.6';
 
 function elevation({groups,x}){
  const g=canvas({model:'whole-beam',title:'全梁筋線及搭接示意'},true);

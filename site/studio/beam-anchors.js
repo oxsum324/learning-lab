@@ -1,6 +1,6 @@
-import {mixed} from './couplers.js?v=0.59.5';
-import {fy} from './bar-envelope.js?v=0.59.5';
-import {bars} from '../rebar.js?v=0.59.5';
+import {mixed} from './couplers.js?v=0.59.6';
+import {fy} from './bar-envelope.js?v=0.59.6';
+import {bars} from '../rebar.js?v=0.59.6';
 
 // Hypothetical test certificates, never a catalogue of commercial anchors.
 // The group pitch and edge requirements already include the device envelope.

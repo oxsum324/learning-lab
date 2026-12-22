@@ -1,8 +1,8 @@
-import {canvas} from './case-art.js?v=0.59.5';
-import {structure} from './case-structure.js?v=0.59.5';
-import {members} from './case-members.js?v=0.59.5';
-import {dynamics} from './case-dynamics.js?v=0.59.5';
-import {soil} from './case-soil.js?v=0.59.5';
+import {canvas} from './case-art.js?v=0.59.6';
+import {structure} from './case-structure.js?v=0.59.6';
+import {members} from './case-members.js?v=0.59.6';
+import {dynamics} from './case-dynamics.js?v=0.59.6';
+import {soil} from './case-soil.js?v=0.59.6';
 
 export const CASE_ART={...structure,...members,...dynamics,...soil};
 

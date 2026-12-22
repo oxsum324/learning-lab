@@ -451,7 +451,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 #drive-options{padding:12px 14px;border:1px solid #bfdddf;background:#f2faf9;border-radius:10px;margin:12px 0;color:#183e50}
 #drive-options label{display:flex;align-items:center;gap:9px;font-size:15px;line-height:1.5;font-weight:700;cursor:pointer;min-height:36px}
 #drive-options input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:#087d84}
-#drive-options small{display:block;line-height:1.65;margin-top:4px;font-size:13px}
+#drive-options #drive-enroll{margin:10px 0 4px;min-height:44px;max-width:100%;white-space:normal}
+#drive-options small:not([hidden]){display:block;line-height:1.65;margin-top:4px;font-size:13px}
 #drive-options #drive-login-note{color:#115c5c;font-weight:600}
 #drive-devices{margin:22px 0;padding:16px 0;border-block:1px solid #d5e2e7;color:#163549;font-variant-numeric:tabular-nums}
 #drive-devices .device-heading{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -475,6 +476,11 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 #drive-devices .drive-push-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding:12px;border:1px solid #d0dee8;border-radius:10px}
 #drive-devices .drive-push-bar p{margin:0;flex:1 1 220px}
 #drive-devices .drive-probe-box{padding:14px;background:#f4f8fa;border-radius:10px;margin-top:10px}
+#drive-phone-guide{border-top:1px solid #ccdae3;padding-top:12px;margin-top:10px}
+#drive-phone-guide summary{cursor:pointer;color:#076681;font-size:15px;font-weight:700}
+#drive-phone-guide .phone-connect{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;line-height:1.65;padding-top:10px}
+#drive-phone-guide img{max-width:100%;height:auto;border:1px solid #d5e2e7}
+#drive-phone-guide .phone-connect>div{flex:1 1 245px}
 #drive-probe-list{padding-left:20px;font-size:14px;line-height:1.8;margin:8px 0 14px;overflow-wrap:anywhere}
 #drive-devices #drive-probe-note{margin:6px 0 0;font-weight:600;color:#115c5c}
 #drive-activity{margin:14px 0 0;background:white;padding:0;color:#183e50}
