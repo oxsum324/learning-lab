@@ -1,23 +1,24 @@
-import {STAGES,newReview,reviewMaterial,availableMaterial,numericRecognitionNote,markSupport,recognitionResult,reviewOutcome,recommendedStage} from './progressive-review.js?v=0.51.0';
-import {TOPICS} from './topics.js?v=0.51.0';
-import {KEY,DAY_KEY,TOPIC_ID,SANDBOX,emptyState,assess,validateState,safeSave} from './core.js?v=0.51.0';
-import {DrawingEditor,renderAnswerDrawing,renderDrawing} from './drawing.js?v=0.51.0';
-import {hasDrawing} from './drawing-model.js?v=0.51.0';
-import {formulaStore,hasMemory,normalizeMemory,memoryMarkdown} from './studio/formula-memory.js?v=0.51.0';
-import {mergeLocalBackup} from './studio/local-backup.js?v=0.51.0';
-import {hasStudioWork} from './studio/state.js?v=0.51.0';
-import {GUIDES} from './teaching-guides.js?v=0.51.0';
-import {mountCloudHistory,mergeCloudRecords} from './cloud-history.js?v=0.51.0';
-import {PHASES,RANGES,RECALL,meaningfulDraft,keepDraft,hasClassicWork,classicActiveMs,submitClassic,dayStatus,nextLesson,lessonMode,practiceBudget,normalizePrefs,coachSummary,gradedAnswerText} from './learning-flow.js?v=0.51.0';
-import {sessionPhases,phaseAt,referenceLocked,referenceAccess,recordHint} from './session-phases.js?v=0.51.0';
-import {normalizeNotes,mergeNotes,reviewDate,notesMarkdown} from './practice-notes.js?v=0.51.0';
-import {TOPIC_ART,PHASE_ART,decorativeImage,loadPanelArt} from './illustrations.js?v=0.51.0';
-import {createPractice,setPracticeLevel,revealSupport,practiceOutcome} from './graded-practice.js?v=0.51.0';
-import {getQuestions} from './graded-bank.js?v=0.51.0';
-import {numericQuestion} from './graded-numeric.js?v=0.51.0';
-import {previousSteelCourse} from './steel-previous.js?v=0.51.0';
-import {rcGradeCourse,rcBarCourse,rcDepthCourse,rcStrengthCourse,rcShearCourse,rcCurrentCourse,rcPreviousCourse,rcLegacyCourse,rcText} from './rc-units.js?v=0.51.0';
-import {steelLegacyCourse,steelText} from './steel-units.js?v=0.51.0';
+import {STAGES,newReview,reviewMaterial,availableMaterial,numericRecognitionNote,markSupport,recognitionResult,reviewOutcome,recommendedStage} from './progressive-review.js?v=0.52.0';
+import {TOPICS} from './topics.js?v=0.52.0';
+import {focusStore,pendingParts} from './studio/focus-records.js?v=0.52.0';
+import {KEY,DAY_KEY,TOPIC_ID,SANDBOX,emptyState,assess,validateState,safeSave} from './core.js?v=0.52.0';
+import {DrawingEditor,renderAnswerDrawing,renderDrawing} from './drawing.js?v=0.52.0';
+import {hasDrawing} from './drawing-model.js?v=0.52.0';
+import {formulaStore,hasMemory,normalizeMemory,memoryMarkdown} from './studio/formula-memory.js?v=0.52.0';
+import {mergeLocalBackup} from './studio/local-backup.js?v=0.52.0';
+import {hasStudioWork} from './studio/state.js?v=0.52.0';
+import {GUIDES} from './teaching-guides.js?v=0.52.0';
+import {mountCloudHistory,mergeCloudRecords} from './cloud-history.js?v=0.52.0';
+import {PHASES,RANGES,RECALL,meaningfulDraft,keepDraft,hasClassicWork,classicActiveMs,submitClassic,dayStatus,nextLesson,lessonMode,practiceBudget,normalizePrefs,coachSummary,gradedAnswerText} from './learning-flow.js?v=0.52.0';
+import {sessionPhases,phaseAt,referenceLocked,referenceAccess,recordHint} from './session-phases.js?v=0.52.0';
+import {normalizeNotes,mergeNotes,reviewDate,notesMarkdown} from './practice-notes.js?v=0.52.0';
+import {TOPIC_ART,PHASE_ART,decorativeImage,loadPanelArt} from './illustrations.js?v=0.52.0';
+import {createPractice,setPracticeLevel,revealSupport,practiceOutcome} from './graded-practice.js?v=0.52.0';
+import {getQuestions} from './graded-bank.js?v=0.52.0';
+import {numericQuestion} from './graded-numeric.js?v=0.52.0';
+import {previousSteelCourse} from './steel-previous.js?v=0.52.0';
+import {rcGradeCourse,rcBarCourse,rcDepthCourse,rcStrengthCourse,rcShearCourse,rcCurrentCourse,rcPreviousCourse,rcLegacyCourse,rcText} from './rc-units.js?v=0.52.0';
+import {steelLegacyCourse,steelText} from './steel-units.js?v=0.52.0';
 // Subjects whose new drafts use Taiwan gravity units. Older drafts keep their SI wording, values and snapshots.
 const UNIT_SYSTEMS={
  'reinforced-concrete':{key:'rcUnitSystem',marker:'kgf-tf-v8',text:rcText,course:rcCurrentCourse,previous:{'kgf-tf-v7':{course:rcShearCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'舊稿保留原扭力題與評分。'},'kgf-tf-v6':{course:rcStrengthCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'舊稿沿用原剪力題與評分。新題由配箍與斷面推算。'},'kgf-tf-v5':{course:rcDepthCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'沿用原稿的係數與評分。新題自行判斷 β₁ 與 φ。'},'kgf-tf-v4':{course:rcBarCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'沿用原稿有效深度與評分。新題由梁深、保護層和配筋計算 d。'},'kgf-tf-v3':{course:rcGradeCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'沿用草稿指定的鋼筋面積與評分。新題請按號數與支數查表。'},'kgf-tf-v2':{course:rcPreviousCourse,units:'kgf/cm²、tf/m²、tf／tf·m',note:'保留原稿的材料強度與評分。新題另指定鋼筋等級。'},'kgf-tf-v1':{course:rcLegacyCourse,units:'kgf/cm²、tf／tf·m',note:'校訂前草稿，沿用當時的題設與答案。新練習將使用修正後的公式。'}},units:'kgf/cm²、tf/m²、tf／tf·m',legacy:'此為既有草稿：保留原 SI 題面、數值、提示與快照，以原單位核對；提交後的新練習才採 kgf/cm²、tf/m² 與 tf。',fresh:'本次新稿採 kgf/cm²、tf/m²、tf／tf·m；幾何保留 mm，請依欄位及式內換算作答。'},
@@ -25,8 +26,9 @@ const UNIT_SYSTEMS={
  'steel-structures':{key:'steelUnitSystem',marker:'exam-cm-v3',native:true,text:steelText,units:'原卷整數題給、tf/cm²、tf／tf·m 與 cm 斷面性質',legacy:'此為既有草稿：保留原 SI 題面、數值、提示與快照，以原單位核對；提交後的新練習才採原卷單位。',fresh:'本次新稿依原卷：Fy、Fu、E 用 tf/cm²，力用 tf，彎矩用 tf·m；斷面性質（A、I、S、Z、r）與構材長度用 cm 系。',
   previous:{'exam-cm-v2':{course:previousSteelCourse,exam:true,units:'tf/cm²、tf／tf·m、cm',note:'校訂前草稿，沿用當時的題設與答案。新練習將使用修正後的公式。'},'tf-cm2-v1':{course:steelLegacyCourse,units:'tf/cm²、tf／tf·m（幾何 mm）',note:'此為前一版單位草稿（tf/cm² 換算、幾何 mm）：保留換算後的 tf/cm² 題面、mm 幾何與原值，以原單位核對；提交後的新練習才改用原卷整數題給與 cm 斷面性質。'}}}
 };
-import {renderGradedPractice,refreshGradedLimit,normalizeStarts,startPreference,starterFor,gradedAccess,priorCoreAssistance} from './graded-ui.js?v=0.51.0';
+import {renderGradedPractice,refreshGradedLimit,normalizeStarts,startPreference,starterFor,gradedAccess,priorCoreAssistance} from './graded-ui.js?v=0.52.0';
 let cloud;
+const focusLog=focusStore(TOPIC_ID,SANDBOX);
 const notesKey='learning-lab:'+(SANDBOX?'sandbox:':'')+TOPIC_ID+':practice-notes:v1';
 let notes=normalizeNotes(),notesExpected=null,notesWritable=true,lastSubmitted=null,phaseKey='',activePhase=-2,pendingReference='';
 const approvedReferences=new Set();
@@ -185,6 +187,13 @@ function renderHistory(){
  $('history-list').replaceChildren();const filter=$('history-filter').value,day=$('history-day').value;
  const records=[...state.records].filter(r=>(day==='all'||r.day===Number(day))&&(filter!=='review'||statusFor(r.day).review)).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
  $('history-count').textContent=records.length+' 筆作答 · 待重練依各課最近一次作答的提示、數值核對與錯因整理。';
+ focusLog.refresh();
+ const pending=pendingParts(focusLog.book()).length;
+ if(focusLog.book().items.length){
+  const link=el('a','特訓與加練 · '+pending+' 小題待重練，前往工作台查看紀錄 ↗');
+  link.href=document.querySelector('[data-studio-link]').href+'&view=history&filter='+(filter==='review'?'review':'focus');
+  $('history-count').append(el('br'),link);
+ }
  if(!records.length){const empty=el('div',undefined,'empty history-empty');if(!state.records.length)empty.append(decorativeImage(TOPIC_ART[TOPIC_ID],'empty-art',240,160));empty.append(el('p',state.records.length?'沒有符合的紀錄。':'尚未提交練習。從一題開始，留下你的第一份解題過程。'));$('history-list').append(empty);loadPanelArt('history');return;}
  for(const r of records){
   const card=el('article',undefined,'history-item'),head=el('div',undefined,'history-heading'),title=el('h3','D'+String(r.day).padStart(2,'0')+' · '+course.days[r.day-1].task),redo=el('button','重練這課','secondary');redo.onclick=()=>openLesson(r.day);head.append(title,redo);
@@ -278,7 +287,7 @@ async function exportSummary(){
  let text=coachSummary(state,TOPICS[TOPIC_ID].name)+notesMarkdown(notes,state.records);
  if(hasMemory(memory)){
   try{
-   const {allFormulaCards}=await import('./studio/formulas.js?v=0.51.0');
+   const {allFormulaCards}=await import('./studio/formulas.js?v=0.52.0');
    text+=memoryMarkdown(allFormulaCards(TOPIC_ID),memory);
   }catch{ text+='\n## 公式抽背\n\n公式清單未能載入，抽背紀錄請見完整 JSON。\n'; }
  }
@@ -290,14 +299,14 @@ $('export-original').onclick=()=>{if(typeof unreadRaw!=='string')return;download
 $('export').onclick=()=>{
  pause();
  const memory=formulas.sync();
- const data={...state,exportedAt:now(),source:'learning-lab-browser-v0.51.0',localPracticeNotes:notes,...(hasMemory(memory)?{localFormulaMemory:memory}:{})};
- download(JSON.stringify(data,null,2),`learning-lab-${TOPIC_ID}-${new Date().toISOString().slice(0,10)}.json`);$('export-status').textContent='已交給瀏覽器下載，請確認檔案確實保存。'+(formulas.readable?'':'無法讀取原抽背紀錄，僅匯出本頁可用的進度。')+(unreadRaw?'另請下載原始未讀取資料。':'');};
+ const data={...state,...focusLog.backup(),exportedAt:now(),source:'learning-lab-browser-v0.52.0',localPracticeNotes:notes,...(hasMemory(memory)?{localFormulaMemory:memory}:{})};
+ download(JSON.stringify(data,null,2),`learning-lab-${TOPIC_ID}-${new Date().toISOString().slice(0,10)}.json`);$('export-status').textContent='已交給瀏覽器下載，請確認檔案確實保存。'+(formulas.readable?'':'無法讀取原抽背紀錄，僅匯出本頁可用的進度。')+(focusLog.readable()?'':'特訓與加練僅匯出可讀取的紀錄。')+(unreadRaw?'另請下載原始未讀取資料。':'');};
 $('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>20*1024*1024)throw Error('檔案超過20MB。');
  pause();
  const incoming=JSON.parse(await file.text());
  if(!writable)throw Error('本頁已停止覆寫，請先匯出備份再重新整理。');
  const merged=mergeLocalBackup(state,incoming);
- expected=safeSave(localStorage,merged,expected);
+ expected=focusLog.withImport(incoming.localFocusWork,()=>safeSave(localStorage,merged,expected));
  state=merged;
  notes=mergeNotes(notes,mergeNotes(incoming.localPracticeNotes,incoming.practiceNotes));
  const notesSaved=saveNotes();
@@ -306,7 +315,7 @@ $('import').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{
  $('usage-feedback').value=notes.feedback;
  showDay(currentDay);paintStats();cloud?.changed();
  $('usage-feedback-status').textContent=notesSaved?'已合併本機補充註記。':'補充註記尚未保存，請匯出 JSON。';
- $('import-status').textContent=`已合併，共 ${state.records.length} 筆作答。`+memoryNote+(notesSaved?'':'補充註記尚未保存，請立即匯出完整 JSON。');
+ $('import-status').textContent=`已合併，共 ${state.records.length} 筆作答。`+(incoming.localFocusWork?'特訓與加練紀錄已合併。':'')+memoryNote+(notesSaved?'':'補充註記尚未保存，請立即匯出完整 JSON。');
  }catch(err){$('import-status').textContent='未匯入：'+err.message;}e.target.value='';};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});window.addEventListener('pagehide',pause);window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue!==expected){writable=false;pause();storageMessage('另一個分頁已更新紀錄，本頁已停止覆寫。請匯出本頁資料，再重新整理合併。',true);}});
 setInterval(()=>{const ms=elapsed();$('timer').textContent=timeText(ms);$('session-progress').value=Math.min(ms,prefs.minutes*60000);$('time-target').textContent=ms>=prefs.minutes*60000?'已達本次目標，可核對並記錄':'目標 '+prefs.minutes+' 分鐘';paintSession();},250);setInterval(()=>{if(tickFrom!==null){bankTick();persist();paintStats();}},5000);
@@ -319,7 +328,7 @@ $('route-description').textContent=topic.route;
 $('backup-topic').textContent='目前主題：'+topic.name+'。匯出及還原僅處理這個主題；另一科請切換後另行備份。';
 for(const [id,item] of Object.entries(TOPICS)){const option=document.createElement('option');option.value=id;option.textContent=item.name+(id==='reinforced-concrete'?'（含預力）':'');$('topic-select').append(option);}
 $('topic-select').value=TOPIC_ID;
-$('topic-select').onchange=e=>{const next=e.target.value;if(course){pause();const d=capture();if(!keepDraft(d))delete state.drafts[currentDay];if(!persist()){$('topic-select').value=TOPIC_ID;storageMessage('尚有未保存資料，請先匯出備份，再切換主題。',true);return;}}const url=new URL(location.href);url.searchParams.set('topic',next);url.searchParams.set('v','0.51.0');url.hash='';location.assign(url.href);};
+$('topic-select').onchange=e=>{const next=e.target.value;if(course){pause();const d=capture();if(!keepDraft(d))delete state.drafts[currentDay];if(!persist()){$('topic-select').value=TOPIC_ID;storageMessage('尚有未保存資料，請先匯出備份，再切換主題。',true);return;}}const url=new URL(location.href);url.searchParams.set('topic',next);url.searchParams.set('v','0.52.0');url.hash='';location.assign(url.href);};
 if(TOPIC_ID!=='structural-analysis'){
  $('step-do').textContent='02 / 做什麼 · 17分鐘';$('step-check').textContent='03 / 怎麼驗收 · 5分鐘';
  $('rhythm-note').textContent='另留3分鐘閉卷提取。可加量至60分鐘；週測20分鐘作答＋10分鐘核對，歷屆題25分鐘作答＋5分鐘檢查。';
@@ -361,7 +370,7 @@ cloud=mountCloudHistory({topicId:TOPIC_ID,sandbox:SANDBOX,getState:()=>state,dow
  const next=safeSave(localStorage,merged,expected);state=merged;expected=next;showDay(currentDay);paintStats();
 }});
 
-import('./studio/daily-points.js?v=0.51.0').then(({mountDailyPoints})=>{
+import('./studio/daily-points.js?v=0.52.0').then(({mountDailyPoints})=>{
  mountDailyPoints($('daily-points'),{sandbox:SANDBOX,pause});
 }).catch(()=>{ $('daily-points').textContent='知識點暫時無法載入，請重新整理。';$('daily-points').hidden=false; });
 
