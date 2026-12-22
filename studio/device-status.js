@@ -1,6 +1,6 @@
-import {mountActivity} from './drive-activity.js?v=0.59.4';
-import {advice} from './drive-issues.js?v=0.59.4';
-import {TOPICS} from '../topics.js?v=0.59.4';
+import {mountActivity} from './drive-activity.js?v=0.59.5';
+import {advice} from './drive-issues.js?v=0.59.5';
+import {TOPICS} from '../topics.js?v=0.59.5';
 
 const deviceNames={phone:'手機',desktop:'電腦',tablet:'平板',unknown:'尚未辨識'};
 const clock=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});

@@ -1,5 +1,5 @@
 // 題設示意圖僅標示已知條件，避免在閉卷作答前揭露未知量。
-import {focusSketch} from './focus-sketches.js?v=0.59.4';
+import {focusSketch} from './focus-sketches.js?v=0.59.5';
 const ink='#213f50',teal='#14695f',accent='#ad4927',pale='#e1efea',sand='#f4e4c9',blue='#296b92';
 export function examSketch(id){
  const el=(name,attributes)=>{

@@ -1,9 +1,9 @@
-import {beamActions,topTension} from './rc-loading.js?v=0.59.4';
-import {bars} from './rebar.js?v=0.59.4';
-import {beamSection} from './beam-depth.js?v=0.59.4';
-import {interactionRequirements} from './rc-interaction.js?v=0.59.4';
-import {bendingDemand} from './rc-combined.js?v=0.59.4';
-import {sectionFactors} from './rc-strength.js?v=0.59.4';
+import {beamActions,topTension} from './rc-loading.js?v=0.59.5';
+import {bars} from './rebar.js?v=0.59.5';
+import {beamSection} from './beam-depth.js?v=0.59.5';
+import {interactionRequirements} from './rc-interaction.js?v=0.59.5';
+import {bendingDemand} from './rc-combined.js?v=0.59.5';
+import {sectionFactors} from './rc-strength.js?v=0.59.5';
 
 // Dimensions in mm. Only the explicit design variables may override the
 // original prompt. The gravity exercises recalculate actions after resizing.

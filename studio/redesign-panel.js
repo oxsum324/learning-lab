@@ -1,11 +1,11 @@
-import {topTension} from '../rc-loading.js?v=0.59.4';
-import {loadingRules} from './loading-bank.js?v=0.59.4';
-import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.59.4';
-import {bars} from '../rebar.js?v=0.59.4';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.59.4';
-import {examSolution} from './exam-bank.js?v=0.59.4';
-import {formulaReview} from './formula-review.js?v=0.59.4';
-import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.59.4';
+import {topTension} from '../rc-loading.js?v=0.59.5';
+import {loadingRules} from './loading-bank.js?v=0.59.5';
+import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.59.5';
+import {bars} from '../rebar.js?v=0.59.5';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.59.5';
+import {examSolution} from './exam-bank.js?v=0.59.5';
+import {formulaReview} from './formula-review.js?v=0.59.5';
+import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.59.5';
 
 function layoutFigure(c,q){
  const {box,dot,text,finish,path}=canvas(c);

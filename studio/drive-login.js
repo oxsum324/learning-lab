@@ -1,7 +1,7 @@
-import {reasonFor,retention,activityName,deviceNames} from './drive-issues.js?v=0.59.4';
-import {activityAlerts} from './drive-notify.js?v=0.59.4';
-import {mountDeviceStatus} from './device-status.js?v=0.59.4';
-import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.4';
+import {reasonFor,retention,activityName,deviceNames} from './drive-issues.js?v=0.59.5';
+import {activityAlerts} from './drive-notify.js?v=0.59.5';
+import {mountDeviceStatus} from './device-status.js?v=0.59.5';
+import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.5';
 
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
@@ -185,7 +185,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.4');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.5');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();

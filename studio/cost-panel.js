@@ -1,14 +1,14 @@
-import {compare} from './beam-cost.js?v=0.59.4';
-import {costExamples,costQuote,priceRules,blankSteps,priceSteps,rankSteps,costFields} from './cost-exercise.js?v=0.59.4';
-import {wholeSteps,wholeRules} from './whole-exercise.js?v=0.59.4';
-import {stockRules} from './stock-exercise.js?v=0.59.4';
-import {schedule} from './continuous-bank.js?v=0.59.4';
-import {name,spanName} from './continuous.js?v=0.59.4';
-import {endings,connections} from './beam-anchors.js?v=0.59.4';
-import {profiles,projectRules} from './couplers.js?v=0.59.4';
-import {trendNumber} from './trends.js?v=0.59.4';
-import {barTable} from '../rebar.js?v=0.59.4';
-import {formulaReview} from './formula-review.js?v=0.59.4';
+import {compare} from './beam-cost.js?v=0.59.5';
+import {costExamples,costQuote,priceRules,blankSteps,priceSteps,rankSteps,costFields} from './cost-exercise.js?v=0.59.5';
+import {wholeSteps,wholeRules} from './whole-exercise.js?v=0.59.5';
+import {stockRules} from './stock-exercise.js?v=0.59.5';
+import {schedule} from './continuous-bank.js?v=0.59.5';
+import {name,spanName} from './continuous.js?v=0.59.5';
+import {endings,connections} from './beam-anchors.js?v=0.59.5';
+import {profiles,projectRules} from './couplers.js?v=0.59.5';
+import {trendNumber} from './trends.js?v=0.59.5';
+import {barTable} from '../rebar.js?v=0.59.5';
+import {formulaReview} from './formula-review.js?v=0.59.5';
 
 const code=i=>String.fromCharCode(65+i);
 function layout({input,plans}){
