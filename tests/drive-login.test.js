@@ -8,6 +8,52 @@ import assert from 'node:assert/strict';
 import {createWorker,DriveSessions} from '../backend/worker.js';
 import {deviceRequest,describeCheck} from '../site/studio/drive-login.js';
 
+test('通知權限、瀏覽器訂閱及伺服器登記分開回報，重新整理狀態仍能看見未完成原因',async()=>{
+ const controls=new Map();
+ const get=id=>{
+  if(!controls.has(id))controls.set(id,{replaceChildren(){},click(){}});
+  return controls.get(id);
+ };
+ const script=readFileSync(new URL('../site/studio/drive-notify.js',import.meta.url),'utf8')
+  .replace(/^import .*$/m,'').replaceAll('export function','function').replaceAll('import.meta.url',"'https://example.org/studio/drive-notify.js'");
+ let permission='default',stage='subscribe';
+ const Notification={permission:'default',requestPermission:async()=>permission};
+ const registration={pushManager:{subscribe:async()=>{
+  if(stage==='subscribe')throw Error('must not render this');
+  return {toJSON:()=>({})};
+ }}};
+ const mount=runInNewContext(script+'\nmountPush',{
+  window:{isSecureContext:true,Notification,PushManager:{}},Notification,
+  document:{getElementById:get,createElement:()=>({})},
+  navigator:{serviceWorker:{addEventListener(){},register:async()=>registration,ready:Promise.resolve(registration)}},
+  URL,location:{href:'https://example.org/studio/'},atob,deviceNames:{desktop:'電腦'}
+ });
+ const calls=[];
+ const push=mount(async action=>{
+  calls.push(action);
+  if(action==='push-key')return {key:'AQ'};
+  if(stage==='register')throw Object.assign(Error('private'),{status:400});
+  return {enabled:true};
+ });
+ const button=get('drive-push'),note=get('drive-push-note'),testButton=get('drive-push-test');
+ push.update(true,false);
+ await button.onclick();push.update(true,false);
+ assert.match(note.textContent,/尚未允許/);
+ permission='denied';await button.onclick();
+ assert.match(note.textContent,/已封鎖/);
+ assert.deepEqual(calls,[]);
+ Notification.permission='granted';
+ await button.onclick();
+ assert.match(note.textContent,/瀏覽器無法建立/);
+ stage='register';await button.onclick();push.update(true,false);
+ assert.match(note.textContent,/無法辨識/);
+ assert.ok(testButton.hidden);
+ stage='success';await button.onclick();
+ assert.match(note.textContent,/已訂閱/);
+ assert.equal(testButton.hidden,false);
+ push.reset();assert.ok(button.hidden);
+});
+
 test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=>{
  const entry=await import('../backend/entry.js');
  assert.deepEqual(Object.keys(entry).sort(),['DriveSessions','default']);

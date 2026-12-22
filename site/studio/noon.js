@@ -1,8 +1,8 @@
-import {engineeringInput} from './engineering-inputs.js?v=0.59.0';
-import {variant,compact} from './variant-bank.js?v=0.59.0';
-import {MODELS} from './models.js?v=0.59.0';
-import {REASONING} from './noon-reasoning.js?v=0.59.0';
-import {designMoment,resultStep,compactionStep} from './review-step.js?v=0.59.0';
+import {engineeringInput} from './engineering-inputs.js?v=0.59.1';
+import {variant,compact} from './variant-bank.js?v=0.59.1';
+import {MODELS} from './models.js?v=0.59.1';
+import {REASONING} from './noon-reasoning.js?v=0.59.1';
+import {designMoment,resultStep,compactionStep} from './review-step.js?v=0.59.1';
 
 function comparison(item){
  const {model,params:p,condition}=item;

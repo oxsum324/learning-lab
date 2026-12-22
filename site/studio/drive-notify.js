@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.0';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.1';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.0',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.1',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -59,11 +59,22 @@ export function probeText(d){
  return '測試已逾時，請重新測試。';
 }
 
+function setupError(step,error){
+ if(error?.status===401||error?.status===403)return '裝置登入已失效。請重新連接 Google 再試。';
+ if(step==='register'&&error?.status===400)return '伺服器無法辨識此推播訂閱。請更新瀏覽器後再試。';
+ if(step==='permission'||error?.name==='NotAllowedError')return '通知權限尚未開啟。請在此網站允許通知後再試。';
+ if(step==='worker')return '背景程式尚未就緒。請確認網路並重新整理頁面。';
+ if(step==='subscribe')return '瀏覽器無法建立推播訂閱。請檢查網路與系統通知設定後再試。';
+ if(step==='disable')return '未能完整移除推播，請檢查連線並更新狀態。';
+ return '推播伺服器尚未完成登記。請確認網路連線後再試。';
+}
+
 export function mountPush(request){
  const button=document.getElementById('drive-push'),note=document.getElementById('drive-push-note');
  const test=document.getElementById('drive-push-test'),result=document.getElementById('drive-push-result');
  const send=document.getElementById('drive-probe'),message=document.getElementById('drive-probe-note'),list=document.getElementById('drive-probe-list');
  let enabled=false,epoch=0,busy=false,stored=false,expected,received,upgraded=false,scheduled=false;
+ let setup='';
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
  send.onclick=async()=>{
   const ticket=epoch;
@@ -127,49 +138,66 @@ export function mountPush(request){
   test.hidden=button.hidden||!enabled;
   if(!enabled){expected=null;result.textContent='';}
   button.textContent=enabled?'關閉背景推播':'開啟失敗推播';
-  note.textContent=!stored?'站內提醒已開啟。保持登入後可設定背景推播。':
+  note.textContent=setup||(!stored?'站內提醒已開啟。保持登入後可設定背景推播。':
    !supported()?'站內提醒已開啟。此瀏覽器無法啟用推播，iPhone 可從主畫面開啟平台再試。':
    Notification.permission==='denied'?'站內提醒已開啟。請在瀏覽器的網站設定允許通知。':
    enabled&&Notification.permission==='granted'?'這台裝置已訂閱續期與同步失敗通知。':
-   '站內提醒已開啟。允許背景推播後，這台裝置也能收到另一台的失敗通知。';
+   Notification.permission==='granted'?'已允許通知，尚未訂閱。請按「開啟失敗推播」，等候顯示已訂閱再關頁。':
+   '站內提醒已開啟。允許通知後，請等候這台裝置顯示已訂閱再關頁。');
  }
  button.onclick=async()=>{
   const ticket=epoch;
   if(!stored||busy)return;
+  let step=enabled?'disable':'permission';
+  setup=enabled?'正在移除推播訂閱…':'請在瀏覽器的通知提示中選擇「允許」。';
   busy=true;paint();
   try{
    if(enabled){
     await request('push',{subscription:null});
     if(ticket!==epoch)return;
     enabled=false;
+    setup='';
     const registration=await navigator.serviceWorker.getRegistration(new URL('../',import.meta.url).href);
     if(registration&&registration.active?.scriptURL.split('?')[0]===sw.href.split('?')[0]){
      const current=await registration.pushManager.getSubscription();
      if(current)await current.unsubscribe();
     }
    }else{
-    if(await Notification.requestPermission()!=='granted'||ticket!==epoch)return;
+    const permission=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+    if(ticket!==epoch)return;
+    if(permission!=='granted'){
+     setup=permission==='denied'?'此網站的通知已封鎖。請在網站設定允許通知，再按「開啟失敗推播」。':
+      '瀏覽器尚未允許通知。請查看網址列的通知圖示，或在網站設定允許通知後重試。';
+     return;
+    }
+    step='key';
+    setup='已允許通知，正在建立訂閱。請先不要關頁。';paint();
     const {key}=await request('push-key',{});
     if(ticket!==epoch)return;
+    step='worker';
     await navigator.serviceWorker.register(sw.href,{scope:new URL('../',import.meta.url).href});
     const registration=await navigator.serviceWorker.ready;
     if(ticket!==epoch)return;
+    step='subscribe';
     const sub=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decode(key)});
     if(ticket!==epoch)return;
-    const result=await request('push',{subscription:sub.toJSON()});
-    if(ticket===epoch)enabled=result.enabled;
+    step='register';
+    const response=await request('push',{subscription:sub.toJSON()});
+    if(ticket!==epoch)return;
+    enabled=response.enabled===true;
+    setup=enabled?'':setupError(step);
    }
-  }catch{
-   if(ticket===epoch){
-    busy=false;paint();
-    note.textContent='推播設定未完成。請檢查通知權限及網路，站內提醒仍有效。';
-   }
-   return;
-  }finally{if(ticket===epoch&&busy){busy=false;paint();document.getElementById('drive-device-refresh').click();}}
+  }catch(error){
+   if(ticket===epoch)setup=setupError(step,error);
+  }finally{if(ticket===epoch){
+   busy=false;paint();
+   if(!setup||step==='disable')document.getElementById('drive-device-refresh').click();
+  }}
  };
  return {
   update(persistent,value,rows=[]){
    if(busy)return;
+   if(!persistent||enabled!==!!value)setup='';
    stored=persistent;enabled=!!value;paint();show(rows);
    if(stored&&enabled&&supported()&&!upgraded&&Notification.permission==='granted'){
     upgraded=true;
@@ -178,7 +206,7 @@ export function mountPush(request){
    }
   },
   reset(){
-   epoch++;stored=enabled=busy=test.disabled=scheduled=false;
+   epoch++;setup='';stored=enabled=busy=test.disabled=scheduled=false;
    list.replaceChildren();message.textContent='';paint();
   }
  };
