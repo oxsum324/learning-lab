@@ -1,5 +1,5 @@
-import {build,sub,f} from './focus-format.js?v=0.59.5';
-import {bars} from '../rebar.js?v=0.59.5';
+import {build,sub,f} from './focus-format.js?v=0.59.6';
+import {bars} from '../rebar.js?v=0.59.6';
 
 export default [
  n=>{

@@ -1,16 +1,16 @@
-import {evaluate} from './models.js?v=0.59.5';
-import {beamFactors} from '../rc-strength.js?v=0.59.5';
-import {columnReference,lengthHint} from './column-reference.js?v=0.59.5';
-import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.59.5';
-import {formulaReview,relatedFormulas} from './formula-review.js?v=0.59.5';
-import {trendNumber} from './trends.js?v=0.59.5';
-import {firstStep,reverseCheck} from './first-step.js?v=0.59.5';
-import {stepRow,progressiveList} from './step-row.js?v=0.59.5';
-import {workedSteps} from './worked-steps.js?v=0.59.5';
-import {acceptsStep} from './review-step.js?v=0.59.5';
-import {variant,variationCount,compact} from './variant-bank.js?v=0.59.5';
-import {problemDiagram} from './diagram.js?v=0.59.5';
-import {readDiagram} from './read-diagram.js?v=0.59.5';
+import {evaluate} from './models.js?v=0.59.6';
+import {beamFactors} from '../rc-strength.js?v=0.59.6';
+import {columnReference,lengthHint} from './column-reference.js?v=0.59.6';
+import {appliedCase,independent,visibleNumbers} from './applied-practice.js?v=0.59.6';
+import {formulaReview,relatedFormulas} from './formula-review.js?v=0.59.6';
+import {trendNumber} from './trends.js?v=0.59.6';
+import {firstStep,reverseCheck} from './first-step.js?v=0.59.6';
+import {stepRow,progressiveList} from './step-row.js?v=0.59.6';
+import {workedSteps} from './worked-steps.js?v=0.59.6';
+import {acceptsStep} from './review-step.js?v=0.59.6';
+import {variant,variationCount,compact} from './variant-bank.js?v=0.59.6';
+import {problemDiagram} from './diagram.js?v=0.59.6';
+import {readDiagram} from './read-diagram.js?v=0.59.6';
 
 const node=(tag,text='',cls='')=>{
  const el=document.createElement(tag);

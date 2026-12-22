@@ -1,4 +1,4 @@
-import {canvas,teal,rust,blue} from './case-art.js?v=0.59.5';
+import {canvas,teal,rust,blue} from './case-art.js?v=0.59.6';
 
 // Show only the initial beam. A plot of the selected width would give away
 // the section decision even before the first numerical check.

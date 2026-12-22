@@ -1,7 +1,7 @@
-import {reasonFor,retention,activityName,deviceNames} from './drive-issues.js?v=0.59.5';
-import {activityAlerts} from './drive-notify.js?v=0.59.5';
-import {mountDeviceStatus} from './device-status.js?v=0.59.5';
-import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.5';
+import {reasonFor,retention,activityName,deviceNames} from './drive-issues.js?v=0.59.6';
+import {activityAlerts} from './drive-notify.js?v=0.59.6';
+import {mountDeviceStatus} from './device-status.js?v=0.59.6';
+import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.59.6';
 
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
@@ -95,31 +95,49 @@ export function describeCheck(check){
  return preflight+'七天雲端驗證排定於 '+date+'。';
 }
 
+// Do not print OAuth responses, account identifiers, or authorization codes.
+export function signInHint(error){
+ const type=error?.type||error?.error;
+ if(type==='popup_failed_to_open')return 'Google 視窗無法開啟。請在 Chrome 或 Edge 一般分頁開啟平台，允許本站彈出登入視窗。';
+ if(type==='popup_closed')return 'Google 視窗在回傳授權前關閉。請完成帳戶選擇並回到原分頁。';
+ if(type==='disallowed_useragent')return 'Google 不支援此內嵌瀏覽器。請用 Chrome 一般分頁重新開啟平台。';
+ if(type==='access_denied')return 'Google 尚未授權，請確認使用與電腦相同的帳戶。';
+ return '尚未收到 Google 授權。請用一般瀏覽器重新連接。';
+}
+
 // Session restoration is independent of the popup library. A reload does
 // not request new Google consent or open a window without a user gesture.
 export function mountDriveLogin({client,status,history,sync,controls,reset}){
  const $=id=>document.getElementById(id),remember=$('drive-remember'),note=$('drive-login-note');
  const connect=$('cloud-connect'),disconnect=$('cloud-disconnect'),retry=$('cloud-retry');
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel(DB):null;
- let pendingPopup,popupKeep=false,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
+ let popupVersion=0,pendingPopup,popupKeep=false,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
  const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
  const kind=browserKind(navigator);
  const delivery=new URL(location.href).searchParams.get('delivery')==='1';
- let guide=delivery;
+ const mobile=kind==='phone'||kind==='tablet';
+ const enrollment=delivery||mobile;
+ let guide=delivery,loginError='';
+ const enroll=document.createElement('button');
+ enroll.type='button';enroll.id='drive-enroll';enroll.hidden=true;
+ enroll.textContent='連接 Google 並記住這台'+deviceNames[kind];
+ note.before(enroll);
  // Tell a checked box apart from a completed server login, even when
  // the device status panel is still hidden.
  const progress=document.createElement('small');
  progress.setAttribute('role','status');note.after(progress);
  function showLoginStage(){
-  progress.hidden=!delivery||saved?.kind==='device'&&client.connected();
-  if(progress.hidden)return;
-  const state=invalid?'無法讀取裝置儲存空間':busy?'正在驗證裝置登入':checking?'正在檢查連線':
+  progress.hidden=!enrollment||saved?.kind==='device'&&client.connected();
+  if(progress.hidden){progress.textContent='';return;}
+  const state=loginError||(
+   pendingPopup===epoch?'等待 Google 授權，請完成後回到本頁':
+   invalid?'無法讀取裝置儲存空間':busy?'正在驗證裝置登入':checking?'正在檢查連線':
    saved?.kind==='device'?'裝置尚未恢復連線':saved?'只有短效登入，請按「啟用自動續期」':
    !codeClient?'尚未載入裝置登入，請在一般瀏覽器開啟並檢查連線':
    remember.checked?'已勾選，尚未完成裝置登入。請按「'+connect.textContent+'」':
-   client.connected()?'僅本頁連線，請勾選保持登入再重新連接':'尚未登入，請勾選保持登入並連接 Google';
+   client.connected()?'僅本頁連線，尚未登記裝置':'尚未登記裝置，請在私人裝置使用上方按鈕');
   const permission={granted:'允許',denied:'封鎖',default:'詢問'}[window.Notification?.permission]||'不支援';
-  progress.textContent=deviceNames[kind]+' · 網站通知'+permission+' · '+state+'。';
+  progress.textContent=deviceNames[kind]+' · 網站通知'+permission+' · '+state+(state.endsWith('。')?'':'。');
  }
  remember.addEventListener('change',()=>{paint();});
  window.addEventListener('focus',showLoginStage);
@@ -185,7 +203,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.5');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.59.6');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -211,13 +229,19 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  function paint(){
   updateCheck();
   const upgrade=saved?.kind==='short'&&!!codeClient;
-  connect.disabled=busy||!shortClient||!!(saved&&client.connected()&&!upgrade);
+  enroll.hidden=!enrollment||!codeClient||!config?.deviceSessions||!!saved||invalid||
+   remember.checked&&pendingPopup!==epoch&&!loginError;
+  enroll.disabled=checking||busy||pendingPopup===epoch;
+  connect.disabled=checking||busy||pendingPopup===epoch||!shortClient||!!(saved&&client.connected()&&!upgrade);
   connect.textContent=upgrade?'啟用自動續期':client.connected()?(saved?'已連接 Google':'重新連接 Google'):'連接 Google';
+  if(!enroll.hidden&&!remember.checked)connect.textContent='Google 僅連接本頁';
+  if(!saved&&remember.checked&&codeClient)connect.textContent='連接 Google 並保持登入';
   disconnect.hidden=!client.token&&!saved&&!invalid;
   disconnect.textContent=saved||invalid?'登出並忘記這台裝置':'中斷本頁連線';
-  remember.disabled=checking||busy||!!saved||invalid;
+  remember.disabled=checking||busy||pendingPopup===epoch||!!saved||invalid;
   showLoginStage();
-  retry.hidden=!!shortClient&&!invalid&&(!saved||client.connected());
+  retry.hidden=pendingPopup!==epoch&&!!shortClient&&!invalid&&(!saved||client.connected())&&(!config?.deviceSessions||!!codeClient);
+  retry.textContent=pendingPopup===epoch?'取消等待並重試登入':'重新檢查設定';
   retry.disabled=checking||busy;
   controls();
  }
@@ -246,14 +270,14 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    if(guide&&codeClient){guide=false;connect.scrollIntoView({block:'center'});}
    schedule(saved.until-Date.now());
   }else if(!invalid){
-   message(delivery&&config?.deviceSessions&&codeClient?
-    '要在這台裝置收到推播，請勾選「在這台私人裝置保持登入」，連接同一個 Google 帳戶，再按「開啟失敗推播」。':
+   message(enrollment&&config?.deviceSessions&&codeClient?
+    '請選擇與電腦相同的 Google 帳戶。登入成功後，再按「開啟失敗推播」。僅連接本頁不會登記裝置。':
     client.connected()?'本次連線僅限這個頁面。':devices());
    if(guide&&codeClient){guide=false;remember.scrollIntoView({block:'center'});}
   }
  }
  function resetLocal(){
-  epoch++;busy=false;
+  epoch++;busy=false;pendingPopup=undefined;loginError='';
   clearPage();saved=null;invalid=false;week.reset();alerts.reset();
   remember.checked=false;paint();report();
  }
@@ -263,6 +287,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  }
  if(channel)channel.onmessage=e=>{
   if(e.data==='logout')signedOut();
+  if(e.data==='device-linked'&&!document.hidden)void wake();
  };
  async function logout(){
   const old=saved;
@@ -313,7 +338,10 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
     return;
    }
    if(!failed&&!stored){signedOut();return;}
-   if(stored)saved=stored;
+   if(stored){
+    saved=stored;
+    if(grant.handle&&!restoring)channel?.postMessage('device-linked');
+   }
    if(failed&&grant.handle)void deviceRequest(client,'logout',{handle:grant.handle}).catch(()=>{});
   }
   if(config.deviceSessions)devicesPanel.start(saved?.kind==='device',saved?.week?.passed);
@@ -323,11 +351,14 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    void history();
   }
   report(grant);
-  if(failed)message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
+  if(failed){
+   loginError='無法保存裝置登入。請改用允許網站儲存的一般分頁。';
+   message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
+  }
  }
  async function attempt(getGrant,restoring,keep,opening=false,automatic=false){
   if(busy)return;
-  busy=true;const ticket=++epoch;paint();
+  busy=true;loginError='';const ticket=++epoch;paint();
   let grant;
   const tracking=automatic&&restoring&&saved?.kind==='device';
   try{
@@ -344,6 +375,11 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   catch(e){
    if(ticket!==epoch)return;
    const denied=e.status===401||e.status===403;
+   if(!restoring&&keep){
+    loginError=grant?'Google 已授權，確認私人資料夾失敗。'+advice(reasonFor(e,navigator.onLine)):
+     e.status===409?'裝置登記數已達上限，請先在不再使用的裝置登出。':
+     '尚未完成裝置登記。'+advice(reasonFor(e,navigator.onLine));
+   }
    if(tracking){
     const reason=reasonFor(e,navigator.onLine);
     alert(grant?'sync':'auto',reason);
@@ -392,23 +428,40 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('Google 登入元件未載入，請重新檢查雲端設定。'));};
    document.head.append(script);
   });
-  const failure=()=>status('Google 授權未完成，請重試。',true);
+  const version=++popupVersion;
+  const failure=err=>{
+   if(version!==popupVersion||pendingPopup!==epoch)return;
+   pendingPopup=undefined;
+   loginError=signInHint(err);status(loginError,true);paint();
+  };
   const options={client_id:config.clientId,scope:'openid email https://www.googleapis.com/auth/drive.file',include_granted_scopes:false,error_callback:failure};
   const oauth=google.accounts.oauth2;
   shortClient=oauth.initTokenClient({...options,callback:r=>{
-   if(pendingPopup!==epoch)return;
-   if(r.error||!r.access_token)return failure();
+   if(version!==popupVersion||pendingPopup!==epoch)return;
+   if(r.error||!r.access_token)return failure(r);
+   pendingPopup=undefined;
    void attempt(()=>r,false,popupKeep);
   }});
   if(config.deviceSessions&&oauth.initCodeClient)codeClient=oauth.initCodeClient({...options,ux_mode:'popup',select_account:true,callback:r=>{
-   if(pendingPopup!==epoch)return;
-   if(r.error||!r.code)return failure();
+   if(version!==popupVersion||pendingPopup!==epoch)return;
+   if(r.error||!r.code)return failure(r);
+   pendingPopup=undefined;
    void attempt(()=>deviceRequest(client,'link',{code:r.code,kind}),false,true);
   }});
   connect.onclick=()=>{
-   pendingPopup=epoch;popupKeep=remember.checked;
-   if(popupKeep&&codeClient)codeClient.requestCode();
-   else shortClient.requestAccessToken({prompt:'select_account'});
+   if(connect.disabled)return;
+   pendingPopup=epoch;popupKeep=remember.checked;loginError='';paint();
+   try{
+    if(popupKeep&&codeClient)codeClient.requestCode();
+    else shortClient.requestAccessToken({prompt:'select_account'});
+   }catch{failure({type:'popup_failed_to_open'});}
+  };
+  // The explicit private-device button requests the code flow directly
+  // from this tap, including when a temporary session is already active.
+  enroll.onclick=()=>{
+   if(enroll.hidden||enroll.disabled||!codeClient||connect.disabled)return;
+   remember.checked=true;
+   connect.onclick();
   };
  }
  async function setup(){
@@ -432,7 +485,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
     if(saved)await resume(true,true);
     else status('尚未連接 Google，紀錄仍只存瀏覽器。');
    }
-   if(!shortClient)await popup();
+   if(!shortClient||config.deviceSessions&&!codeClient)await popup();
    if(!invalid&&(!saved||saved.kind==='short'))report();
   }catch(e){
    if(!client.connected()){
@@ -451,14 +504,31 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    }
   }finally{checking=false;paint();}
  }
- retry.onclick=setup;
+ retry.onclick=()=>{
+  // The OS may discard the popup without sending a close callback.
+  if(pendingPopup===epoch){
+   pendingPopup=undefined;popupVersion++;shortClient=codeClient=undefined;
+   loginError='已取消等待，請再按一次連接按鈕。';
+  }
+  return setup();
+ };
  async function wake(){
-  if(!config?.ready||!config?.clientId||!config.deviceSessions&&saved?.kind==='device')return setup();
-  if(!saved||busy)return;
+  if(!config?.ready||!config?.clientId||!config.deviceSessions&&saved?.kind==='device'||!shortClient&&!saved)return setup();
+  if(busy||checking||invalid||!vault||pendingPopup===epoch)return;
   const ticket=epoch;
   try{
    const stored=await vault.read();
-   if(ticket!==epoch)return;
+   if(ticket!==epoch||pendingPopup===epoch||busy||checking)return;
+   // An Android tab may have been suspended while another tab linked
+   // the device. Verify the encrypted browser record, never a message.
+   if(stored?.kind==='device'&&stored.id!==saved?.id){
+    // Don't let a temporary connection skip the device check.
+    if(saved||client.connected())clearPage();
+    saved=stored;remember.checked=true;loginError='';week.reset();
+    if(saved.week)week.plan({deviceSince:saved.week.since},saved.week);
+    return resume(true,true);
+   }
+   if(!saved)return;
    if(!stored||stored.id!==saved.id)return signedOut();
    saved=stored;
    if(saved.week?.passed)week.plan({deviceSince:saved.week.since},saved.week);

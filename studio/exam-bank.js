@@ -1,9 +1,9 @@
-import {readDiagram} from './read-diagram.js?v=0.59.5';
-import analysis from './exam-analysis.js?v=0.59.5';
-import concrete from './exam-concrete.js?v=0.59.5';
-import steel from './exam-steel.js?v=0.59.5';
-import dynamics from './exam-dynamics.js?v=0.59.5';
-import soil from './exam-soil.js?v=0.59.5';
+import {readDiagram} from './read-diagram.js?v=0.59.6';
+import analysis from './exam-analysis.js?v=0.59.6';
+import concrete from './exam-concrete.js?v=0.59.6';
+import steel from './exam-steel.js?v=0.59.6';
+import dynamics from './exam-dynamics.js?v=0.59.6';
+import soil from './exam-soil.js?v=0.59.6';
 
 export const EXAM_CASES={
  'structural-analysis':analysis,
@@ -13,7 +13,7 @@ export const EXAM_CASES={
  'soil-foundations':soil
 };
 
-import {stepRow} from './step-row.js?v=0.59.5';
+import {stepRow} from './step-row.js?v=0.59.6';
 
 export function examSolution(part,check,node,diagram,context){
  const det=node('details',undefined,'exam-solution');

@@ -1,6 +1,6 @@
-import {numericCase,problemDiagram} from './studio/diagram.js?v=0.59.5';
-import {readDiagram} from './studio/read-diagram.js?v=0.59.5';
-import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.59.5';
+import {numericCase,problemDiagram} from './studio/diagram.js?v=0.59.6';
+import {readDiagram} from './studio/read-diagram.js?v=0.59.6';
+import {selectQuestion,recordResponse,revealSupport,setPracticeLevel,canRetry,recordNumericInitial} from './graded-practice.js?v=0.59.6';
 
 function numericDrawing(q,worked=false){
  const c=numericCase(q);

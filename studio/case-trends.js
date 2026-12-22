@@ -1,5 +1,5 @@
-import {canvas,ink,teal,rust,blue,sand,water} from './case-art.js?v=0.59.5';
-import {capacity} from './case-structure.js?v=0.59.5';
+import {canvas,ink,teal,rust,blue,sand,water} from './case-art.js?v=0.59.6';
+import {capacity} from './case-structure.js?v=0.59.6';
 
 // The fifteen multi-part questions have independent loads and boundary conditions.
 function column({id,arrow,moment,text,path,depth}){

@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.5';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.6';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.5',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.6',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -165,6 +165,7 @@ export function mountPush(request){
  }
  const ready=()=>permission()==='granted'&&local==='present';
  const repair=()=>enabled&&(permission()!=='granted'||local==='missing'||local==='unavailable');
+ const phoneGuide=document.getElementById('drive-phone-guide');
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
  pair.onclick=async()=>{
   if(booking||!stored||waiting&&!waiting.here)return;
@@ -225,6 +226,8 @@ export function mountPush(request){
    const li=document.createElement('li');
    li.textContent='手機 · 尚無手機登入紀錄。請在手機瀏覽器連接同一帳戶並確認顯示「已記住這台裝置」。';items.push(li);
   }
+  phoneGuide.hidden=!stored||!rows.some(r=>r.here&&r.kind==='desktop')||rows.some(r=>r.kind==='phone'&&r.enabled);
+  if(!phoneGuide.hidden&&scroll)phoneGuide.open=true;
   list.replaceChildren(...items);
   const pending=rows.some(row=>row.probe?.state==='scheduled');
   if(scheduled&&!pending){message.textContent='';scheduled=false;}
@@ -362,7 +365,7 @@ export function mountPush(request){
    }
   },
   reset(){
-   waiting=null;booking=false;pair.hidden=true;pairNote.textContent=pairError.textContent='';
+   waiting=null;booking=false;phoneGuide.hidden=pair.hidden=true;pairNote.textContent=pairError.textContent='';
    epoch++;checking++;prepared=preparing=null;setup='';rows=[];local='unknown';stored=enabled=busy=test.disabled=scheduled=false;
    list.replaceChildren();message.textContent='';paint();
   }

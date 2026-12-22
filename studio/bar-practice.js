@@ -1,8 +1,8 @@
-import {spanName,fmt as f} from './continuous.js?v=0.59.5';
-import {checkSpan,referencePlans} from './continuous-bank.js?v=0.59.5';
-import {clearEnds} from './continuous-cuts.js?v=0.59.5';
-import {inflections,barEnvelope,sides} from './bar-envelope.js?v=0.59.5';
-import {checkDetail} from './bar-check.js?v=0.59.5';
+import {spanName,fmt as f} from './continuous.js?v=0.59.6';
+import {checkSpan,referencePlans} from './continuous-bank.js?v=0.59.6';
+import {clearEnds} from './continuous-cuts.js?v=0.59.6';
+import {inflections,barEnvelope,sides} from './bar-envelope.js?v=0.59.6';
+import {checkDetail} from './bar-check.js?v=0.59.6';
 
 export function detailPlans(tc){
  const plans=referencePlans(tc);
