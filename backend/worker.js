@@ -136,13 +136,21 @@ export class DriveSessions {
  }
  record(data,device,event){
   if(!this.activity.record(data.sub,device,event))return;
-  const recipients=Object.entries(data.devices).filter(([,d])=>d.origin===device.origin&&d.until>Date.now()&&d.push);
+  this.notify(data,device.origin,{...event,kind:device.kind??'unknown'});
+ }
+ notifyCloud(data,stage,reason){
+  // A server check is independent of any browser's automatic login.
+  const origins=new Set((this.env.ALLOWED_ORIGINS||'https://oxsum324.github.io').split(','));
+  for(const origin of origins)this.notify(data,origin,{cloud:true,stage,reason});
+ }
+ notify(data,origin,event){
+  const recipients=Object.entries(data.devices).filter(([,d])=>d.origin===origin&&d.until>Date.now()&&d.push);
   if(!recipients.length)return;
   this.background((async()=>{
    const keys=await this.storage.get('notification-key');
    if(!keys)return;
    await Promise.allSettled(recipients.map(async([hash,d])=>{
-    const code=await pushNotice(this.net,keys,d.push,{...event,kind:device.kind??'unknown'});
+    const code=await pushNotice(this.net,keys,d.push,event);
     if(code!==404&&code!==410)return;
     await this.serialize(async()=>{
      const latest=await this.storage.get('grant');
@@ -212,18 +220,33 @@ export class DriveSessions {
   const run=await this.serialize(async()=>{
    const data=await this.current();
    await this.sendProbes(data,Date.now());
+   const pending=pendingCheck(data,this.env);
    const claim=beginCheck(data,this.env,Date.now());
    await this.save(data);
+   // A lost invocation can exhaust the recovery attempts at alarm entry.
+   if(pending&&!claim&&pending.next===null&&['failed','unavailable'].includes(pending.outcome)){
+    this.notifyCloud(data,'check',pending.outcome==='failed'?'timeout':'settings');
+   }
    return claim;
   });
   if(!run)return;
   // Serialize changes to the stored grant, not the lengthy Drive transfers.
   // A background check never creates a device or changes its idle deadline.
+  let stage='renew';
   const renew=()=>this.serialize(async()=>{
    const data=await this.current();
    if(!data.refresh||data.renewalSince!==run.baseline||pendingCheck(data,this.env)?.next!==run.next)throw Error('Check cancelled');
-   const grant=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+   let grant;
+   try{
+    grant=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+   }catch(error){
+    // Revocation removes the grant and timers. Notify current subscribers
+    // once without re-creating any device or credential.
+    if(error.status===401&&!await this.storage.get('grant'))this.notifyCloud(data,'renew','auth');
+    throw error;
+   }
    await this.save(data);
+   stage='sync';
    return grant.access_token;
   });
   const session=async(token,path,options)=>{
@@ -233,18 +256,21 @@ export class DriveSessions {
    if(!response.ok)throw Error('Private verification folder unavailable');
    return response.json();
   };
-  let success=false;
+  let success=false,reason;
   try{
    await runCheck({run,renew,session,net:this.net});
    success=true;
-  }catch{
+  }catch(error){
+   reason=reasonFor(error);
    // No upstream errors, URLs, responses or credentials in the logs.
    // Bounded retries run from the same object, even with all browsers closed.
   }
   await this.serialize(async()=>{
    const data=await this.current();
+   const pending=pendingCheck(data,this.env);
    finishCheck(data,this.env,run,success,Date.now());
    await this.save(data);
+   if(pending?.outcome==='failed'&&pending.next===null)this.notifyCloud(data,stage,reason);
   });
  }
  async exchange(parameters,data){

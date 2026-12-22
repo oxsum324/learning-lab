@@ -227,6 +227,51 @@ test('僅既有授權可啟動雲端驗證，回傳排程狀態不公開，最�
  assert.equal(f.store.size,0);
 });
 
+test('關頁時七天雲端驗證只在終止失敗時推播，撤銷不復活、登出不發送',async()=>{
+ for(const mode of ['retry','revoked','crash','expired','logout','sync']){
+  const f=fixture(),now=Date.now(),due=now-1000;
+  const pc=await f.device('link',{code:'example',kind:'desktop'});
+  const phone=await f.device('link',{code:'example',kind:'phone'});
+  const obj=[...f.accounts.values()][0],grant=f.store.get('grant');
+  const sent=[];
+  obj.notify=(data,site,event)=>{
+   sent.push({event,site,count:Object.values(data.devices).filter(d=>d.origin===site&&d.push).length});
+  };
+  f.env.DRIVE_CHECK_AT=new Date(due).toISOString();
+  grant.renewalSince=due-7*86400000;
+  grant.check={due,baseline:grant.renewalSince,phase:'final',attempt:0,next:due};
+  for(const d of Object.values(grant.devices))d.push={endpoint:d.kind};
+  if(mode==='logout'){
+   await f.logout(phone.handle);await f.logout(pc.handle);
+   await obj.alarm();assert.equal(sent.length,0);continue;
+  }
+  if(mode==='crash')grant.check.attempt=3;
+  if(mode==='expired')grant.renewalSince=now;
+  if(mode==='revoked')f.answer.error='invalid_grant';
+  if(mode==='retry')f.answer.error='temporarily_unavailable';
+  if(mode==='retry'||mode==='sync'){
+   for(let i=0;i<2;i++){
+    await obj.alarm();
+    assert.equal(sent.length,0);
+    f.store.get('grant').check.next=due;
+   }
+  }
+  await obj.alarm();await obj.alarm();
+  assert.equal(sent.length,1,mode);
+  assert.equal(sent[0].count,2);
+  assert.equal(sent[0].site,origin);
+  assert.equal(sent[0].event.cloud,true);
+  assert.equal(sent[0].event.stage,mode==='sync'?'sync':['crash','expired'].includes(mode)?'check':'renew');
+  if(mode==='revoked'){
+   assert.equal(sent[0].event.reason,'auth');
+   assert.ok(!f.store.has('grant'));
+  }else{
+   assert.equal(f.store.get('grant').check.outcome,mode==='expired'?'unavailable':'failed');
+   assert.ok((await f.status(pc.handle)).devices.every(d=>!d.auto&&!d.sync));
+  }
+ }
+});
+
 test('以各瀏覽器自己的最早可確認時間起算七天，只有續期回傳實測時間',async()=>{
  const f=fixture(),pc=await f.login();
  assert.equal(pc.deviceResumedAt,undefined);
