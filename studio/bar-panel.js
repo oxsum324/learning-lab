@@ -1,9 +1,9 @@
-import {spanName} from './continuous.js?v=0.57.0';
-import {checkSpan,schedule} from './continuous-bank.js?v=0.57.0';
-import {barEnvelope} from './bar-envelope.js?v=0.57.0';
-import {checkDetail} from './bar-check.js?v=0.57.0';
-import {barPlot} from './bar-plot.js?v=0.57.0';
-import {limitFields,limitSteps,decisionFields,decisionSteps} from './bar-practice.js?v=0.57.0';
+import {spanName} from './continuous.js?v=0.58.0';
+import {checkSpan,schedule} from './continuous-bank.js?v=0.58.0';
+import {barEnvelope} from './bar-envelope.js?v=0.58.0';
+import {checkDetail} from './bar-check.js?v=0.58.0';
+import {barPlot} from './bar-plot.js?v=0.58.0';
+import {limitFields,limitSteps,decisionFields,decisionSteps} from './bar-practice.js?v=0.58.0';
 
 export function detailPanel({tc,beam,i,s,top,node,pick,solution,button,trendForm,mark}){
  const result=node('div'),count=top?s.top:s.bottom;

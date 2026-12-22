@@ -1,4 +1,6 @@
-import {TOPICS} from '../topics.js?v=0.57.0';
+import {mountActivity} from './drive-activity.js?v=0.58.0';
+import {advice} from './drive-issues.js?v=0.58.0';
+import {TOPICS} from '../topics.js?v=0.58.0';
 
 const deviceNames={phone:'手機',desktop:'電腦',tablet:'平板',unknown:'尚未辨識'};
 const clock=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -21,7 +23,10 @@ export function deviceCards({devices,asOf}){
    const phase=d.week?.outcome==='passed'?'已通過':d.week?.outcome==='failed'?'待重試':d.due<=asOf?'已到期，待驗證':'待滿七天';
    const sync=d.sync?.outcome,subject=TOPICS[d.sync?.topic]?.name;
    const result=sync==='synced'?'成功':sync==='conflict'?'已同步，草稿待選擇':'未完成';
-   cards.push({kind,name:title,here:d.here,phase,rows:[
+   const problems=[];
+   if(d.auto&&!d.auto.ok)problems.push('續期失敗。'+advice(d.auto.reason));
+   if(sync==='failed')problems.push('同步失敗。'+advice(d.sync.reason));
+   cards.push({kind,name:title,here:d.here,phase,problems,rows:[
     ['保持登入起算',time(d.since)],
     ['預計驗證時間',time(d.due)],
     ...(d.week?[[d.week.outcome==='passed'?'驗證通過':'驗證未完成',time(d.week.at),d.week.outcome==='passed'?'ok':'issue']]:[]),
@@ -51,6 +56,7 @@ function renderCard(item){
    rows.append(label('dt',term),detail);
   }
   card.append(rows);
+  for(const problem of item.problems)card.append(label('p',problem,'issue'));
   if(item.kind==='unknown')card.append(label('p','這個瀏覽器尚未回報類別。下次開啟新版後會自動辨識。'));
  }
  return card;
@@ -58,8 +64,9 @@ function renderCard(item){
 
 // Reports use the existing device credential. A temporary login may view
 // the same account's list, but cannot attribute a sync to another browser.
-export function mountDeviceStatus({client,request}){
+export function mountDeviceStatus({client,request,alerts,onUnsent}){
  const panel=document.getElementById('drive-devices');
+ const history=mountActivity({panel,request,time});
  const list=document.getElementById('drive-device-list');
  const note=document.getElementById('drive-device-note');
  const button=document.getElementById('drive-device-refresh');
@@ -67,6 +74,7 @@ export function mountDeviceStatus({client,request}){
  function stop(){
   epoch++;active=false;remembered=false;stamp='';
   queue=Promise.resolve();
+  history.stop();
   panel.hidden=true;list.replaceChildren();note.textContent='';
  }
  function send(event){
@@ -81,16 +89,20 @@ export function mountDeviceStatus({client,request}){
    if(!client.connected()&&event?.outcome!=='failed')return stop();
    button.disabled=true;
    try{
-    const report=await request(event);
+    const report=await request('status',event);
     if(ticket!==epoch)return;
     if(!client.connected())return stop();
     const cards=deviceCards(report);
     list.replaceChildren(...cards.map(renderCard));
+    history.update(report,remembered);
+    alerts.observe(report.devices);
     stamp=time(report.asOf);
     note.textContent='台灣時間 '+stamp+' 更新';
    }catch(e){
     if(ticket!==epoch)return;
+    if(event?.event==='sync'&&event.outcome==='failed'&&!e.status)onUnsent(event.reason);
     if(e.status===401||e.status===403||!client.connected()){
+     history.stop();
      list.replaceChildren();stamp='';
      note.textContent='無法確認登入，請重新連接後查看。';
     }else note.textContent=stamp?'無法更新，以下為 '+stamp+' 的紀錄。':'無法取得裝置狀態，請稍後再試。';

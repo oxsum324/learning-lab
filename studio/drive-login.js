@@ -1,5 +1,7 @@
-import {mountDeviceStatus} from './device-status.js?v=0.57.0';
-import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.57.0';
+import {reasonFor,retention,activityName} from './drive-issues.js?v=0.58.0';
+import {activityAlerts} from './drive-notify.js?v=0.58.0';
+import {mountDeviceStatus} from './device-status.js?v=0.58.0';
+import {browserKind,mountBrowserWeek} from './browser-week.js?v=0.58.0';
 
 // One explicitly trusted browser, shared across subjects and both entries.
 // Never include this database in a progress backup. A non-extractable key
@@ -50,7 +52,7 @@ export function deviceVault(clientId){
     if(expected&&old?.id!==expected)return null;
     const week=expected&&old.week?.since===deviceSince?old.week:
      Number.isSafeInteger(deviceSince)?{since:deviceSince}:undefined;
-    store.put({key,iv,body,id,week},SLOT);
+    store.put({key,iv,body,id,week,outbox:expected?old.outbox:undefined},SLOT);
     return {kind,secret,until,id,week};
    });
   },
@@ -101,9 +103,50 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  let pendingPopup,config,vault,saved,shortClient,codeClient,checking=false,busy=false,epoch=0,renewal,invalid=false;
  const panel=$('drive-check'),verify=$('drive-check-start'),reportLine=$('drive-check-result');
  const kind=browserKind(navigator);
- const devicesPanel=mountDeviceStatus({client,request:event=>saved?.kind==='device'?
-  deviceRequest(client,'status',{handle:saved.secret,...event}):client.request('/devices')});
- sync?.onResult(outcome=>devicesPanel.send({event:'sync',topic:client.topicId,outcome}));
+ const alerts=activityAlerts();
+ const alert=(type,reason)=>alerts.show('local-'+type,activityName(type),reason);
+ // An offline observation belongs only to the login which made it. Queue
+ // compact categories, never credentials, upstream responses or drafts.
+ function defer(activity,reason,id=saved?.id){
+  if(!id)return;
+  const at=Date.now(),request=crypto.randomUUID();
+  void transaction('readwrite',(store,record)=>{
+   if(record?.id!==id)return;
+   const outbox=(record.outbox??[]).filter(row=>row.at>at-retention);
+   outbox.push({activity,at,reason,request,topic:client.topicId});
+   store.put({...record,outbox},SLOT);
+  }).catch(()=>{});
+ }
+ let draining=false;
+ async function flushDeferred(){
+  if(draining||saved?.kind!=='device'||!client.connected())return;
+  draining=true;
+  const {id,secret}=saved;
+  try{
+   const rows=await transaction('readonly',(_,record)=>record?.id===id?record.outbox:[]);
+   for(const row of rows??[]){
+    if(saved?.id!==id)return;
+    if(row.at>Date.now()-retention)await deviceRequest(client,'delayed',{handle:secret,...row});
+    await transaction('readwrite',(store,record)=>{
+     if(record?.id!==id)return;
+     store.put({...record,outbox:record.outbox?.filter(x=>x.request!==row.request)},SLOT);
+    });
+   }
+  }catch{}finally{draining=false;}
+ }
+ const devicesPanel=mountDeviceStatus({client,alerts,onUnsent:reason=>defer('sync',reason),
+  request:(action,body)=>{
+   if(saved?.kind==='device')return deviceRequest(client,action,{handle:saved.secret,...body});
+   if(action==='history')return client.request('/devices/history?'+new URLSearchParams(body));
+   if(action==='status')return client.request('/devices');
+   throw Error('請先保持登入。');
+  }});
+ function syncResult(outcome,reason){
+  alert('sync',reason);
+  devicesPanel.send({event:'sync',topic:client.topicId,outcome,reason});
+  if(outcome!=='failed')void flushDeferred();
+ }
+ sync?.onResult(syncResult);
  const week=mountBrowserWeek({client,sync,report:outcome=>devicesPanel.send({event:'week',outcome}),update:(id,change)=>transaction('readwrite',(store,record)=>{
   if(record?.id!==id)return;
   const value=change(record.week);
@@ -122,7 +165,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.57.0');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.58.0');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -184,7 +227,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
  }
  function resetLocal(){
   epoch++;busy=false;
-  clearPage();saved=null;invalid=false;week.reset();
+  clearPage();saved=null;invalid=false;week.reset();alerts.reset();
   remember.checked=false;paint();report();
  }
  function signedOut(){
@@ -255,11 +298,14 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   report(grant);
   if(failed)message('無法記住登入，請確認瀏覽器允許網站儲存。本頁連線仍有效。');
  }
- async function attempt(getGrant,restoring,keep,opening=false){
+ async function attempt(getGrant,restoring,keep,opening=false,automatic=false){
   if(busy)return;
   busy=true;const ticket=++epoch;paint();
+  let grant;
+  const tracking=automatic&&restoring&&saved?.kind==='device';
   try{
-   const grant=await getGrant();
+   grant=await getGrant();
+   if(tracking&&ticket===epoch)alert('auto');
    await activate(grant,ticket,restoring,keep);
    const ok=ticket===epoch&&client.connected()&&saved?.kind==='device';
    if(ok&&opening&&restoring){
@@ -271,6 +317,15 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   catch(e){
    if(ticket!==epoch)return;
    const denied=e.status===401||e.status===403;
+   if(tracking){
+    const reason=reasonFor(e,navigator.onLine);
+    alert(grant?'sync':'auto',reason);
+    if(grant){
+     const {secret,id}=saved;
+     void deviceRequest(client,'status',{handle:secret,event:'sync',topic:client.topicId,outcome:'failed',reason})
+      .catch(()=>defer('sync',reason,id));
+    }else if(!e.status)defer('auto',reason);
+   }
    if(!client.connected()||!restoring||denied||saved?.kind==='short'||$('cloud-folder').hidden)clearPage();
    if(restoring&&saved?.kind==='device'&&(opening||denied))week.interrupted(denied);
    if(restoring&&denied&&saved){
@@ -287,7 +342,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   if(saved.until<=Date.now()){
    const {id,kind}=saved;
    resetLocal();
-   if(kind==='device')week.interrupted(true);
+   if(kind==='device'){week.interrupted(true);alert('auto','auth');}
    message('已到授權期限，請重新連接 Google。');
    status('登入已到期，本機紀錄仍保留。',true);
    try{await vault.remove(id);}catch{invalid=true;paint();}
@@ -297,10 +352,11 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   if(saved.kind==='short'&&client.connected())return;
   if(saved.kind==='device'&&!config.deviceSessions){
    week.interrupted();
+   if(automatic){alert('auto','settings');defer('auto','settings');}
    message('裝置續期服務暫時未啟用，請稍後再試。');paint();return;
   }
   return attempt(()=>saved.kind==='short'?{access_token:saved.secret,expires_in:Math.ceil((saved.until-Date.now())/1000)+60}:
-   deviceRequest(client,'resume',{handle:saved.secret,kind,automatic}),true,true,opening);
+   deviceRequest(client,'resume',{handle:saved.secret,kind,automatic}),true,true,opening,automatic);
  }
  async function popup(){
   if(!globalThis.google?.accounts?.oauth2)await new Promise((resolve,reject)=>{
@@ -357,8 +413,13 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
     // An offline start can fail before we know the OAuth client ID. Display
     // only the stored schedule. Never treat local metadata as a renewal.
     if(!config?.ready){
-     const pending=await transaction('readonly',(_,record)=>record?.week).catch(()=>null);
-     if(pending){week.plan({deviceSince:pending.since},pending);week.interrupted();}
+     const pending=await transaction('readonly',(_,record)=>record?.week&&{...record.week,id:record.id}).catch(()=>null);
+     if(pending){
+      week.plan({deviceSince:pending.since},pending);week.interrupted();
+      const reason=reasonFor(e,navigator.onLine);
+      alert('auto',reason==='unknown'?'settings':reason);
+      defer('auto',reason==='unknown'?'settings':reason,pending.id);
+     }
     }
    }
   }finally{checking=false;paint();}
