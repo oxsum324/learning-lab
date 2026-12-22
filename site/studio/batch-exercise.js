@@ -1,5 +1,5 @@
-import {fmt as f} from './continuous.js?v=0.55.1';
-import {detailPlans} from './bar-practice.js?v=0.55.1';
+import {fmt as f} from './continuous.js?v=0.55.2';
+import {detailPlans} from './bar-practice.js?v=0.55.2';
 
 export const batchRules=[
  '表 25.5.2.1 的甲級須同時滿足兩條件。整個搭接段 As實/As需 均至少為 2，且所需搭接長度內最高搭接面積比不超過 50%。其餘用乙級。實配量低於需求時仍須改配，延長為乙級不能補足缺筋。',

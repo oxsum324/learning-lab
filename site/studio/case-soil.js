@@ -1,4 +1,4 @@
-import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.55.1';
+import {ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.55.2';
 
 function drainage({alt,box,arrow,depth,path,text,val}){
  box(55,49,171,112,sand);

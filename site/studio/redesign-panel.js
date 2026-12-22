@@ -1,11 +1,11 @@
-import {topTension} from '../rc-loading.js?v=0.55.1';
-import {loadingRules} from './loading-bank.js?v=0.55.1';
-import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.55.1';
-import {bars} from '../rebar.js?v=0.55.1';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.55.1';
-import {examSolution} from './exam-bank.js?v=0.55.1';
-import {formulaReview} from './formula-review.js?v=0.55.1';
-import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.55.1';
+import {topTension} from '../rc-loading.js?v=0.55.2';
+import {loadingRules} from './loading-bank.js?v=0.55.2';
+import {initialPlan,options,innerOptions,sectionOptions,selectedBeam} from '../rc-redesign.js?v=0.55.2';
+import {bars} from '../rebar.js?v=0.55.2';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.55.2';
+import {examSolution} from './exam-bank.js?v=0.55.2';
+import {formulaReview} from './formula-review.js?v=0.55.2';
+import {planLabel,redesignAnswer,redesignRules,reference} from './redesign-bank.js?v=0.55.2';
 
 function layoutFigure(c,q){
  const {box,dot,text,finish,path}=canvas(c);

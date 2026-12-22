@@ -108,8 +108,22 @@ export class DriveSessions {
   const user=await verifyGoogle(this.net,oauth.access_token,this.env);
   if(data.sub&&data.sub!==user.sub)fail(403,'授權帳戶已變更，未續期。');
   data.sub=user.sub;
-  if(oauth.refresh_token)data.refresh=oauth.refresh_token;
-  return {access_token:oauth.access_token,expires_in:Number(oauth.expires_in)};
+  // Keep the original timestamp across ordinary access-token renewals.
+  // Never infer a Google deadline from the device's sliding idle window.
+  const now=Date.now();
+  if(typeof oauth.refresh_token==='string'&&oauth.refresh_token&&oauth.refresh_token!==data.refresh){
+   data.refresh=oauth.refresh_token;
+   data.renewalSince=now;
+   delete data.renewalDeadline;
+  }
+  const seconds=Number(oauth.refresh_token_expires_in);
+  if(data.refresh&&Number.isSafeInteger(seconds)&&seconds>0&&now+seconds*1000<=8640000000000000){
+   data.renewalDeadline=now+seconds*1000;
+  }
+  const grant={access_token:oauth.access_token,expires_in:Number(oauth.expires_in)};
+  if(Number.isSafeInteger(data.renewalSince))grant.renewalSince=data.renewalSince;
+  if(Number.isSafeInteger(data.renewalDeadline))grant.renewalDeadline=data.renewalDeadline;
+  return grant;
  }
  async handle({origin,action,code,handle}){
   const data=await this.current();

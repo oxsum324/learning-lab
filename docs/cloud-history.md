@@ -1,5 +1,14 @@
 # 私人雲端歷史與跨裝置練習
 
+## v0.55.2　正式發布與密鑰輪替
+
+Google Auth Platform 的目標對象已切換為「實際運作中」。同意頁使用正式首頁與隱私權說明。OAuth 允許外部帳戶發起登入，私人歷史服務仍逐次檢查指定帳戶、來源、用戶端與 `drive.file` 權限。正式發布和 Google 品牌審查是兩件事。
+
+- 轉正式後重新授權一次。先前測試階段的授權可能仍有原本的期限。[Google 正式發布與測試限制](https://support.google.com/cloud/answer/15549945?hl=zh-TW)
+- 「續期授權取得於」顯示後端首次收到該份更新憑證的時間。既有資料缺少時間時不補填。換科、重整、重新取得短效存取憑證及輪替用戶端密鑰都不改這個時間。只有 Google [提供授權期限](https://developers.google.com/identity/protocols/oauth2/web-server#exchange-authorization-code) 才顯示，未提供時仍可能因撤銷授權、帳戶政策等事由失效。
+- [輪替用戶端密鑰](https://support.google.com/cloud/answer/15549257?hl=zh-TW) 時保留正在使用的密鑰。先將新值部署為正式 Worker 的加密 Secret，確認自動續期及雙向同步後才停用舊值，並於停用後重新驗證。保留指定帳戶和裝置儲存繫結。不要將密鑰、授權碼、帳號、個人收據或裝置資料提交至 Git。
+- 驗證時先確認登入頁的授權取得時間晚於正式發布時間，再重新載入頁面，核對會自動連接、同步並保留取得時間。最後執行下方雙向驗證。即時續期成功不能證明已連續使用超過七天。
+
 ## v0.55.1　寫入前複核版本
 
 [Drive 版本號](https://developers.google.com/workspace/drive/api/reference/rest/v3/files)也會受檔案內容以外的伺服器變更影響。清單與寫入前版本不一致時，先核對裝置和內容摘要，再略過快取重新下載、重算 SHA-256，最後複查權限及檔案資訊。若有其他裝置、分享權限或內容變動，停止覆寫，保留本機紀錄。

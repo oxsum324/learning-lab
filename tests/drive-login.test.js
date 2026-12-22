@@ -95,6 +95,42 @@ test('伺服器保留更新憑證，兩台裝置各自續期與登出，最後�
  await assert.rejects(f.resume(mobile.handle),e=>e.status===401);
 });
 
+test('正式授權的取得時間不隨登入、續期或用戶端密鑰輪替而重設',async()=>{
+ const f=fixture(),start=Date.now();
+ f.answer.refresh_token_expires_in=3600;
+ const pc=await f.login();
+ assert.ok(pc.renewalSince>=start&&pc.renewalSince<=Date.now());
+ assert.equal(pc.renewalDeadline,pc.renewalSince+3600000);
+ delete f.answer.refresh_token;
+ delete f.answer.refresh_token_expires_in;
+ f.env.GOOGLE_CLIENT_SECRET='rotated-test-secret';
+ const resumed=await f.resume(pc.handle);
+ assert.equal(f.requests.at(-2).options.body.get('client_secret'),'rotated-test-secret');
+ assert.equal(resumed.renewalSince,pc.renewalSince);
+ assert.equal(resumed.renewalDeadline,pc.renewalDeadline);
+ const second=await f.login();
+ assert.equal(second.renewalSince,pc.renewalSince);
+ assert.equal(second.renewalDeadline,pc.renewalDeadline);
+ assert.ok(!JSON.stringify([resumed,second]).includes('rotated-test-secret'));
+ assert.ok(!JSON.stringify([resumed,second]).includes('synthetic-refresh-token'));
+});
+
+test('舊紀錄不推測取得日期，只有 Google 核發不同的更新憑證才建立新時間',async()=>{
+ const f=fixture(),pc=await f.login();
+ const saved=f.store.get('grant');
+ delete saved.renewalSince;
+ saved.renewalDeadline=Date.now()+90000;
+ const old=await f.resume(pc.handle);
+ assert.equal(old.renewalSince,undefined);
+ assert.equal(old.renewalDeadline,saved.renewalDeadline);
+ const start=Date.now();
+ f.answer.refresh_token='new-production-grant';
+ const renewed=await f.login();
+ assert.ok(renewed.renewalSince>=start);
+ assert.equal(renewed.renewalDeadline,undefined);
+ assert.equal((await f.resume(pc.handle)).renewalSince,renewed.renewalSince);
+});
+
 test('短效回退、授權撤銷、閒置失效與更新憑證輪替',async()=>{
  const f=fixture();
  delete f.answer.refresh_token;

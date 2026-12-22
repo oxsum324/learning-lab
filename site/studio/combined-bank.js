@@ -1,6 +1,6 @@
-import {combinedDesign} from '../rc-combined.js?v=0.55.1';
-import {betaRule,phiRule} from '../rc-strength.js?v=0.55.1';
-import {interactionRules,sectionSteps,demandSteps,longitudinalSteps,spacingSteps} from './interaction-bank.js?v=0.55.1';
+import {combinedDesign} from '../rc-combined.js?v=0.55.2';
+import {betaRule,phiRule} from '../rc-strength.js?v=0.55.2';
+import {interactionRules,sectionSteps,demandSteps,longitudinalSteps,spacingSteps} from './interaction-bank.js?v=0.55.2';
 
 const f=x=>Number(x.toPrecision(7));
 const strain=x=>Number(x.toFixed(6));

@@ -1,7 +1,7 @@
-import {name,spanName,fmt as f,units} from './continuous.js?v=0.55.1';
-import {trialName} from './continuous-bank.js?v=0.55.1';
-import {interactionRules} from './interaction-bank.js?v=0.55.1';
-import {redesignRules} from './redesign-bank.js?v=0.55.1';
+import {name,spanName,fmt as f,units} from './continuous.js?v=0.55.2';
+import {trialName} from './continuous-bank.js?v=0.55.2';
+import {interactionRules} from './interaction-bank.js?v=0.55.2';
+import {redesignRules} from './redesign-bank.js?v=0.55.2';
 
 export const continuousRules=[
  '各跨用 m 與 tf。g＝γbh，I＝bh³/12。相同 E 與相同勁度折減因子可約去，取 rᵢ＝(Iᵢ/Lᵢ)/(I₁/L₁)。b ≤ h 時以實心矩形近似 J＝hb³[1/3−0.21(b/h)(1−(b/h)⁴/12)]，不可用極慣性矩替代。',
