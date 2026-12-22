@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorker,DriveSessions} from '../backend/worker.js';
-import {deviceRequest} from '../site/studio/drive-login.js';
+import {deviceRequest,describeCheck} from '../site/studio/drive-login.js';
 
 test('Worker 部署入口僅匯出請求處理器與裝置登入類別',async()=>{
  const entry=await import('../backend/entry.js');
@@ -145,5 +145,31 @@ test('短效回退、授權撤銷、閒置失效與更新憑證輪替',async()=>
  delete f.answer.error;await f.login();
  for(const session of Object.values(f.store.get('grant').devices))session.until=Date.now()-1;
  await [...f.accounts.values()][0].alarm();
+ assert.equal(f.store.size,0);
+});
+
+test('僅既有授權可啟動雲端驗證，回傳排程狀態不公開，最後登出撤銷計時器',async()=>{
+ const f=fixture();
+ const due=Date.now()+7*86400000+300000;
+ f.env.DRIVE_CHECK_AT=new Date(due).toISOString();
+ const pc=await f.login();
+ assert.equal(pc.renewalCheck,undefined);
+ const grant=await f.resume(pc.handle);
+ assert.equal(grant.renewalCheck.due,due);
+ const first=f.store.get('alarm');
+ assert.ok(first<due);
+ assert.equal(first,grant.renewalCheck.next);
+ await f.resume(pc.handle);
+ assert.equal(f.store.get('alarm'),first);
+ assert.equal(describeCheck(null),'');
+ assert.match(describeCheck(grant.renewalCheck),/正在預演/);
+ assert.match(describeCheck({due,probe:'passed'}),/預演已通過/);
+ assert.doesNotMatch(describeCheck({due,probe:'passed'}),/七天雲端驗證已通過/);
+ assert.match(describeCheck({due,outcome:'passed'}),/七天雲端驗證已通過/);
+ assert.match(describeCheck({due,outcome:'failed'}),/未通過/);
+ assert.match(describeCheck({due,outcome:'unavailable'}),/未完成/);
+ const config=await (await f.call('/config')).text();
+ assert.ok(!config.includes(f.env.DRIVE_CHECK_AT)&&!config.includes(String(due)));
+ await f.logout(pc.handle);
  assert.equal(f.store.size,0);
 });

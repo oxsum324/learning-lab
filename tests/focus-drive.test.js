@@ -4,6 +4,8 @@ import {focusStore,focusHistory,pendingParts,snapshot,focusKey,validateFocus,mer
 import {focusCases,dayCase} from '../site/studio/focus-bank.js';
 import {verifyDriveRenewal} from '../site/studio/drive-check.js';
 import {driveReplica} from '../site/studio/focus-drive.js';
+import {DriveSessions} from '../backend/worker.js';
+import {armCheck,beginCheck,finishCheck,WEEK} from '../backend/renewal-check.js';
 import {CloudHistory} from '../site/cloud-history.js';
 import {TOPICS} from '../site/topics.js';
 
@@ -28,7 +30,7 @@ function service(){
   assert.equal(u.origin,'https://www.googleapis.com');
   assert.equal(init.headers.Authorization,'Bearer fake-token');
   assert.equal(init.credentials,'omit');
-  assert.equal(init.redirect,'error');
+  assert.equal(init.redirect,state.edge?'manual':'error');
   const id=u.pathname.split('/').at(-1);
   events.push(init.method+' '+u.pathname+u.search);
   if(state.status)return new Response('',{status:state.status});
@@ -226,4 +228,88 @@ test('未續期、正式資料夾或權限變更不可判定驗證通過',async(
  s.folder.permissions.push({type:'anyone',role:'reader'});
  await assert.rejects(verifyDriveRenewal(client,async()=>true,()=>{}),/權限/);
  assert.equal(s.files.size,0);
+});
+
+test('雲端計時器獨立於裝置，逾期直接執行七天實測並讀回私人收據',async()=>{
+ const s=service(),now=Date.now(),until=now+WEEK,baseline=now-WEEK-60000,due=now-30000;
+ s.edge=true;
+ const env={GOOGLE_CLIENT_ID:'test-client',GOOGLE_CLIENT_SECRET:'test-server-secret',ALLOWED_EMAIL:'owner@example.com',
+  DRIVE_CHECK_AT:new Date(due).toISOString()};
+ s.folder.appProperties={app:'learning-lab-verification-v1',owner:'1234'};
+ const data={devices:{private:{until}},sub:'1234',refresh:'old-private-grant',renewalSince:baseline};
+ armCheck(data,env,baseline+100);
+ const store=new Map();
+ const storage={get:async k=>structuredClone(store.get(k)),put:async(k,v)=>store.set(k,structuredClone(v)),
+  delete:async k=>store.delete(k),setAlarm:async n=>store.set('alarm',n),deleteAlarm:async()=>store.delete('alarm')};
+ const serviceWorker=new DriveSessions({storage},env);
+ let renewals=0;
+ serviceWorker.net=async(url,init)=>{
+  if(url==='https://oauth2.googleapis.com/token'){
+   assert.equal(init.body.get('grant_type'),'refresh_token');
+   assert.equal(init.body.get('refresh_token'),data.refresh);
+   renewals++;
+   return Response.json({access_token:'fake-token',expires_in:3600});
+  }
+  if(url.startsWith('https://oauth2.googleapis.com/tokeninfo?')){
+   return Response.json({sub:data.sub,aud:env.GOOGLE_CLIENT_ID,expires_in:3600,email_verified:true,email:env.ALLOWED_EMAIL,scope:'https://www.googleapis.com/auth/drive.file'});
+  }
+  const u=new URL(url);
+  if(u.searchParams.get('q')?.includes('application/vnd.google-apps.folder')){
+   assert.ok(u.searchParams.get('q').includes('learning-lab-verification-v1'));
+   return Response.json({files:[{id:s.folder.id}]});
+  }
+  if(u.pathname.endsWith('/'+s.folder.id))return Response.json(s.folder);
+  return s.fetcher(url,init);
+ };
+ await serviceWorker.save(data);
+ assert.equal(store.get('alarm'),baseline+15100);
+ await serviceWorker.alarm();
+ assert.equal(store.get('grant').check.outcome,'passed');
+ assert.equal(store.get('alarm'),until);
+ assert.equal(store.get('grant').devices.private.until,until);
+ assert.equal(s.files.size,3);
+ const file=[...s.files.values()].find(f=>f.meta.mimeType==='text/plain');
+ assert.match(file.meta.name,/-final\.txt$/);
+ const receipt=JSON.parse(file.body);
+ assert.equal(receipt.phase,'final');
+ assert.equal(receipt.attempts,2);
+ assert.ok(Date.parse(receipt.renewedAt)-Date.parse(receipt.baseline)>=WEEK);
+ assert.deepEqual(receipt.checks,['renewed','folder','drafts','retry','correction']);
+ assert.doesNotMatch(file.body,/example.com|fake-token|test-server-secret|old-private-grant|myFolder/);
+ await serviceWorker.alarm();
+ assert.equal(renewals,1);
+});
+
+test('驗證預演不能充當七天實測，臨時故障有界重試，授權改變時不冒充通過',()=>{
+ const now=Date.now(),due=now+WEEK,env={DRIVE_CHECK_AT:new Date(due).toISOString()};
+ const data={refresh:'grant',devices:{pc:{until:due+WEEK}},renewalSince:now};
+ armCheck(data,{},now);
+ assert.equal(data.check,undefined);
+ armCheck(data,env,now);
+ assert.equal(beginCheck(data,env,now),undefined);
+ const pre=beginCheck(data,env,now+20000);
+ assert.equal(pre.phase,'probe');
+ finishCheck(data,env,pre,true,now+40000);
+ assert.equal(data.check.next,due);
+ assert.equal(beginCheck(data,env,due-1),undefined);
+ const interrupted=structuredClone(data);
+ Object.assign(interrupted.check,{phase:'probe',next:now+30000,attempt:3});
+ assert.equal(beginCheck(interrupted,env,now+30000),undefined);
+ assert.equal(interrupted.check.next,due);
+ assert.equal(interrupted.check.probe,'failed');
+ assert.equal(beginCheck(interrupted,env,due).phase,'final');
+ const other=structuredClone(data);
+ other.renewalSince++;
+ assert.equal(beginCheck(other,env,due),undefined);
+ assert.equal(other.check.outcome,'unavailable');
+ for(let attempt=1;attempt<=3;attempt++){
+  const time=data.check.next,run=beginCheck(data,env,time);
+  assert.equal(run.phase,'final');
+  assert.equal(run.attempt,attempt);
+  assert.equal(beginCheck(data,env,time),undefined);
+  finishCheck(data,env,run,false,time+1);
+ }
+ assert.equal(data.check.outcome,'failed');
+ assert.equal(data.check.next,null);
+ assert.equal(beginCheck(data,env,due+600000),undefined);
 });

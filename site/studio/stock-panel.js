@@ -1,6 +1,6 @@
-import {stockPlan,checkLayout} from './beam-stock.js?v=0.55.2';
-import {stockSteps,stockFields} from './stock-exercise.js?v=0.55.2';
-import {trendNumber} from './trends.js?v=0.55.2';
+import {stockPlan,checkLayout} from './beam-stock.js?v=0.55.3';
+import {stockSteps,stockFields} from './stock-exercise.js?v=0.55.3';
+import {trendNumber} from './trends.js?v=0.55.3';
 
 export function strips(node,groups,stock){
  const box=node('div',undefined,'stock-strips');

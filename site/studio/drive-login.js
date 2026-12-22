@@ -75,6 +75,18 @@ export async function deviceRequest(client,action,body){
  return result;
 }
 
+export function describeCheck(check){
+ if(!Number.isSafeInteger(check?.due))return '';
+ const date=new Date(check.due).toLocaleString('zh-TW');
+ if(check.outcome==='passed')return '七天雲端驗證已通過。';
+ if(check.outcome==='failed')return '七天雲端驗證未通過，請確認雲端授權及連線。';
+ if(check.outcome==='unavailable')return '七天雲端驗證未完成，請確認原授權及排程。';
+ if(check.phase==='final'&&check.attempt>0)return '七天雲端驗證執行中，正在等候結果或重試。';
+ const preflight=check.probe==='passed'?'預演已通過。':check.probe==='failed'?'預演未通過。':
+  check.phase==='probe'?'正在預演雲端驗證。':'';
+ return preflight+'七天雲端驗證排定於 '+date+'。';
+}
+
 // Session restoration is independent of the popup library. A reload does
 // not request new Google consent or open a window without a user gesture.
 export function mountDriveLogin({client,status,history,sync,controls,reset}){
@@ -94,7 +106,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
   updateCheck();
   const progress=text=>{reportLine.textContent=text;};
   try{
-   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.2');
+   const {verifyDriveRenewal}=await import('./drive-check.js?v=0.55.3');
    const receipt=await verifyDriveRenewal(client,async()=>{
     if(!saved||saved.kind!=='device'||busy)return false;
     const stored=await vault.read();
@@ -145,7 +157,7 @@ export function mountDriveLogin({client,status,history,sync,controls,reset}){
    const date=ms=>new Date(ms).toLocaleString('zh-TW');
    const issued=Number.isSafeInteger(since)?'續期授權取得於 '+date(since)+'。':'';
    const limit=Number.isSafeInteger(deadline)?'Google 授權期限為 '+date(deadline)+'。':'';
-   message('已記住這台裝置，登入會自動續期。'+issued+limit+'閒置 30 天或 Google 授權失效時須重新連接。');
+   message('已記住這台裝置，登入會自動續期。'+issued+limit+'閒置 30 天或 Google 授權失效時須重新連接。'+describeCheck(grant?.renewalCheck));
    schedule(client.expires-Date.now()-120000);
   }else if(saved){
    message('已記住至 '+new Date(saved.until).toLocaleString('zh-TW')+'，到期後須重新連接 Google。');

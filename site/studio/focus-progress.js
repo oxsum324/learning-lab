@@ -1,4 +1,4 @@
-import {draftsOf,focusHistory,needsRetry,pendingParts} from './focus-records.js?v=0.55.2';
+import {draftsOf,focusHistory,needsRetry,pendingParts} from './focus-records.js?v=0.55.3';
 
 const date=at=>new Date(at).toLocaleString('zh-TW');
 const name=q=>(q.day?'D'+String(q.day).padStart(2,'0')+' 加練':'趨勢特訓')+' · '+q.title+' · 第 '+q.part+' 小題';

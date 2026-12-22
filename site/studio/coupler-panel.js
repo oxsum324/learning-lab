@@ -1,6 +1,6 @@
-import {profiles,projectRules,specimens} from './couplers.js?v=0.55.2';
-import {trendNumber} from './trends.js?v=0.55.2';
-import {canvas,teal,blue,rust} from './case-art.js?v=0.55.2';
+import {profiles,projectRules,specimens} from './couplers.js?v=0.55.3';
+import {trendNumber} from './trends.js?v=0.55.3';
+import {canvas,teal,blue,rust} from './case-art.js?v=0.55.3';
 
 export function rodPlot(v){
  const z=v.mix;

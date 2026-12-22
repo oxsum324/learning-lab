@@ -1,18 +1,18 @@
-import {depthRule} from '../beam-depth.js?v=0.55.2';
-import {stepRow,progressiveList} from './step-row.js?v=0.55.2';
-import {exampleSteps} from './worked-steps.js?v=0.55.2';
-import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.55.2';
-import {barReference,formulaReview,relatedFormulas} from './formula-review.js?v=0.55.2';
-import {variant} from './variant-bank.js?v=0.55.2';
-import {morningExercise} from './morning.js?v=0.55.2';
-import {noonExercise} from './noon.js?v=0.55.2';
-import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.55.2';
-import {columnReference,lengthHint} from './column-reference.js?v=0.55.2';
-import {formulaNode} from './formula-notation.js?v=0.55.2';
-import {trendNumber} from './trends.js?v=0.55.2';
-import {problemDiagram} from './diagram.js?v=0.55.2';
-import {readDiagram} from './read-diagram.js?v=0.55.2';
-import {variationCount} from './variant-bank.js?v=0.55.2';
+import {depthRule} from '../beam-depth.js?v=0.55.3';
+import {stepRow,progressiveList} from './step-row.js?v=0.55.3';
+import {exampleSteps} from './worked-steps.js?v=0.55.3';
+import {dailyTime,dateKey,dailyExercise,retryExercise,recordRecall,recentRecall,recallSummary} from './daily-plan.js?v=0.55.3';
+import {barReference,formulaReview,relatedFormulas} from './formula-review.js?v=0.55.3';
+import {variant} from './variant-bank.js?v=0.55.3';
+import {morningExercise} from './morning.js?v=0.55.3';
+import {noonExercise} from './noon.js?v=0.55.3';
+import {stepTolerance,acceptsStep,answerLines} from './review-step.js?v=0.55.3';
+import {columnReference,lengthHint} from './column-reference.js?v=0.55.3';
+import {formulaNode} from './formula-notation.js?v=0.55.3';
+import {trendNumber} from './trends.js?v=0.55.3';
+import {problemDiagram} from './diagram.js?v=0.55.3';
+import {readDiagram} from './read-diagram.js?v=0.55.3';
+import {variationCount} from './variant-bank.js?v=0.55.3';
 
 const slots=['早','午','晚'];
 export function dailyTask(slot,plan,course,index){

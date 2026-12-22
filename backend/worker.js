@@ -1,3 +1,4 @@
+import {armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './renewal-check.js';
 import {validateState} from '../site/core.js';
 import {TOPICS} from '../site/topics.js';
 import {validateReceipt,receiptProgress,RECEIPT_MAX_BYTES,validRun} from '../site/verification/receipt-model.js';
@@ -77,6 +78,8 @@ export class DriveSessions {
    await this.storage.deleteAlarm();
    return;
   }
+  const check=pendingCheck(data,this.env);
+  if(check)dates.push(check.next);
   await this.storage.setAlarm(Math.min(...dates));
   await this.storage.put('grant',data);
  }
@@ -89,7 +92,44 @@ export class DriveSessions {
   if(changed)await this.save(grant);
   return Object.keys(grant.devices).length?grant:{devices:{}};
  }
- alarm(){return this.serialize(async()=>{await this.save(await this.current());});}
+ async alarm(){
+  const run=await this.serialize(async()=>{
+   const data=await this.current();
+   const claim=beginCheck(data,this.env,Date.now());
+   await this.save(data);
+   return claim;
+  });
+  if(!run)return;
+  // Serialize changes to the stored grant, not the lengthy Drive transfers.
+  // A background check never creates a device or changes its idle deadline.
+  const renew=()=>this.serialize(async()=>{
+   const data=await this.current();
+   if(!data.refresh||data.renewalSince!==run.baseline||pendingCheck(data,this.env)?.next!==run.next)throw Error('Check cancelled');
+   const grant=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
+   await this.save(data);
+   return grant.access_token;
+  });
+  const session=async(token,path,options)=>{
+   if(path!=='/session?space=verification'||options.method!=='POST')throw Error('Unsafe verification scope');
+   const request=new Request('https://sessions.internal'+path,{method:'POST',headers:{Authorization:'Bearer '+token}});
+   const response=await createWorker(this.net).fetch(request,this.env);
+   if(!response.ok)throw Error('Private verification folder unavailable');
+   return response.json();
+  };
+  let success=false;
+  try{
+   await runCheck({run,renew,session,net:this.net});
+   success=true;
+  }catch{
+   // No upstream errors, URLs, responses or credentials in the logs.
+   // Bounded retries run from the same object, even with all browsers closed.
+  }
+  await this.serialize(async()=>{
+   const data=await this.current();
+   finishCheck(data,this.env,run,success,Date.now());
+   await this.save(data);
+  });
+ }
  async exchange(parameters,data){
   const response=await this.net('https://oauth2.googleapis.com/token',{
    method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
@@ -144,6 +184,12 @@ export class DriveSessions {
   }
   result.until=Date.now()+MAX_AGE;
   data.devices[hash]={origin,until:result.until};
+  if(action==='resume')armCheck(data,this.env,Date.now());
+  const check=data.check;
+  if(check&&check.due===Date.parse(this.env.DRIVE_CHECK_AT)){
+   result.renewalCheck={due:check.due,phase:check.phase,next:check.next,attempt:check.attempt,
+    outcome:check.outcome,probe:check.probe};
+  }
   await this.save(data);
   return json(result);
  }
