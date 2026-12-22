@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.50.0"><link rel="stylesheet" href="studio.css?v=0.50.0"></head>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1324"><title>題組工作室｜學習工作室</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="../style.css?v=0.51.0"><link rel="stylesheet" href="studio.css?v=0.51.0"></head>
 <body class="studio is-loading"><a class="skip-link" href="#content">跳至練習內容</a>
 <header class="studio-header">
   <a id="classic-link" href="../" class="studio-brand">
@@ -89,6 +89,11 @@
           <p id="budget-note" class="budget-note"></p>
         </div>
       </header>
+      <details id="focus-day" class="paper focus-day">
+        <summary id="focus-caption"></summary>
+        <p class="muted">每五天輪練五類題型，每輪條件不同。加練供自行核對，切換課次保留本頁輸入，換科或重整會清除，不計入原五組提交。</p>
+        <div id="focus-question"></div>
+      </details>
       <section id="warmup-panel" class="paper">
         <div class="section-title">
           <div><p class="eyebrow">閉卷前模型檢索</p><h2>三題暖身，校準控制條件與符號。</h2></div>
@@ -180,13 +185,18 @@
         <p class="eyebrow">結構化演練矩陣</p>
         <h1>30 天能力路線</h1>
       </header>
-      <details id="exam-radar" class="paper exam-radar"><summary>本科 105～114 年常考題型熱度統計與複習優先序</summary><ul id="exam-radar-list"></ul><p class="muted">依據 105～114 年結構技師歷屆試題統計（僅供優先序參考，非官方命題預測）。</p></details>
+      <details id="exam-radar" class="paper exam-radar">
+        <summary>105～115 年常考題型與近三年趨勢</summary>
+        <label class="stat-chooser">比較科目<select id="stat-subject"></select></label>
+        <div id="exam-radar-list"></div>
+        <p class="muted">深色代表該年出題。高頻核心為 11 年中出現至少 7 年，常考重點為 4～6 年。此為章別統計，未預測下次命題。</p>
+      </details>
       <div class="route-toolbar paper-bar">
         <label>搜尋課題<input id="route-search" type="search" maxlength="100" placeholder="例如：力法、預力、壓密"></label>
         <label>排序方式<select id="route-sort" aria-label="排序方式"><option value="day">課次順序（D01→D30）</option><option value="freq-desc">常考熱度排行（高→低）</option><option value="diff-desc">難易度排行（魔王榜）</option><option value="diff-asc">難易度排行（打底榜）</option></select></label>
         <button type="button" id="route-next">接續建議課次 →</button>
       </div>
-      <div class="filter-bar" id="route-filters" role="group" aria-label="篩選課次狀態"><button type="button" data-route-filter="all" aria-pressed="true">全部</button><button type="button" data-route-filter="core" aria-pressed="false">必考核心</button><button type="button" data-route-filter="draft" aria-pressed="false">有草稿</button><button type="button" data-route-filter="review" aria-pressed="false">待重練</button><button type="button" data-route-filter="todo" aria-pressed="false">未開始</button><button type="button" data-route-filter="done" aria-pressed="false">已提交</button></div>
+      <div class="filter-bar" id="route-filters" role="group" aria-label="篩選課次狀態"><button type="button" data-route-filter="all" aria-pressed="true">全部</button><button type="button" data-route-filter="core" aria-pressed="false">高頻核心</button><button type="button" data-route-filter="draft" aria-pressed="false">有草稿</button><button type="button" data-route-filter="review" aria-pressed="false">待重練</button><button type="button" data-route-filter="todo" aria-pressed="false">未開始</button><button type="button" data-route-filter="done" aria-pressed="false">已提交</button></div>
       <section id="retry-queue" class="paper" hidden></section>
       <p id="route-summary" class="muted"></p>
       <div id="route-list"></div>
@@ -198,9 +208,10 @@
         <p id="exam-intro"></p>
       </header>
       <div class="trend-choices paper-bar">
-        <label>練習類型<select id="trend-mode"><option value="exam">自編｜技師模擬大題</option><option value="warmup">自編｜暖身例題</option><option value="challenge">自編｜跨章整合挑戰</option></select></label>
+        <label>練習類型<select id="trend-mode"><option value="focus">趨勢複合特訓｜105～115 年</option><option value="exam">自編｜技師模擬大題</option><option value="warmup">自編｜暖身例題</option><option value="challenge">自編｜跨章整合挑戰</option></select></label>
         <label class="trend-picker">跳至題目<select id="trend-jump"></select></label>
       </div>
+      <div class="focus-actions"><button type="button" id="show-radar" class="secondary">五科考頻與趨勢</button><button type="button" id="show-focus">趨勢複合特訓</button></div>
       <p class="trend-disclosure">依歷屆考點自編，配分供練習參考。原卷連結可回查相關題型。換科或重新整理會清除本頁試算。</p>
       <div id="trends-list"></div>
     </section>
@@ -293,8 +304,8 @@
         <button id="cloud-more" hidden>更多歷史</button>
       </article>
     </section>
-    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.50.0</span></footer>
+    <footer>保留原稿，訂正另寫。數值核對適用於明示題設模型，完整工程能力仍需審閱。<span>題組工作室 v0.51.0</span></footer>
   </main>
 </div>
-<script type="module" src="app.js?v=0.50.0"></script>
+<script type="module" src="app.js?v=0.51.0"></script>
 </body></html>

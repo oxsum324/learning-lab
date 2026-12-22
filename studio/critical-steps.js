@@ -1,8 +1,8 @@
-import {atSection,spanName,name,fmt as f} from './continuous.js?v=0.50.0';
-import {peakCut,peakEnvelope,endCuts} from './continuous-cuts.js?v=0.50.0';
-import {trial} from './continuous-bank.js?v=0.50.0';
-import {sectionCheck} from './resize-bank.js?v=0.50.0';
-import {bars} from '../rebar.js?v=0.50.0';
+import {atSection,spanName,name,fmt as f} from './continuous.js?v=0.51.0';
+import {peakCut,peakEnvelope,endCuts} from './continuous-cuts.js?v=0.51.0';
+import {trial} from './continuous-bank.js?v=0.51.0';
+import {sectionCheck} from './resize-bank.js?v=0.51.0';
+import {bars} from '../rebar.js?v=0.51.0';
 
 export const criticalRules=[
  '支承寬 a 沿梁軸量。L 為支承中心距，矩陣沿用 L，不縮成淨跨。若寬度以 mm 給定，左、右支承面座標分別為 xL＝a左/2000、xR＝L−a右/2000，x 以 m 計。',

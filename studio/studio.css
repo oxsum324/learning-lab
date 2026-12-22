@@ -2124,3 +2124,38 @@ body:has(.exam-reader[open]){overflow:hidden}
  .diagram-tools .secondary{padding-inline:3px;font-size:.82rem}
  .diagram-data dt,.diagram-data dd{padding:4px 6px}
 }
+
+/* Frequency by year and the optional, in-session exam problem for each day. */
+#trends,#exam-radar,.focus-day,.focus-day .trend-card{scroll-margin-top:88px;min-width:0}
+.stat-chooser{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat-chooser select{max-width:100%;width:auto;min-width:0;flex:1 1 200px;margin:0}
+.focus-day{padding:14px 18px;margin:12px 0;border-left:4px solid #087e83}
+.focus-day>summary,.stat-group strong,.exam-radar>summary{font-weight:750;color:#123f5d;cursor:pointer}
+#focus-question .trend-card{box-shadow:none;border:none;padding:0;margin-top:16px}
+.focus-actions,.stat-refs{display:flex;gap:8px;flex-wrap:wrap}
+.focus-actions{margin:10px 0}
+.focus-actions button{flex:1 1 130px;padding:9px 5px;font-size:14px}
+.focus-advice,.focus-evidence{padding:12px 14px;background:#e9f6f6;border-radius:10px;color:#154b55;line-height:1.75}
+.focus-evidence,.route-focus,.stat-rate{font-size:14px;font-weight:600}
+.route-item .route-focus{max-width:100%;min-height:40px;margin-top:8px;padding:7px 10px;white-space:normal;text-align:left}
+.stat-group{border-top:1px solid #cadce4;padding:12px 0}
+.stat-group>summary{display:block;cursor:pointer;list-style:none}
+.stat-group>summary::-webkit-details-marker{display:none}
+.stat-group>summary::before{content:'＋ ';color:#007082;font-weight:800}
+.stat-group[open]>summary::before{content:'− '}
+.stat-rate{display:block;margin:5px 0;color:#315268}
+.stat-years{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;max-width:620px}
+.stat-years span{font:600 14px/2.1 system-ui;text-align:center;color:#53647a;background:#edf2f6;border-radius:4px}
+.stat-years .hit{color:white;background:#05628c}
+.stat-years span:nth-child(9){box-shadow:-2px 0 #e9951c}
+.stat-years .hit:nth-child(n+9){background:#006e6c}
+.stat-refs{margin-top:12px}
+.trend-sources button{padding:6px 9px;margin-block:3px;font-size:13px;min-height:40px}
+.stat-refs button{font-size:14px;min-height:40px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .focus-day,.exam-radar{padding:12px}
+ .stat-years{gap:2px}
+ .stat-years span{font-size:clamp(10px,3vw,13px);line-height:2.5}
+ .stat-rate{font-size:13px}
+ .stat-refs button{width:100%}
+}
