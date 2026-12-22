@@ -173,3 +173,25 @@ test('僅既有授權可啟動雲端驗證，回傳排程狀態不公開，最�
  await f.logout(pc.handle);
  assert.equal(f.store.size,0);
 });
+
+test('以各瀏覽器自己的最早可確認時間起算七天，只有續期回傳實測時間',async()=>{
+ const f=fixture(),pc=await f.login();
+ assert.equal(pc.deviceResumedAt,undefined);
+ assert.equal(pc.deviceSince,pc.until-30*86400000);
+ const old=Object.values(f.store.get('grant').devices)[0];
+ delete old.since;
+ old.until-=8*86400000;
+ const baseline=old.until-30*86400000;
+ const phone=await f.login();
+ assert.ok(phone.deviceSince>baseline);
+ const a=await f.resume(pc.handle),b=await f.resume(phone.handle);
+ assert.equal(a.deviceSince,baseline);
+ assert.ok(a.deviceResumedAt>=baseline+7*86400000);
+ assert.equal(b.deviceSince,phone.deviceSince);
+ assert.ok(b.deviceResumedAt-b.deviceSince<7*86400000);
+ assert.ok(a.until>old.until);
+ assert.equal((await f.resume(pc.handle)).deviceSince,baseline);
+ await f.logout(pc.handle);
+ assert.ok((await f.login()).deviceSince>baseline);
+ assert.equal((await f.resume(phone.handle)).deviceSince,phone.deviceSince);
+});

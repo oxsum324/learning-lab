@@ -1,3 +1,4 @@
+import {verifyOpening,browserKind,dueOnResume} from '../site/studio/browser-week.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {focusStore,focusHistory,pendingParts,snapshot,focusKey,validateFocus,mergeFocus} from '../site/studio/focus-records.js';
@@ -312,4 +313,70 @@ test('驗證預演不能充當七天實測，臨時故障有界重試，授權�
  assert.equal(data.check.outcome,'failed');
  assert.equal(data.check.next,null);
  assert.equal(beginCheck(data,env,due+600000),undefined);
+});
+
+function opening(){
+ const s=service(),{client,log}=tablet(s),deviceSince=Date.UTC(2026,11,22,7,0,0);
+ s.folder.appProperties.app='learning-lab-verification-v1';
+ client.request=async(path,options)=>{
+  assert.equal(path,'/session?space=verification');
+  assert.equal(options.method,'POST');
+  return {folderUrl:'https://drive.google.com/drive/folders/myFolder'};
+ };
+ const run={client,grant:{deviceSince,deviceResumedAt:deviceSince+WEEK},device:'phone',sync:{confirm:async()=>true},current:()=>true};
+ const receipts=()=>[...s.files.values()].filter(f=>f.meta.mimeType==='text/plain');
+ return {s,run,log,receipts};
+}
+
+test('滿 168 小時須有同一瀏覽器自動續期時間，螢幕寬度不決定裝置類別',async()=>{
+ const {s,run}=opening();
+ assert.equal(browserKind({userAgent:'iPhone'}),'phone');
+ assert.equal(browserKind({userAgent:'Android',userAgentData:{mobile:true}}),'phone');
+ assert.equal(browserKind({userAgent:'Macintosh',maxTouchPoints:5}),'tablet');
+ assert.equal(browserKind({userAgent:'Windows NT 10.0'}),'desktop');
+ assert.equal(dueOnResume(run.grant),true);
+ for(const grant of [{},{deviceSince:run.grant.deviceSince,renewalSince:1},
+  {...run.grant,deviceResumedAt:run.grant.deviceResumedAt-1},{...run.grant,deviceSince:0}]){
+  assert.equal(dueOnResume(grant),false);
+  await assert.rejects(verifyOpening({...run,grant}));
+ }
+ assert.equal(s.events.length,0);
+});
+
+test('手機與電腦的七天收據互相獨立，須完成當科同步與隔離資料讀回',async()=>{
+ for(const device of ['phone','desktop']){
+  const {run,log,receipts}=opening();
+  log.update(exam,values(exam,'1987'));
+  const before=log.book();
+  const result=await verifyOpening({...run,device});
+  assert.deepEqual(log.book(),before);
+  assert.equal(receipts().length,1);
+  const [{meta,body}]=receipts();
+  assert.ok(meta.name.startsWith('LearningLab-Browser-'+device+'-'));
+  assert.deepEqual(JSON.parse(body),result);
+  assert.equal(result.source,'browser-open');
+  assert.equal(result.device,device);
+  assert.equal(result.passed&&result.automatic&&result.focusSynced,true);
+  assert.deepEqual(result.checks,['renewed','folder','drafts','retry','correction']);
+  assert.equal(Date.parse(result.resumedAt)-Date.parse(result.deviceSince),WEEK);
+  assert.doesNotMatch(body,/fake-token|1987|myFolder|handle|@/);
+ }
+});
+
+test('同步未完成、切換帳戶、資料夾共用或收據權限異常，均不能放行',async()=>{
+ const {run,receipts}=opening();
+ await assert.rejects(verifyOpening({...run,sync:{confirm:async()=>false}}));
+ const failure=JSON.parse(receipts()[0].body);
+ assert.equal(failure.passed,false);
+ assert.equal(failure.stage,'sync');
+ const changed=opening();
+ await assert.rejects(verifyOpening({...changed.run,current:()=>false}));
+ assert.equal(changed.s.events.length,0);
+ const shared=opening();
+ shared.s.folder.permissions.push({type:'anyone',role:'reader'});
+ await assert.rejects(verifyOpening(shared.run));
+ assert.equal(shared.s.files.size,0);
+ const broken=opening();
+ broken.s.getMeta=f=>f.meta.mimeType==='text/plain'?{...f.meta,ownedByMe:false}:f.meta;
+ await assert.rejects(verifyOpening(broken.run),/Private storage/);
 });

@@ -2183,3 +2183,5 @@ body:has(.exam-reader[open]){overflow:hidden}
 #drive-options input{appearance:auto;flex:none;width:20px;height:20px;min-height:0;margin:0;accent-color:#087d84}
 #drive-options small{display:block;line-height:1.65;margin-top:4px;font-size:13px}
 #drive-options #drive-login-note{color:#115c5c;font-weight:600}
+#drive-week-notice{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:min(490px,94vw);padding:14px 16px;border-radius:12px;background:#103c4e;color:white;box-shadow:0 4px 22px #001a2933;font-size:15px;line-height:1.6}
+#drive-week-notice button{flex:none;min-height:44px;padding:6px 12px;border:1px solid #a5d6d8;color:white;background:#185766;border-radius:8px}

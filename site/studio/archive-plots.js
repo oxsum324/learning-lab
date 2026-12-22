@@ -1,4 +1,4 @@
-import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.55.3';
+import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.56.0';
 
 // Solution figures are constructed only after opening the worked solution.
 // Tick pairs allow a joint name instead of a numerical abscissa.

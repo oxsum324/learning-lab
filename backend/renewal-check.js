@@ -1,10 +1,10 @@
+import {saveReceipt} from '../site/studio/drive-receipt.js';
 import {verifyDriveRenewal} from '../site/studio/drive-check.js';
 
 export const WEEK=7*86400000;
 const MAX_TRIES=3;
 const VALID_FOR=60*60000;
 const stamp=t=>new Date(t).toISOString();
-const API='https://www.googleapis.com';
 const topicId='structural-analysis';
 
 // Only a server setting can opt in. Bind once, after an authenticated resume.
@@ -77,34 +77,7 @@ export async function runCheck({run,renew,session,net}){
  const evidence={...receipt,source:'cloudflare-alarm',phase:run.phase,scheduledAt:stamp(run.due),
   baseline:stamp(run.baseline),renewedAt:stamp(run.started),attempt:run.attempt};
  if(run.phase==='final'&&(run.started<run.due||run.started-run.baseline<WEEK))throw Error('Too early');
- await saveReceipt(net,client.token,folderId,evidence);
- return evidence;
-}
-
-async function saveReceipt(net,token,folderId,evidence){
- const auth={Authorization:'Bearer '+token};
- const api=async(path,init={})=>{
-  const r=await net(API+path,{...init,credentials:'omit',redirect:'manual',headers:{...auth,...init.headers},signal:AbortSignal.timeout(20000)});
-  if(!r.ok)throw Error('Receipt unavailable');
-  return r;
- };
- const meta=async id=>{
-  if(!/^[\w-]{1,200}$/.test(id))throw Error('Bad Drive ID');
-  const f=await (await api('/drive/v3/files/'+id+'?fields=id,ownedByMe,trashed,mimeType,parents,permissions(type,role),appProperties,size')).json();
-  if(f.id!==id||f.ownedByMe!==true||f.trashed!==false||f.permissions?.length!==1||
-    f.permissions[0].type!=='user'||f.permissions[0].role!=='owner')throw Error('Private storage required');
-  return f;
- };
- const folder=await meta(folderId);
- if(folder.mimeType!=='application/vnd.google-apps.folder'||folder.appProperties?.app!=='learning-lab-verification-v1')throw Error('Invalid verification folder');
  const name='LearningLab-Drive-'+evidence.scheduledAt.slice(0,16).replace(':','')+'Z-'+evidence.phase+'.txt';
- const file={name,mimeType:'text/plain',parents:[folderId],appProperties:{app:'learning-lab-renewal-receipt-v1'}};
- const text=JSON.stringify(evidence),boundary='check_'+crypto.randomUUID();
- const body=['--'+boundary,'Content-Type: application/json; charset=UTF-8','',JSON.stringify(file),
-  '--'+boundary,'Content-Type: text/plain; charset=UTF-8','',text,'--'+boundary+'--',''].join('\r\n');
- const {id}=await (await api('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body,
-  headers:{'Content-Type':'multipart/related; boundary='+boundary}})).json();
- const f=await meta(id);
- if(f.mimeType!==file.mimeType||!f.parents?.includes(folderId)||f.appProperties?.app!==file.appProperties.app||
-    Number(f.size)!==text.length||await (await api('/drive/v3/files/'+id+'?alt=media')).text()!==text)throw Error('Receipt readback failed');
+ await saveReceipt(client.fetcher,client.token,folderId,name,evidence);
+ return evidence;
 }

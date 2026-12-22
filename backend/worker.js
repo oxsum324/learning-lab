@@ -167,6 +167,7 @@ export class DriveSessions {
  }
  async handle({origin,action,code,handle}){
   const data=await this.current();
+  const started=Date.now();
   let hash,result;
   if(action==='link'){
    result=await this.exchange({grant_type:'authorization_code',redirect_uri:origin,code},data);
@@ -183,7 +184,12 @@ export class DriveSessions {
    result=await this.exchange({grant_type:'refresh_token',refresh_token:data.refresh},data);
   }
   result.until=Date.now()+MAX_AGE;
-  data.devices[hash]={origin,until:result.until};
+  // Expiry slides on every renewal. The browser's observation window does
+  // not. Legacy records prove continuity back to their last successful use.
+  const old=data.devices[hash];
+  result.deviceSince=old?(old.since??old.until-MAX_AGE):result.until-MAX_AGE;
+  if(action==='resume')result.deviceResumedAt=started;
+  data.devices[hash]={origin,until:result.until,since:result.deviceSince};
   if(action==='resume')armCheck(data,this.env,Date.now());
   const check=data.check;
   if(check&&check.due===Date.parse(this.env.DRIVE_CHECK_AT)){
