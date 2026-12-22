@@ -1,4 +1,4 @@
-import {examPages} from './exam-pages.js?v=0.59.2';
+import {examPages} from './exam-pages.js?v=0.59.3';
 
 export function paperFor(q){
  const key=q.year+'-'+new URL(q.source).searchParams.get('s');

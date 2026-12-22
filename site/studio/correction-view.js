@@ -1,5 +1,5 @@
-import {attemptsFor,entriesFor,personalFields,subjectSummary,currentSubmission} from './corrections.js?v=0.59.2';
-import {TOPICS} from '../topics.js?v=0.59.2';
+import {attemptsFor,entriesFor,personalFields,subjectSummary,currentSubmission} from './corrections.js?v=0.59.3';
+import {TOPICS} from '../topics.js?v=0.59.3';
 
 const make=(tag,text,cls)=>{
  const e=document.createElement(tag);

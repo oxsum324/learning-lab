@@ -1,11 +1,11 @@
-import {name,spanName,atSection} from './continuous.js?v=0.59.2';
-import {checkSpan} from './continuous-bank.js?v=0.59.2';
-import {barEnvelope,fy} from './bar-envelope.js?v=0.59.2';
-import {checkDetail} from './bar-check.js?v=0.59.2';
-import {mixed,readMixed} from './couplers.js?v=0.59.2';
-import {readBatches,gradeBatches} from './lap-batches.js?v=0.59.2';
-import {anchor,batched,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.59.2';
-import {sectionFactors} from '../rc-strength.js?v=0.59.2';
+import {name,spanName,atSection} from './continuous.js?v=0.59.3';
+import {checkSpan} from './continuous-bank.js?v=0.59.3';
+import {barEnvelope,fy} from './bar-envelope.js?v=0.59.3';
+import {checkDetail} from './bar-check.js?v=0.59.3';
+import {mixed,readMixed} from './couplers.js?v=0.59.3';
+import {readBatches,gradeBatches} from './lap-batches.js?v=0.59.3';
+import {anchor,batched,connections,lapMode,rowGrid,spliceLengths} from './beam-anchors.js?v=0.59.3';
+import {sectionFactors} from '../rc-strength.js?v=0.59.3';
 
 const eps=1e-8;
 export const faces=['top','bottom'];

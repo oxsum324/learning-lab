@@ -1,4 +1,4 @@
-import {problem,part} from './exam-format.js?v=0.59.2';
+import {problem,part} from './exam-format.js?v=0.59.3';
 
 export default [
 problem('st-e1','鋼柱的挫屈分段與側撐容許位置',112,2,'挫屈曲線與有效長度',[6,8],

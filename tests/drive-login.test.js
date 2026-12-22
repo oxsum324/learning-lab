@@ -519,6 +519,87 @@ test('推播僅接受瀏覽器服務，重複失敗只通知一次，恢復後�
  assert.equal((await f.status(pc.handle)).pushEnabled,false);
 });
 
+async function pairedFixture(){
+ const f=fixture();
+ const login=kind=>f.device('link',{code:'example',kind}).then(r=>r.handle);
+ const pc=await login('desktop'),other=await login('desktop');
+ await f.device('push-key',{handle:pc});
+ const register=(handle,name)=>f.device('push',{handle,subscription:{
+  endpoint:'https://fcm.googleapis.com/fcm/send/'+name,
+  keys:{p256dh:'B'+'A'.repeat(86),auth:'A'.repeat(22)}
+ }});
+ const obj=[...f.accounts.values()][0],sent=[];
+ obj.probeSender=async(net,key,sub,{proof})=>{sent.push({name:sub.endpoint.split('/').at(-1),proof});return 201;};
+ const records=()=>Object.values(f.store.get('grant').devices);
+ const trigger=async()=>{
+  for(const d of records())if(d.probe?.state==='scheduled')d.probe.due=Date.now()-1;
+  await obj.alarm();await obj.alarm();
+ };
+ const plan=handle=>f.device('push-pair',{handle});
+ const cancel=handle=>f.device('push-cancel',{handle});
+ return {f,pc,other,login,register,records,trigger,plan,cancel,sent};
+}
+
+test('兩台分開等候訂閱，只向指定電腦及一支同站手機各發一次，回報互不覆寫',async()=>{
+ const {f,pc,other,login,register,records,trigger,plan,cancel,sent}=await pairedFixture();
+ const baseline=records()[0].until;
+ const summary=await plan(pc);
+ assert.deepEqual(summary.waiting,{here:true,desktop:true,phone:true,until:summary.waiting.until});
+ assert.ok(summary.waiting.until>Date.now()+86390000);
+ assert.equal(f.store.get('alarm'),summary.waiting.until);
+ await assert.rejects(plan(other),e=>e.status===409);
+ await assert.rejects(cancel(other),e=>e.status===409);
+ assert.equal((await register(other,'other')).scheduled,null);
+ await trigger();assert.equal(sent.length,0);
+ const phone=await login('phone');
+ const at=Date.now(),first=await register(phone,'phone1');
+ assert.ok(first.scheduled>=at+60000);
+ assert.equal((await register(phone,'phone1')).scheduled,first.scheduled);
+ assert.equal((await f.status(phone)).waiting.here,false);
+ assert.equal((await f.status(pc)).waiting.phone,false);
+ assert.equal((await register(await login('phone'),'phone2')).scheduled,null);
+ await trigger();
+ assert.deepEqual(sent.map(d=>d.name),['phone1']);
+ await f.device('push-receipt',{proof:sent[0].proof,windows:0,visible:true});
+ assert.ok((await f.status(pc)).waiting.desktop);
+ assert.ok((await register(pc,'pc')).scheduled);
+ await trigger();
+ assert.deepEqual(sent.map(d=>d.name),['phone1','pc']);
+ await f.device('push-receipt',{proof:sent[1].proof,windows:1,visible:true});
+ const report=await f.status(pc);
+ assert.equal(report.waiting,null);
+ assert.equal(report.delivery.filter(d=>d.probe?.state==='received').length,2);
+ assert.equal(report.delivery.find(d=>d.here).probe.windows,1);
+ assert.equal(report.delivery.find(d=>d.kind==='phone').probe.windows,0);
+ assert.equal(records()[0].until,baseline);
+});
+
+test('取消、登出、過期或取消訂閱後不得補送，預約不能覆蓋其他進行中的回報',async()=>{
+ for(const mode of ['cancel','logout','expired','unsubscribe']){
+  const {f,pc,other,login,register,records,trigger,plan,cancel,sent}=await pairedFixture();
+  const phone=await login('phone');
+  await register(phone,'phone1');
+  const plan1=await plan(pc);
+  assert.equal(plan1.waiting.phone,false);
+  assert.ok(plan1.delivery.find(d=>d.kind==='phone').probe.due);
+  if(mode==='logout')await f.logout(pc);
+  if(mode==='expired')records()[0].pair.until=Date.now()-1;
+  if(mode==='cancel')await cancel(pc);
+  if(mode==='unsubscribe')await f.device('push',{handle:phone,subscription:null});
+  await trigger();
+  assert.equal(sent.length,0,mode);
+  if(mode!=='unsubscribe')assert.equal((await f.status(other)).waiting,null);
+  assert.equal((await register(phone,'phone1')).scheduled,null);
+ }
+ const {f,pc,login,register,trigger,plan}=await pairedFixture();
+ await register(pc,'pc');
+ await plan(pc);
+ await register(await login('phone'),'phone1');
+ await trigger();
+ await assert.rejects(plan(pc),e=>e.status===429);
+ await assert.rejects(f.device('push-background',{handle:pc}),e=>e.status===429);
+});
+
 test('關頁測試分開判斷送件、收件及通知顯示，確認碼限原來源用一次',async()=>{
  const f=fixture(),captured=[];
  const pc=await f.device('link',{code:'example',kind:'desktop'});

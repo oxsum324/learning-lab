@@ -44,6 +44,27 @@ const devicesEnabled=env=>!!(env.DRIVE_SESSIONS&&env.GOOGLE_CLIENT_SECRET&&env.A
 const validHandle=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const newHandle=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 const kinds=['phone','desktop','tablet'];
+// One authenticated desktop and the first phone that subscribes on this site.
+// A reservation never grants notification permission or creates a login.
+function reservation(data,origin){
+ return Object.values(data.devices).find(d=>d.origin===origin&&d.pair);
+}
+function cancelPair(data,owner){
+ if(!owner?.pair)return;
+ for(const d of Object.values(data.devices)){
+  if(d.probe?.state==='scheduled'&&d.probe.pair===owner.pair.id)delete d.probe;
+ }
+ delete owner.pair;
+}
+function queuePair(data,d,now){
+ const owner=reservation(data,d.origin);
+ const pair=owner?.pair;
+ if(!pair||!d.push||now+60000>=pair.until||now+60000>=d.until)return;
+ const key=d===owner?'desktop':d.kind==='phone'?'phone':null;
+ if(!key||!pair[key]||d.probe?.state==='scheduled'||d.probe?.state==='accepted')return;
+ d.probe={state:'scheduled',due:now+60000,pair:pair.id};
+ pair[key]=false;
+}
 function deviceSummary(data,origin,here){
  // Only project activity for this account and site. Never return handles,
  // digests, Google identifiers, access tokens or any practice data.
@@ -59,7 +80,9 @@ function deviceSummary(data,origin,here){
   return {kind:d.kind??'unknown',here:hash===here,enabled:!!d.push,
    probe:c?{state:c.state,due:c.due,sent:c.sent,received:c.received,windows:c.windows,visible:c.visible}:null};
  });
- return json({asOf:Date.now(),devices,pushEnabled:!!data.devices[here]?.push,delivery});
+ const owner=reservation(data,origin),p=owner?.pair;
+ const waiting=p?{here:owner===data.devices[here],until:p.until,desktop:p.desktop,phone:p.phone}:null;
+ return json({asOf:Date.now(),devices,pushEnabled:!!data.devices[here]?.push,delivery,waiting});
 }
 function historyQuery({kind,filter,before}){
  if(kind&&!kinds.includes(kind)&&kind!=='unknown'||filter&&!['auto','sync','failed'].includes(filter)||
@@ -78,7 +101,7 @@ async function deviceRoute(request,env,url){
  if(!origin||request.headers.get('X-Requested-With')!=='XMLHttpRequest'||request.method!=='POST'||
   !request.headers.get('Content-Type')?.startsWith('application/json')||url.search)fail(403,'裝置連線來源或格式無效。');
  const action=url.pathname.slice(8);
- if(!['link','resume','logout','status','history','push-key','push','push-test','push-background','push-receipt','delayed'].includes(action))fail(404,'查無裝置操作。');
+ if(!['link','resume','logout','status','history','push-key','push','push-test','push-background','push-pair','push-cancel','push-receipt','delayed'].includes(action))fail(404,'查無裝置操作。');
  let payload;
  try{payload=JSON.parse(await limitedText(request,8192));}catch{fail(400,'裝置連線內容無效。');}
  if(action==='push-receipt'){
@@ -173,7 +196,12 @@ export class DriveSessions {
   if(cleanup)dates.push(cleanup);
   const check=pendingCheck(data,this.env);
   if(check)dates.push(check.next);
-  for(const {probe} of Object.values(data.devices)){
+  for(const d of Object.values(data.devices)){
+   const {probe,pair}=d;
+   if(pair){
+    if(pair.desktop||pair.phone)dates.push(pair.until);
+    else if(!Object.values(data.devices).some(t=>t.probe?.pair===pair.id&&t.probe.state==='scheduled'))delete d.pair;
+   }
    if(probe?.state==='scheduled')dates.push(probe.due);
    if(probe?.state==='accepted')dates.push(probe.expires);
   }
@@ -185,6 +213,7 @@ export class DriveSessions {
   let changed=!!grant.sub&&!grant.historyReady;
   if(changed)this.activity.seed(grant);
   for(const [key,d] of Object.entries(grant.devices)){
+   if(d.pair&&(d.pair.until<=Date.now()||d.until<=Date.now())){cancelPair(grant,d);changed=true;}
    if(d.until<=Date.now()){delete grant.devices[key];changed=true;}
   }
   if(changed)await this.save(grant);
@@ -339,15 +368,33 @@ export class DriveSessions {
    hash=await digest(handle);
    if(!data.refresh||data.devices[hash]?.origin!==origin)fail(401,'此裝置已登出或登入已到期。');
    if(action==='logout'){
+    cancelPair(data,data.devices[hash]);
     delete data.devices[hash];await this.save(data);return json({ok:true});
    }
    const device=data.devices[hash];
    if(action==='history')return json(this.activity.page(data.sub,origin,query));
    if(action==='push-key')return json({key:(await signingKey(this.storage)).publicKey});
+   if(action==='push-cancel'){
+    if(!device.pair)fail(409,'這台電腦沒有預約。');
+    cancelPair(data,device);
+    await this.save(data);
+    return deviceSummary(data,origin,hash);
+   }
+   if(action==='push-pair'){
+    if(device.kind!=='desktop'||reservation(data,origin))fail(409,'請由同一台電腦管理預約。');
+    const phones=Object.values(data.devices).filter(d=>d.origin===origin&&d.kind==='phone'&&d.push);
+    if(phones.length>1)fail(409,'有多台已訂閱的手機，請使用一般關頁測試。');
+    if([device,...phones].some(d=>['scheduled','accepted'].includes(d.probe?.state)||d.probe?.sent>started-30000))fail(429,'請先等候目前測試結束。');
+    device.pair={id:crypto.randomUUID(),until:Math.min(started+86400000,device.until),desktop:true,phone:true};
+    queuePair(data,device,started);
+    if(phones.length)queuePair(data,phones[0],started);
+    await this.save(data);
+    return deviceSummary(data,origin,hash);
+   }
    if(action==='push-background'){
     const recipients=Object.values(data.devices).filter(d=>d.origin===origin&&d.push);
     if(!recipients.length)fail(409,'尚未訂閱推播。');
-    if(recipients.some(d=>d.probe?.state==='scheduled'||d.probe?.sent>started-30000))fail(429,'請稍候再測試。');
+    if(recipients.some(d=>['scheduled','accepted'].includes(d.probe?.state)||d.probe?.sent>started-30000))fail(429,'請稍候再測試。');
     const due=started+60000;
     for(const d of recipients)d.probe={state:'scheduled',due};
     await this.save(data);
@@ -373,9 +420,10 @@ export class DriveSessions {
      if(device.push?.endpoint!==push.endpoint)delete device.probe;
      for(const d of Object.values(data.devices))if(d!==device&&d.push?.endpoint===push.endpoint){delete d.push;delete d.probe;}
      device.push=push;
+     queuePair(data,device,started);
     }else{delete device.push;delete device.probe;}
-    await this.storage.put('grant',data);
-    return json({enabled:!!push});
+    await this.save(data);
+    return json({enabled:!!push,scheduled:device.probe?.state==='scheduled'?device.probe.due:null});
    }
    if(action==='delayed'){
     if(event.at>=device.since&&event.at<=started&&event.at>started-retention){

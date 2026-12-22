@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.2';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.59.3';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.59.2',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.59.3',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 
@@ -73,6 +73,8 @@ export function mountPush(request){
  const button=document.getElementById('drive-push'),note=document.getElementById('drive-push-note');
  const test=document.getElementById('drive-push-test'),result=document.getElementById('drive-push-result');
  const send=document.getElementById('drive-probe'),message=document.getElementById('drive-probe-note'),list=document.getElementById('drive-probe-list');
+ const pair=document.getElementById('drive-pair'),pairNote=document.getElementById('drive-pair-note'),pairError=document.getElementById('drive-pair-error');
+ let waiting=null,booking=false;
  let enabled=false,epoch=0,busy=false,stored=false,expected,received,upgraded=false,scheduled=false;
  let setup='',rows=[],local='unknown',checking=0;
  const permission=()=>supported()?Notification.permission:'unsupported';
@@ -111,6 +113,35 @@ export function mountPush(request){
  const ready=()=>permission()==='granted'&&local==='present';
  const repair=()=>enabled&&permission()==='granted'&&local==='missing';
  let scroll=new URL(location.href).searchParams.get('delivery')==='1';
+ pair.onclick=async()=>{
+  if(booking||!stored||waiting&&!waiting.here)return;
+  const ticket=epoch;
+  booking=true;pair.disabled=send.disabled=true;pairError.textContent='';
+  try{
+   const report=await request(waiting?'push-cancel':'push-pair',{});
+   if(ticket!==epoch)return;
+   waiting=report.waiting;rows=report.delivery;
+  }catch(e){
+   if(ticket===epoch)pairError.textContent=e.status===429?'目前測試還在進行，請稍後再試。':'預約未完成，請更新狀態並確認登入。';
+  }finally{
+   if(ticket===epoch){booking=false;show(rows);}
+  }
+ };
+ function showReservation(){
+  const here=rows.find(row=>row.here);
+  const canBook=stored&&here?.kind==='desktop'&&rows.filter(row=>row.kind==='phone'&&row.enabled).length<=1;
+  pair.hidden=waiting?!waiting.here:!canBook;
+  pair.disabled=booking||!waiting&&rows.some(row=>['scheduled','accepted'].includes(row.probe?.state));
+  pair.textContent=waiting?'取消尚未發送的預約':'預約兩台關頁測試';
+  if(!waiting){
+   pairNote.textContent=canBook?'可預約這台電腦與同帳戶的一台手機。24 小時內，各自訂閱後 60 秒發送一次模擬失敗通知。已訂閱者立即倒數，請關閉平台所有分頁。':'';
+   return;
+  }
+  const devices=[waiting.desktop?'電腦':'',waiting.phone?'手機':''].filter(Boolean);
+  const until=new Date(waiting.until).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hourCycle:'h23'});
+  pairNote.textContent=devices.length?'已預約，等待'+devices.join('、')+'訂閱，期限為台灣時間 '+until+'。各自訂閱後 60 秒發送一次，請在倒數內關閉平台所有分頁。':
+   '兩台均已排定，請關閉平台所有分頁，收到測試通知後再開啟。';
+ }
  send.onclick=async()=>{
   const ticket=epoch;
   send.disabled=true;
@@ -145,7 +176,8 @@ export function mountPush(request){
   const pending=rows.some(row=>row.probe?.state==='scheduled');
   if(scheduled&&!pending){message.textContent='';scheduled=false;}
   send.hidden=!stored;
-  send.disabled=pending||!rows.some(row=>row.enabled&&(!row.here||ready()));
+  showReservation();
+  send.disabled=booking||pending||rows.some(row=>row.probe?.state==='accepted')||!rows.some(row=>row.enabled&&(!row.here||ready()));
   if(scroll){scroll=false;list.scrollIntoView({block:'center'});}
  }
  function confirm(){
@@ -233,7 +265,10 @@ export function mountPush(request){
     enabled=response.enabled===true;
     if(enabled){
      local='present';
-     rows=rows.map(row=>row.here?{...row,enabled:true,probe:null}:row);
+     const probe=response.scheduled?{state:'scheduled',due:response.scheduled}:null;
+     rows=rows.map(row=>row.here?{...row,enabled:true,probe}:row);
+     const here=rows.find(row=>row.here);
+     if(waiting&&probe&&here)waiting={...waiting,[here.kind]:false};
     }
     setup=enabled?'':setupError(step);
    }
@@ -245,8 +280,9 @@ export function mountPush(request){
   }}
  };
  return {
-  update(persistent,value,rows=[]){
-   if(busy)return;
+  update(persistent,value,rows=[],plan=null){
+   if(busy||booking)return;
+   waiting=plan;
    if(!persistent||enabled!==!!value||previous!==permission()){
     setup='';local='unknown';
    }
@@ -260,6 +296,7 @@ export function mountPush(request){
    }
   },
   reset(){
+   waiting=null;booking=false;pair.hidden=true;pairNote.textContent=pairError.textContent='';
    epoch++;checking++;setup='';rows=[];local='unknown';stored=enabled=busy=test.disabled=scheduled=false;
    list.replaceChildren();message.textContent='';paint();
   }
