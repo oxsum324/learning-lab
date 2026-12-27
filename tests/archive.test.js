@@ -15,7 +15,7 @@ const papers={
 };
 const weighted={
  'structural-analysis':{106:[30,20,30,20]},
- 'reinforced-concrete':{105:[30,25,20,25],110:[30,25,20,25]},
+ 'reinforced-concrete':{105:[30,25,20,25],109:[30,25,20,25],110:[30,25,20,25]},
  'steel-structures':{105:[20,25,30,10,15],106:[25,15,30,30],107:[25,25,30,20],108:[20,25,30,25],110:[25,20,45,10]},
  'structural-dynamics':{105:[25,20,15,25,15]},
  'soil-foundations':{106:[20,15,20,45],108:[30,20,25,25]}
@@ -24,7 +24,7 @@ const all=Object.values(archive).flatMap(years=>Object.values(years).flat());
 test('105–113 preserve all five subjects, problem numbers, starting pages and marks',()=>{
  assert.equal(all.length,182);
  assert.equal(new Set(all.map(q=>q.id)).size,182);
- assert.equal(all.reduce((n,q)=>n+q.fields.length,0),605);
+ assert.equal(all.reduce((n,q)=>n+q.fields.length,0),607);
  assert.equal(all.filter(q=>!q.fields.length).length,28);
  assert.equal(extraPaper[0],archive['structural-analysis'][108][2]);
  for(const [topic,pages] of Object.entries(papers)){

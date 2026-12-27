@@ -124,6 +124,9 @@ const reference={
   ([L,w,P,C,I,E,k,l,r,Mp,Mr])=>{
    const at=t=>w*L**2*t*(1-t)/2,m=at(.5),cb=12.5*m/(2.5*m+3*at(.25)+4*m+3*at(.75));
    assert.ok(l<L*100&&r>L*100);
+   // RH488x300x11x18, Fy 3.3 tf/cm2, weak axis ry 7.14 cm governs the given column strength.
+   const lam=100*L*k/7.14/PI*sqrt(3.3/E);
+   assert.equal(C,Math.round(.85*159*3.3*(lam>1.5?.877/lam**2:exp(-.419*lam*lam))));
    const strength=.9*Math.min(Mp,cb*((r-L*100)*Mp+(L*100-l)*Mr)/(r-l));
    const Pe=PI**2*E*I/(100*L*k)**2,Mu=m*Pe/(Pe-P);
    return [m,cb,strength,Pe,Mu,P<C/5?P/(2*C)+Mu/strength:P/C+8*Mu/(9*strength)];

@@ -67,7 +67,7 @@ const analysis={
    H:[0,3],I:[4,3],J:[8,3],K:[12,3],L:[16,3],M:[20,3],N:[24,3]},
   members:'AB BC CD DE EF FG HI IJ JK KL LM MN AH BI CJ DK EL FM GN HB BJ JD DL LF FN'.split(' ').map(s=>[...s,0,1,s==='CD'?.003:s==='DE'?-.0036:0]),
   truss:true,EA:15000,caption:'F 下沉 12 mm，代回 CD 自由伸長 3 mm、DE 縮短 3.6 mm。靜定桁架無外力，變形不生內力。'},
- 1133:{...portal(1,3,1),caption:normalized+'取解得的 Lb/L＝3。'},
+ 1133:{...portal(1,1.5,1),hinges:{C:0},caption:normalized+'C 為內鉸，取解得的 Lb/L＝1.5。'},
  1134:{...portal(14,7,100,425000,2),caption:'第一折點 P＝100 kN，尚未進入塑性重分配。'},
  1141:{...portal(1,1,1),loads:{C:right(1)},caption:normalized},
  1142:frame({A:[0,0,fix],B:[4,0],F:[6,0],C:[8,0,roll],D:[12,0],E:[16,0,roll]},'AB BF FC CD DE',{D:down(1)},

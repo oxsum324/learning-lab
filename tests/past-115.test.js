@@ -50,7 +50,7 @@ test('115 printed order, private grading, 114 bookmarks and unique score keys',(
   }
  }
  assert.equal(seen.size,222);
- assert.equal(n,81);
+ assert.equal(n,84);
 });
 
 test('115 analysis: spring compatibility, influence extrema, member moments and reduced stiffness',()=>{
@@ -66,7 +66,7 @@ test('115 analysis: spring compatibility, influence extrema, member moments and 
  verify(b,...[12,16].flatMap(L=>[L*(1-1/Math.sqrt(3)),-(L**2)/(84*Math.sqrt(3))]));
  const [AB,BC,AD,BE]=analyze(modelFor(c)).bars;
  const start=m=>m.at(0).M,end=m=>-m.at(m.L).M;
- verify(c,-20*12**2/8,start(AB),start(AD),end(AB),start(BE),start(BC),end(BC),end(BE));
+ verify(c,-20*12**2/8,-25*12,25*12,start(AB),start(AD),end(AB),start(BE),start(BC),end(BC),end(BE));
  const left=160000,right=100000,beam=120000;
  const K11=4*(left/6+beam/12),K12=2*beam/12,K13=-6*left/36;
  const K22=4*(right/4+beam/12),K23=-6*right/16,K33=12*(left/6**3+right/4**3);
@@ -120,7 +120,7 @@ test('115 steel: four holes, column curves, second order moment and signed story
   base-=couple[i];
   return column;
  });
- verify(d,C[0],...forces,.85*159*Fcr(400/20.8,2.5));
+ verify(d,C[0],...forces,.85*159*Fcr(400/20.8,2.5),.85*159*Fcr(400/7.14,2.5));
 });
 
 test('115 dynamics: modes, orthogonality and harmonic response with the right mass first',()=>{
