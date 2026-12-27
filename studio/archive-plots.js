@@ -1,4 +1,4 @@
-import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.59.6';
+import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.60.0';
 
 // Solution figures are constructed only after opening the worked solution.
 // Tick pairs allow a joint name instead of a numerical abscissa.
@@ -45,8 +45,8 @@ export function archivePlots(q){
  case 'structural-analysis-105-2':
   return [draw('C 支承反力影響線','載重位置 t＝x/L',[0,.25,.5,.75,1],[0,.5,1],[[curve(0,1,x=>v[0]*x+v[1]*x*x+v[2]*x**3)],[[[.5,v[3]]],rust,'none',true]])];
  case 'structural-analysis-107-1':{
-  const p=[-.90,-.53,-.26,-.07,.04,.08,.07,2.17];
-  return [draw('樓層 · 構架實線、牆點線','水平分力 / F · 垂直虛線為 1',[-1.5,-1,0,1,2.5],[1,3,5,8],[
+  const p=[-2.23,-.46,.32,.66,.77,.72,.48,1.88];
+  return [draw('樓層 · 構架實線、牆點線','水平分力 / F · 垂直虛線為 1',[-2.5,-1,0,1,2,3.5],[1,3,5,8],[
    [[[1,1],[1,8]],grey,'5 6'],[p.map((a,i)=>[a,i+1]),teal,'none',true],[p.map((a,i)=>[1-a,i+1]),rust,'3 4',true]])];
  }
  case 'structural-analysis-107-2':
@@ -107,7 +107,17 @@ export function archivePlots(q){
   path('M70 40H320M70 66H320M71 32H149L166 40M71 74H149L166 66',ink,3);
   path('M70 132H140Q188 155 236 132H320M70 158H140Q188 135 236 158H320',blue,3);
   text(272,28,'蓋板補強');text(272,120,'翼板削弱');
-  return [finish('紅點為預定塑鉸 · 削弱式採平面圖')];
+  // Moments divided by the beam plastic moment. The demand falls linearly from
+  // the column face to the inflection point and touches the capacity at the hinge.
+  const strong=x=>1.25*(1-x),cut=x=>Math.abs(x-.2)<.1?.7+30*(x-.2)**2:1;
+  const zone=curve(.1,.3,cut),[h,k]=zone.map(([x,m])=>[x,m/(1-x)]).reduce((a,b)=>b[1]<a[1]?b:a);
+  const weak=x=>k*(1-x);
+  const at=[[0,'柱面'],[.2,'塑鉸'],[1,'反曲點']];
+  return [finish('紅點為預定塑鉸 · 削弱式採平面圖'),
+   draw('補強式　M / Mp','實線容量、虛線需求 · 兩線在補強末端外相接',at,[0,.5,1,1.4],[
+    [[[0,1.4],[.2,1.4],[.2,1],[1,1]]],[curve(0,1,strong),rust,'6 4'],[[[.2,1]],rust,'none',true]]),
+   draw('削弱式　M / Mp','實線容量、虛線需求 · 兩線在切削處相接',at,[0,.5,1,1.4],[
+    [[[0,1],...zone,[1,1]]],[curve(0,1,weak),rust,'6 4'],[[[h,cut(h)]],rust,'none',true]])];
  }
  case 'steel-structures-110-2':{
   const {path,text,box,arrow,finish}=canvas({model:q.id,title:q.title},true);
@@ -116,7 +126,7 @@ export function archivePlots(q){
   }
   path('M121 32V85M121 123V176',rust,3,'none','6 5');
   path('M121 123H266M121 176H266',blue,4);
-  text(208,63,'單一拉裂面');text(201,155,'塊剪 · 兩剪一拉');
+  text(29,24,'構材 20 mm　拉斷',ink,16,'start');text(29,115,'接合板 25 mm　塊剪',ink,16,'start');
   return [finish('藍實線平行荷重 · 紅虛線垂直荷重')];
  }
  case 'steel-structures-113-1':

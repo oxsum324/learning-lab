@@ -1,4 +1,4 @@
-import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.59.6';
+import {canvas,ink,blue,grey,teal,rust,pale,sand} from './case-art.js?v=0.60.0';
 
 // These are worked diagrams, never prompt graphics. Geometry follows the
 // stated free body or the displacement normalization used in the solution.
@@ -77,7 +77,7 @@ function dynamics(g,k,v){
   return finish(compare?'跨中歸一 · 比較變形形狀':'跨中向下為正 · 偶數階不受激');
  }
  case 1122:return modes(g,[[1,(38-v[0]**2)/18],[1,(38-v[1]**2)/18]],'首層取 1 · 以質量矩陣檢查正交');
- case 1131:return modes(g,v.slice(0,3).map(w=>[(2-w*w)*(1-w*w)-1,1-w*w,1]),'屋頂取 1 · 由頂層向下回代');
+ case 1131:return modes(g,v.slice(0,3).map(w=>[(2-w*w)*(1-w*w/2)-1,1-w*w/2,1]),'屋頂取 1 · 由頂層向下回代');
  case 1141:return floors(g,v.slice(1,9),'設計橫力（kN）','樓層由下往上 · 屋頂含集中力');
  case 1142:return modes(g,[[1,v[2]],[1,v[6]]],'首層取 1 · 先辨識節點反向');
  }
@@ -106,11 +106,11 @@ function analysis(g,k,v){
   text(166,143,'108 kN');return finish('剛版右旋 · 角點箭頭示位移方向');
  case 1124:
   guide('M24 177L153 93H180L309 177M24 177V93H309V177');
-  path('M24 177L45 57L179 110M309 177L330 110L206 57',teal,3);
-  path('M24 177L179 110M309 177L206 57',teal,3);
-  path('M179 110L206 57',rust,5);
+  path('M24 177L45 93L174 125M309 177L330 93L201 61',teal,3);
+  path('M24 177L174 125M309 177L201 61',teal,3);
+  path('M174 125L201 61',rust,5);
   text(178,24,'層間側移 Δ');arrow(135,42,215,42,'drift');
-  text(83,156,'剛塊 θ');text(240,84,'連梁 γ',rust);
+  text(100,138,'剛塊 θ');text(222,144,'連梁 γ',rust);
   return finish('局部放大 · 連梁兩端相對轉角');
  case 1144:
   path('M47 134L103 41H309L253 134',ink,4);

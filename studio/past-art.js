@@ -1,4 +1,4 @@
-import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.59.6';
+import {canvas,ink,teal,rust,blue,sand,grey} from './case-art.js?v=0.60.0';
 
 // Only given geometry is drawn on the question side.
 export function paperFigure(q){
@@ -98,6 +98,17 @@ export function answerFigures(q){
   path('M72 73H120V121H72Z',rust,2,'none','5 3');
   text(267,67,'藍線 · 彎矩',blue);text(267,99,'虛線 · 穿孔',rust);text(267,131,'內框 · 柱面');
   return [finish('平面示意 · 彎矩各取一側示例')];
+ }
+ if(q.topic==='steel-structures'&&q.no===4){
+  const {path,dot,text,arrow,support,finish}=canvas({model:'plastic-hinges',title:'兩端固定梁的塑性機構'});
+  support(40,80,'fixed-left');support(320,80,'fixed-right');
+  path('M40 80H320',grey,1.5,'none','5 4');
+  path('M40 80L180 132L320 80',teal,3);
+  for(const [x,y] of [[40,80],[180,132],[320,80]])dot(x,y,6);
+  arrow(180,28,180,120,'load');text(196,42,'P');
+  text(84,120,'θ',blue);text(276,120,'θ',blue);text(180,164,'2θ',blue);
+  text(60,58,'Mp',rust);text(212,112,'Mp',rust);text(300,58,'Mp',rust);
+  return [finish('紅點為塑鉸 · 三鉸成機構，P＝8Mp/L')];
  }
  if(q.figure!=='influence')return [];
  const lines=[['RA',1,1,0,-1,0],['RC',0,0,1,2,0],['RE',0,0,0,0,1],['MA (m)',0,4,0,-4,0],['VF',0,0,-.5,.5,0,-1,0]];

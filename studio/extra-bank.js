@@ -1,4 +1,4 @@
-import {beamLayout} from '../beam-depth.js?v=0.59.6';
+import {beamLayout} from '../beam-depth.js?v=0.60.0';
 // Additional self-checks use the same diagram renderer and 25-point rubric
 // as the daily lessons and the existing multi-part practice.
 function challenge(id,title,relatedDays,model,params,units,prompt,check,rows){
@@ -46,7 +46,7 @@ export const EXTRA_CASES={
  'structural-dynamics':[challenge('sd-x1','兩層剪力屋 · 側力分配到層剛度',[17,24],
   'base-shear',{V:780,w1:1000,w2:800,h:3},{V:'kN',w1:'kN',w2:'kN',h:'m'},
   '兩層剪力屋各層高 3 m。由下而上樓層重量為 1000、800 kN，層剛度為 60000、40000 kN/m。基底剪力 780 kN，依重量乘離地高度分配，無屋頂附加力。採線彈性靜力模型，基礎固定，向右為正。',
-  '層間變位角是相鄰樓層位移差除以層高。調整勁度時本題的外力分配保持不變。',[
+  '層間變位角是相鄰樓層位移差除以層高。調整勁度時本題的外力分配保持不變。0.003 是本題自訂上限，規範 §2.16.1 的上限為 0.005，且檢核用的地震力另依該節計算。',[
    ['求各樓層的水平外力。',[['一樓外力','kN',300],['二樓外力','kN',480]],
     ['離地高度依序為 3、6 m。','>Σwh = 1000 × 3 + 800 × 6 = 7800 kN·m','>F₁ = 780 × 3000 / 7800 = 300 kN','>F₂ = 780 − 300 = 480 kN']],
    ['求各層剪力及屋頂相對地面的位移。',[['第一層剪力','kN',780],['第二層剪力','kN',480],['屋頂位移','mm',25]],

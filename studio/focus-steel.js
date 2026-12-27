@@ -1,4 +1,4 @@
-import {build,sub,f} from './focus-format.js?v=0.59.6';
+import {build,sub,f} from './focus-format.js?v=0.60.0';
 
 export default [
  n=>{
@@ -46,9 +46,10 @@ export default [
  n=>{
   const L=6+.3*n,P=78+8*n,w=8+.5*n,Pe=Math.PI**2*2040*68900/(100*L)**2;
   const M=w*L*L/8,C=12.5/11,Mn=Math.min(103.29,C*(103.29-29.97*(100*L-315)/550)),B=1/(1-P/Pe);
-  const u=P/430,a=u<.2?u/2:u,b=u<.2?1:8/9;
+  const z=100*L/7.14/Math.PI*Math.sqrt(3.3/2040),Pc=Math.round(.85*159*(z<=1.5?3.3*Math.exp(-.419*z*z):3.3*.877/z**2));
+  const u=P/Pc,a=u<.2?u/2:u,b=u<.2?1:8/9;
   return build('側扭強度、二階效應與壓彎互制','M','1153 1141 1133',
-   `兩端簡支無側移結實 H 梁柱，跨度 ${f(L)} m，僅兩端側撐。係數化均載 ${f(w)} tf/m，Pu＝${P} tf，壓力設計強度 430 tf。強軸 I＝68900 cm⁴，E＝2040 tf/cm²，K＝Cm＝1。Lp＝315、Lr＝865 cm，Mp＝103.29、Mr＝73.32 tf·m。按題定 LRFD 非彈性側扭及單軸互制模型。`,
+   `兩端簡支無側移結實 H 梁柱，跨度 ${f(L)} m，僅兩端側撐。係數化均載 ${f(w)} tf/m，Pu＝${P} tf，壓力設計強度 ${Pc} tf（弱軸控制）。強軸 I＝68900 cm⁴，E＝2040 tf/cm²，K＝Cm＝1。Lp＝315、Lr＝865 cm，Mp＝103.29、Mr＝73.32 tf·m。按題定 LRFD 非彈性側扭及單軸互制模型。`,
    'Cb＝12.5Mmax/(2.5Mmax＋3MA＋4MB＋3MC)。Mn＝min{Mp,Cb[Mp−(Mp−Mr)(Lb−Lp)/(Lr−Lp)]}。u＜0.2 取 u/2＋v，否則 u＋8v/9。',[
    sub('由四分點求一階峰值、Cb。',[['Mmax','tf·m',M],['Cb','',C]],
     `簡支均載 M(x)＝${f(w)}x(${f(L)}−x)/2。跨中剪力為零，Mmax＝wL²/8。`,
@@ -60,7 +61,7 @@ export default [
     `Pe＝π²×2040×68900/${f(100*L)}²，長度須用 cm。`),
    sub('求放大矩及互制值，判斷是否足夠。',[['Mu','tf·m',M*B],['互制值','',a+b*M*B/(.9*Mn)]],
     `Pu＜Pe，B₁＝1/(1−${P}/${f(Pe)})。跨內均載且端部可轉，取 Cm＝1。`,
-    `>Mu＝B₁×${f(M)}，v＝Mu/(0.9Mn)，u＝${P}/430＝${f(u)}。`,
+    `>Mu＝B₁×${f(M)}，v＝Mu/(0.9Mn)，u＝${P}/${Pc}＝${f(u)}。`,
     `採 ${u<.2?'u/2＋v':'u＋8v/9'}，結果${a+b*M*B/(.9*Mn)<=1?'未超過':'超過'} 1。`)
   ],'以未放大的跨內彎矩算 Cb。Pe 是本彎曲方向的彈性臨界力，不能用柱設計強度代替。');
  },

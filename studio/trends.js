@@ -1,5 +1,5 @@
-import {beamSection} from '../beam-depth.js?v=0.59.6';
-import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.59.6';
+import {beamSection} from '../beam-depth.js?v=0.60.0';
+import {ADVANCED_TRENDS} from './advanced-trends.js?v=0.60.0';
 // 允許試題中的千分位及全形輸入，拒絕錯位的逗號。
 export function trendNumber(value){
  const s=value.trim().normalize('NFKC').replace(/−/g,'-');
@@ -127,7 +127,7 @@ const BASE_TRENDS={
   },
   {
    id:'rc-t3',title:'預力矩形梁有效預力損失與跨中底緣應力複合檢核',trendTag:'預力損失 × 應力疊加',diff:'Lv.4 進階',relatedDays:[21,22],
-   prompt:'簡支預力混凝土矩形梁斷面 b = 300 mm、h = 600 mm，跨長 L = 12 m。初始預力 Pi = 120 tf，總預力損失率 20%，直線鋼腱偏心距 e = 150 mm（位於形心下方）。使用階段承受總均佈載重（含自重）w = 2.5 tf/m。求：\n(1) 有效預力 Pe（tf）\n(2) 使用階段跨中總彎矩 Ms（tf·m）\n(3) 使用階段跨中底緣正應力 fb（kgf/cm²，壓力為正、拉力為負）',
+   prompt:'簡支預力混凝土矩形梁斷面 b = 300 mm、h = 600 mm，跨長 L = 12 m。初始預力 Pi = 120 tf，總預力損失率 20%，直線鋼腱偏心距 e = 150 mm（位於形心下方）。使用階段承受總均佈載重（含自重）w = 2.5 tf/m。求：\n(1) 有效預力 Pe（tf）\n(2) 使用階段跨中總彎矩 Ms（tf·m）\n(3) 以未開裂毛斷面試算跨中底緣名目應力 fb（kgf/cm²，壓力為正、拉力為負），判斷未開裂假設是否成立',
    fields:[
     {id:'t0',label:'有效預力 Pe',unit:'tf',value:96},
     {id:'t1',label:'跨中彎矩 Ms',unit:'tf·m',value:45},
@@ -138,7 +138,7 @@ const BASE_TRENDS={
     '2. 有效預力：Pe = Pi × (1 − 0.20) = 120 × 0.80 = 96.00 tf = 96000 kgf。',
     '3. 使用階段跨中彎矩：Ms = w·L² / 8 = 2.5 × 144 / 8 = 45.00 tf·m = 4.5×10⁶ kgf·cm。',
     '4. 跨中底緣應力疊加（壓正拉負）：fb = Pe/A + Pe·e/S − Ms/S。',
-    '5. 代入計算：96000/1800 + (96000×15)/18000 − 4500000/18000 = 53.33 + 80.00 − 250.00 = −116.67 kgf/cm²（受拉！）。'
+    '5. 代入計算：96000/1800 + (96000×15)/18000 − 4500000/18000 = 53.33 + 80.00 − 250.00 = −116.67 kgf/cm²（受拉）。此值大於 3.2√f′c（f′c＝350 時為 59.9），斷面已開裂，屬 C 類，實際應力須改用開裂轉換斷面計算。'
    ],
    pitfall:'預力壓應力與外載重底緣拉應力符號相反，且單位須統一為 kgf 與 cm 才不會差 100 倍。',
    plain:'預力在底緣預先建立壓應力庫存（133.3 kgf/cm²），抵消外載重彎矩（250 kgf/cm²）後可看出是否超拉開裂。'
