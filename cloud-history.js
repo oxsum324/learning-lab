@@ -1,6 +1,6 @@
-import {mountDriveLogin} from './studio/drive-login.js?v=0.61.0';
-import {mountFocusSync} from './studio/focus-drive.js?v=0.61.0';
-import {validateState,mergeStates} from './core.js?v=0.61.0';
+import {mountDriveLogin} from './studio/drive-login.js?v=0.62.0';
+import {mountFocusSync} from './studio/focus-drive.js?v=0.62.0';
+import {validateState,mergeStates} from './core.js?v=0.62.0';
 
 // Public service address only. Access tokens never enter localStorage or exports.
 export const CLOUD_ENDPOINT='https://learning-lab-history.oxsum324-learning.workers.dev';
@@ -54,7 +54,7 @@ export function mountCloudHistory({topicId,sandbox,getState,beforeBackup,onMerge
  function error(e){status(e instanceof TypeError||e.name==='TimeoutError'?'雲端連線失敗，請稍後重試；本機紀錄仍保留。':e.message||'雲端連線失敗，請稍後重試；本機紀錄仍保留。',true);controls();}
  async function backup(){
   let snapshot;try{beforeBackup?.();snapshot=structuredClone(getState());}catch(e){error(e);return;}const savedRevision=revision;pending++;status('雲端備份中，請保持本頁開啟…',false,'雲端備份中');
-  try{await client.backup(snapshot);latestState=JSON.stringify(snapshot);status('雲端歷史已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),false,savedRevision!==revision?'本機有新變更':'雲端已備份');}
+  try{const result=await client.backup(snapshot);const d1Failed=result.d1&&result.d1.synced===false;if(!d1Failed)latestState=JSON.stringify(snapshot);status(d1Failed?'雲端歷史已保存，但 D1 同步失敗；請稍後再按備份重試。':'雲端歷史與 D1 已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),d1Failed,d1Failed?'D1 待同步':savedRevision!==revision?'本機有新變更':'雲端＋D1 已備份');}
   catch(e){error(e);}finally{pending--;controls();}
  }
  async function history(append=false){
