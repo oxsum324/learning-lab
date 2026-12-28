@@ -1,14 +1,14 @@
-import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.60.0';
+import {canvas,ink,teal,blue,rust,grey} from './case-art.js?v=0.61.0';
 
 // Solution figures are constructed only after opening the worked solution.
 // Tick pairs allow a joint name instead of a numerical abscissa.
 const pairs=(x,y)=>x.map((v,i)=>[v,y[i]]);
-const curve=(a,b,f,n=100)=>Array.from({length:n+1},(_,i)=>{
+export const curve=(a,b,f,n=100)=>Array.from({length:n+1},(_,i)=>{
  const x=a+(b-a)*i/n;
  return [x,f(x)];
 });
 const tick=x=>Array.isArray(x)?x:[x,x];
-function chart(q,title,caption,xt,yt,series){
+export function chart(q,title,caption,xt,yt,series){
  const {path,text,dot,finish}=canvas({model:q.id,title:q.title},true);
  const xs=xt.map(tick),ys=yt.map(tick);
  const axis=(ticks,a,b)=>v=>a+(b-a)*(v-ticks[0][0])/(ticks.at(-1)[0]-ticks[0][0]);

@@ -1,11 +1,15 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.60.0';
-import {frameFigure} from './exam-diagrams.js?v=0.60.0';
-import {examReader} from './exam-reader.js?v=0.60.0';
-import {elimination} from './past-elimination.js?v=0.60.0';
-import {archivePlots} from './archive-plots.js?v=0.60.0';
-import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.60.0';
-import {examLink} from './advanced-trends.js?v=0.60.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.60.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.61.0';
+import {frameFigure} from './exam-diagrams.js?v=0.61.0';
+import {examReader} from './exam-reader.js?v=0.61.0';
+import {elimination} from './past-elimination.js?v=0.61.0';
+import {archivePlots} from './archive-plots.js?v=0.61.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.61.0';
+import {examLink} from './advanced-trends.js?v=0.61.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.61.0';
+import {codeBasis} from './past-codes.js?v=0.61.0';
+import {readingCheck} from './past-reading.js?v=0.61.0';
+import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.61.0';
+import {seismicReference} from './seismic-table.js?v=0.61.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -91,7 +95,12 @@ export function pastSet(items,node,trendForm,choose){
   body.append(workedLine(node,q.stem),node('p',q.ask,'past-ask'),note);
   prompt.append(body);
   if(q.figure)prompt.append(paperFigure(q));
-  card.append(line,title,examReader(q,node),prompt);
+  const basis=codeBasis(q),code=node('p',undefined,'past-code');
+  code.dataset.basis=basis.kind;
+  code.append(node('strong','適用規範'),'　'+basis.name+'（'+basis.origin+'）');
+  card.append(line,title,code,examReader(q,node),prompt);
+  const reading=readingCheck(q,node);
+  if(reading)card.append(reading);
   const notes=node('label',q.fields.length?'我的列式與判斷':'我的申論作答'),area=node('textarea');
   area.rows=q.fields.length?3:7;area.placeholder='可在紙上作答，或在這裡記下解題過程。';
   notes.append(area);card.append(notes);
@@ -115,11 +124,15 @@ export function pastSet(items,node,trendForm,choose){
    if(figure)reveal.append(figure);
    const specialty=specialtyFigure(q);
    if(specialty)reveal.append(specialty);
+   const readAt=spectrumReadings(q)?.step;
    for(const [i,[heading,...lines]] of q.steps.entries()){
     const section=node('section');
     section.append(node('h3',(i+1)+'　'+heading),...lines.map(t=>workedLine(node,t)));
     reveal.append(section);
+    if(i===readAt)reveal.append(spectrumFigure(q,node));
    }
+   const seismic=seismicReference(q,node);
+   if(seismic)reveal.append(seismic);
    const units=conversion(q);
    if(units)reveal.append(node('p','單位換算　'+units,'past-note'));
    const system=elimination(q);

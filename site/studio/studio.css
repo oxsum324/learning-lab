@@ -2066,6 +2066,21 @@ body:has(#practice-lab[open]){overflow:hidden}
 .past-stem svg.case-art{max-width:360px}
 .past-ask{color:#0d3e61;font-weight:700}
 .past-note{font-size:.94rem;color:#42526b;padding:9px 12px;background:#f0f6fa;border-left:3px solid #5793ba}
+.past-code{font-size:.92rem;color:#3f4f63}
+.past-code strong{color:#105b74}
+.past-reading{margin:12px 0;padding:10px 12px;border:1px solid #c7d9e4;border-radius:8px;background:#f8fbfd}
+.past-reading summary{cursor:pointer;font-weight:700;color:#105b74}
+.past-reading dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0 0}
+.past-reading dt{font-weight:700;color:#105b74}
+.past-reading dd{margin:0}
+.spectrum-reading svg{display:block;width:100%;max-width:640px;margin:8px 0;background:#fff}
+.spectrum-reading svg.spectrum-scan{height:auto;max-height:none;overflow:hidden}
+.spectrum-reading svg.case-art{max-width:460px}
+.past-table{border-collapse:collapse;font-size:.94rem;font-variant-numeric:tabular-nums;background:#fff}
+.past-table :is(th,td){padding:5px 12px;border:1px solid #cddde4;text-align:left}
+.seismic-table caption{text-align:left;font-weight:700;padding:6px 0}
+.past-solution .seismic-table{font-size:.88rem}
+@media(max-width:600px){.seismic-table{min-width:520px}}
 .past-card textarea{display:block;margin-top:5px;width:100%;resize:vertical;min-height:80px}
 .past-solution{padding:14px;border-radius:10px;border:1px solid #b5d9d6;background:#f7fcfb}
 .past-solution summary,.past-overview summary,.cost-elective summary{cursor:pointer;font-weight:700;color:#115e59}
