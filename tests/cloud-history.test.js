@@ -62,6 +62,35 @@ test('cloud saves immutable versions, retries deduplicate, lists by subject and 
  assert.equal((await (await f.call(path)).json()).files.length,2);
  assert.equal((await (await f.call('/snapshots?topic=steel-structures')).json()).files.length,0);
 });
+test('cloud snapshots mirror records and drafts to D1, including duplicate retries, but verification stays isolated',async()=>{
+ const f=fixture(),state=emptyState();state.records.push(attempt());state.drafts['1']={...attempt(),id:undefined,submittedAt:undefined,curriculumVersion:undefined,assessment:undefined};
+ const batches=[];
+ const DB={
+  prepare(sql){return {sql,values:[],bind(...values){this.values=values;return this;}};},
+  async batch(statements){batches.push(statements);return statements.map(()=>({success:true}));}
+ };
+ const d1Env={...env,DB},path='/snapshots?topic='+topic;
+ const first=await (await f.call(path,'POST',state,{env:d1Env})).json();
+ assert.deepEqual(first.d1,{synced:true,recordCount:1,draftCount:1});
+ assert.equal(batches.flat().length,3);
+ assert.match(batches.flat()[0].sql,/INSERT INTO learning_records/);
+ assert.equal(batches.flat()[0].values[0],'attempt-cloud');
+ assert.equal(batches.flat()[0].values[1],topic);
+ assert.match(batches.flat()[1].sql,/INSERT INTO learning_drafts/);
+ assert.match(batches.flat()[2].sql,/INSERT INTO learning_sync_events/);
+
+ const duplicate=await (await f.call(path,'POST',state,{env:d1Env})).json();
+ assert.equal(duplicate.duplicate,true);
+ assert.equal(duplicate.d1.synced,true);
+ assert.equal(batches.flat().length,6,'duplicate Drive snapshot still backfills D1');
+
+ const config=await (await f.call('/config','GET',null,{env:d1Env})).json();
+ assert.equal(config.d1Sync,true);
+ const before=batches.flat().length;
+ const verifying=await (await f.call(path+'&space=verification','POST',state,{env:d1Env})).json();
+ assert.equal(verifying.d1,undefined);
+ assert.equal(batches.flat().length,before,'verification data must not enter the learning D1 tables');
+});
 test('cloud denies other subjects, shared files, moved files, other owners, oversized data and tampering',async()=>{
  const f=fixture(),state=emptyState();state.records.push(attempt());
  const {id}=await (await f.call('/snapshots?topic='+topic,'POST',state)).json(),file=f.files.get(id),path='/snapshots/'+id+'?topic='+topic;

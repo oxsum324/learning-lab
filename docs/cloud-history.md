@@ -167,7 +167,7 @@ Chrome 與 Codex 內建瀏覽器的獨立儲存環境已完成真實雲端備份
 
 GitHub Pages 前端 → HTTPS / Bearer token → Cloudflare Worker → Google Drive 私人 JSON 版本。
 
-- Cloudflare 不另建作答資料庫。帳戶限制使用 Worker `ALLOWED_EMAIL` secret；請勿寫入公開儲存庫。
+- 一般課程快照成功寫入 Drive 後，Worker 以 `DB` binding 將作答、草稿與同步事件 upsert 至 D1 `learning_records`、`learning_drafts`、`learning_sync_events`；重複快照也會補寫 D1。驗證空間不寫入正式 D1。D1 失敗不刪除 Drive 備份，畫面會提示稍後重試。帳戶限制使用 Worker `ALLOWED_EMAIL` secret；請勿寫入公開儲存庫。
 - `GOOGLE_CLIENT_ID` 為公開 OAuth 用戶端識別碼，`ALLOWED_ORIGINS` 僅允許正式網站 origin；正式站不加入 localhost。
 - OAuth Web client JavaScript origin 為 `https://oxsum324.github.io`，不能包含 `/learning-lab/` 路徑。
 - 啟用 Google Drive API；OAuth 授權範圍為 `openid email https://www.googleapis.com/auth/drive.file`。不使用可讀整個 Drive 的 `drive` 權限。
@@ -206,3 +206,11 @@ GitHub Pages 前端 → HTTPS / Bearer token → Cloudflare Worker → Google Dr
 雲端設定另宣告 `studioVersions:[1]` 與 `studioContentRevisions:[1,2]`。前端在上傳包含題組草稿或作答的備份前先核對支援；未支援就停止，不丟棄題組資料以強行相容。新版保留題設快照、首答、訂正、暖身、圖解及各組草稿；舊快照讀回仍維持原文。
 
 本輪本機以真正 Worker 路由搭配模擬 Drive 驗證資料契約；實體裝置與真實私人 Drive 往返仍須使用者實測，服務部署與設定讀取不能代替其驗收。補充註記僅隨完整 JSON 匯出，不在雲端作答快照內；舊欄名 `practiceNotes` 與正式 `localPracticeNotes` 均可讀取。
+
+
+## Cloudflare D1 鏡像
+
+- D1 資料庫為 `muse-web-db`，Worker binding 為 `DB`；結構定義見 `backend/d1-schema.sql`。
+- `learning_records` 保存科目、課次、提交時間、練習時間、提示等級、錯因、數值核對與完整 JSON payload；`learning_drafts` 保存各科各課最新鏡像草稿；`learning_sync_events` 保存快照同步事件。
+- Drive 仍是不可變歷史版本與完整原稿來源。單筆 payload 超過 D1 安全上限時，D1 只省略圖解並標記 `d1PayloadTruncated`，完整圖解仍保留在 Drive 快照。
+- 特訓與加練目前仍由瀏覽器直接同步至 Drive，尚未鏡像至 D1。

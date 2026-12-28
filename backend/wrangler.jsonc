@@ -5,6 +5,7 @@
   "workers_dev": true,
   "observability": { "enabled": false },
   "durable_objects": {"bindings": [{"name": "DRIVE_SESSIONS", "class_name": "DriveSessions"}]},
+  "d1_databases": [{"binding": "DB", "database_name": "muse-web-db", "database_id": "befc1c47-3ab0-4825-9929-56aa7de3a94f"}],
   "migrations": [{"tag": "drive-sessions-v1", "new_sqlite_classes": ["DriveSessions"]}],
   "vars": {
     "ALLOWED_ORIGINS": "https://oxsum324.github.io",

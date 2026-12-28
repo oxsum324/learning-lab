@@ -5,6 +5,7 @@ import {WEEK,armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './rene
 import {validateState} from '../site/core.js';
 import {TOPICS} from '../site/topics.js';
 import {validateReceipt,receiptProgress,RECEIPT_MAX_BYTES,validRun} from '../site/verification/receipt-model.js';
+import {mirrorLearningState} from './d1-sync.js';
 
 const DRIVE='https://www.googleapis.com/drive/v3';
 export const MAX_BYTES=4*1024*1024;
@@ -527,6 +528,11 @@ export function createWorker(net=fetch){
   for(const f of items)assertPrivate(f);return items;
  }
  const topic=url=>{const id=url.searchParams.get('topic');if(!Object.hasOwn(TOPICS,id??''))fail(400,'學習主題無效。');return id;};
+ async function mirrorToD1(env,space,topicId,state,hash){
+  if(space)return undefined;
+  try{return await mirrorLearningState(env.DB,topicId,state,hash);}
+  catch{return {synced:false,reason:'d1_error'};}
+ }
  function belongs(file,user,folderIds,topicId){
   assertPrivate(file);
   if(file.mimeType!=='application/json'||file.appProperties?.app!==user.app||file.appProperties?.owner!==user.sub||file.appProperties?.topic!==topicId||!file.parents?.some(p=>folderIds.includes(p)))fail(403,'這不是本帳戶與主題的學習備份。');
@@ -535,7 +541,7 @@ export function createWorker(net=fetch){
   const url=new URL(request.url);
   const space=url.searchParams.get('space');
   if(url.searchParams.getAll('space').length>1||space!==null&&space!=='verification')fail(400,'雲端空間參數無效。');
-  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,deviceSessions:!space&&devicesEnabled(env),verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES});
+  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,deviceSessions:!space&&devicesEnabled(env),verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES,d1Sync:!space&&!!env.DB});
   if(!['GET','POST'].includes(request.method))fail(405,'不支援此操作。');
   if(!space&&url.pathname.startsWith('/device/'))return deviceRoute(request,env,url);
   const user=await auth(request,env);
@@ -586,14 +592,14 @@ export function createWorker(net=fetch){
    let state;try{state=JSON.parse(await limitedText(request));validateState(state,topicId);}catch(e){if(e instanceof Failure)throw e;fail(400,'備份格式或作答內容無效。');}
    const content=JSON.stringify({schemaVersion:1,topicId,records:state.records,drafts:state.drafts}),hash=await digest(content);
    const existing=await list(user,q+' and '+prop('sha256',hash),'id');
-   if(existing.files.length){const f=await metadata(user,existing.files[0].id);belongs(f,user,folderIds,topicId);const saved=await limitedText(await api(user,'/files/'+f.id+'?alt=media'));if(await digest(saved)!==hash)fail(409,'既有雲端版本已被修改，未視為備份成功；請保留原檔供檢查。');return json({id:f.id,duplicate:true});}
+   if(existing.files.length){const f=await metadata(user,existing.files[0].id);belongs(f,user,folderIds,topicId);const saved=await limitedText(await api(user,'/files/'+f.id+'?alt=media'));if(await digest(saved)!==hash)fail(409,'既有雲端版本已被修改，未視為備份成功；請保留原檔供檢查。');return json({id:f.id,duplicate:true,d1:await mirrorToD1(env,space,topicId,state,hash)});}
    const file={name:`${topicId}-${new Date().toISOString().replaceAll(':','-')}.json`,mimeType:'application/json',parents:[fs[0].id],appProperties:{app:user.app,owner:user.sub,topic:topicId,sha256:hash,recordCount:String(state.records.length),draftCount:String(Object.keys(state.drafts).length)}};
    const boundary='learning_'+crypto.randomUUID();
    const body=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(file)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
    const r=await net('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{Authorization:'Bearer '+user.token,'Content-Type':'multipart/related; boundary='+boundary},body,signal:AbortSignal.timeout(30000)});
    if(!r.ok)fail(r.status===401?401:502,'雲端備份尚未確認成功，請重新連接或重試；本機紀錄仍保留。');
    const result=await r.json();const meta=await metadata(user,result.id);belongs(meta,user,folderIds,topicId);
-   return json({id:result.id,duplicate:false},201);
+   return json({id:result.id,duplicate:false,d1:await mirrorToD1(env,space,topicId,state,hash)},201);
   }
   const match=url.pathname.match(/^\/snapshots\/([a-zA-Z0-9_-]{1,200})$/);
   if(match&&request.method==='GET'){
