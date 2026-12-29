@@ -2200,3 +2200,31 @@ body:has(.exam-reader[open]){overflow:hidden}
 #drive-options #drive-login-note{color:#115c5c;font-weight:600}
 #drive-week-notice{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:min(490px,94vw);padding:14px 16px;border-radius:12px;background:#103c4e;color:white;box-shadow:0 4px 22px #001a2933;font-size:15px;line-height:1.6}
 #drive-week-notice button{flex:none;min-height:44px;padding:6px 12px;border:1px solid #a5d6d8;color:white;background:#185766;border-radius:8px}
+
+/* Past-paper rubrics and the closed-book queue share a compact layout. */
+.exam-coach {margin: 0 0 14px; padding: 14px 18px; border-left: 4px solid #087ca5;}
+.exam-coach summary,.focus-score summary {cursor:pointer;font-weight:750;color:#075f88;padding:.55rem 0;}
+.exam-coach select {max-width:100%;margin:.6rem 0 0;}
+.exam-pick {display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #cedee9;padding:12px 0;overflow-wrap:anywhere}
+.exam-pick button {flex:none;min-height:44px;}
+.exam-pick small,.score-grid small {display:block;color:#486174;font-weight:400;line-height:1.55;}
+.step-score {min-width:0;border:1px solid #b6cddd;background:#f5faff;border-radius:12px;padding:14px;margin:18px 0 8px;color:#132e47;}
+.step-score legend {font-weight:bold;padding:0 .4em;}
+.score-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:14px;margin:0 0 14px;}
+.score-grid label {display:block;font-weight:700;min-width:0;}
+.score-grid input {display:block;width:100%;min-width:0;margin:6px 0;}
+.score-feedback {font-weight:650;overflow-wrap:anywhere;}
+.transfer-exam {width:min(920px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;color:#112a45;background:white;padding:0 22px 20px;border:0;border-radius:16px;line-height:1.7;overflow-wrap:anywhere;}
+.transfer-exam::backdrop {background:rgba(9,29,51,.67)}
+.transfer-title {display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:2;padding:12px 0;background:white;border-bottom:1px solid #ccd9e5;}
+.transfer-title button {flex:none;}
+.transfer-answer {scroll-margin-top:90px;}
+.transfer-answer li {margin-bottom:8px;}
+.transfer-answer .exam-equation {overflow:auto;}
+@media(max-width:560px){
+ .exam-coach,.transfer-exam {padding-inline:12px;}
+ .exam-pick {align-items:flex-start;flex-direction:column;gap:6px;}
+ .score-grid {grid-template-columns:1fr;}
+ .transfer-exam .trend-fields {grid-template-columns:minmax(0,1fr);}
+ .transfer-exam ol {padding-left:1.5rem;}
+}

@@ -1,6 +1,6 @@
 // Per-topic companion to the lesson state. Neither a lesson day nor a part's
 // position in a frequency ranking is a stable key for all these exercises.
-import {TOPICS} from '../topics.js?v=0.62.0';
+import {TOPICS} from '../topics.js?v=0.63.0';
 
 export function focusKey(topic,sandbox=false){
  if(!Object.hasOwn(TOPICS,topic))throw Error('無此科目');
@@ -64,9 +64,34 @@ function mergeDrafts(dst,src,parallel){
  else delete dst.others;
 }
 
+export const hasFocusWork=book=>!!(book.items.length||book.reviews?.length);
+
+// Append-only review events share the existing subject backup and Drive replica.
+// A test submission precedes its self-mark, even if the browser closes in between.
+function validateReviews(book,topic,invalid){
+ const events=book.reviews??[];
+ if(!Array.isArray(events))invalid();
+ const ids=new Set(),sources=new RegExp('^(past-'+topic+'-1(0[5-9]|1[0-5])-[1-9]|focus-'+topic+'-(exam-[1-5]|day-([1-9]|[12][0-9]|30)))$');
+ for(const e of events){
+  if(!deviceId(e?.id)||ids.has(e.id)||!time(e.at)||!sources.test(e.source))invalid();
+  ids.add(e.id);
+  if(e.kind==='score'){
+   if(!Array.isArray(e.marks)||e.marks.length!==4||!e.marks.every(n=>Number.isInteger(n)&&n>=0&&n<=45)||
+    (e.parent!==undefined&&!deviceId(e.parent)))invalid();
+  }else if(e.kind==='numeric'||e.kind==='test'){
+   if(!Array.isArray(e.ok)||!e.ok.length||e.ok.length>100||!e.ok.every(x=>typeof x==='boolean'))invalid();
+   if(e.kind==='test'&&(!Number.isInteger(e.cycle)||e.cycle<0||e.cycle>6||!Array.isArray(e.values)||
+    e.values.length!==e.ok.length||!e.values.every(v=>text(v,100))))invalid();
+  }else invalid();
+ }
+ const tests=new Map(events.filter(e=>e.kind==='test').map(e=>[e.id,e.source]));
+ for(const e of events)if(e.parent&&tests.get(e.parent)!==e.source)invalid();
+}
+
 export function validateFocus(book,topic){
  const invalid=()=>{throw Error('特訓或加練紀錄格式有誤，請保留原始備份。');};
  if(book?.version!==1||book.topicId!==topic||!Array.isArray(book.items))invalid();
+ validateReviews(book,topic,invalid);
  const entries=new Set(),ids=new Set();
  const allowed=new RegExp('^focus-'+topic+'-(exam-[1-5]|day-([1-9]|[12][0-9]|30))$');
  for(const row of book.items){
@@ -113,6 +138,15 @@ export function mergeFocus(local,incoming,{parallel=false}={}){
   }
   dst.attempts=[...attempts.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
   mergeDrafts(dst,src,parallel);
+ }
+ if(incoming.reviews?.length){
+  const events=new Map((result.reviews??[]).map(e=>[e.id,e]));
+  for(const event of incoming.reviews){
+   const prev=events.get(event.id);
+   if(prev&&!equal(prev,event))throw Error('自評紀錄編號衝突，已保留本機版本。');
+   events.set(event.id,structuredClone(event));
+  }
+  result.reviews=[...events.values()].sort((a,b)=>a.at-b.at||a.id.localeCompare(b.id));
  }
  return validateFocus(result,topic);
 }
@@ -211,6 +245,16 @@ export function focusStore(topic,sandbox,getStorage=()=>localStorage){
   try{write(book);}catch{saved=false;}
   notify(!!checks);
  }
+ function addReview(data){
+  if(!saved||!readable)throw Error('紀錄尚未安全保存，請先備份並重新整理。');
+  refresh();
+  const event={...data,id:crypto.randomUUID(),at:Date.now()};
+  const next={...book,reviews:[...(book.reviews??[]),event]};
+  write(validateFocus(next,topic));
+  book=next;
+  notify(true);
+  return event;
+ }
  function syncMerge(books){
   if(!saved||!readable)throw Error('本機紀錄尚未安全保存，請先備份再重試。');
   const changed=refresh();
@@ -252,14 +296,14 @@ export function focusStore(topic,sandbox,getStorage=()=>localStorage){
    return true;
   }catch{readable=false;saved=false;return false;}
  }
- return {key,update,withImport,refresh,browserId,syncMerge,subscribe,book:()=>book,get(q){
+ return {key,update,addReview,withImport,refresh,browserId,syncMerge,subscribe,book:()=>book,get(q){
    const row=index.get(identity(q));
    return row?.draft||row?.attempts.length?row:undefined;
   },
   saved:()=>saved,readable:()=>readable,
   backup(){
    refresh();
-   return book.items.length?{localFocusWork:structuredClone(book)}:{};
+   return hasFocusWork(book)?{localFocusWork:structuredClone(book)}:{};
   }
  };
 }
