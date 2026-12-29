@@ -1,15 +1,15 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.62.0';
-import {frameFigure} from './exam-diagrams.js?v=0.62.0';
-import {examReader} from './exam-reader.js?v=0.62.0';
-import {elimination} from './past-elimination.js?v=0.62.0';
-import {archivePlots} from './archive-plots.js?v=0.62.0';
-import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.62.0';
-import {examLink} from './advanced-trends.js?v=0.62.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.62.0';
-import {codeBasis} from './past-codes.js?v=0.62.0';
-import {readingCheck} from './past-reading.js?v=0.62.0';
-import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.62.0';
-import {seismicReference} from './seismic-table.js?v=0.62.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.63.0';
+import {frameFigure} from './exam-diagrams.js?v=0.63.0';
+import {examReader} from './exam-reader.js?v=0.63.0';
+import {elimination} from './past-elimination.js?v=0.63.0';
+import {archivePlots} from './archive-plots.js?v=0.63.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.63.0';
+import {examLink} from './advanced-trends.js?v=0.63.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.63.0';
+import {codeBasis} from './past-codes.js?v=0.63.0';
+import {readingCheck} from './past-reading.js?v=0.63.0';
+import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.63.0';
+import {seismicReference} from './seismic-table.js?v=0.63.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -56,7 +56,7 @@ function conversion(q){
  return lines.join('');
 }
 
-export function pastSet(items,node,trendForm,choose){
+export function pastSet(items,node,trendForm,choose,coach){
  const {topic,year}=items[0],summary=node('section',undefined,'paper past-overview');
  const max=items.reduce((n,q)=>n+q.points,0);
  const scores=new Map(),total=node('strong');
@@ -107,17 +107,7 @@ export function pastSet(items,node,trendForm,choose){
   if(q.fields.length)card.append(trendForm(q));
   const reveal=node('details',undefined,'past-solution');
   reveal.append(node('summary','對照考試詳解與自評 · 非官方'));
-  const score=node('input');
-  score.type='number';score.min='0';score.max=String(q.points);score.step='1';
-  score.oninput=()=>{
-   if(score.value&&score.validity.valid)scores.set(q.id,score.valueAsNumber);
-   else scores.delete(q.id);
-   tally();
-  };
-  card.addEventListener('input',ev=>{
-   if(ev.target===score)return;
-   score.value='';scores.delete(q.id);tally();
-  });
+  const grade=coach.markBox(q,value=>{scores.set(q.id,value);tally();});
   reveal.ontoggle=()=>{
    if(!reveal.open||reveal.childElementCount>1)return;
    const figure=frameFigure(q,node);
@@ -147,9 +137,7 @@ export function pastSet(items,node,trendForm,choose){
     for(const field of q.fields)results.append(node('dt',field.label),node('dd',Number(field.value.toPrecision(7))+' '+field.unit));
     reveal.append(results);
    }
-   const mark=node('label','本題自評（0～'+q.points+' 整數分）','past-mark');
-   mark.append(score);
-   reveal.append(node('p','閱卷自查　'+q.check,'past-check'),mark);
+   reveal.append(node('p','閱卷自查　'+q.check,'past-check'),grade);
   };
   card.append(reveal);
   return card;

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {writeFileSync} from 'node:fs';
 import {assess} from '../site/core.js';
-import {focusCases,dayCase} from '../site/studio/focus-bank.js';
+import {focusCases,dayCase,focusRetest} from '../site/studio/focus-bank.js';
 import {topicStats} from '../site/studio/exam-statistics.js';
 
 const {PI,sqrt,hypot,sin,atan2,exp}=Math;
@@ -52,8 +52,14 @@ const reference={
    const C=(P*dist(b)+A*a)/b;
    return [a/(a+b),y(a,dist(a)),dist(a),dist(b),M,A,C];
   },
-  ([a,b,E,w,q])=>{
+  ([a,b,E,w,q],prompt)=>{
    const F=w*a*a/12,G=q*b*b/12;
+   if(prompt.includes('C 固定')){
+    const B=(G-F)*a*b/(4*E*(a+b));
+    const M=F+4*E*B/a;
+    near(M,G-4*E*B/b);
+    return [F,-G,B*1000,M,(M-3*F)/2,q*b/2+6*E*B/b**2];
+   }
    const [B,C]=solve([[4*E*(1/a+1/b),2*E/b],[2*E/b,4*E/b]],[G-F,-G]);
    const BA=F+4*E*B/a,BC=-G+2*E*(2*B+C)/b;
    near(BA+BC,0);
@@ -90,7 +96,7 @@ const reference={
    const forces=[[a/2,.85*fc*b*a],[z,N*5.067*(stress(z)-.85*fc)],[depth,N*5.067*stress(depth)]];
    const P=forces.reduce((v,[,F])=>v+F,0)/1000;
    const M=forces.reduce((v,[y,F])=>v+F*(h/2-y),0)/1e5;
-   const phi=(.65*(5-et)+.9*(et-2))/3;
+   const phi=Math.min(.9,(.65*(5-et)+.9*(et-2))/3);
    return [c,a,strain(z),P,M,P*phi,M*phi,M*100/P];
   },
   ([B,h,N,,,cover,fc,fy,H,k,r,g])=>{
@@ -211,12 +217,13 @@ const reference={
  ]
 };
 
-export function auditFocus(record=()=>{}){
+export function auditFocus(record=()=>{},retest=false){
  const rows=[['題號','小題','計算量','單位','評分值','由題面重算','絕對差']];
  let cards=0,matrices=0;
  for(const topic of Object.keys(topicStats)){
-  const exercises=focusCases(topic).concat(Array.from({length:30},(_,i)=>dayCase(topic,i+1)));
-  assert.equal(new Set(exercises.map(c=>c.prompt)).size,35);
+  const original=focusCases(topic).concat(Array.from({length:30},(_,i)=>dayCase(topic,i+1)));
+  const exercises=retest?Array.from({length:35},(_,i)=>focusRetest(topic,i%5,Math.floor(i/5))):original;
+  assert.equal(new Set((retest?original.concat(exercises):original).map(c=>c.prompt)).size,retest?70:35);
   for(const q of exercises){
    const values=reference[topic][q.index](q.prompt.match(/\d+(?:\.\d+)?/g).map(Number),q.prompt);
    assert.equal(q.fields.length,values.length,q.id);
@@ -229,7 +236,7 @@ export function auditFocus(record=()=>{}){
     assert.ok(shown&&shown.endsWith(f.unit));
     near(Number(shown.split('＝')[1].split(' ')[0].replace('×10^','e')),v,q.id+' solution '+f.label);
     answers[f.id]=Number(v.toPrecision(6));
-    record(q.day?'課程趨勢加練':'趨勢複合特訓',q.id+'-'+f.id,f,v,2e-7);
+    record(retest?'七日變式':q.day?'課程趨勢加練':'趨勢複合特訓',q.id+'-'+f.id,f,v,2e-7);
     rows.push([q.id,f.part+1,f.label,f.unit||'—',f.value,v,Math.abs(f.value-v)]);
    }
    for(const p of q.parts){

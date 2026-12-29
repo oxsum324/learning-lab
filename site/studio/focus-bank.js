@@ -1,9 +1,9 @@
-import analysis from './focus-analysis.js?v=0.62.0';
-import concrete from './focus-concrete.js?v=0.62.0';
-import steel from './focus-steel.js?v=0.62.0';
-import dynamics from './focus-dynamics.js?v=0.62.0';
-import soil from './focus-soil.js?v=0.62.0';
-import {topicStats} from './exam-statistics.js?v=0.62.0';
+import analysis from './focus-analysis.js?v=0.63.0';
+import concrete from './focus-concrete.js?v=0.63.0';
+import steel from './focus-steel.js?v=0.63.0';
+import dynamics from './focus-dynamics.js?v=0.63.0';
+import soil from './focus-soil.js?v=0.63.0';
+import {topicStats} from './exam-statistics.js?v=0.63.0';
 
 // Each five-day cycle revisits the five selected exam tasks in a different order.
 // Each digit points to the corresponding subject's generator (one-based).
@@ -31,8 +31,15 @@ function materialize(topic,index,day){
  const id='focus-'+topic+(day?'-day-'+day:'-exam-'+(index+1));
  const stat=topicStats[topic][q.code];
  const relatedDays=day?[]:Array.from({length:30},(_,j)=>j+1).filter(d=>slot(topic,d)===index);
- return {...q,id,stat,trendTag:stat.name,day,cycle,index,relatedDays};
+ return {...q,id,topic,stat,trendTag:stat.name,day,cycle,index,relatedDays};
 }
 export const focusCases=topic=>courses[topic].bank.map((_,i)=>materialize(topic,i,0))
  .sort((a,b)=>b.stat.recent-a.stat.recent||b.stat.freq-a.stat.freq||b.stat.refs.length-a.stat.refs.length);
 export const dayCase=(topic,day)=>materialize(topic,slot(topic,day),day);
+
+// An independent set of loading, geometry and boundary conditions for closed-book retests.
+export function focusRetest(topic,index,cycle){
+ if(!Number.isInteger(cycle)||cycle<0||cycle>6)throw RangeError('重測組別錯誤');
+ const q=courses[topic].bank[index](cycle,true);
+ return {...q,id:'transfer-'+topic+'-'+index+'-'+cycle,topic,index,cycle};
+}

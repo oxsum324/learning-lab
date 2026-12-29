@@ -1,8 +1,8 @@
-import {build,sub,f} from './focus-format.js?v=0.62.0';
+import {build,sub,f} from './focus-format.js?v=0.63.0';
 
 export default [
- n=>{
-  const m=24+2*n,k=3000+300*n,w=12+n*.5,z=.09+.01*n,Y=12+n;
+ (n,retest=false)=>{
+  const m=24+2*n,k=3000+300*n,w=(retest?8:12)+n*.5,z=.09+.01*n,Y=(retest?18:12)+n;
   const wn=Math.sqrt(k/m),r=w/wn,b=2*z*r,D=Math.hypot(1-r*r,b),R=Math.hypot(1,b)/D;
   return build('地動傳遞率、相位與層間位移','H','1151 1091',
    `單自由度線性振子，質量 ${m} t，勁度 ${k} kN/m，阻尼比 ${f(100*z)}%。地表位移 y＝${Y}sin(${w}t) mm，求穩態反應，x 為質量絕對位移，落後為正。`,
@@ -21,8 +21,8 @@ export default [
     `絕對加速度振幅＝${w}²×${Y}×${f(R)}/1000。`)
   ],'以彈簧力與阻尼力的平方和開根號，應等於質量乘絕對加速度振幅。');
  },
- n=>{
-  const m=10+n,k=m*(10+n)**2,r=2+n%3,P=25+n,w=Math.sqrt(k/m);
+ (n,retest=false)=>{
+  const m=10+n,k=m*(10+n)**2,r=(retest?3:2)+n%3,P=(retest?42:25)+n,w=Math.sqrt(k/m);
   const a=(r+2-Math.sqrt(r*r+4))/2,b=r+2-a,x=r+1-a,y=r+1-b;
   const amp=(l,v)=>1000*P/(k*(1+v*v)*(l-1));
   return build('兩層剪力屋的振態與零初值受迫反應','M','1152 1142 1082',
@@ -42,8 +42,8 @@ export default [
     `u₁＝q₁＋q₂，u₂＝${f(x)}q₁＋(${f(y)})q₂。分別取 u₂ 的 sin(Ωt) 係數及 u₁ 的 −A₁Ω/ω₁。`)
   ],'Ω²＝k/m 時動勁度第二列要求一樓受迫特解為零。兩樓在起點的速度也都應為零。');
  },
- n=>{
-  const S=.72+.04*n,D=.36+.03*n,t=1.1+.04*n,u=.25+.01*n,h=3.5+.1*n;
+ (n,retest=false)=>{
+  const S=.72+.04*n,D=(retest?.48:.36)+.03*n,t=(retest?1.35:1.1)+.04*n,u=.25+.01*n,h=3.5+.1*n;
   const x=[1.4,1.5,1.6][n%3],y=-1/x,g=z=>(1+z)/(1+z*z);
   const d=(s,T,z)=>g(z)*s*9810*(T/(2*Math.PI))**2;
   const a=d(D/t,t,x),b=d(S,u,y),dr=Math.hypot(a*(x-1),b*(y-1));
@@ -64,8 +64,8 @@ export default [
     `平方和開根號，再除 ${f(h*1000)} mm 並乘 1000。`)
   ],'兩振態的有效質量比 Γ²(1＋z²)/2 相加應為 1。樓層峰值不一定同時發生。');
  },
- n=>{
-  const M=32+n*2,m=6+n,L=1.8+.2*n,k=180+12*n,P=38+3*n;
+ (n,retest=false)=>{
+  const M=32+n*2,m=(retest?10:6)+n,L=(retest?1.5:1.8)+.2*n,k=180+12*n,P=(retest?57:38)+3*n;
   return build('可動支承單擺的質量耦合與瞬時反應','E','1154 1081',
    `無摩擦台車 ${M} kg 接水平彈簧 ${k} N/m，下懸無質量桿長 ${f(L)} m、端球 ${m} kg。取台車右移 x 與小角 θ（球向右正）。平衡位置初速為零，台車突加向右階躍力 ${P} N，g＝9.81 m/s²。`,
    '球水平位移 x＋Lθ。動能的二次項給質量矩陣，位能的二次項給剛度矩陣。',[
@@ -83,8 +83,8 @@ export default [
     `ẍ＝${P}/${M}，θ̈＝−ẍ/${f(L)}。`)
   ],'初始瞬間球所受桿力豎直，球水平加速度應為零。台車向右而擺角初加速度向左。');
  },
- n=>{
-  const a=4+n,b=18+n*2,c=11+n,A=.025+.002*n,B=.05-.002*n;
+ (n,retest=false)=>{
+  const a=(retest?3:4)+n,b=(retest?21:18)+n*2,c=11+n,A=.025+.002*n,B=.05-.002*n;
   const beta=2*(b*B-a*A)/(b*b-a*a),alpha=2*a*A-beta*a*a,w=Math.sqrt(alpha/beta);
   return build('兩點校準 Rayleigh 阻尼與最小值','D','1143 1122 1151',
    `線性多自由度系統 C＝αM＋βK。以圓頻率 ${a}、${b} rad/s 的兩振態校準阻尼，各為 ${f(A*100)}%、${f(B*100)}%。另一振態為 ${c} rad/s。`,

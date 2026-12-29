@@ -1,10 +1,10 @@
-import {build,sub,f} from './focus-format.js?v=0.62.0';
+import {build,sub,f} from './focus-format.js?v=0.63.0';
 
 export default [
- n=>{
-  const b=29+n,t=1.4+.1*(n%3),s=4+n%4,g=7+n%3,U=.9,A=b*t;
+ (n,retest=false)=>{
+  const b=29+n,t=1.4+.1*(n%3),s=retest?7-n%4:4+n%4,g=7+n%3,U=.9,A=b*t;
   const x=(b-4.6)*t,y=(b-6.9+s*s/(2*g))*t,net=Math.min(x,y);
-  const gross=.9*3.3*A,fracture=.75*5*U*net,D=40+2*n,L=20+n;
+  const gross=.9*3.3*A,fracture=.75*5*U*net,D=(retest?43:40)+2*n,L=20+n;
   return build('交錯孔路徑與拉桿容許追加載重','T','1151 1142 1132',
    `受拉鋼板寬 ${b}、厚 ${f(t)} cm。只考慮直線兩孔與折線三孔路徑，扣孔寬 2.3 cm，兩斜段的縱距均 ${s}、橫距均 ${g} cm。題定 U＝0.90，Fy＝3.3、Fu＝5 tf/cm²。D＝${D}、L＝${L} tf，只驗 1.2D＋1.6L。依 LRFD 核本體。`,
    '每一斜段淨寬加回 s²/(4g)。取 0.90FyAg 與 0.75FuUAn 較小者。',[
@@ -22,8 +22,8 @@ export default [
     '新活載增量也須乘 1.6，故 ΔL＝(R−Pu)/1.6。')
   ],'將追加活載與原活載相加後重新組合，應剛好達到較小的本體強度。');
  },
- n=>{
-  const L=560+40*n,k=[1.2,.8,1][n%3],x=k*L/12,y=L/5.5,A=104+4*n;
+ (n,retest=false)=>{
+  const L=(retest?530:560)+40*n,k=(retest?[.8,1,1.2]:[1.2,.8,1])[n%3],x=k*L/12,y=L/5.5,A=104+4*n;
   const curve=r=>{const z=r/Math.PI*Math.sqrt(3.3/2040);return z<=1.5?3.3*Math.exp(-.419*z*z):3.3*.877/z**2;};
   const P=r=>.85*A*curve(r),w=Math.max(x,y/2);
   return build('分軸挫屈與增設側撐的強度增益','C','1152 1122 1072',
@@ -43,8 +43,8 @@ export default [
     '設計力取 0.85AFcr。增幅＝100(新力/原力−1)。')
   ],'新舊皆應低於 0.85AFy。未改變的強軸拘束仍須保留。');
  },
- n=>{
-  const L=6+.3*n,P=78+8*n,w=8+.5*n,Pe=Math.PI**2*2040*68900/(100*L)**2;
+ (n,retest=false)=>{
+  const L=6+.3*n,P=(retest?48:78)+8*n,w=(retest?10:8)+.5*n,Pe=Math.PI**2*2040*68900/(100*L)**2;
   const M=w*L*L/8,C=12.5/11,Mn=Math.min(103.29,C*(103.29-29.97*(100*L-315)/550)),B=1/(1-P/Pe);
   const z=100*L/7.14/Math.PI*Math.sqrt(3.3/2040),Pc=Math.round(.85*159*(z<=1.5?3.3*Math.exp(-.419*z*z):3.3*.877/z**2));
   const u=P/Pc,a=u<.2?u/2:u,b=u<.2?1:8/9;
@@ -65,8 +65,8 @@ export default [
     `採 ${u<.2?'u/2＋v':'u＋8v/9'}，結果${a+b*M*B/(.9*Mn)<=1?'未超過':'超過'} 1。`)
   ],'以未放大的跨內彎矩算 Cb。Pe 是本彎曲方向的彈性臨界力，不能用柱設計強度代替。');
  },
- n=>{
-  const b=18+2*n,h=30+n,P=22+n,e=26+n,s=.7+.1*(n%3),a=s/Math.sqrt(2),J=2*h*(b*b/4+h*h/12);
+ (n,retest=false)=>{
+  const b=18+2*n,h=30+n,P=(retest?26:22)+n,e=(retest?17:26)+n,s=.7+.1*(n%3),a=s/Math.sqrt(2),J=2*h*(b*b/4+h*h/12);
   const q=P/(2*h),r=P*e/J,x=r*h/2,y=q+r*b/2,F=Math.hypot(x,y)/a;
   return build('偏心托架雙銲道的臨界點','W','1064 1073',
    `兩條豎直等腳填角銲，中心距 ${b} cm，各長 ${h} cm，銲腳 ${f(10*s)} mm。銲群形心右側 ${e} cm 受向下設計力 ${P} tf。均一喉厚、彈性線銲群，忽略端部折減。題定設計剪應力限值 2.2 tf/cm²。`,
@@ -85,8 +85,8 @@ export default [
     '兩分量均隨外力線性變化，外力上限為原 P 乘 2.2/τ。')
   ],'右上與右下合成應力相等，另一側豎分量相減。喉厚只換算一次。');
  },
- n=>{
-  const A=32+2*n,B=18+n,H=4,L=8+n%3,c=H/Math.hypot(H,L/2),T=3.3*1.3,C=1.15*T,U=a=>(C-T)*a*c/2;
+ (n,retest=false)=>{
+  const A=(retest?39:32)+2*n,B=(retest?25:18)+n,H=4,L=8+n%3,c=H/Math.hypot(H,L/2),T=3.3*1.3,C=1.15*T,U=a=>(C-T)*a*c/2;
   const R=C*B*c-U(A)-U(B);
   return build('兩層人字撐的柱力與基礎反力','D','1154 1114',
    `兩層鉸接構架，每層高 4 m、跨 ${L} m，兩斜撐由該層下端柱腳至上梁中點。BRB 鋼核面積下層每支 ${A}、上層每支 ${B} cm²。Fy＝3.3 tf/cm²，ω＝1.30，β＝1.15。向右側移，左撐拉、右撐壓，對稱簡支樓梁。忽略重力。柱壓正拉負。`,

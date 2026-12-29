@@ -1,8 +1,8 @@
-import {build,sub,f} from './focus-format.js?v=0.62.0';
+import {build,sub,f} from './focus-format.js?v=0.63.0';
 
 export default [
- n=>{
-  const a=7+n%4,b=4+n%3,w=9+n,E=135000+5000*n,k=8000+500*n;
+ (n,retest=false)=>{
+  const a=7+n%4,b=4+n%3,w=(retest?17:9)+n,E=135000+5000*n,k=(retest?5200:8000)+500*n;
   const u=w*a**4/(8*E),v=w*b**4/(8*E),r=(u-v)/(1/k+(a**3+b**3)/(3*E));
   const x=a-r/w;
   return build('兩支懸臂梁的彈簧力與反彎區','V','1151 1101',
@@ -22,8 +22,8 @@ export default [
     '令 R−wz＝0，二階導數為負。距 A 為 a−R/w，代回得 R²/(2w)。')
   ],`將 C 修正為 ${f(1000*(v+r*b**3/(3*E)))} mm，兩端差應為 ${f(1000*r/k)} mm。`);
  },
- n=>{
-  const a=9+n,b=16+n%4,p=60+5*n,S=a+b;
+ (n,retest=false)=>{
+  const a=9+n,b=(retest?20:16)+n%4,p=(retest?87:60)+5*n,S=a+b;
   const peak=L=>-(L**2)/(3*Math.sqrt(3)*S),dx=L=>L*(1-1/Math.sqrt(3));
   const m=p*peak(b);
   return build('連續梁影響線與最不利支承反力','I','1152 1142',
@@ -43,28 +43,31 @@ export default [
     '負反力須有抗拔拘束，若接觸支承無此能力應重建模型。')
   ],`以 RB＝P−RA−RC＝${f(p-m/a-(m+p*dx(b))/b)} kN 核對，再對 A 取矩。`);
  },
- n=>{
-  const a=6+n%3,b=9+n%4,E=24000+2000*n,w=22+2*n,q=5+n;
-  const l=4*E/a,r=3*E/b,F=w*a*a/12,G=-q*b*b/8,t=-(F+G)/(l+r),m=F+l*t,A=-F+2*E*t/a;
-  return build('遠端釋放後的轉角與端矩分配','K','1153 1123',
-   `水平連續梁由左至右 A 固定、B 滾支且梁連續、C 鉸支。AB＝${a} m、BC＝${b} m，全梁 EI＝${E} kN·m²。AB、BC 向下均載各 ${w}、${q} kN/m。無沉陷，桿端矩與轉角順時針為正。`,
+ (n,retest=false)=>{
+  const a=6+n%3,b=9+n%4,E=24000+2000*n,w=(retest?16:22)+2*n,q=(retest?14:5)+n;
+  const fixed=retest&&n%2===0;
+  const l=4*E/a,r=(fixed?4:3)*E/b,F=w*a*a/12,G=-q*b*b/(fixed?12:8),t=-(F+G)/(l+r),m=F+l*t,A=-F+2*E*t/a;
+  const C=fixed?q*b*b/12+2*E*t/b:0;
+  return build(fixed?'連續梁兩端拘束與反力回代':'遠端釋放後的轉角與端矩分配','K','1153 1123',
+   `水平連續梁由左至右 A 固定、B 滾支且梁連續、C ${fixed?'固定':'鉸支'}。AB＝${a} m、BC＝${b} m，全梁 EI＝${E} kN·m²。AB、BC 向下均載各 ${w}、${q} kN/m。無沉陷，桿端矩與轉角順時針為正。`,
    '傾角變位法 Mij＝Fij＋2EI(2θi＋θj)/L。遠端為鉸時須先消去其轉角。',[
-   sub('鎖住 B，求 BA 固定端矩及 BC 遠鉸修正矩。',[['FBA','kN·m',F],['FBC 修正','kN·m',G]],
+   sub(fixed?'鎖住 B，分別計算兩跨在 B 端的固定端矩。':'鎖住 B，求 BA 固定端矩及 BC 遠鉸修正矩。',[['FBA','kN·m',F],[fixed?'FBC':'FBC 修正','kN·m',G]],
     '均載兩端固定時左負右正，大小 wL²/12。BA 是右端。',
     `>FBA＝${w}×${a}²/12。BC 左端先取 −${q}×${b}²/12。`,
-    'C 端加反向矩，傳回 B 一半，故 BC 修正為 −qL²/8。'),
+    fixed?'C 固定，沒有釋放力矩。BC 的固定端矩直接採用。':'C 端加反向矩，傳回 B 一半，故 BC 修正為 −qL²/8。'),
    sub('解除 B，用節點平衡求 θB 和 MBA。',[['θB','mrad',1000*t],['MBA','kN·m',m]],
-    'A 固定，BA 剛度 4EI/a。C 端增量矩為零，θC 增量＝−θB/2，故 BC 用 3EI/b。',
+    fixed?'A、C 端轉角均為零，兩跨在 B 端剛度分別是 4EI/a、4EI/b。':'A 固定，BA 剛度 4EI/a。C 端增量矩為零，θC 增量＝−θB/2，故 BC 用 3EI/b。',
     `>${f(F)}−${f(-G)}＋(${f(l)}＋${f(r)})θB＝0`,
     `θB＝−(${f(F)}−${f(-G)})/${f(l+r)} rad。MBA＝FBA＋${f(l)}θB，轉角另乘千換 mrad。`),
-   sub('回代 A 端彎矩及 C 端向上反力。',[['MAB','kN·m',A],['RC','kN',q*b/2-m/b]],
+   sub('回代 A 端彎矩及 C 端向上反力。',[['MAB','kN·m',A],['RC','kN',q*b/2+(C-m)/b]],
     'A 端承受固定端矩和 B 端轉角傳遞。B 端兩彎矩互消，MBC＝−MBA。',
     `>MAB＝−${f(F)}＋${f(l/2)}θB，MBC＝${f(-m)}。`,
+    fixed?`MCB＝${q}×${b}²/12＋2×${E}θB/${b}＝${f(C)} kN·m。取 BC 對 B 力矩，RC×${b}＝${q}×${b}²/2＋MBC＋MCB。`:
     `取 BC 對 B 力矩，RC×${b}＝${q}×${b}²/2＋MBC。`)
-  ],'C 端矩應為零。檢核 B 平衡後，單獨取 BC 自由體檢查豎向反力。');
+  ],fixed?'A、C 轉角均為零，B 端矩互消。兩端固定力矩在 BC 取矩時相消，餘下的是轉角貢獻。':'C 端矩應為零。檢核 B 平衡後，單獨取 BC 自由體檢查豎向反力。');
  },
- n=>{
-  const h=4+n%3,L=7+n,E=18000+1200*n,B=27000+2000*n,P=100+9*n;
+ (n,retest=false)=>{
+  const h=4+n%3,L=7+n,E=18000+1200*n,B=(retest?16500:27000)+2000*n,P=(retest?142:100)+9*n;
   const a=4*E/h+4*B/L,b=2*B/L,c=-6*E/h**2,d=24*E/h**3;
   const k=d-2*c*c/(a+b),u=P/k,t=-c*u/(a+b);
   return build('門架自由度、靜態凝縮與反力','K','1154 1141',
@@ -84,8 +87,8 @@ export default [
     `全架對 A 取矩，Dᵧ＝(${P}×${h}−2M抵)/${L}。`)
   ],`將位移與轉角代回任一柱剪力，應得 ${P/2} kN。`);
  },
- n=>{
-  const a=3+.3*n,h=4+.4*n,L=Math.hypot(a,h),P=66+4*n,H=15+n,E=165000+5000*n,T=14+2*n;
+ (n,retest=false)=>{
+  const a=3+.3*n,h=4+.4*n,L=Math.hypot(a,h),P=(retest?89:66)+4*n,H=(retest?32:15)+n,E=165000+5000*n,T=14+2*n;
   const x=H/.6,y=-P/.8,A=(x+y)/2,B=(y-x)/2,e=L*(A/E+T*1.2e-5),v=B*L/E;
   return build('兩桿桁架的溫變與節點位移','T','1132 1061',
    `鉸接兩桿 AC、BC，A、B 固定位置且等高，C 在中點上方 ${f(h)} m，半跨 ${f(a)} m。兩桿 EA 各 ${E} kN，C 向下 ${P} kN、向右 ${H} kN。僅左桿升溫 ${T} °C，α＝1.2×10⁻⁵/°C。拉力、伸長、向右向上為正。`,

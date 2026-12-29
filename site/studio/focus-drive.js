@@ -1,5 +1,5 @@
-import {reasonFor,advice} from './drive-issues.js?v=0.62.0';
-import {validateFocus} from './focus-records.js?v=0.62.0';
+import {reasonFor,advice} from './drive-issues.js?v=0.63.0';
+import {validateFocus,hasFocusWork} from './focus-records.js?v=0.63.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -176,7 +176,7 @@ export function driveReplica({client,folderId,log,onMerge,verificationRun}){
   check();
   if(log.syncMerge(books))onMerge();
   const book=log.book(),raw=JSON.stringify(book);
-  if(book.items.length){
+  if(hasFocusWork(book)){
    const hash=await digest(raw);
    if(mine?mine.appProperties.sha256!==hash:!files.some(f=>f.appProperties.sha256===hash)){
     await upload(mine,raw,hash);
@@ -288,7 +288,7 @@ export function mountFocusSync({client,log,onMerge,controls}){
   connect(folderId){
    stop();
    replica=driveReplica({client,folderId,log,onMerge});
-   dirty=log.book().items.length>0;
+   dirty=hasFocusWork(log.book());
    void run();
   }
  };

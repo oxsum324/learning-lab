@@ -387,3 +387,15 @@ test('同步未完成、切換帳戶、資料夾共用或收據權限異常，�
  broken.s.getMeta=f=>f.meta.mimeType==='text/plain'?{...f.meta,ownedByMe:false}:f.meta;
  await assert.rejects(verifyOpening(broken.run),/Private storage/);
 });
+
+test('Drive replica includes standalone paper scores and graded seven-day retests, even without focus items',async()=>{
+ const s=service(),a=tablet(s),b=tablet(s),source='past-structural-analysis-115-1';
+ const score=a.log.addReview({kind:'score',source,marks:[4,6,7,2]});
+ await a.run();await b.run();
+ assert.deepEqual(b.log.book().reviews,[score]);
+ const test=b.log.addReview({kind:'test',source,cycle:3,ok:[true,false],values:['12','9']});
+ b.log.addReview({kind:'score',source,parent:test.id,marks:[4,5,7,3]});
+ await b.run();await a.run();
+ assert.equal(a.log.book().reviews.length,3);
+ assert.deepEqual(a.log.book(),b.log.book());
+});
