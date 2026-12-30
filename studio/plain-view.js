@@ -1,7 +1,9 @@
-import {plainSteps} from './plain-steps.js?v=0.64.0';
+import {plainSteps} from './plain-steps.js?v=0.65.0';
 
 // Substitutions are typed the way a calculator reads them; print them as in class.
 const printed=put=>put.replaceAll('+','＋').replace(/\ba(sin|cos|tan)\(/g,'$1⁻¹(');
+// "3.5²tan12°" and "3.5²×tan12°" are the same line to a reader.
+const bare=t=>t.replaceAll('＋','+').replace(/[× ]/g,'');
 const shown=v=>typeof v==='number'?String(v).replace('-','−'):v;
 
 function table(node,{head,rows,foot}){
@@ -34,9 +36,9 @@ export function plainView(q,entry,node){
    // A bare symbol such as "Ag" says nothing alone, so print "Ag＝…" on the
    // substitution row. "R＝180/138.83" already is the substitution.
    const symbol=put&&s.formula!==put&&!/[＝＋−×/√]/.test(s.formula);
-   const same=put&&(symbol||s.formula===put||s.formula.endsWith('＝'+put));
+   const same=put&&(symbol||bare(s.formula)===bare(put)||bare(s.formula).endsWith('＝'+bare(put)));
    if(!same)work.append(node('dt','公式'),node('dd',s.formula));
-   if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(s.unit&&s.unit!=='°'?' ':'')+s.unit,'plain-result'));
+   if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(/^(?:$|°|×)/.test(s.unit)?'':' ')+s.unit,'plain-result'));
    body.append(work);
   }
   if(s.table)body.append(table(node,s.table));

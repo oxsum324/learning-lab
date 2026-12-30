@@ -11,4 +11,4 @@ export const plainSteps=entry=>entry.parts.flatMap(([part,steps])=>steps.map(s=>
 
 // Each subject has its own file, fetched only when that subject is open.
 // If the fetch fails the full solution is still shown.
-export const loadPlain=topic=>import('./plain-'+topic+'.js?v=0.64.0').then(m=>m.PLAIN,()=>({}));
+export const loadPlain=topic=>import('./plain-'+topic+'.js?v=0.65.0').then(m=>m.PLAIN,()=>({}));
