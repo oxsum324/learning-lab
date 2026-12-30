@@ -1,7 +1,8 @@
-import {mountDriveLogin} from './studio/drive-login.js?v=0.69.0';
-import {mountFocusSync} from './studio/focus-drive.js?v=0.69.0';
-import {mountMirrorSync} from './mirror-sync.js?v=0.69.0';
-import {validateState,mergeStates} from './core.js?v=0.69.0';
+import {mountDriveLogin} from './studio/drive-login.js?v=0.70.0';
+import {mountFocusSync} from './studio/focus-drive.js?v=0.70.0';
+import {mountMirrorSync} from './mirror-sync.js?v=0.70.0';
+import {validateState,mergeStates} from './core.js?v=0.70.0';
+import {noteSync} from './studio/sync-record.js?v=0.70.0';
 
 // Public service address only. Access tokens never enter localStorage or exports.
 export const CLOUD_ENDPOINT='https://learning-lab-history.oxsum324-learning.workers.dev';
@@ -54,15 +55,15 @@ export function mountCloudHistory({topicId,sandbox,getState,beforeBackup,onMerge
  const controls=()=>{const connected=client.connected();$('cloud-backup').disabled=!connected;$('cloud-list').disabled=!connected;};
  function error(e){status(e instanceof TypeError||e.name==='TimeoutError'?'雲端連線失敗，請稍後重試；本機紀錄仍保留。':e.message||'雲端連線失敗，請稍後重試；本機紀錄仍保留。',true);controls();}
  async function backup(){
-  let snapshot;try{beforeBackup?.();snapshot=structuredClone(getState());}catch(e){error(e);return;}const savedRevision=revision;pending++;status('雲端備份中，請保持本頁開啟…',false,'雲端備份中');
-  try{const result=await client.backup(snapshot);const d1Failed=result.d1&&result.d1.synced===false&&!await mirror?.covers(topicId);if(!d1Failed)latestState=JSON.stringify(snapshot);status(d1Failed?'雲端歷史已保存，但 D1 同步失敗；請稍後再按備份重試。':'雲端歷史與 D1 已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),d1Failed,d1Failed?'D1 待同步':savedRevision!==revision?'本機有新變更':'雲端＋D1 已備份');}
+  const taken=Date.now();let snapshot;try{beforeBackup?.();snapshot=structuredClone(getState());}catch(e){error(e);return;}const savedRevision=revision;pending++;status('雲端備份中，請保持本頁開啟…',false,'雲端備份中');
+  try{const result=await client.backup(snapshot);const d1Failed=result.d1&&result.d1.synced===false&&!await mirror?.covers(topicId);if(!d1Failed){latestState=JSON.stringify(snapshot);noteSync(topicId,'lessons',taken);}status(d1Failed?'雲端歷史已保存，但 D1 同步失敗；請稍後再按備份重試。':'雲端歷史與 D1 已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),d1Failed,d1Failed?'D1 待同步':savedRevision!==revision?'本機有新變更':'雲端＋D1 已備份');}
   catch(e){error(e);}finally{pending--;controls();}
  }
  async function history(append=false){
   try{const page=await client.list(append?cursor:null);if(!append)$('cloud-history-list').replaceChildren();
    for(const file of page.files){
     const row=document.createElement('article');row.className='cloud-history-item';const label=document.createElement('p');label.textContent=`${new Date(file.createdTime).toLocaleString('zh-TW')} · ${file.recordCount} 筆作答 · ${file.draftCount} 份草稿`;
-    const merge=document.createElement('button');merge.className='secondary';merge.textContent='合併作答';merge.onclick=async()=>{merge.disabled=true;try{const remote=await client.read(file.id);await onMerge(remote);status('已合併雲端作答；目前草稿保留不變。');}catch(e){error(e);}finally{merge.disabled=false;}};
+    const merge=document.createElement('button');merge.className='secondary';merge.textContent='合併作答';merge.onclick=async()=>{merge.disabled=true;try{const taken=Date.now(),remote=await client.read(file.id);await onMerge(remote);if(getState().records.every(r=>remote.records.some(x=>x.id===r.id)))noteSync(topicId,'lessons',taken);status('已合併雲端作答；目前草稿保留不變。');}catch(e){error(e);}finally{merge.disabled=false;}};
     const save=document.createElement('button');save.className='secondary';save.textContent='下載完整版本';save.onclick=async()=>{save.disabled=true;try{const remote=await client.readRaw(file.id);download(JSON.stringify(remote,null,2),`learning-lab-${topicId}-${file.id}.json`);status('原始完整版本已交給瀏覽器下載，包含當時草稿；未重新評分或降級。');}catch(e){error(e);}finally{save.disabled=false;}};
     row.append(label,merge,save);$('cloud-history-list').append(row);
    }

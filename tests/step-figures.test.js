@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
 import {fullPapers} from '../site/studio/past-papers.js';
-import {drawnPapers,loadFigures} from '../site/studio/step-figures.js';
+import {loadFigures} from '../site/studio/step-figures.js';
 import {loadPlain,loadDetail,plainSteps} from '../site/studio/plain-steps.js';
 
 class Element {
@@ -22,10 +22,13 @@ for(const file of files){
  }
 }
 
-test('The list of papers with pictures matches the files, and other papers load nothing',async()=>{
- assert.deepEqual([...drawnPapers].sort(),files.map(f=>f.replace('.js','')).sort());
- assert.deepEqual(await loadFigures('structural-analysis',109),{});
- assert.equal(Object.keys(await loadFigures('structural-analysis',110)).length,1);
+test('Every paper has its own file of pictures',async()=>{
+ const papers=Object.entries(fullPapers).flatMap(([topic,years])=>Object.keys(years).map(year=>topic+'-'+year));
+ assert.deepEqual(files.map(f=>f.replace('.js','')).sort(),papers.sort());
+ for(const id of papers){
+  const [,topic,year]=id.match(/^(.+)-(\d+)$/);
+  assert.equal(Object.keys(await loadFigures(topic,year)).length,fullPapers[topic][year].length,id);
+ }
 });
 
 test('Every study script and page asks for the current version of its files',()=>{
@@ -33,13 +36,13 @@ test('Every study script and page asks for the current version of its files',()=
  for(const file of readdirSync(site,{recursive:true}))if(/\.(js|html)$/.test(file))for(const [,v] of readFileSync(new URL(file.replaceAll('\\','/'),site),'utf8').matchAll(/\?v=(\d+\.\d+\.\d+)/g))assert.equal(v,version,file);
 });
 
-test('Every question of the 111 to 115 papers has at least one picture',()=>{
+test('Every question has at least one picture',()=>{
  const drawn=new Set(all.map(x=>x.q.id));
- for(const [topic,years] of Object.entries(fullPapers))for(const year of [111,112,113,114,115])for(const q of years[year])assert.ok(drawn.has(q.id),`${topic} ${q.id} 沒有配圖`);
+ for(const [topic,years] of Object.entries(fullPapers))for(const q of Object.values(years).flat())assert.ok(drawn.has(q.id),`${topic} ${q.id} 沒有配圖`);
 });
 
 test('Each picture is attached to exactly one step of the short form and one of the long form',()=>{
- assert.ok(all.length>=215);
+ assert.ok(all.length>=451);
  for(const {f,plain,detail,name} of all){
   assert.equal(plainSteps(plain).filter(s=>s.title===f.plain).length,1,name);
   assert.equal(plainSteps(detail).filter(s=>s.title===f.detail).length,1,name+' → '+f.detail);

@@ -1,5 +1,6 @@
-import {reasonFor,advice} from './drive-issues.js?v=0.69.0';
-import {validateFocus,hasFocusWork} from './focus-records.js?v=0.69.0';
+import {reasonFor,advice} from './drive-issues.js?v=0.70.0';
+import {validateFocus,hasFocusWork} from './focus-records.js?v=0.70.0';
+import {noteSync} from './sync-record.js?v=0.70.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.
@@ -227,7 +228,7 @@ export function mountFocusSync({client,log,onMerge,controls}){
   if(!replica)return;
   if(!client.connected())return expired();
   clearTimeout(timer);
-  const current=replica;
+  const current=replica,taken=Date.now();
   active=true;
   show('特訓與加練同步中，請保持本頁開啟…');
   try{
@@ -237,7 +238,10 @@ export function mountFocusSync({client,log,onMerge,controls}){
    dirty=again;
    const message=result.conflicts?result.conflicts+' 小題有多份草稿，請到「作答與重練」選擇。':'';
    show(dirty?'本機有新輸入，準備再同步。':'特訓與加練已同步 · '+new Date().toLocaleTimeString('zh-TW')+'　'+message,!!message);
-   if(!dirty)notify(result.conflicts?'conflict':'synced');
+   if(!dirty){
+    noteSync(log.book().topicId,'practice',taken);
+    notify(result.conflicts?'conflict':'synced');
+   }
    return !dirty;
   }catch(e){
    if(current!==replica)return;

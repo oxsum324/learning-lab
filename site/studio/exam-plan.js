@@ -1,8 +1,8 @@
-import {classifications,topicStats} from './exam-statistics.js?v=0.69.0';
-import {focusCases,dayCase,focusRetest} from './focus-bank.js?v=0.69.0';
-import {fullPapers} from './past-papers.js?v=0.69.0';
-import {extensions,extendedCase} from './transfer-cases.js?v=0.69.0';
-import {localDay,addDays} from './formula-memory.js?v=0.69.0';
+import {classifications,topicStats} from './exam-statistics.js?v=0.70.0';
+import {focusCases,dayCase,focusRetest} from './focus-bank.js?v=0.70.0';
+import {examIndex} from './exam-index.js?v=0.70.0';
+import {extensions,extendedCase} from './transfer-cases.js?v=0.70.0';
+import {localDay,addDays} from './formula-memory.js?v=0.70.0';
 
 // Marks are deliberately separate from official paper weights and numerical checks.
 export const sumMarks=marks=>marks.reduce((s,x)=>s+x,0);
@@ -31,7 +31,7 @@ export function firstLoss(q,marks){
 const catalog=new Map();
 export function sources(){
  if(catalog.size)return catalog;
- for(const [topic,annual] of Object.entries(fullPapers)){
+ for(const [topic,annual] of Object.entries(examIndex)){
   const bank=focusCases(topic);
   for(const q of Object.values(annual).flat()){
    const code=classifications[topic].years[q.year].split(' ')[q.no-1].split('+')[0];
@@ -139,7 +139,7 @@ export function dailyThree(books,today=localDay(),topic=''){
  const accept=s=>!topic||s.topic===topic;
  const due=pending.filter(s=>accept(s)&&s.next<=today);
  const waiting=new Set(pending.map(s=>s.q.id));
- const order=Object.keys(fullPapers);
+ const order=Object.keys(examIndex);
  const rotation=Math.floor(Date.parse(today)/86400000);
  const subject=s=>(order.indexOf(s.topic)+rotation)%order.length;
  const pool=[...sources().values()].filter(s=>s.q.year&&accept(s)&&!waiting.has(s.q.id)).map(rank);

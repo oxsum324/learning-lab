@@ -1,8 +1,8 @@
 // Larger pieces used by the step pictures: loads, moments, diagrams along a
 // member, steel and concrete sections. Everything is drawn on the sheet from
 // step-figures.js, so the size and overlap checks apply to these labels too.
-import {sheet,ink,teal,rust,blue,grey,pale,water,sand} from './step-figures.js?v=0.69.0';
-import {el} from './formula-art.js?v=0.69.0';
+import {sheet,ink,teal,rust,blue,grey,pale,water,sand} from './step-figures.js?v=0.70.0';
+import {el} from './formula-art.js?v=0.70.0';
 export {ink,teal,rust,blue,grey,pale,water,sand};
 export const steel='#dfe7ec',mint='#e6f3ef',peach='#f8e3da';
 
