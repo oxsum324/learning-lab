@@ -2240,9 +2240,17 @@ body:has(.exam-reader[open]){overflow:hidden}
 .plain-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#115e59;color:#fff;font-size:.85rem}
 .plain-body{margin:6px 0 0 38px;padding-bottom:10px;border-bottom:1px solid #d6e5e0}
 .plain-why{margin:0 0 6px;color:#42526b;line-height:1.65}
-.plain-work{display:grid;grid-template-columns:3em minmax(0,1fr);gap:3px 8px;margin:0;font-variant-numeric:tabular-nums}
-.plain-work dt{color:#5b6b80;font-size:.88rem;padding-top:2px}
+.plain-work{display:grid;grid-template-columns:2.6em auto minmax(0,1fr);gap:8px 6px;align-items:baseline;margin:0;padding:10px 12px;background:#f7fafb;border-radius:8px;font-variant-numeric:tabular-nums}
+.plain-work dt{grid-column:1;color:#5b6b80;font-size:.82rem}
 .plain-work dd{margin:0;overflow-wrap:anywhere}
+.plain-work .math-left{grid-column:2;text-align:right}
+.plain-work .math-right{grid-column:3}
+.plain-work .math-whole{grid-column:2/4}
+.plain-work :is(.math-right,.math-whole){overflow:auto hidden;padding:3px 0}
+.math-line{font-size:1.16rem;line-height:1.5}
+.math-part{display:inline-block;padding:2px 0}
+.math-line math{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","Noto Sans Math",math}
+.math-line mtext{font-family:inherit;font-size:.86em}
 .plain-work .plain-result{font-weight:700;font-size:1.08rem;color:#0b4f49}
 .plain-table{overflow-x:auto;margin-top:8px}
 .plain-table table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;background:#fff}
@@ -2261,4 +2269,8 @@ body:has(.exam-reader[open]){overflow:hidden}
 .detail-list li+li{margin-top:4px}
 .detail-more{margin:0 0 6px;color:#42526b}
 .detail-after{margin:8px 0 0;color:#0b4f49}
-@media(max-width:510px){.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}.plain-table .words{white-space:normal;min-width:5.5em}}
+@media(max-width:510px){.plain-work{grid-template-columns:2.2em auto minmax(0,1fr);gap:8px 4px;padding:8px}.math-line{font-size:1.06rem}.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}.plain-table .words{white-space:normal;min-width:5.5em}}
+/* A picture beside the step it explains. */
+.step-figure{margin:8px 0 12px;max-width:440px;padding:10px 12px;border:1px solid #cfe0dc;border-radius:10px;background:#fff}
+.step-figure .step-art{display:block;width:100%;height:auto}
+.step-figure figcaption{margin-top:6px;font-size:.92rem;line-height:1.65;color:#42526b}
