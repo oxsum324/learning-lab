@@ -1,5 +1,5 @@
-import {bars} from '../rebar.js?v=0.66.0';
-import {cutList} from './beam-stock.js?v=0.66.0';
+import {bars} from '../rebar.js?v=0.67.0';
+import {cutList} from './beam-stock.js?v=0.67.0';
 
 // All prices are hypothetical integer NT dollars. Lengths are integer mm.
 // Inventory is one optional remnant of each listed diameter, reset per bid.

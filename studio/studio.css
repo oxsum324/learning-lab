@@ -2247,6 +2247,7 @@ body:has(.exam-reader[open]){overflow:hidden}
 .plain-table{overflow-x:auto;margin-top:8px}
 .plain-table table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;background:#fff}
 .plain-table th,.plain-table td{border:1px solid #cde1df;padding:5px 9px;text-align:right;white-space:nowrap}
+.plain-table .words{text-align:left}
 .plain-table thead th,.plain-table tfoot :is(th,td){background:#eaf5f3;font-weight:700}
 .plain-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .plain-bar button{min-height:44px}
@@ -2260,4 +2261,4 @@ body:has(.exam-reader[open]){overflow:hidden}
 .detail-list li+li{margin-top:4px}
 .detail-more{margin:0 0 6px;color:#42526b}
 .detail-after{margin:8px 0 0;color:#0b4f49}
-@media(max-width:510px){.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}}
+@media(max-width:510px){.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}.plain-table .words{white-space:normal;min-width:5.5em}}
