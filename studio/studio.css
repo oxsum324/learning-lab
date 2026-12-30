@@ -2228,3 +2228,27 @@ body:has(.exam-reader[open]){overflow:hidden}
  .transfer-exam .trend-fields {grid-template-columns:minmax(0,1fr);}
  .transfer-exam ol {padding-left:1.5rem;}
 }
+/* Short-form solution: one calculation per card, opened one at a time. */
+.past-full section>p{margin:6px 0}
+.plain-tabs{display:flex;gap:8px;margin:12px 0}
+.plain-tabs button{min-height:44px}
+.plain-tabs [aria-pressed=true]{background:#115e59;border-color:#115e59;color:#fff}
+.plain-route{margin:0 0 12px;padding:12px 14px;border-radius:10px;background:#e3f4f1;color:#123f3b;line-height:1.7}
+.plain-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.plain-steps h4{margin:14px 0 8px;font-size:1rem;color:#135950}
+.plain-title{display:flex;align-items:center;gap:10px;margin:0;font-weight:700}
+.plain-no{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#115e59;color:#fff;font-size:.85rem}
+.plain-body{margin:6px 0 0 38px;padding-bottom:10px;border-bottom:1px solid #d6e5e0}
+.plain-why{margin:0 0 6px;color:#42526b;line-height:1.65}
+.plain-work{display:grid;grid-template-columns:3em minmax(0,1fr);gap:3px 8px;margin:0;font-variant-numeric:tabular-nums}
+.plain-work dt{color:#5b6b80;font-size:.88rem;padding-top:2px}
+.plain-work dd{margin:0;overflow-wrap:anywhere}
+.plain-work .plain-result{font-weight:700;font-size:1.08rem;color:#0b4f49}
+.plain-table{overflow-x:auto;margin-top:8px}
+.plain-table table{border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums;background:#fff}
+.plain-table th,.plain-table td{border:1px solid #cde1df;padding:5px 9px;text-align:right;white-space:nowrap}
+.plain-table thead th,.plain-table tfoot :is(th,td){background:#eaf5f3;font-weight:700}
+.plain-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.plain-bar button{min-height:44px}
+.plain-remember{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:#fff5d9;color:#624113;line-height:1.7}
+@media(max-width:510px){.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}}
