@@ -15,7 +15,7 @@ test('every calculation in the long solutions reproduces its printed result',()=
   assert.ok(s.why,id+' '+s.title+' has no reason');
   if(s.put){near(evaluate(s.put),number(s.result),id+' '+s.title);n++;}
  }
- assert.ok(n>=1500,String(n));
+ assert.ok(n>=3300,String(n));
 });
 
 test('long solutions cover every graded value',()=>{
@@ -35,11 +35,10 @@ test('long solutions only use numbers already given, explained or worked out',()
  assert.deepEqual(stray,[]);
 });
 
-test('every question of the last five years has a long solution',()=>{
- const recent=Object.values(fullPapers).flatMap(years=>Object.entries(years)
-  .filter(([year])=>Number(year)>=111).flatMap(([,list])=>list)).map(q=>q.id);
- assert.equal(recent.length,100);
- assert.deepEqual(recent.filter(id=>!DETAIL[id]),[]);
+test('every past question has a long solution',()=>{
+ const all=[...questions.keys()];
+ assert.equal(all.length,222);
+ assert.deepEqual(all.filter(id=>!DETAIL[id]),[]);
 });
 
 test('long solutions have every section and enough depth',()=>{

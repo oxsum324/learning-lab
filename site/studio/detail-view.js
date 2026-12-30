@@ -1,4 +1,4 @@
-import {working} from './plain-view.js?v=0.66.0';
+import {working} from './plain-view.js?v=0.67.0';
 
 // The long form of one question. Everything is open at once so it can be read
 // like a textbook page. Figures drawn for the question go after the givens.
