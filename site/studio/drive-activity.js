@@ -1,6 +1,6 @@
-import {TOPICS} from '../topics.js?v=0.64.0';
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.64.0';
-import {mountPush} from './drive-notify.js?v=0.64.0';
+import {TOPICS} from '../topics.js?v=0.65.0';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.65.0';
+import {mountPush} from './drive-notify.js?v=0.65.0';
 
 export function mountActivity({panel,request,time}){
  const box=document.createElement('div');

@@ -43,8 +43,8 @@ test('short-form answers cover every graded value of the question',()=>{
  }
 });
 
-test('every question of the last five papers has a short form',()=>{
- const missing=all.filter(q=>q.year>=111&&!PLAIN[q.id]).map(q=>q.id);
+test('every past-paper question has a short form',()=>{
+ const missing=all.filter(q=>!PLAIN[q.id]).map(q=>q.id);
  assert.deepEqual(missing,[]);
  for(const [id,entry] of Object.entries(PLAIN)){
   assert.ok(entry.route&&entry.remember,id);
@@ -87,6 +87,19 @@ test('tables agree with the relations their columns state',()=>{
   }
  });
  for(const row of [...drift.rows,...shear.rows])near(Math.hypot(...row.slice(1,4)),row[4],'SRSS '+row[0]);
+});
+
+test('tables of the 105 to 110 papers can be recomputed row by row',()=>{
+ const tables=id=>plainSteps(PLAIN[id]).filter(s=>s.table).map(s=>s.table.rows);
+ const [cuts,forces]=tables('past-soil-foundations-110-4'),rad=Math.PI/180;
+ cuts.forEach(([no,b,h,wet,angle],i)=>{
+  const a=angle*rad,L=b/Math.cos(a),W=b*(18*(h-wet)+20*wet),N=W*Math.cos(a)-9.81*wet*L;
+  near(forces[i][1],W,'W '+no);near(forces[i][2],W*Math.sin(a),'T '+no);near(forces[i][3],10*L+N*Math.tan(36*rad),'R '+no);
+ });
+ for(const [name,force,arm,moment] of tables('past-soil-foundations-107-4')[0])near(force*arm,moment,name);
+ for(const [name,,total,water,effective] of tables('past-soil-foundations-109-1')[0])assert.ok(Math.abs(total-water-effective)<.011,name);
+ for(const [name,frame,wall,sum] of tables('past-structural-analysis-109-4')[0])assert.equal(frame+wall,sum,name);
+ for(const [name,frame,wall] of tables('past-structural-analysis-107-1')[0])near(frame+wall,1,'樓層 '+name);
 });
 
 test('splitting a solution into sentences keeps every character',()=>{
