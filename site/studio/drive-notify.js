@@ -1,4 +1,4 @@
-import {deviceNames,activityName,advice} from './drive-issues.js?v=0.67.0';
+import {deviceNames,activityName,advice} from './drive-issues.js?v=0.68.0';
 
 // In-page alerts work without permission or a working network.
 export function activityAlerts(){
@@ -39,7 +39,7 @@ export function activityAlerts(){
   }};
 }
 
-const sw=new URL('../drive-notify-sw.js?v=0.67.0',import.meta.url);
+const sw=new URL('../drive-notify-sw.js?v=0.68.0',import.meta.url);
 const supported=()=>!!(window.isSecureContext&&navigator.serviceWorker&&window.Notification&&window.PushManager);
 const decode=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
 

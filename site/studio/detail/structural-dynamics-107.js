@@ -1,4 +1,4 @@
-import {step,rule,say} from '../plain-steps.js?v=0.67.0';
+import {step,rule,say} from '../plain-steps.js?v=0.68.0';
 
 export const DETAIL={
 'past-structural-dynamics-107-1':{
@@ -134,14 +134,14 @@ export const DETAIL={
  ],
  given:[
   '規範的豎向分配：Fx＝(V−Ft)WxHx/ΣWiHi，頂層另外加 Ft。',
-  '動力分析：第 n 振態第 x 層的力 Fxn＝mx φxn Γn San。',
+  '動力分析：第 n 振態第 x 層的力 Fxn＝mₓφxn Γn San。',
   '自訂示範數據：三層建築，各層質量相同，層高相同。',
   '自訂示範數據：規則建築的各層勁度相同。軟層建築的一樓勁度只有上層的 0.2 倍。'
  ],
  parts:[
   ['兩種分配方式的比較',[
    rule('規範的靜力分配','依重量乘高度分配。','Fx＝(V−Ft)WxHx/ΣWiHi'),
-   rule('動力學的分配','先由勁度和質量求振態，再求各層的力。','Kφ＝ω²Mφ，Fxn＝mx φxn Γn San'),
+   rule('動力學的分配','先由勁度和質量求振態，再求各層的力。','Kφ＝ω²Mφ，Fxn＝mₓφxn Γn San'),
    rule('兩者什麼時候相同','只有一個振態，而且振態值和高度成正比。','φx ∝ Hx，則 Fx ∝ mxHx'),
    say('結論','靜力分配是動力分配的特例，成立的條件是第一振態為主、形狀接近直線。質量和勁度沿高度均勻的建築才符合。')
   ]],

@@ -1,8 +1,9 @@
-import {working} from './plain-view.js?v=0.67.0';
+import {working} from './plain-view.js?v=0.68.0';
+import {figureAt} from './step-figures.js?v=0.68.0';
 
 // The long form of one question. Everything is open at once so it can be read
 // like a textbook page. Figures drawn for the question go after the givens.
-export function detailView(entry,node,figures=[]){
+export function detailView(entry,node,figures=[],topic='',drawn=[]){
  const root=node('div',undefined,'detail-solution');
  let no=0;
  const section=(title,...items)=>{
@@ -15,7 +16,7 @@ export function detailView(entry,node,figures=[]){
   ol.append(...steps.map((s,i)=>{
    const li=node('li'),head=node('p',undefined,'plain-title'),body=node('div',undefined,'plain-body');
    head.append(node('span',String(from+i+1),'plain-no'),s.title);
-   body.append(node('p',s.why,'plain-why'),...(s.more??[]).map(t=>node('p',t,'detail-more')),...working(node,s));
+   body.append(node('p',s.why,'plain-why'),...(s.more??[]).map(t=>node('p',t,'detail-more')),...figureAt(drawn,'detail',s.title,node),...working(node,s,topic));
    if(s.after)body.append(node('p',s.after,'detail-after'));
    li.append(head,body);return li;
   }));

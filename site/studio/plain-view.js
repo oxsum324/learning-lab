@@ -1,7 +1,7 @@
-import {plainSteps} from './plain-steps.js?v=0.67.0';
+import {plainSteps} from './plain-steps.js?v=0.68.0';
+import {mathView,sides} from './math-view.js?v=0.68.0';
+import {figureAt} from './step-figures.js?v=0.68.0';
 
-// Substitutions are typed the way a calculator reads them; print them as in class.
-const printed=put=>put.replaceAll('+','＋').replace(/\ba(sin|cos|tan)\(/g,'$1⁻¹(');
 // "3.5²tan12°" and "3.5²×tan12°" are the same line to a reader.
 const bare=t=>t.replaceAll('＋','+').replace(/[× ]/g,'');
 const shown=v=>typeof v==='number'?String(v).replace('-','−'):v;
@@ -22,16 +22,28 @@ function table(node,{head,rows,foot}){
 }
 
 // Formula, substitution and result of one step, then its table if it has one.
-export function working(node,s){
+export function working(node,s,topic){
  const out=[];
  if(s.formula){
-  const work=node('dl',undefined,'plain-work'),put=s.put&&printed(s.put);
+  const work=node('dl',undefined,'plain-work'),put=s.put;
   // A bare symbol such as "Ag" says nothing alone, so print "Ag＝…" on the
   // substitution row. "R＝180/138.83" already is the substitution.
   const symbol=put&&s.formula!==put&&!/[＝＋−×/√]/.test(s.formula);
   const same=put&&(symbol||bare(s.formula)===bare(put)||bare(s.formula).endsWith('＝'+bare(put)));
-  if(!same)work.append(node('dt','公式'),node('dd',s.formula));
-  if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(/^(?:$|°|×)/.test(s.unit)?'':' ')+s.unit,'plain-result'));
+  // Written as on paper: name, formula, numbers and answer share one equals sign.
+  const pair=symbol?[s.formula,put]:sides(s.formula),line=(label,left,text,equals)=>{
+   const right=node('dd',undefined,left||equals?'math-right':'math-whole');
+   work.append(node('dt',label));
+   if(left){const l=node('dd',undefined,'math-left');l.append(mathView(node,left,topic));work.append(l);}
+   right.append(mathView(node,text,topic,equals));work.append(right);
+  };
+  if(!same)line('公式',pair?.[0],pair?pair[1]:s.formula,Boolean(pair));
+  if(put){
+   if(same)line('代入',pair?.[0],pair?pair[1]:s.formula,Boolean(pair));else line('代入','',put,true);
+   const answer=node('dd',undefined,'math-right plain-result');
+   answer.append(mathView(node,s.result,topic,true),(/^(?:$|°|×)/.test(s.unit)?'':' ')+s.unit);
+   work.append(node('dt','得'),answer);
+  }
   out.push(work);
  }
  if(s.table)out.push(table(node,s.table));
@@ -40,7 +52,7 @@ export function working(node,s){
 
 // Each card first shows only what to find, so the reader can try it before
 // opening the working. "全部展開" is there for a quick read-through.
-export function plainView(q,entry,node){
+export function plainView(q,entry,node,{drawn=[],whole=[]}={}){
  const root=node('div',undefined,'plain-solution'),list=node('ol',undefined,'plain-steps');
  const route=node('p',undefined,'plain-route');
  route.append(node('strong','先懂方向　'),entry.route);
@@ -51,23 +63,25 @@ export function plainView(q,entry,node){
   if(s.part!==part){part=s.part;li.append(node('h4',part));}
   head.append(node('span',String(i+1),'plain-no'),s.title);
   if(s.why)body.append(node('p',s.why,'plain-why'));
-  body.append(...working(node,s));
+  body.append(...figureAt(drawn,'plain',s.title,node),...working(node,s,q.topic));
   li.append(head,body);list.append(li);cards.push({li,body});
  });
  const tail=node('p',undefined,'plain-remember');
  tail.append(node('strong','記住　'),entry.remember);
+ // Drawings of the finished question carry the answers, so they wait until the last step.
+ const drawings=node('div',undefined,'plain-drawings');drawings.append(...whole);
  const bar=node('div',undefined,'plain-bar'),next=node('button','看這一步'),all=node('button','全部展開','secondary');
  next.type=all.type='button';
  let open=0;
  function show(){
   cards.forEach(({li,body},i)=>{li.hidden=i>open;body.hidden=i>=open;});
   const done=open>=cards.length;
-  tail.hidden=!done;bar.hidden=done;
+  tail.hidden=drawings.hidden=!done;bar.hidden=done;
   next.textContent=`看第 ${open+1} 步的算式（共 ${cards.length} 步）`;
  }
  next.onclick=()=>{open++;show();cards[Math.min(open,cards.length-1)].li.scrollIntoView({block:'nearest'});};
  all.onclick=()=>{open=cards.length;show();};
  bar.append(next,all);show();
- root.append(route,list,bar,tail);
+ root.append(route,list,bar,drawings,tail);
  return root;
 }
