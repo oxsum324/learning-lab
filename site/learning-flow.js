@@ -1,7 +1,7 @@
-import {hasDrawing} from './drawing-model.js?v=0.68.0';
-import {hasStudioWork} from './studio/state.js?v=0.68.0';
-import {sessionPhases,sessionKind} from './session-phases.js?v=0.68.0';
-import {pendingReview} from './practice-notes.js?v=0.68.0';
+import {hasDrawing} from './drawing-model.js?v=0.69.0';
+import {hasStudioWork} from './studio/state.js?v=0.69.0';
+import {sessionPhases,sessionKind} from './session-phases.js?v=0.69.0';
+import {pendingReview,errorTypeOf} from './practice-notes.js?v=0.69.0';
 
 export const PHASES={
  'structural-analysis':['平衡與靜定分析','位移與能量方法','力法與靜不定','影響線與整合演練'],
@@ -49,7 +49,7 @@ export function dayStatus(state,day,notes){
  const records=state.records.filter(r=>r.day===day).sort((a,b)=>Date.parse(b.submittedAt)-Date.parse(a.submittedAt)||b.id.localeCompare(a.id));
  const latest=records[0],draft=meaningfulDraft(state.drafts[day]);
  const planned=notes?pendingReview(notes,state,day):null;
- const review=needsReview(latest)||!!planned||!!(latest&&notes?.mistakes?.[latest.id]?.mistake?.trim());
+ const review=needsReview(latest&&{...latest,errorType:errorTypeOf(latest,notes)})||!!planned||!!(latest&&notes?.mistakes?.[latest.id]?.mistake?.trim());
  return {latest,draft,count:records.length,review,planned,label:draft?'有草稿':review?'待重練':latest?'已提交':'未開始'};
 }
 export function nextLesson(state){

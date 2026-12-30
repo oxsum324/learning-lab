@@ -1,6 +1,7 @@
-import {mountDriveLogin} from './studio/drive-login.js?v=0.68.0';
-import {mountFocusSync} from './studio/focus-drive.js?v=0.68.0';
-import {validateState,mergeStates} from './core.js?v=0.68.0';
+import {mountDriveLogin} from './studio/drive-login.js?v=0.69.0';
+import {mountFocusSync} from './studio/focus-drive.js?v=0.69.0';
+import {mountMirrorSync} from './mirror-sync.js?v=0.69.0';
+import {validateState,mergeStates} from './core.js?v=0.69.0';
 
 // Public service address only. Access tokens never enter localStorage or exports.
 export const CLOUD_ENDPOINT='https://learning-lab-history.oxsum324-learning.workers.dev';
@@ -13,10 +14,10 @@ export class CloudHistory {
  connected(){return !!this.token&&Date.now()<this.expires;}
  setToken(token,seconds){this.generation++;this.token=token;this.expires=Date.now()+Math.max(0,Number(seconds)-60)*1000;}
  disconnect(){this.generation++;this.token=null;this.expires=0;}
- async request(path,{method='GET',data}={}){
+ async request(path,{method='GET',data,keepalive}={}){
   if(!this.connected()){this.disconnect();throw Error('Google 尚未連線或授權已過期，請重新連接；紀錄仍在本機。');}
   const generation=this.generation;
-  const response=await this.fetcher(this.endpoint+path,{method,headers:{Authorization:'Bearer '+this.token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)});
+  const response=await this.fetcher(this.endpoint+path,{method,headers:{Authorization:'Bearer '+this.token,...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined,...(keepalive?{keepalive}:{}),cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(60000)});
   const result=await response.json();
   if(generation!==this.generation)throw Error('Google 連線已變更，請重試。');
   if(!response.ok){if(response.status===401)this.disconnect();const error=Error(result.error||'雲端存取失敗，請稍後重試。');error.status=response.status;throw error;}return result;
@@ -48,13 +49,13 @@ export class CloudHistory {
 
 export function mountCloudHistory({topicId,sandbox,getState,beforeBackup,onMerge,download,focusLog,onFocusMerge}){
  const $=id=>document.getElementById(id),client=new CloudHistory({endpoint:CLOUD_ENDPOINT,topicId});
- let sync,cursor=null,latestState='',pending=0,revision=0;
+ let sync,mirror,cursor=null,latestState='',pending=0,revision=0;
  const status=(text,bad=false,brief)=>{$('cloud-status').textContent=text;$('cloud-status').classList.toggle('warning',bad);$('cloud-indicator').textContent=brief||(bad?'雲端需確認':client.connected()?'私人雲端已連接':'雲端未連線');$('cloud-indicator').classList.toggle('warning',bad);};
  const controls=()=>{const connected=client.connected();$('cloud-backup').disabled=!connected;$('cloud-list').disabled=!connected;};
  function error(e){status(e instanceof TypeError||e.name==='TimeoutError'?'雲端連線失敗，請稍後重試；本機紀錄仍保留。':e.message||'雲端連線失敗，請稍後重試；本機紀錄仍保留。',true);controls();}
  async function backup(){
   let snapshot;try{beforeBackup?.();snapshot=structuredClone(getState());}catch(e){error(e);return;}const savedRevision=revision;pending++;status('雲端備份中，請保持本頁開啟…',false,'雲端備份中');
-  try{const result=await client.backup(snapshot);const d1Failed=result.d1&&result.d1.synced===false;if(!d1Failed)latestState=JSON.stringify(snapshot);status(d1Failed?'雲端歷史已保存，但 D1 同步失敗；請稍後再按備份重試。':'雲端歷史與 D1 已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),d1Failed,d1Failed?'D1 待同步':savedRevision!==revision?'本機有新變更':'雲端＋D1 已備份');}
+  try{const result=await client.backup(snapshot);const d1Failed=result.d1&&result.d1.synced===false&&!await mirror?.covers(topicId);if(!d1Failed)latestState=JSON.stringify(snapshot);status(d1Failed?'雲端歷史已保存，但 D1 同步失敗；請稍後再按備份重試。':'雲端歷史與 D1 已保存 · '+new Date().toLocaleTimeString('zh-TW')+(savedRevision!==revision?'；其後的本機變更尚未備份。':''),d1Failed,d1Failed?'D1 待同步':savedRevision!==revision?'本機有新變更':'雲端＋D1 已備份');}
   catch(e){error(e);}finally{pending--;controls();}
  }
  async function history(append=false){
@@ -73,8 +74,15 @@ export function mountCloudHistory({topicId,sandbox,getState,beforeBackup,onMerge
  if(sandbox){
   $('drive-options').hidden=true;
   for(const el of document.querySelectorAll('[data-focus-sync]'))el.textContent='功能測試空間僅存本機。';
+  for(const el of document.querySelectorAll('[data-mirror-status]'))el.hidden=true;
   status('功能測試空間不連接私人雲端。',false,'測試空間 · 僅存本機');$('cloud-connect').disabled=true;$('cloud-retry').hidden=true;return {changed(){},submitted(){}};}
- if(focusLog)sync=mountFocusSync({client,log:focusLog,onMerge:onFocusMerge,controls});
+ mirror=mountMirrorSync({client});
+ if(focusLog){
+  // The query copy follows the same sign-in as the Drive replica.
+  const replica=mountFocusSync({client,log:focusLog,onMerge:onFocusMerge,controls});
+  sync={...replica,connect(folderId){replica.connect(folderId);mirror.start();},stop(...args){mirror.stop();replica.stop(...args);}};
+  focusLog.subscribe(immediate=>immediate?mirror.submitted():mirror.edited());
+ }
  mountDriveLogin({client,sync,status,controls,history,reset(){
   $('cloud-folder').hidden=true;$('cloud-folder').removeAttribute('href');
   $('cloud-history-list').replaceChildren();$('cloud-more').hidden=true;
@@ -82,7 +90,7 @@ export function mountCloudHistory({topicId,sandbox,getState,beforeBackup,onMerge
  }});
  return {
   flushFocus(){return sync?.flush();},
-  changed(){revision++;if(client.token&&!pending&&JSON.stringify(getState())!==latestState)status(client.connected()?'一般課程有本機變更，提交時自動備份，也可手動備份。':'Google 授權已過期；本機新變更尚未備份，請重新連接。',false,'一般課程有本機變更');controls();},
-  submitted(){if(client.connected())void backup();else status('本次作答已留在本機；連接 Google 後可備份全部紀錄。');}
+  changed(){revision++;mirror.edited();if(client.token&&!pending&&JSON.stringify(getState())!==latestState)status(client.connected()?'一般課程有本機變更，提交時自動備份，也可手動備份。':'Google 授權已過期；本機新變更尚未備份，請重新連接。',false,'一般課程有本機變更');controls();},
+  submitted(){mirror.submitted();if(client.connected())void backup();else status('本次作答已留在本機；連接 Google 後可備份全部紀錄。');}
  };
 }

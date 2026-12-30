@@ -2,8 +2,8 @@
 // with its stresses, a curve with the point just calculated.
 // Each entry names the step it belongs to, once for the short form and once for
 // the long form, so both show the same picture.
-import {canvas,ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.68.0';
-import {el} from './formula-art.js?v=0.68.0';
+import {canvas,ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.69.0';
+import {el} from './formula-art.js?v=0.69.0';
 export {ink,teal,rust,blue,grey,pale,water,sand};
 
 const SIZE=15;
@@ -54,5 +54,5 @@ export function stepFigure(f,node){
 // One file per paper, like the long-form solutions. Only papers listed here have
 // pictures, so the others do not ask the server for a file that is not there.
 export const drawnPapers=['reinforced-concrete-110','reinforced-concrete-111','reinforced-concrete-112','reinforced-concrete-113','reinforced-concrete-114','reinforced-concrete-115','soil-foundations-105','soil-foundations-111','soil-foundations-112','soil-foundations-113','soil-foundations-114','soil-foundations-115','steel-structures-110','steel-structures-111','steel-structures-112','steel-structures-113','steel-structures-114','steel-structures-115','structural-analysis-110','structural-analysis-111','structural-analysis-112','structural-analysis-113','structural-analysis-114','structural-analysis-115','structural-dynamics-110','structural-dynamics-111','structural-dynamics-112','structural-dynamics-113','structural-dynamics-114','structural-dynamics-115'];
-export const loadFigures=async(topic,year)=>!drawnPapers.includes(`${topic}-${year}`)?{}:import(`./figs/${topic}-${year}.js?v=0.68.0`).then(m=>m.FIGURES,()=>({}));
+export const loadFigures=async(topic,year)=>!drawnPapers.includes(`${topic}-${year}`)?{}:import(`./figs/${topic}-${year}.js?v=0.69.0`).then(m=>m.FIGURES,()=>({}));
 export const figureAt=(figures,form,title,node)=>(figures??[]).filter(f=>f[form]===title).map(f=>stepFigure(f,node));

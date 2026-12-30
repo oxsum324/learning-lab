@@ -157,7 +157,7 @@ Chrome 與 Codex 內建瀏覽器的獨立儲存環境已完成真實雲端備份
    - 除登入識別，須允許「透過這個應用程式使用的特定 Google 雲端硬碟檔案」。若漏選，重新連接並補授權；不需要開放整個雲端硬碟。
 2. 後端在 Google Drive 根目錄建立「Learning Lab 私人學習歷史」，不放在任何既有共享資料夾內。
 3. 第一次連接不傳送既有作答。按「備份目前紀錄」保存該科作答、圖解、當時草稿、時間及錯因。
-4. 本頁授權有效期間，每次提交作答會自動新增一份版本。未提交的草稿仍需手動備份。
+4. 本頁授權有效期間，每次提交作答會自動新增一份版本。未提交的草稿會自動寫入 D1；要在 Drive 留下版本仍需手動備份。
 5. 換裝置後連接同一帳戶，再「查看這一科的雲端歷史」。「合併作答」只加入歷史作答，保留目前草稿。欲還原當時草稿，先下載完整版本，再以原有 JSON 匯入功能合併。
 6. 保持登入依本頁 v0.54.0 說明。未保持登入時，重新整理、切換科目或授權到期後重新連線。
 
@@ -213,4 +213,8 @@ GitHub Pages 前端 → HTTPS / Bearer token → Cloudflare Worker → Google Dr
 - D1 資料庫為 `muse-web-db`，Worker binding 為 `DB`；結構定義見 `backend/d1-schema.sql`。
 - `learning_records` 保存科目、課次、提交時間、練習時間、提示等級、錯因、數值核對與完整 JSON payload；`learning_drafts` 保存各科各課最新鏡像草稿；`learning_sync_events` 保存快照同步事件。
 - Drive 仍是不可變歷史版本與完整原稿來源。單筆 payload 超過 D1 安全上限時，D1 只省略圖解並標記 `d1PayloadTruncated`，完整圖解仍保留在 Drive 快照。
-- 特訓與加練目前仍由瀏覽器直接同步至 Drive，尚未鏡像至 D1。
+- 連接 Google 後，瀏覽器經 `POST /sync?topic=` 自動寫入五科尚未送出的作答與草稿；`GET /sync` 回報各科筆數與最後寫入時間。Drive 版本仍只在提交或手動備份時新增。首頁顯示最後成功同步時間。
+- `learning_attempts` 為結構化作答紀錄，附 `learning_retry_queue`、`learning_concept_stats` 兩個檢視。欄位、查詢與深連結見 [教練空間資料契約](coach-data-contract.md)。
+- 特訓、加練與歷屆題的核對結果寫入 `learning_attempts`；完整進度與草稿仍由瀏覽器直接同步至 Drive。
+- 缺少資料表時由 Worker 自行建立，既有資料不變。`backend/d1-schema.sql` 與程式內的定義由測試比對。
+- 部署順序：先 Worker，後前端。前端先上線時，首頁顯示「尚未在雲端啟用」，原有備份照常運作。

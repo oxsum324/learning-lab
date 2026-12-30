@@ -5,7 +5,9 @@ import {WEEK,armCheck,pendingCheck,beginCheck,finishCheck,runCheck} from './rene
 import {validateState} from '../site/core.js';
 import {TOPICS} from '../site/topics.js';
 import {validateReceipt,receiptProgress,RECEIPT_MAX_BYTES,validRun} from '../site/verification/receipt-model.js';
-import {mirrorLearningState} from './d1-sync.js';
+import {ATTEMPT_VERSION,validateNotes,validateRetests} from '../site/attempt-model.js';
+import {validateFocus} from '../site/studio/focus-records.js';
+import {mirrorLearningState,syncLearning,syncStatus,MAX_SYNC_ITEMS} from './d1-sync.js';
 
 const DRIVE='https://www.googleapis.com/drive/v3';
 export const MAX_BYTES=4*1024*1024;
@@ -533,6 +535,27 @@ export function createWorker(net=fetch){
   try{return await mirrorLearningState(env.DB,topicId,state,hash);}
   catch{return {synced:false,reason:'d1_error'};}
  }
+ // Small increments for the five subjects. Drive versions stay a deliberate, separate step.
+ async function syncRoute(request,env,url,space){
+  if(space||!env.DB)fail(404,'此空間不提供自動同步。');
+  const store=async work=>{try{return await work();}catch{fail(503,'學習資料庫暫時無法同步，請稍後重試；本機紀錄仍保留。');}};
+  if(request.method==='GET')return json(await store(()=>syncStatus(env.DB,Object.keys(TOPICS))));
+  const topicId=topic(url);
+  if(!request.headers.get('Content-Type')?.startsWith('application/json'))fail(415,'請使用 JSON 同步內容。');
+  let data;
+  try{
+   data=JSON.parse(await limitedText(request));
+   if(data?.syncVersion!==1||data.topicId!==topicId)throw Error();
+   const {records=[],drafts={},closed={}}=data;
+   validateState({schemaVersion:1,topicId,records,drafts},topicId);
+   validateNotes(data.notes??{},records,topicId);
+   if(data.focus!==undefined){validateFocus(data.focus,topicId);validateRetests(data.retests??{},data.focus);}
+   if(!closed||typeof closed!=='object'||Array.isArray(closed)||!Object.entries(closed).every(([day,hash])=>/^([1-9]|[12][0-9]|30)$/.test(day)&&/^[0-9a-f]{64}$/.test(hash)))throw Error();
+   if(records.length+Object.keys(drafts).length>MAX_SYNC_ITEMS)throw Error();
+  }catch(e){if(e instanceof Failure)throw e;fail(400,'同步內容無效，未寫入。');}
+  const result=await store(()=>syncLearning(env.DB,topicId,data));
+  return json({synced:true,...result});
+ }
  function belongs(file,user,folderIds,topicId){
   assertPrivate(file);
   if(file.mimeType!=='application/json'||file.appProperties?.app!==user.app||file.appProperties?.owner!==user.sub||file.appProperties?.topic!==topicId||!file.parents?.some(p=>folderIds.includes(p)))fail(403,'這不是本帳戶與主題的學習備份。');
@@ -541,7 +564,7 @@ export function createWorker(net=fetch){
   const url=new URL(request.url);
   const space=url.searchParams.get('space');
   if(url.searchParams.getAll('space').length>1||space!==null&&space!=='verification')fail(400,'雲端空間參數無效。');
-  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,deviceSessions:!space&&devicesEnabled(env),verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES,d1Sync:!space&&!!env.DB});
+  if(request.method==='GET'&&url.pathname==='/config')return json({ready:!!(env.GOOGLE_CLIENT_ID&&env.ALLOWED_EMAIL),clientId:env.GOOGLE_CLIENT_ID||'',maxBytes:MAX_BYTES,schemaVersions:[1],reviewVersions:[1,2],studioVersions:[1],studioContentRevisions:[1,2,3,4],recordRestore:true,draftResume:false,deviceSessions:!space&&devicesEnabled(env),verificationSpace:true,storageSpace:space??'learning',receiptVersions:[2],receiptMaxBytes:RECEIPT_MAX_BYTES,d1Sync:!space&&!!env.DB,syncVersions:!space&&env.DB?[1]:[],attemptVersion:ATTEMPT_VERSION});
   if(!['GET','POST'].includes(request.method))fail(405,'不支援此操作。');
   if(!space&&url.pathname.startsWith('/device/'))return deviceRoute(request,env,url);
   const user=await auth(request,env);
@@ -553,6 +576,7 @@ export function createWorker(net=fetch){
    return sessionCall(env,{origin,action:'summary',sub:user.sub,query});
   }
   user.app=space==='verification'?VERIFY_APP:APP;
+  if(url.pathname==='/sync')return syncRoute(request,env,url,space);
   if(url.pathname==='/verification-receipts'||url.pathname.startsWith('/verification-receipts/')){
    if(space!=='verification')fail(403,'驗證收據只可存取私人測試空間。');
    const run=url.searchParams.get('run');if(!validRun(run)||url.searchParams.getAll('run').length!==1)fail(400,'收據批次無效。');

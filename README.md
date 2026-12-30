@@ -2,6 +2,17 @@
 
 五個主題，每科30天：結構學、鋼筋混凝土、鋼結構、耐震設計及結構動力、土壤力學及大地工程。公開部分含教材、考選部歷屆試題與網頁程式。
 
+## v0.69.0　五科自動同步、題目深連結與結構化作答紀錄
+
+[開啟結構學第 5 課](https://oxsum324.github.io/learning-lab/?topic=structural-analysis&day=5&question=structural-analysis-d05-v3&release=0.69.0)
+
+- 連接 Google 後，五科的作答與草稿自動寫入私人 D1，不必逐科備份。離線或同步失敗時保留在本機並自動補送。首頁顯示最後成功同步時間與各科筆數。
+- 題目可用網址直接開啟：`?topic=&day=&view=&question=`。原版課次、漸進小題、工作室題組、加練、特訓與歷屆題都適用。開啟連結不會覆蓋未核對的作答，也不會解除閉卷與週測限制。
+- 新增結構化作答紀錄 `learning_attempts`：觀念標籤、提示等級、錯因、用時、把握度、提交時間、重練日期及版本。平台沒有記錄的值留空，不推測。
+- 作答頁新增選填的「核對前的把握度」；工作室提交後可補選「主要錯因」，原始作答不變。
+- 欄位、查詢範例與連結格式見[教練空間資料契約](docs/coach-data-contract.md)。隱私說明已更新。
+- 題目、核對值與容許誤差不變，既有作答紀錄不受影響。
+
 ## v0.68.0　算式改成直式排版，111～115 年每題都有步驟配圖
 
 [開啟 115 年結構學](https://oxsum324.github.io/learning-lab/studio/?topic=structural-analysis&view=trends&set=past115&release=0.68.0)

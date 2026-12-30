@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.68.0';
+import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.69.0';
 
 export const FIGURES={
 'past-reinforced-concrete-115-1':[
