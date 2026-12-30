@@ -1,0 +1,61 @@
+import {plainSteps} from './plain-steps.js?v=0.64.0';
+
+// Substitutions are typed the way a calculator reads them; print them as in class.
+const printed=put=>put.replaceAll('+','＋').replace(/\ba(sin|cos|tan)\(/g,'$1⁻¹(');
+const shown=v=>typeof v==='number'?String(v).replace('-','−'):v;
+
+function table(node,{head,rows,foot}){
+ const wrap=node('div',undefined,'plain-table'),t=node('table'),h=node('thead'),b=node('tbody');
+ const row=(cells,tag)=>{
+  const tr=node('tr');
+  cells.forEach((c,i)=>{const cell=node(i?tag:'th',shown(c));cell.scope=tag==='th'&&i?'col':i?'':'row';if(!cell.scope)cell.removeAttribute('scope');tr.append(cell);});
+  return tr;
+ };
+ h.append(row(head,'th'));b.append(...rows.map(r=>row(r,'td')));t.append(h,b);
+ if(foot){const f=node('tfoot');f.append(row(foot,'td'));t.append(f);}
+ wrap.append(t);return wrap;
+}
+
+// Each card first shows only what to find, so the reader can try it before
+// opening the working. "全部展開" is there for a quick read-through.
+export function plainView(q,entry,node){
+ const root=node('div',undefined,'plain-solution'),list=node('ol',undefined,'plain-steps');
+ const route=node('p',undefined,'plain-route');
+ route.append(node('strong','先懂方向　'),entry.route);
+ const steps=plainSteps(entry),cards=[];
+ let part='';
+ steps.forEach((s,i)=>{
+  const li=node('li'),head=node('p',undefined,'plain-title'),body=node('div',undefined,'plain-body');
+  if(s.part!==part){part=s.part;li.append(node('h4',part));}
+  head.append(node('span',String(i+1),'plain-no'),s.title);
+  if(s.why)body.append(node('p',s.why,'plain-why'));
+  if(s.formula){
+   const work=node('dl',undefined,'plain-work'),put=s.put&&printed(s.put);
+   // A bare symbol such as "Ag" says nothing alone, so print "Ag＝…" on the
+   // substitution row. "R＝180/138.83" already is the substitution.
+   const symbol=put&&s.formula!==put&&!/[＝＋−×/√]/.test(s.formula);
+   const same=put&&(symbol||s.formula===put||s.formula.endsWith('＝'+put));
+   if(!same)work.append(node('dt','公式'),node('dd',s.formula));
+   if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(s.unit&&s.unit!=='°'?' ':'')+s.unit,'plain-result'));
+   body.append(work);
+  }
+  if(s.table)body.append(table(node,s.table));
+  li.append(head,body);list.append(li);cards.push({li,body});
+ });
+ const tail=node('p',undefined,'plain-remember');
+ tail.append(node('strong','記住　'),entry.remember);
+ const bar=node('div',undefined,'plain-bar'),next=node('button','看這一步'),all=node('button','全部展開','secondary');
+ next.type=all.type='button';
+ let open=0;
+ function show(){
+  cards.forEach(({li,body},i)=>{li.hidden=i>open;body.hidden=i>=open;});
+  const done=open>=cards.length;
+  tail.hidden=!done;bar.hidden=done;
+  next.textContent=`看第 ${open+1} 步的算式（共 ${cards.length} 步）`;
+ }
+ next.onclick=()=>{open++;show();cards[Math.min(open,cards.length-1)].li.scrollIntoView({block:'nearest'});};
+ all.onclick=()=>{open=cards.length;show();};
+ bar.append(next,all);show();
+ root.append(route,list,bar,tail);
+ return root;
+}

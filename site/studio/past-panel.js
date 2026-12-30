@@ -1,15 +1,17 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.63.0';
-import {frameFigure} from './exam-diagrams.js?v=0.63.0';
-import {examReader} from './exam-reader.js?v=0.63.0';
-import {elimination} from './past-elimination.js?v=0.63.0';
-import {archivePlots} from './archive-plots.js?v=0.63.0';
-import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.63.0';
-import {examLink} from './advanced-trends.js?v=0.63.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.63.0';
-import {codeBasis} from './past-codes.js?v=0.63.0';
-import {readingCheck} from './past-reading.js?v=0.63.0';
-import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.63.0';
-import {seismicReference} from './seismic-table.js?v=0.63.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.64.0';
+import {frameFigure} from './exam-diagrams.js?v=0.64.0';
+import {examReader} from './exam-reader.js?v=0.64.0';
+import {elimination} from './past-elimination.js?v=0.64.0';
+import {archivePlots} from './archive-plots.js?v=0.64.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.64.0';
+import {examLink} from './advanced-trends.js?v=0.64.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.64.0';
+import {codeBasis} from './past-codes.js?v=0.64.0';
+import {readingCheck} from './past-reading.js?v=0.64.0';
+import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.64.0';
+import {seismicReference} from './seismic-table.js?v=0.64.0';
+import {loadPlain} from './plain-steps.js?v=0.64.0';
+import {plainView} from './plain-view.js?v=0.64.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -34,6 +36,10 @@ function workedLine(node,line){
  return p;
 }
 
+// One sentence per line, so each calculation in a long paragraph stands alone.
+// A full stop inside parentheses does not end the sentence.
+export const sentences=line=>line.match(/(?:（[^）]*）|[^。])+。?/g)??[line];
+
 // Show the conversion path alongside the worked calculation, without
 // disclosing intermediate results on the question face.
 function conversion(q){
@@ -57,7 +63,7 @@ function conversion(q){
 }
 
 export function pastSet(items,node,trendForm,choose,coach){
- const {topic,year}=items[0],summary=node('section',undefined,'paper past-overview');
+ const {topic,year}=items[0],summary=node('section',undefined,'paper past-overview'),shortForms=loadPlain(topic);
  const max=items.reduce((n,q)=>n+q.points,0);
  const scores=new Map(),total=node('strong');
  function tally(){
@@ -108,36 +114,53 @@ export function pastSet(items,node,trendForm,choose,coach){
   const reveal=node('details',undefined,'past-solution');
   reveal.append(node('summary','對照考試詳解與自評 · 非官方'));
   const grade=coach.markBox(q,value=>{scores.set(q.id,value);tally();});
-  reveal.ontoggle=()=>{
-   if(!reveal.open||reveal.childElementCount>1)return;
+  let built=false;
+  reveal.ontoggle=async()=>{
+   if(!reveal.open||built)return;
+   built=true;
+   const plain=(await shortForms)[q.id],full=node('div',undefined,'past-full');
+   if(plain){
+    const view=plainView(q,plain,node),tabs=node('div',undefined,'plain-tabs');
+    const pick=chosen=>{
+     view.hidden=chosen!==0;full.hidden=chosen!==1;
+     [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
+    };
+    ['簡明逐步','完整詳解'].forEach((name,i)=>{
+     const b=node('button',name,'secondary');
+     b.type='button';b.onclick=()=>pick(i);tabs.append(b);
+    });
+    pick(0);reveal.append(tabs,view);
+   }
+   reveal.append(full);
    const figure=frameFigure(q,node);
-   if(figure)reveal.append(figure);
+   if(figure)full.append(figure);
    const specialty=specialtyFigure(q);
-   if(specialty)reveal.append(specialty);
+   if(specialty)full.append(specialty);
    const readAt=spectrumReadings(q)?.step;
    for(const [i,[heading,...lines]] of q.steps.entries()){
     const section=node('section');
-    section.append(node('h3',(i+1)+'　'+heading),...lines.map(t=>workedLine(node,t)));
-    reveal.append(section);
-    if(i===readAt)reveal.append(spectrumFigure(q,node));
+    section.append(node('h3',(i+1)+'　'+heading),...lines.flatMap(sentences).map(t=>workedLine(node,t)));
+    full.append(section);
+    if(i===readAt)full.append(spectrumFigure(q,node));
    }
    const seismic=seismicReference(q,node);
-   if(seismic)reveal.append(seismic);
+   if(seismic)full.append(seismic);
    const units=conversion(q);
-   if(units)reveal.append(node('p','單位換算　'+units,'past-note'));
+   if(units)full.append(node('p','單位換算　'+units,'past-note'));
    const system=elimination(q);
    if(system){
     const details=node('details',undefined,'past-elimination');
     details.append(node('summary','逐列消去與回代 · 展開增廣矩陣'),...system.lines.map(line=>workedLine(node,line)));
-    reveal.append(details);
+    full.append(details);
    }
-   reveal.append(...(year===114?answerFigures(q):archivePlots(q)));
+   full.append(...(year===114?answerFigures(q):archivePlots(q)));
    if(q.fields.length){
     const results=node('dl',undefined,'past-answers');
     for(const field of q.fields)results.append(node('dt',field.label),node('dd',Number(field.value.toPrecision(7))+' '+field.unit));
-    reveal.append(results);
+    full.append(results);
    }
-   reveal.append(node('p','閱卷自查　'+q.check,'past-check'),grade);
+   full.append(node('p','閱卷自查　'+q.check,'past-check'));
+   reveal.append(grade);
   };
   card.append(reveal);
   return card;
