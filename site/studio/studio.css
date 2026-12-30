@@ -2251,4 +2251,13 @@ body:has(.exam-reader[open]){overflow:hidden}
 .plain-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .plain-bar button{min-height:44px}
 .plain-remember{margin:14px 0 0;padding:10px 12px;border-radius:8px;background:#fff5d9;color:#624113;line-height:1.7}
+.detail-solution p{line-height:1.8}
+.detail-solution h4{margin:18px 0 8px;font-size:1rem;color:#135950}
+.detail-idea{margin:10px 0;padding:10px 14px;border-left:3px solid #2a8a80;background:#eef8f6;border-radius:0 8px 8px 0}
+.detail-idea h4{margin:0 0 4px}
+.detail-idea p{margin:4px 0}
+.detail-list{margin:8px 0;padding-left:1.3em;line-height:1.8}
+.detail-list li+li{margin-top:4px}
+.detail-more{margin:0 0 6px;color:#42526b}
+.detail-after{margin:8px 0 0;color:#0b4f49}
 @media(max-width:510px){.plain-body{margin-left:0}.plain-table table{font-size:.8rem}.plain-table th,.plain-table td{padding:4px}}

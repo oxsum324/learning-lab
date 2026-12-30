@@ -1,5 +1,5 @@
-import {reasonFor,advice} from './drive-issues.js?v=0.65.0';
-import {validateFocus,hasFocusWork} from './focus-records.js?v=0.65.0';
+import {reasonFor,advice} from './drive-issues.js?v=0.66.0';
+import {validateFocus,hasFocusWork} from './focus-records.js?v=0.66.0';
 
 // Only called with the folder returned by the account-restricted /session.
 // Keep the same drive.file grant. These files never appear in /snapshots.

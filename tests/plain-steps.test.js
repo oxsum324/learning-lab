@@ -3,26 +3,11 @@ import assert from 'node:assert/strict';
 import {fullPapers} from '../site/studio/past-papers.js';
 import {plainSteps,loadPlain} from '../site/studio/plain-steps.js';
 import {sentences} from '../site/studio/past-panel.js';
+import {evaluate,number,near,strayNumbers,answersOf} from './recompute.js';
 
 const PLAIN=Object.assign({},...await Promise.all(Object.keys(fullPapers).map(loadPlain)));
 const all=Object.values(fullPapers).flatMap(years=>Object.values(years).flat());
 const questions=new Map(all.map(q=>[q.id,q]));
-const digits={'⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9,'⁻':'-'};
-const number=s=>Number(String(s).replace('−','-'));
-
-// Read a printed substitution the way a calculator user would key it in.
-function evaluate(text){
- let js=text.replace(/[⁻⁰¹²³⁴-⁹]+/g,m=>'**('+[...m].map(c=>digits[c]).join('')+')')
-  .replace(/(sin|cos|tan)([\d.]+)°/g,(_,f,x)=>`Math.${f}(${x}*Math.PI/180)`)
-  .replace(/√([\d.]+)/g,'Math.sqrt($1)').replaceAll('√(','Math.sqrt(')
-  .replace(/\bexp\(/g,'Math.exp(').replace(/\ba(sin|cos|tan)\(/g,'(180/Math.PI)*Math.a$1(')
-  .replaceAll('π','Math.PI').replaceAll('×','*').replaceAll('−','-');
- js=js.replace(/^-([\d.]+)\*\*/,'-1*$1**');
- assert.match(js,/^(?:Math\.(?:sqrt|exp|a?sin|a?cos|a?tan|PI)|[\d.+\-*/() ])+$/,text);
- return Function('return '+js)();
-}
-const near=(a,b,where,rel=1e-3)=>assert.ok(Math.abs(a-b)<=Math.max(rel*Math.abs(b),1e-9),`${where}: ${a} vs ${b}`);
-
 test('every substitution reproduces its printed result',()=>{
  let n=0;
  for(const [id,entry] of Object.entries(PLAIN))for(const s of plainSteps(entry)){
@@ -36,8 +21,7 @@ test('every substitution reproduces its printed result',()=>{
 test('short-form answers cover every graded value of the question',()=>{
  for(const [id,entry] of Object.entries(PLAIN)){
   const q=questions.get(id);assert.ok(q,id);
-  const got={};
-  for(const s of plainSteps(entry)){if(s.answer)got[s.answer]=number(s.result);Object.assign(got,s.table?.answers,s.answers);}
+  const got=answersOf(plainSteps(entry));
   assert.deepEqual(Object.keys(got).sort(),q.fields.map(f=>f.label).sort(),id);
   for(const f of q.fields)near(got[f.label],f.value,id+' '+f.label);
  }
@@ -53,17 +37,10 @@ test('every past-paper question has a short form',()=>{
 });
 
 test('a substitution only uses numbers already given, explained or worked out',()=>{
- const numbers=t=>(String(t).replaceAll('−','-').match(/\d+(?:\.\d+)?/g)??[]).map(Number),stray=[];
+ const stray=[];
  for(const [id,entry] of Object.entries(PLAIN)){
-  const q=questions.get(id),known=new Set([...numbers(q.title),...numbers(q.stem),...numbers(q.ask),...numbers(q.note)]);
-  const learn=t=>numbers(t).forEach(x=>known.add(x));
-  for(const s of plainSteps(entry)){
-   learn(s.why);learn(s.formula);
-   for(const x of numbers(s.put??''))
-    if(!(known.has(x)||Number.isInteger(x)&&x<=10||x===1000||x===100))stray.push(`${id} ${s.title}: ${x}`);
-   learn(s.result);
-   if(s.table)[...s.table.rows.flat(),...(s.table.foot??[])].forEach(learn);
-  }
+  const q=questions.get(id);
+  stray.push(...strayNumbers(plainSteps(entry),[q.title,q.stem,q.ask,q.note]).map(x=>id+' '+x));
  }
  assert.deepEqual(stray,[]);
 });

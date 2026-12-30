@@ -1,5 +1,5 @@
 // 土壤與基礎：簡明逐步解答。
-import {step,rule,say} from './plain-steps.js?v=0.65.0';
+import {step,rule,say} from './plain-steps.js?v=0.66.0';
 
 export const PLAIN={
 'past-soil-foundations-115-1':{

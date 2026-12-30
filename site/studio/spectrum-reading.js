@@ -1,5 +1,5 @@
-import {el} from './formula-art.js?v=0.65.0';
-import {chart,curve} from './archive-plots.js?v=0.65.0';
+import {el} from './formula-art.js?v=0.66.0';
+import {chart,curve} from './archive-plots.js?v=0.66.0';
 
 // 反應譜取值圖。原卷印曲線者，直接在原卷譜圖上標點；題目給分段式者，畫出分段線與取值點。
 // 掃描圖座標以原卷整頁像素計。axis 依序為橫軸 0 與最大值的 x、縱軸 0 與最大值的 y。
