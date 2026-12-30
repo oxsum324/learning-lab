@@ -1,8 +1,8 @@
-import {classifications,topicStats} from './exam-statistics.js?v=0.65.0';
-import {focusCases,dayCase,focusRetest} from './focus-bank.js?v=0.65.0';
-import {fullPapers} from './past-papers.js?v=0.65.0';
-import {extensions,extendedCase} from './transfer-cases.js?v=0.65.0';
-import {localDay,addDays} from './formula-memory.js?v=0.65.0';
+import {classifications,topicStats} from './exam-statistics.js?v=0.66.0';
+import {focusCases,dayCase,focusRetest} from './focus-bank.js?v=0.66.0';
+import {fullPapers} from './past-papers.js?v=0.66.0';
+import {extensions,extendedCase} from './transfer-cases.js?v=0.66.0';
+import {localDay,addDays} from './formula-memory.js?v=0.66.0';
 
 // Marks are deliberately separate from official paper weights and numerical checks.
 export const sumMarks=marks=>marks.reduce((s,x)=>s+x,0);

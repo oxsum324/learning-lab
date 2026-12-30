@@ -1,17 +1,18 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.65.0';
-import {frameFigure} from './exam-diagrams.js?v=0.65.0';
-import {examReader} from './exam-reader.js?v=0.65.0';
-import {elimination} from './past-elimination.js?v=0.65.0';
-import {archivePlots} from './archive-plots.js?v=0.65.0';
-import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.65.0';
-import {examLink} from './advanced-trends.js?v=0.65.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.65.0';
-import {codeBasis} from './past-codes.js?v=0.65.0';
-import {readingCheck} from './past-reading.js?v=0.65.0';
-import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.65.0';
-import {seismicReference} from './seismic-table.js?v=0.65.0';
-import {loadPlain} from './plain-steps.js?v=0.65.0';
-import {plainView} from './plain-view.js?v=0.65.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.66.0';
+import {frameFigure} from './exam-diagrams.js?v=0.66.0';
+import {examReader} from './exam-reader.js?v=0.66.0';
+import {elimination} from './past-elimination.js?v=0.66.0';
+import {archivePlots} from './archive-plots.js?v=0.66.0';
+import {fullPapers,paperKey,latestYear} from './past-papers.js?v=0.66.0';
+import {examLink} from './advanced-trends.js?v=0.66.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.66.0';
+import {codeBasis} from './past-codes.js?v=0.66.0';
+import {readingCheck} from './past-reading.js?v=0.66.0';
+import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.66.0';
+import {seismicReference} from './seismic-table.js?v=0.66.0';
+import {loadPlain,loadDetail} from './plain-steps.js?v=0.66.0';
+import {plainView} from './plain-view.js?v=0.66.0';
+import {detailView} from './detail-view.js?v=0.66.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');
@@ -63,7 +64,7 @@ function conversion(q){
 }
 
 export function pastSet(items,node,trendForm,choose,coach){
- const {topic,year}=items[0],summary=node('section',undefined,'paper past-overview'),shortForms=loadPlain(topic);
+ const {topic,year}=items[0],summary=node('section',undefined,'paper past-overview'),shortForms=loadPlain(topic),longForms=loadDetail(topic,year);
  const max=items.reduce((n,q)=>n+q.points,0);
  const scores=new Map(),total=node('strong');
  function tally(){
@@ -118,7 +119,7 @@ export function pastSet(items,node,trendForm,choose,coach){
   reveal.ontoggle=async()=>{
    if(!reveal.open||built)return;
    built=true;
-   const plain=(await shortForms)[q.id],full=node('div',undefined,'past-full');
+   const plain=(await shortForms)[q.id],detail=(await longForms)[q.id],full=node('div',undefined,'past-full');
    if(plain){
     const view=plainView(q,plain,node),tabs=node('div',undefined,'plain-tabs');
     const pick=chosen=>{
@@ -132,12 +133,13 @@ export function pastSet(items,node,trendForm,choose,coach){
     pick(0);reveal.append(tabs,view);
    }
    reveal.append(full);
-   const figure=frameFigure(q,node);
-   if(figure)full.append(figure);
-   const specialty=specialtyFigure(q);
-   if(specialty)full.append(specialty);
+   const figures=[frameFigure(q,node),specialtyFigure(q)].filter(Boolean);
    const readAt=spectrumReadings(q)?.step;
-   for(const [i,[heading,...lines]] of q.steps.entries()){
+   if(detail){
+    if(readAt!==undefined)figures.push(spectrumFigure(q,node));
+    full.append(detailView(detail,node,figures));
+   }else full.append(...figures);
+   if(!detail)for(const [i,[heading,...lines]] of q.steps.entries()){
     const section=node('section');
     section.append(node('h3',(i+1)+'　'+heading),...lines.flatMap(sentences).map(t=>workedLine(node,t)));
     full.append(section);

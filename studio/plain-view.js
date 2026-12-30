@@ -1,4 +1,4 @@
-import {plainSteps} from './plain-steps.js?v=0.65.0';
+import {plainSteps} from './plain-steps.js?v=0.66.0';
 
 // Substitutions are typed the way a calculator reads them; print them as in class.
 const printed=put=>put.replaceAll('+','＋').replace(/\ba(sin|cos|tan)\(/g,'$1⁻¹(');
@@ -18,6 +18,23 @@ function table(node,{head,rows,foot}){
  wrap.append(t);return wrap;
 }
 
+// Formula, substitution and result of one step, then its table if it has one.
+export function working(node,s){
+ const out=[];
+ if(s.formula){
+  const work=node('dl',undefined,'plain-work'),put=s.put&&printed(s.put);
+  // A bare symbol such as "Ag" says nothing alone, so print "Ag＝…" on the
+  // substitution row. "R＝180/138.83" already is the substitution.
+  const symbol=put&&s.formula!==put&&!/[＝＋−×/√]/.test(s.formula);
+  const same=put&&(symbol||bare(s.formula)===bare(put)||bare(s.formula).endsWith('＝'+bare(put)));
+  if(!same)work.append(node('dt','公式'),node('dd',s.formula));
+  if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(/^(?:$|°|×)/.test(s.unit)?'':' ')+s.unit,'plain-result'));
+  out.push(work);
+ }
+ if(s.table)out.push(table(node,s.table));
+ return out;
+}
+
 // Each card first shows only what to find, so the reader can try it before
 // opening the working. "全部展開" is there for a quick read-through.
 export function plainView(q,entry,node){
@@ -31,17 +48,7 @@ export function plainView(q,entry,node){
   if(s.part!==part){part=s.part;li.append(node('h4',part));}
   head.append(node('span',String(i+1),'plain-no'),s.title);
   if(s.why)body.append(node('p',s.why,'plain-why'));
-  if(s.formula){
-   const work=node('dl',undefined,'plain-work'),put=s.put&&printed(s.put);
-   // A bare symbol such as "Ag" says nothing alone, so print "Ag＝…" on the
-   // substitution row. "R＝180/138.83" already is the substitution.
-   const symbol=put&&s.formula!==put&&!/[＝＋−×/√]/.test(s.formula);
-   const same=put&&(symbol||bare(s.formula)===bare(put)||bare(s.formula).endsWith('＝'+bare(put)));
-   if(!same)work.append(node('dt','公式'),node('dd',s.formula));
-   if(put)work.append(node('dt','代入'),node('dd',symbol?s.formula+'＝'+put:same?s.formula:put),node('dt','得'),node('dd',s.result+(/^(?:$|°|×)/.test(s.unit)?'':' ')+s.unit,'plain-result'));
-   body.append(work);
-  }
-  if(s.table)body.append(table(node,s.table));
+  body.append(...working(node,s));
   li.append(head,body);list.append(li);cards.push({li,body});
  });
  const tail=node('p',undefined,'plain-remember');

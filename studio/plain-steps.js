@@ -11,4 +11,9 @@ export const plainSteps=entry=>entry.parts.flatMap(([part,steps])=>steps.map(s=>
 
 // Each subject has its own file, fetched only when that subject is open.
 // If the fetch fails the full solution is still shown.
-export const loadPlain=topic=>import('./plain-'+topic+'.js?v=0.65.0').then(m=>m.PLAIN,()=>({}));
+export const loadPlain=topic=>import('./plain-'+topic+'.js?v=0.66.0').then(m=>m.PLAIN,()=>({}));
+
+// The long form explains the ideas, lists every step and checks the answer.
+// One file per paper, fetched when that paper is open. Questions without a
+// long form keep the original worked solution.
+export const loadDetail=(topic,year)=>import(`./detail/${topic}-${year}.js?v=0.66.0`).then(m=>m.DETAIL,()=>({}));
