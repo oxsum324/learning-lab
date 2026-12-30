@@ -1,4 +1,4 @@
-import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.68.0';
+import {validDrawing,hasDrawing} from '../drawing-model.js?v=0.69.0';
 const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const str=(v,n=12000)=>typeof v==='string'&&v.length<=n;
 const stamp=v=>str(v,40)&&Number.isFinite(Date.parse(v));
@@ -9,7 +9,7 @@ export function validStudio(s,topic,day){
  if(!obj(s)||s.version!==1||!['warmup','solve','reflect'].includes(s.stage)||!obj(s.workspaces)||Object.keys(s.workspaces).length>5||!str(s.selected,100))return false;
  const allowed=new Set(Array.from({length:5},(_,i)=>caseKey(topic,day,i)));
  if(!allowed.has(s.selected))return false;
- return Object.entries(s.workspaces).every(([id,w])=>allowed.has(id)&&obj(w)&&w.caseId===id&&str(w.reasoning)&&str(w.explanation,8000)&&str(w.diagnostic,8000)&&[0,1,2,3].includes(w.hint)&&typeof w.answerViewed==='boolean'&&Number.isFinite(w.activeMs)&&w.activeMs>=0&&w.activeMs<=86400000&&validDrawing(w.drawing)&&(w.startedAt===undefined||stamp(w.startedAt))&&(w.submittedId===undefined||str(w.submittedId,100))&&obj(w.values)&&Object.keys(w.values).length<=10&&Object.entries(w.values).every(([k,v])=>/^s\d$/.test(k)&&str(v,100))&&(w.firstValues===undefined||obj(w.firstValues)&&Object.keys(w.firstValues).length<=10&&Object.entries(w.firstValues).every(([k,v])=>/^s\d$/.test(k)&&str(v,100)))&&Array.isArray(w.warmups)&&w.warmups.length<=30&&w.warmups.every(a=>obj(a)&&str(a.id,100)&&str(a.prompt,2000)&&str(a.choice,2000)&&typeof a.correct==='boolean'&&stamp(a.at))&&snapshotOK(w.snapshot,id));
+ return Object.entries(s.workspaces).every(([id,w])=>allowed.has(id)&&obj(w)&&w.caseId===id&&str(w.reasoning)&&str(w.explanation,8000)&&str(w.diagnostic,8000)&&[0,1,2,3].includes(w.hint)&&(w.confidence===undefined||[1,2,3,4,5].includes(w.confidence))&&typeof w.answerViewed==='boolean'&&Number.isFinite(w.activeMs)&&w.activeMs>=0&&w.activeMs<=86400000&&validDrawing(w.drawing)&&(w.startedAt===undefined||stamp(w.startedAt))&&(w.submittedId===undefined||str(w.submittedId,100))&&obj(w.values)&&Object.keys(w.values).length<=10&&Object.entries(w.values).every(([k,v])=>/^s\d$/.test(k)&&str(v,100))&&(w.firstValues===undefined||obj(w.firstValues)&&Object.keys(w.firstValues).length<=10&&Object.entries(w.firstValues).every(([k,v])=>/^s\d$/.test(k)&&str(v,100)))&&Array.isArray(w.warmups)&&w.warmups.length<=30&&w.warmups.every(a=>obj(a)&&str(a.id,100)&&str(a.prompt,2000)&&str(a.choice,2000)&&typeof a.correct==='boolean'&&stamp(a.at))&&snapshotOK(w.snapshot,id));
 }
 export function prepareStudio(d,lesson,topic){
  if(d.studio)return d.studio;

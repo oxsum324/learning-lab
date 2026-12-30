@@ -1,4 +1,4 @@
-import {sheet,ink,teal,rust,blue,grey,pale} from '../step-figures.js?v=0.68.0';
+import {sheet,ink,teal,rust,blue,grey,pale} from '../step-figures.js?v=0.69.0';
 
 export const FIGURES={
 'past-structural-analysis-110-1':[

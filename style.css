@@ -499,3 +499,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 #drive-failure button{flex:none;min-height:44px;padding:5px 10px;border-radius:7px;color:white;background:transparent;border:1px solid currentColor}
 #drive-week-notice{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:1000;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:min(490px,94vw);padding:14px 16px;border-radius:12px;background:#103c4e;color:white;box-shadow:0 4px 22px #001a2933;font-size:15px;line-height:1.6}
 #drive-week-notice button{flex:none;min-height:44px;padding:6px 12px;border:1px solid #a5d6d8;color:white;background:#185766;border-radius:8px}
+.mirror-status{margin:0 0 14px;font-size:13px;color:var(--muted)}
+.mirror-status:empty{display:none}
+.mirror-status summary{cursor:pointer;padding:6px 0;line-height:1.6}
+.mirror-status summary.warning{color:#92400e}
+.mirror-status ul{margin:4px 0 0;padding-left:20px;line-height:1.8}
