@@ -1,4 +1,4 @@
-import {formulaNode} from './formula-notation.js?v=0.69.0';
+import {formulaNode} from './formula-notation.js?v=0.70.0';
 
 // 建築物耐震設計規範及解說（113 年 3 月 1 日修正）第 1.2、2.2、2.9、2.10 節。
 export const allowable=(R,basin=false)=>1+(R-1)/(basin?2:1.5);

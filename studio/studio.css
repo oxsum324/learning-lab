@@ -2202,6 +2202,20 @@ body:has(.exam-reader[open]){overflow:hidden}
 #drive-week-notice button{flex:none;min-height:44px;padding:6px 12px;border:1px solid #a5d6d8;color:white;background:#185766;border-radius:8px}
 
 /* Past-paper rubrics and the closed-book queue share a compact layout. */
+.sync-record{margin:0 0 14px;padding:12px 18px;border-left:4px solid #14695f}
+.sync-record.is-stale{border-left-color:#ad4927;background:#fdf4ee}
+.sync-record[hidden]{display:none}
+.sync-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sync-head button{flex:none;min-height:44px}
+.sync-head p{margin:2px 0 0;font-size:14px;line-height:1.6}
+.sync-record.is-stale .sync-head p,.sync-record .is-late{color:#9c3415}
+.sync-record summary{cursor:pointer;font-size:14px;color:#075f88;padding:.5rem 0}
+.sync-record ul{list-style:none;margin:0;padding:0}
+.sync-record li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #cedee9}
+.sync-record li small{display:block;line-height:1.55}
+.sync-record li small:not(.is-late){color:#486174}
+.sync-record li button{flex:none;min-height:44px}
+.sync-record .muted{font-size:13px;margin:8px 0 0}
 .exam-coach {margin: 0 0 14px; padding: 14px 18px; border-left: 4px solid #087ca5;}
 .exam-coach summary,.focus-score summary {cursor:pointer;font-weight:750;color:#075f88;padding:.55rem 0;}
 .exam-coach select {max-width:100%;margin:.6rem 0 0;}

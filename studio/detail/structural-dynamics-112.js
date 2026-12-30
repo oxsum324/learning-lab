@@ -1,4 +1,4 @@
-import {step,rule,say} from '../plain-steps.js?v=0.69.0';
+import {step,rule,say} from '../plain-steps.js?v=0.70.0';
 
 export const DETAIL={
 'past-structural-dynamics-112-1':{

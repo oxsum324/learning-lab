@@ -1,11 +1,11 @@
 // Automatic, incremental copy of all five subjects to the private query database.
 // Local storage stays the source. Nothing is ever read back or merged from here.
-import {TOPICS,storageKey} from './topics.js?v=0.69.0';
-import {validateState} from './core.js?v=0.69.0';
-import {meaningfulDraft} from './learning-flow.js?v=0.69.0';
-import {normalizeNotes} from './practice-notes.js?v=0.69.0';
-import {focusKey,validateFocus} from './studio/focus-records.js?v=0.69.0';
-import {ATTEMPT_VERSION,fingerprint,recordNotes} from './attempt-model.js?v=0.69.0';
+import {TOPICS,storageKey} from './topics.js?v=0.70.0';
+import {validateState} from './core.js?v=0.70.0';
+import {meaningfulDraft} from './learning-flow.js?v=0.70.0';
+import {normalizeNotes} from './practice-notes.js?v=0.70.0';
+import {focusKey,validateFocus} from './studio/focus-records.js?v=0.70.0';
+import {ATTEMPT_VERSION,fingerprint,recordNotes} from './attempt-model.js?v=0.70.0';
 
 export const LEDGER_KEY='learning-lab:mirror-ledger:v1';
 const topicIds=Object.keys(TOPICS);
@@ -108,7 +108,7 @@ export function reconcile(ledger,status){
 
 // The seven-day rule lives with the past-paper bank, so load it only when it is needed.
 async function retestDates(book){
- const {reviewState}=await import('./studio/exam-plan.js?v=0.69.0');
+ const {reviewState}=await import('./studio/exam-plan.js?v=0.70.0');
  return Object.fromEntries(reviewState([book]).pending.map(item=>[item.q.id,item.next]));
 }
 
@@ -211,7 +211,9 @@ export function describe(s){
  return {text:last+waiting+(broken?'　·　部分科目無法讀取':''),warning:broken};
 }
 
+export const topicText=({pending,problem,syncedAt,remote})=>problem?'本機紀錄無法讀取，未上傳。請先匯出原始備份。':(syncedAt?'最後寫入 '+clock(syncedAt):'尚無紀錄')+(pending?'　·　待同步 '+pending+' 項':remote?`　·　雲端 ${remote.records} 筆作答、${remote.drafts} 份草稿`:'');
 function paint(s){
+ window.dispatchEvent(new CustomEvent('learning-lab-mirror',{detail:s}));
  for(const root of document.querySelectorAll('[data-mirror-status]')){
   if(!root.firstChild){
    const box=document.createElement('details'),head=document.createElement('summary'),list=document.createElement('ul');
@@ -221,8 +223,8 @@ function paint(s){
   if(head.textContent!==text)head.textContent=text;
   head.classList.toggle('warning',warning);
   list.replaceChildren(...topicIds.map(t=>{
-   const {pending,problem,syncedAt,remote}=s.topics[t],li=document.createElement('li');
-   li.textContent=TOPICS[t].name+'　'+(problem?'本機紀錄無法讀取，未上傳。請先匯出原始備份。':(syncedAt?'最後寫入 '+clock(syncedAt):'尚無紀錄')+(pending?'　·　待同步 '+pending+' 項':remote?`　·　雲端 ${remote.records} 筆作答、${remote.drafts} 份草稿`:''));
+   const li=document.createElement('li');
+   li.textContent=TOPICS[t].name+'　'+topicText(s.topics[t]);
    return li;
   }));
  }

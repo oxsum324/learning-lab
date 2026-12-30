@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,peach,sand,water} from '../step-parts.js?v=0.69.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,peach,sand,water} from '../step-parts.js?v=0.70.0';
 
 // Smooth line through measured points (Catmull-Rom).
 const smooth=p=>p.slice(0,-1).flatMap((b,i)=>{const a=p[i-1]||b,c=p[i+1],d=p[i+2]||c;return Array.from({length:12},(_,j)=>{const t=j/12;return [0,1].map(m=>.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t*t+(3*b[m]-a[m]-3*c[m]+d[m])*t**3));});}).concat([p.at(-1)]);

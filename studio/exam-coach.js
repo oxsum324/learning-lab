@@ -1,8 +1,8 @@
-import {TOPICS} from '../topics.js?v=0.69.0';
-import {focusStore} from './focus-records.js?v=0.69.0';
-import {localDay} from './formula-memory.js?v=0.69.0';
-import {stepRow} from './step-row.js?v=0.69.0';
-import {dailyThree,reviewState,rubric,sumMarks,firstLoss,variant} from './exam-plan.js?v=0.69.0';
+import {TOPICS} from '../topics.js?v=0.70.0';
+import {focusStore} from './focus-records.js?v=0.70.0';
+import {localDay} from './formula-memory.js?v=0.70.0';
+import {stepRow} from './step-row.js?v=0.70.0';
+import {dailyThree,reviewState,rubric,sumMarks,firstLoss,variant} from './exam-plan.js?v=0.70.0';
 
 const date=e=>localDay(new Date(e.at));
 const subject=t=>TOPICS[t].name;
