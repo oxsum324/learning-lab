@@ -1,5 +1,5 @@
-import {sheet} from '../step-figures.js?v=0.72.0';
-import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.72.0';
+import {sheet} from '../step-figures.js?v=0.73.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.73.0';
 
 export const FIGURES={
 'past-steel-structures-110-3':[

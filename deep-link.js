@@ -1,7 +1,7 @@
 // One address for every question: ?topic=&day=&view=&question= on either entry page.
 // This module only reads the address. Opening the question stays with each page.
-import {TOPICS} from './topics.js?v=0.72.0';
-import {PREFIX} from './attempt-model.js?v=0.72.0';
+import {TOPICS} from './topics.js?v=0.73.0';
+import {PREFIX} from './attempt-model.js?v=0.73.0';
 
 const topicIds=Object.keys(TOPICS);
 const byPrefix=Object.fromEntries(Object.entries(PREFIX).map(([topic,prefix])=>[prefix,topic]));

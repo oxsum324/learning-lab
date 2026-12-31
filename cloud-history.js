@@ -1,8 +1,8 @@
-import {mountDriveLogin} from './studio/drive-login.js?v=0.72.0';
-import {mountFocusSync} from './studio/focus-drive.js?v=0.72.0';
-import {mountMirrorSync} from './mirror-sync.js?v=0.72.0';
-import {validateState,mergeStates} from './core.js?v=0.72.0';
-import {noteSync} from './studio/sync-record.js?v=0.72.0';
+import {mountDriveLogin} from './studio/drive-login.js?v=0.73.0';
+import {mountFocusSync} from './studio/focus-drive.js?v=0.73.0';
+import {mountMirrorSync} from './mirror-sync.js?v=0.73.0';
+import {validateState,mergeStates} from './core.js?v=0.73.0';
+import {noteSync} from './studio/sync-record.js?v=0.73.0';
 
 // Public service address only. Access tokens never enter localStorage or exports.
 export const CLOUD_ENDPOINT='https://learning-lab-history.oxsum324-learning.workers.dev';

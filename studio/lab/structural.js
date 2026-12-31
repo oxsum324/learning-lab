@@ -1,6 +1,6 @@
-import {computeContinuousBeam} from '../mechanics-models.js?v=0.72.0';
-import {computeMovingLoad,computePortal} from './models.js?v=0.72.0';
-import {C,board,axes,reader,samples,fix,niceMax,mix,px} from './stage.js?v=0.72.0';
+import {computeContinuousBeam} from '../mechanics-models.js?v=0.73.0';
+import {computeMovingLoad,computePortal} from './models.js?v=0.73.0';
+import {C,board,axes,reader,samples,fix,niceMax,mix,px} from './stage.js?v=0.73.0';
 
 const signed=(v,d=1)=>(v>0?'＋':'')+fix(v,d);
 const beam={

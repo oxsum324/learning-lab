@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,sand} from '../step-parts.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,sand} from '../step-parts.js?v=0.73.0';
 
 const U=T=>{let s=0;for(let m=1;m<40;m+=2)s+=8/(m*m*Math.PI**2)*Math.exp(-m*m*Math.PI**2*T/4);return 1-s;};
 

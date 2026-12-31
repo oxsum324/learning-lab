@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.73.0';
 
 const D=(r,z)=>1/Math.sqrt((1-r*r)**2+(2*z*r)**2),T=(r,z)=>D(r,z)*Math.sqrt(1+(2*z*r)**2);
 const curves=(k,f,A)=>{const {X,Y}=A,top=k===null?0:Y(6);for(const [z,c] of [[.01,grey],[.05,teal],[.2,rust]]){let run=[];const out=[];for(let i=0;i<=600;i++){const r=3.2*i/600,v=f(r,z);if(v<=6)run.push([X(r),Y(v)]);else if(run.length){out.push(run);run=[];}}out.push(run);for(const p of out)if(p.length>1)k.line(p,c,2.8);}return top;};

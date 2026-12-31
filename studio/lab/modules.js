@@ -1,8 +1,9 @@
-// The fifteen parameter experiments: three for each subject.
+// The parameter experiments: three basic ones for each subject, then those built around past papers.
 // play: time = the picture moves by itself; sweep = the main parameter runs back and
 // forth; run = the main parameter runs from start to end, then starts again.
-import {STEEL_SECTIONS} from '../mechanics-models.js?v=0.72.0';
-import {COLUMN_ENDS} from './models.js?v=0.72.0';
+import {STEEL_SECTIONS} from '../mechanics-models.js?v=0.73.0';
+import {COLUMN_ENDS} from './models.js?v=0.73.0';
+import {EXAM_MODULES,LAB_EXAMS} from './modules-exam.js?v=0.73.0';
 
 const sections=Object.entries(STEEL_SECTIONS).map(([k,v])=>[k,v.name]);
 export const LAB_TOPICS=[['structural-analysis','結構學'],['reinforced-concrete','鋼筋混凝土'],['steel-structures','鋼結構'],['structural-dynamics','結構動力與耐震'],['soil-foundations','大地工程']];
@@ -322,4 +323,5 @@ export const LAB_MODULES=[
   formulas:['σ₁＝σ₃Kp＋2c√Kp','θf＝45°＋φ/2'],
   basis:'三軸壓縮、Mohr–Coulomb 破壞準則、飽和土（B＝1）；孔隙水壓 u＝A·Δσd，A 在加載中視為常數。'
  }
-].map(m=>({...m,subject:LAB_TOPICS.find(([id])=>id===m.topic)[1],main:m.main??m.controls[0].id}));
+]
+.concat(EXAM_MODULES).map(m=>({...m,exams:LAB_EXAMS[m.id].map(([year,no])=>({year,no,id:`past-${m.topic}-${year}-${no}`})),subject:LAB_TOPICS.find(([id])=>id===m.topic)[1],main:m.main??m.controls[0].id}));

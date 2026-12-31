@@ -1,6 +1,6 @@
-import {computeSdfResonance,harmonicAt} from '../mechanics-models.js?v=0.72.0';
-import {computeFreeVibration,computeTwoStorey} from './models.js?v=0.72.0';
-import {C,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.72.0';
+import {computeSdfResonance,harmonicAt} from '../mechanics-models.js?v=0.73.0';
+import {computeFreeVibration,computeTwoStorey} from './models.js?v=0.73.0';
+import {C,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.73.0';
 
 // A leg of a shear frame: clamped top and bottom, moved sideways at the top.
 const leg=(x0,x1,y0,y1)=>samples(14,u=>[x0+(x1-x0)*(3*u*u-2*u**3),y0+(y1-y0)*u]);
