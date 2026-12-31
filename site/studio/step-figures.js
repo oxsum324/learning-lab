@@ -2,8 +2,8 @@
 // with its stresses, a curve with the point just calculated.
 // Each entry names the step it belongs to, once for the short form and once for
 // the long form, so both show the same picture.
-import {canvas,ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.71.0';
-import {el} from './formula-art.js?v=0.71.0';
+import {canvas,ink,teal,rust,blue,grey,pale,water,sand} from './case-art.js?v=0.72.0';
+import {el} from './formula-art.js?v=0.72.0';
 export {ink,teal,rust,blue,grey,pale,water,sand};
 
 const SIZE=15;
@@ -52,5 +52,5 @@ export function stepFigure(f,node){
  return box;
 }
 // One file per paper, like the long-form solutions.
-export const loadFigures=(topic,year)=>import(`./figs/${topic}-${year}.js?v=0.71.0`).then(m=>m.FIGURES,()=>({}));
+export const loadFigures=(topic,year)=>import(`./figs/${topic}-${year}.js?v=0.72.0`).then(m=>m.FIGURES,()=>({}));
 export const figureAt=(figures,form,title,node)=>(figures??[]).filter(f=>f[form]===title).map(f=>stepFigure(f,node));

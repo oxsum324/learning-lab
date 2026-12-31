@@ -11,6 +11,7 @@ for(const item of readdirSync(new URL('site/graded-content/',root)))if(item.ends
 for(const item of readdirSync(new URL('site/studio/',root)))if(/\.(js|html)$/.test(item))files.push('site/studio/'+item);
 for(const item of readdirSync(new URL('site/studio/detail/',root)))if(item.endsWith('.js'))files.push('site/studio/detail/'+item);
 for(const item of readdirSync(new URL('site/studio/figs/',root)))if(item.endsWith('.js'))files.push('site/studio/figs/'+item);
+for(const item of readdirSync(new URL('site/studio/lab/',root)))if(item.endsWith('.js'))files.push('site/studio/lab/'+item);
 files.push('site/gravity-units.js','site/rc-units.js','site/rebar.js','site/beam-depth.js','site/rc-strength.js','site/rc-shear.js','site/rc-torsion.js','site/rc-interaction.js','site/rc-combined.js','site/rc-redesign.js','site/rc-loading.js','site/steel-units.js');
 let changes=0;
 for(const file of files){

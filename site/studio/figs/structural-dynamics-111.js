@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,peach} from '../step-parts.js?v=0.71.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,peach} from '../step-parts.js?v=0.72.0';
 
 // Shear-building mode: floors at equal heights, values from the base up.
 const mode=(k,x,base,step,vals,scale,labels,name)=>{const p=[[x,base],...vals.map((v,i)=>[x+v*scale,base-step*(i+1)])];k.guide(`M${x} ${base}V${base-step*vals.length-8}`);k.line(p,teal,3.2);p.slice(1).forEach((q,i)=>{k.dot(...q,6,rust);if(labels[i])k.text(q[0]+(vals[i]<0?-12:12),q[1]+5,labels[i],rust,vals[i]<0?'end':'start');});k.support(x,base,'fixed');k.text(x,base+34,name);};

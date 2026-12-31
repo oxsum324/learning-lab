@@ -1,6 +1,6 @@
 // Shared vocabulary of the structured submission log: question ids, error types
 // and the two annotations that accompany a record. Rows are derived in the Worker.
-import {pendingReview} from './practice-notes.js?v=0.71.0';
+import {pendingReview} from './practice-notes.js?v=0.72.0';
 
 // Raise this when a column changes meaning. Browsers then send every record again.
 export const ATTEMPT_VERSION=1;

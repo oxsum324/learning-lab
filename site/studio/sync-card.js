@@ -1,5 +1,5 @@
-import {readSync,answerTimes,subjectSync,timeText} from './sync-record.js?v=0.71.0';
-import {readLedger,topicText} from '../mirror-sync.js?v=0.71.0';
+import {readSync,answerTimes,subjectSync,timeText} from './sync-record.js?v=0.72.0';
+import {readLedger,topicText} from '../mirror-sync.js?v=0.72.0';
 
 // Browsers may clear a site's data when space runs low. Granting this exempts it from that clean-up only.
 async function keepRecords(){

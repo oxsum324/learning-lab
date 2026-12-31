@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  beta1Code,rcPhi112,computeRcPm,computeRcSlender,computeSteelLtb,
- computeContinuousBeam,computeSdfResonance,computeRankineWall,LAB_MODULES
+ computeContinuousBeam,computeSdfResonance,computeRankineWall,STEEL_SECTIONS
 } from '../site/studio/mechanics-models.js';
+import {LAB_MODULES,LAB_TOPICS} from '../site/studio/lab/modules.js';
+import {parse} from '../site/studio/math-view.js';
 
 const near=(a,b,tol=1e-2)=>assert.ok(Math.abs(a-b)<=tol,`expected ${a} ≈ ${b} (±${tol})`);
 
@@ -31,12 +33,15 @@ test('RC P-M model enforces Taiwan 112 concrete code beta1, Ec=12000*sqrt(fc) an
 });
 
 test('RC slender column model distinguishes short vs slender and shows 20% Pc drop from 100 to 112 code',()=>{
- const shortCol=computeRcSlender({h:45,klu:360,fc:280,betaDns:0.6,mRatio:-0.8,codeYear:112,Pu:150});
+ const shortCol=computeRcSlender({h:45,klu:360,fc:280,betaDns:0.6,mRatio:0.8,codeYear:112,Pu:150});
  assert.equal(shortCol.isSlender,false);
  assert.equal(shortCol.deltaActive,1.0);
 
- const slender=computeRcSlender({h:40,klu:480,fc:280,betaDns:0.6,mRatio:0.6,codeYear:112,Pu:180});
+ const slender=computeRcSlender({h:40,klu:480,fc:280,betaDns:0.6,mRatio:-0.6,codeYear:112,Pu:180});
  assert.equal(slender.isSlender,true);
+ // Single curvature is negative in the 112 code: Cm=0.6-0.4(-0.6), limit 34+12(-0.6).
+ near(slender.Cm,0.84,1e-9);near(slender.limit,26.8,1e-9);
+ near(shortCol.Cm,0.28,1e-9);near(shortCol.limit,40,1e-9);
  near(slender.c112.Pc/slender.c100.Pc,0.8,1e-6);
  assert.ok(slender.delta112>slender.delta100);
 });
@@ -103,12 +108,28 @@ test('Rankine retaining wall matches exact dry sand Ka=1/3, Pa=10.8 tf/m, yBar=H
  assert.ok(clay.zc>2.0);
 });
 
-test('Mechanics lab wiring covers all 6 modules without innerHTML',()=>{
- assert.equal(LAB_MODULES.length,6);
+test('Section properties follow from the plate sizes',()=>{
+ // H600x300x12x20 without fillets, in cm.
+ const s=STEEL_SECTIONS.H600x300,h=60,b=30,tw=1.2,tf=2,hw=h-2*tf;
+ const A=2*b*tf+hw*tw,Ix=(b*h**3-(b-tw)*hw**3)/12,Zx=b*tf*(h-tf)+tw*hw*hw/4,Iy=(2*tf*b**3+hw*tw**3)/12;
+ near(s.A,A,.06);near(s.Sx,Ix/(h/2),1);near(s.Zx,Zx,1);near(s.ry,Math.sqrt(Iy/A),.01);
+});
+
+test('Fifteen experiments, three for each subject, each linked to its own lesson',()=>{
+ const expected={'sa-beam':'沉陷','sa-influence':'兩個集中力','sa-portal':'節點轉角','rc-pm':'P','rc-slender':'細長柱','rc-mphi':'應變相容','steel-ltb':'側扭挫屈','steel-column':'KL/r','steel-bolts':'偏心','dyn-resonance':'諧和','dyn-free':'對數遞減','dyn-modes':'剪力樓','soil-rankine':'Rankine','soil-consol':'壓密','soil-mohr':'三軸'};
+ assert.equal(LAB_MODULES.length,15);assert.equal(new Set(LAB_MODULES.map(m=>m.id)).size,15);
+ for(const [topic] of LAB_TOPICS)assert.equal(LAB_MODULES.filter(m=>m.topic===topic).length,3,topic);
+ for(const m of LAB_MODULES){
+  const course=JSON.parse(readFileSync(new URL('../site/studio/content/'+m.topic+'.json',import.meta.url),'utf8')),lesson=course.lessons.find(l=>l.day===m.relatedDay);
+  assert.ok(JSON.stringify([lesson.title,lesson.focus]).includes(expected[m.id]),m.id+' D'+m.relatedDay+' '+lesson.title);
+  assert.ok(m.basis.length>20&&m.motion&&m.icon&&m.formulas.length,m.id);for(const f of m.formulas)assert.ok(parse(f,m.topic),m.id+' '+f);
+  assert.ok(m.controls.some(c=>c.id===m.main),m.id);for(const c of m.controls)assert.ok(c.id in m.defaults,m.id+' '+c.id);
+  for(const p of m.presets)for(const [k,v] of Object.entries({...m.defaults,...p.values})){const c=m.controls.find(c=>c.id===k);if(!c){assert.equal(v,m.defaults[k],m.id+' '+k);continue;}assert.ok(c.options?c.options.some(o=>o[0]===v):v>=c.min&&v<=c.max,`${m.id} ${p.label} ${k}＝${v}`);}
+ }
+});
+
+test('Mechanics lab page has its entry points and never writes HTML strings',()=>{
  const html=readFileSync(new URL('../site/studio/index.html',import.meta.url),'utf8');
- const ui=readFileSync(new URL('../site/studio/mechanics-lab.js',import.meta.url),'utf8');
- assert.match(html,/id="lab"/);
- assert.match(html,/data-view="lab"/);
- assert.match(html,/id="mechanics-lab-root"/);
- assert.doesNotMatch(ui,/innerHTML/);
+ assert.match(html,/id="lab"/);assert.match(html,/data-view="lab"/);assert.match(html,/id="mechanics-lab-root"/);assert.match(html,/15 個/);
+ for(const f of ['mechanics-lab.js','lab/stage.js','lab/structural.js','lab/concrete.js','lab/steel.js','lab/dynamics.js','lab/soil.js'])assert.doesNotMatch(readFileSync(new URL('../site/studio/'+f,import.meta.url),'utf8'),/innerHTML|insertAdjacentHTML/,f);
 });

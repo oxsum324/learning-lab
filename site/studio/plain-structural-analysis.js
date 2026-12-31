@@ -1,5 +1,5 @@
 // 結構學：簡明逐步解答。
-import {step,rule,say} from './plain-steps.js?v=0.71.0';
+import {step,rule,say} from './plain-steps.js?v=0.72.0';
 
 export const PLAIN={
 'past-structural-analysis-115-1':{

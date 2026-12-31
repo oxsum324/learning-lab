@@ -1,13 +1,13 @@
-import {TOPICS} from '../topics.js?v=0.71.0';
-import {dayStatus,nextLesson} from '../learning-flow.js?v=0.71.0';
-import {todayRotation} from './helpers.js?v=0.71.0';
-import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.71.0';
-import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.71.0';
-import {allFormulaCards} from './formulas.js?v=0.71.0';
-import {formulaNode} from './formula-notation.js?v=0.71.0';
-import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.71.0';
+import {TOPICS} from '../topics.js?v=0.72.0';
+import {dayStatus,nextLesson} from '../learning-flow.js?v=0.72.0';
+import {todayRotation} from './helpers.js?v=0.72.0';
+import {dailyPlan,dailyTime,dateKey,dailyKey,markPoint,recentMarks} from './daily-plan.js?v=0.72.0';
+import {mountChallenge,recallStore,recallCaption,pendingCaption} from './daily-challenge.js?v=0.72.0';
+import {allFormulaCards} from './formulas.js?v=0.72.0';
+import {formulaNode} from './formula-notation.js?v=0.72.0';
+import {formulaStore,cardId,localDay,cardStatus,isWeak,statusLabel,memorySummary,rateCard,logReview} from './formula-memory.js?v=0.72.0';
 
-export {STUDIO_VIEWS,resolveInitialStudioView} from './studio-views.js?v=0.71.0';
+export {STUDIO_VIEWS,resolveInitialStudioView} from './studio-views.js?v=0.72.0';
 
 const SLOT_META=[
  {code:'01 · 晨間列式',short:'早 · 公式',theme:'is-morning',cta:'✦ 開始公式應用',cue:'先列出適用公式，再代入題給條件。'},
@@ -253,7 +253,7 @@ export function mountDailyDeck(root,{
   const active=getCourse?.();
   if(active?.topic===topicId)return active;
   if(!courseCache.has(topicId)){
-   const url=new URL('./content/'+topicId+'.json?v=0.71.0',import.meta.url);
+   const url=new URL('./content/'+topicId+'.json?v=0.72.0',import.meta.url);
    courseCache.set(topicId,fetch(url).then(r=>{
     if(!r.ok)throw Error('課程尚未載入');
     return r.json();
