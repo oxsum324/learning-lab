@@ -1,5 +1,5 @@
 // 鋼筋混凝土與預力：簡明逐步解答。
-import {step,rule,say} from './plain-steps.js?v=0.70.0';
+import {step,rule,say} from './plain-steps.js?v=0.71.0';
 
 export const PLAIN={
 'past-reinforced-concrete-115-1':{

@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,sand} from '../step-parts.js?v=0.70.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,sand} from '../step-parts.js?v=0.71.0';
 
 export const FIGURES={
 'past-soil-foundations-109-1':[

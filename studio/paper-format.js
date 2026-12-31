@@ -1,4 +1,4 @@
-import {examLink} from './advanced-trends.js?v=0.70.0';
+import {examLink} from './advanced-trends.js?v=0.71.0';
 
 export const latestYear=115;
 // Keep the original "past" link on the 114 paper for saved bookmarks.
