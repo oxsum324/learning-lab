@@ -1,5 +1,5 @@
-import {verifyDriveRenewal} from './drive-check.js?v=0.70.0';
-import {saveReceipt} from './drive-receipt.js?v=0.70.0';
+import {verifyDriveRenewal} from './drive-check.js?v=0.71.0';
+import {saveReceipt} from './drive-receipt.js?v=0.71.0';
 
 const WEEK=7*86400000;
 const labels={phone:'手機',desktop:'電腦',tablet:'平板'};

@@ -1,6 +1,6 @@
-import {plainSteps} from './plain-steps.js?v=0.70.0';
-import {mathView,sides} from './math-view.js?v=0.70.0';
-import {figureAt} from './step-figures.js?v=0.70.0';
+import {plainSteps} from './plain-steps.js?v=0.71.0';
+import {mathView,sides} from './math-view.js?v=0.71.0';
+import {figureAt} from './step-figures.js?v=0.71.0';
 
 // "3.5²tan12°" and "3.5²×tan12°" are the same line to a reader.
 const bare=t=>t.replaceAll('＋','+').replace(/[× ]/g,'');

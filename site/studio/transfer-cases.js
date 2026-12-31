@@ -1,5 +1,5 @@
-import {build,sub,f} from './focus-format.js?v=0.70.0';
-import {topicStats} from './exam-statistics.js?v=0.70.0';
+import {build,sub,f} from './focus-format.js?v=0.71.0';
+import {topicStats} from './exam-statistics.js?v=0.71.0';
 
 // Less frequent primary topics outside the five focus generators per subject.
 // The model and assumptions are part of the exercise, not prescriptive design limits.

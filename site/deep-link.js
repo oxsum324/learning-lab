@@ -1,7 +1,7 @@
 // One address for every question: ?topic=&day=&view=&question= on either entry page.
 // This module only reads the address. Opening the question stays with each page.
-import {TOPICS} from './topics.js?v=0.70.0';
-import {PREFIX} from './attempt-model.js?v=0.70.0';
+import {TOPICS} from './topics.js?v=0.71.0';
+import {PREFIX} from './attempt-model.js?v=0.71.0';
 
 const topicIds=Object.keys(TOPICS);
 const byPrefix=Object.fromEntries(Object.entries(PREFIX).map(([topic,prefix])=>[prefix,topic]));
@@ -9,7 +9,7 @@ const byPrefix=Object.fromEntries(Object.entries(PREFIX).map(([topic,prefix])=>[
 const bankPrefix={...byPrefix,sd:'structural-dynamics',sf:'soil-foundations',ss:'steel-structures'};
 const bankSet={t:'warmup',e:'exam',x:'challenge'};
 // Views of each entry page. The shared names stay on the page that was opened.
-const STUDIO_ONLY=['daily','practice','corrections','trends','formulas'],CLASSIC_ONLY=['overview','today','settings'],SHARED=['route','history','backup'];
+const STUDIO_ONLY=['daily','lab','practice','corrections','trends','formulas'],CLASSIC_ONLY=['overview','today','settings'],SHARED=['route','history','backup'];
 const KNOWN=[...STUDIO_ONLY,...CLASSIC_ONLY,...SHARED];
 const NOTES={
  day:'連結的課次與題目不一致，已依題目開啟。',

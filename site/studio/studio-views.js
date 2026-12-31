@@ -1,4 +1,4 @@
-export const STUDIO_VIEWS=['daily','practice','corrections','route','trends','formulas','history','backup'];
+export const STUDIO_VIEWS=['daily','lab','practice','corrections','route','trends','formulas','history','backup'];
 
 export function resolveInitialStudioView(search=''){
  const params=new URLSearchParams(search);

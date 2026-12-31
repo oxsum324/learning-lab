@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.70.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel} from '../step-parts.js?v=0.71.0';
 
 // One mode shape on a vertical line. ys: floor levels, vals: mode values, s: scale.
 const mode=(k,x,base,ys,vals,s,name,color=teal,label=v=>String(v).replace('-','−'))=>{
