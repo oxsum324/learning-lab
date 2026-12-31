@@ -7,6 +7,8 @@ import {
 } from '../site/studio/mechanics-models.js';
 import {LAB_MODULES,LAB_TOPICS} from '../site/studio/lab/modules.js';
 import {parse} from '../site/studio/math-view.js';
+import {examIndex} from '../site/studio/exam-index.js';
+import {LAB_VIEWS,settle} from '../site/studio/mechanics-lab.js';
 
 const near=(a,b,tol=1e-2)=>assert.ok(Math.abs(a-b)<=tol,`expected ${a} ≈ ${b} (±${tol})`);
 
@@ -115,10 +117,10 @@ test('Section properties follow from the plate sizes',()=>{
  near(s.A,A,.06);near(s.Sx,Ix/(h/2),1);near(s.Zx,Zx,1);near(s.ry,Math.sqrt(Iy/A),.01);
 });
 
-test('Fifteen experiments, three for each subject, each linked to its own lesson',()=>{
- const expected={'sa-beam':'沉陷','sa-influence':'兩個集中力','sa-portal':'節點轉角','rc-pm':'P','rc-slender':'細長柱','rc-mphi':'應變相容','steel-ltb':'側扭挫屈','steel-column':'KL/r','steel-bolts':'偏心','dyn-resonance':'諧和','dyn-free':'對數遞減','dyn-modes':'剪力樓','soil-rankine':'Rankine','soil-consol':'壓密','soil-mohr':'三軸'};
- assert.equal(LAB_MODULES.length,15);assert.equal(new Set(LAB_MODULES.map(m=>m.id)).size,15);
- for(const [topic] of LAB_TOPICS)assert.equal(LAB_MODULES.filter(m=>m.topic===topic).length,3,topic);
+test('Experiments: three basic ones and three to five exam ones for each subject, each linked to its own lesson',()=>{
+ const expected={'sa-beam':'沉陷','sa-influence':'兩個集中力','sa-portal':'節點轉角','rc-pm':'P','rc-slender':'細長柱','rc-mphi':'應變相容','steel-ltb':'側扭挫屈','steel-column':'KL/r','steel-bolts':'偏心','dyn-resonance':'諧和','dyn-free':'對數遞減','dyn-modes':'剪力樓','soil-rankine':'Rankine','soil-consol':'壓密','soil-mohr':'三軸','sa-spring':'柔度','sa-hinge':'影響線','sa-uneven':'節點轉角','sa-brace':'Ku','rc-prestress':'可行','rc-tbeam':'T','rc-capacity':'容量','rc-footing':'穿孔','steel-plastic':'機構','steel-beamcol':'二階','steel-block':'塊狀','steel-frame':'KL/r','steel-weld':'銲','dyn-pulse':'脈衝','dyn-combine':'CQC','dyn-ductility':'建築規範','dyn-pendulum':'隔震','soil-seepage':'砂湧','soil-elogp':'先期壓密','soil-wall':'重力式','soil-pile':'負摩擦','soil-compaction':'夯實'};
+ assert.equal(LAB_MODULES.length,37);assert.equal(new Set(LAB_MODULES.map(m=>m.id)).size,37);assert.deepEqual(Object.keys(expected).sort(),LAB_MODULES.map(m=>m.id).sort());assert.deepEqual(Object.keys(LAB_VIEWS).sort(),LAB_MODULES.map(m=>m.id).sort());
+ for(const [topic] of LAB_TOPICS){const n=LAB_MODULES.filter(m=>m.topic===topic).length;assert.ok(n>=6&&n<=8,topic+n);}
  for(const m of LAB_MODULES){
   const course=JSON.parse(readFileSync(new URL('../site/studio/content/'+m.topic+'.json',import.meta.url),'utf8')),lesson=course.lessons.find(l=>l.day===m.relatedDay);
   assert.ok(JSON.stringify([lesson.title,lesson.focus]).includes(expected[m.id]),m.id+' D'+m.relatedDay+' '+lesson.title);
@@ -130,6 +132,29 @@ test('Fifteen experiments, three for each subject, each linked to its own lesson
 
 test('Mechanics lab page has its entry points and never writes HTML strings',()=>{
  const html=readFileSync(new URL('../site/studio/index.html',import.meta.url),'utf8');
- assert.match(html,/id="lab"/);assert.match(html,/data-view="lab"/);assert.match(html,/id="mechanics-lab-root"/);assert.match(html,/15 個/);
- for(const f of ['mechanics-lab.js','lab/stage.js','lab/structural.js','lab/concrete.js','lab/steel.js','lab/dynamics.js','lab/soil.js'])assert.doesNotMatch(readFileSync(new URL('../site/studio/'+f,import.meta.url),'utf8'),/innerHTML|insertAdjacentHTML/,f);
+ assert.match(html,/id="lab"/);assert.match(html,/data-view="lab"/);assert.match(html,/id="mechanics-lab-root"/);assert.match(html,/37 個/);
+ for(const f of ['mechanics-lab.js','lab/stage.js','lab/structural.js','lab/concrete.js','lab/steel.js','lab/dynamics.js','lab/soil.js','lab/parts.js','lab/exam-structural.js','lab/exam-concrete.js','lab/exam-steel.js','lab/exam-dynamics.js','lab/exam-soil.js'])assert.doesNotMatch(readFileSync(new URL('../site/studio/'+f,import.meta.url),'utf8'),/innerHTML|insertAdjacentHTML/,f);
+});
+
+test('Every experiment lists past questions that exist in its own subject',()=>{
+ for(const m of LAB_MODULES){
+  assert.ok(m.exams.length,m.id);assert.equal(new Set(m.exams.map(q=>q.id)).size,m.exams.length,m.id);
+  for(const q of m.exams){const found=examIndex[m.topic][q.year]?.[q.no-1];assert.ok(found?.title,m.id+' '+q.id);assert.equal(q.id,`past-${m.topic}-${q.year}-${q.no}`);}
+ }
+});
+
+test('Scenario names say what the numbers show',()=>{
+ const at=(id,label)=>{const m=LAB_MODULES.find(x=>x.id===id),p=m.presets.find(x=>x.label===label);assert.ok(p,id+' '+label);const v={...m.defaults,...p.values},s=settle(m,v);assert.deepEqual(s,v,id+' '+label+' 超出可用範圍');return LAB_VIEWS[id].compute(s);};
+ assert.equal(at('steel-block','每排兩支：塊狀剪斷').zone,'block');assert.equal(at('steel-block','每排四支：淨斷面拉斷').zone,'net');assert.equal(at('steel-block','邊距小：外緣撕開').worst,'outer');
+ const foot=at('rc-footing','穿孔剪力控制'),wide=at('rc-footing','大基腳：單向剪力控制');assert.ok(foot.up>foot.ub&&foot.up>100);assert.ok(wide.ub>wide.up&&wide.ub>100);assert.equal(at('rc-footing','扁長柱：穿孔強度降低').ctrl,1);
+ const wall=at('soil-wall','三項都符合');assert.ok(wall.slide>=1.5&&wall.turn>=2&&Math.abs(wall.e)<=wall.B/6);const thin=at('soil-wall','太窄，滑動與傾覆都不足');assert.ok(thin.slide<1.5&&thin.turn<2);
+ assert.equal(at('steel-plastic','已形成一個塑性鉸').on.length,1);assert.equal(at('steel-plastic','一端滾支，兩個鉸就倒').on.length,1);assert.equal(at('steel-plastic','彈性階段').on.length,0);
+ assert.equal(at('rc-prestress','四項都符合').zone,'ok');assert.equal(at('rc-prestress','預力不足，底面拉裂').zone,'sb');assert.ok(at('rc-prestress','預力太大，頂面拉裂').initial.top<0);
+ assert.equal(at('rc-tbeam','壓力塊在翼板內').web,false);assert.equal(at('rc-tbeam','跨入腹板').web,true);assert.ok(Math.abs(at('rc-tbeam','剛好等於翼板厚').a-12)<.05);
+ assert.equal(at('rc-capacity','長梁、重力大：Vc 可計入').zero,false);assert.equal(at('rc-capacity','細部規定控制間距').zone,'detail');assert.equal(at('rc-capacity','一般跨度：強度控制間距').zone,'shear');assert.equal(at('rc-capacity','短梁：剪力超過斷面上限').zone,'big');
+ assert.equal(at('sa-brace','受壓斜桿已挫屈').lost,true);assert.equal(at('sa-brace','兩支斜桿都有效').lost,false);assert.equal(at('sa-spring','間隙太大，碰不到').R,0);
+ assert.equal(at('steel-beamcol','側撐不足').weak,true);assert.ok(at('steel-beamcol','側撐不足').ratio>1);assert.ok(at('steel-beamcol','軸力大，二階效應明顯').B1>1.2);
+ assert.equal(at('dyn-pendulum','位移小，可能回不來').back,false);assert.equal(at('dyn-pendulum','一般設計').zone,'ok');assert.equal(at('dyn-ductility','短週期：等能量').zone,'short');assert.equal(at('dyn-ductility','長週期：等位移').zone,'long');
+ assert.equal(at('soil-seepage','剛好砂湧').boil,true);assert.equal(at('soil-seepage','接近砂湧').boil,false);assert.equal(at('soil-seepage','加濾層壓重').boil,false);assert.equal(at('soil-elogp','沒有超過 σ′p').S2,0);assert.ok(at('soil-elogp','跨越 σ′p').S2>0);
+ const pile=at('soil-pile','黏土很厚，負摩擦控制');assert.ok(pile.dragged<pile.usual);assert.equal(at('soil-compaction','太乾').zone,'dry');assert.equal(at('soil-compaction','太濕').zone,'wet');
 });

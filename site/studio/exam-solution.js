@@ -1,5 +1,5 @@
-import {readDiagram} from './read-diagram.js?v=0.72.0';
-import {stepRow} from './step-row.js?v=0.72.0';
+import {readDiagram} from './read-diagram.js?v=0.73.0';
+import {stepRow} from './step-row.js?v=0.73.0';
 
 export function examSolution(part,check,node,diagram,context){
  const det=node('details',undefined,'exam-solution');

@@ -1,6 +1,6 @@
-import {computeRcPm,computeRcSlender} from '../mechanics-models.js?v=0.72.0';
-import {computeMomentCurvature} from './models.js?v=0.72.0';
-import {C,TONE,board,axes,reader,samples,fix,niceMax,mix,px,set} from './stage.js?v=0.72.0';
+import {computeRcPm,computeRcSlender} from '../mechanics-models.js?v=0.73.0';
+import {computeMomentCurvature} from './models.js?v=0.73.0';
+import {C,TONE,board,axes,reader,samples,fix,niceMax,mix,px,set} from './stage.js?v=0.73.0';
 
 const zoneColor={compression:C.red,transition:C.amber,tension:C.blue};
 const interaction={

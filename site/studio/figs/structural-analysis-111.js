@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.73.0';
 
 const N=[0,1,2,3,4,5,6,7,8,9,10];
 export const FIGURES={

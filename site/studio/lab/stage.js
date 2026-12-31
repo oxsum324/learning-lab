@@ -25,7 +25,7 @@ export function board(label,h=330){
   const add=(tag,attrs,text)=>{const el=document.createElementNS(NS,tag);set(el,attrs);if(text!==undefined)el.textContent=text;root.append(el);return el;};
   const k={svg,h,add,
    group:attrs=>make(add('g',attrs??{})),root,
-   text:(x,y,s,o={})=>add('text',{x:px(s?hold(x,s,(o.size??14)*scale,o.at):x),y:px(y),fill:o.fill??C.ink,'font-size':px((o.size??14)*scale),'font-weight':o.weight??500,'text-anchor':o.at??'start',...(o.halo===false?{}:{stroke:C.back,'stroke-width':3,'stroke-linejoin':'round','paint-order':'stroke'})},s),
+   text:(x,y,s,o={})=>add('text',{x:px(s&&!o.free?hold(x,s,(o.size??14)*scale,o.at):x),y:px(y),fill:o.fill??C.ink,'font-size':px((o.size??14)*scale),'font-weight':o.weight??500,'text-anchor':o.at??'start',...(o.halo===false?{}:{stroke:C.back,'stroke-width':3,'stroke-linejoin':'round','paint-order':'stroke'})},s),
    line:(x1,y1,x2,y2,color=C.line,width=1.5,dash)=>add('line',{x1:px(x1),y1:px(y1),x2:px(x2),y2:px(y2),stroke:color,'stroke-width':width,...(dash?{'stroke-dasharray':dash}:{})}),
    path:(d,o={})=>add('path',{d:typeof d==='string'?d:d.length?pathOf(d):'M0 0',fill:o.fill??'none',stroke:o.stroke??'none','stroke-width':o.width??1.5,'stroke-linejoin':'round','stroke-linecap':'round',...(o.dash?{'stroke-dasharray':o.dash}:{}),...(o.opacity!==undefined?{opacity:o.opacity}:{})}),
    rect:(x,y,w,height,o={})=>add('rect',{x:px(x),y:px(y),width:px(Math.max(0,w)),height:px(Math.max(0,height)),rx:o.r??0,fill:o.fill??'none',stroke:o.stroke??'none','stroke-width':o.width??1.5,...(o.opacity!==undefined?{opacity:o.opacity}:{})}),
@@ -98,7 +98,7 @@ export function reader(k,ax,series,name,unit,d=1){
  return (px0,py)=>{
   const inside=px0!==null&&px0>=ax.x0-2&&px0<=ax.x0+ax.w+2&&py>=ax.y0-6&&py<=ax.y0+ax.h+6;
   g.root.setAttribute('visibility',inside?'visible':'hidden');if(!inside)return;
-  const span=ax.X(1)-ax.X(0),x=(px0-ax.X(0))/span,rows=[`${name} ${x.toFixed(d)}${unit?' '+unit:''}`];
+  const span=ax.X(1)-ax.X(0),x=(px0-ax.X(0))/span,rows=[`${name} ${typeof d==='function'?d(x):x.toFixed(d)}${unit?' '+unit:''}`];
   set(bar,{x1:px(px0),x2:px(px0)});
   series.forEach((s,i)=>{const v=between(s.points,x),y=v===null?0:ax.Y(v),seen=v!==null&&y>=ax.y0-1&&y<=ax.y0+ax.h+1;dots[i].setAttribute('visibility',seen?'inherit':'hidden');if(seen)set(dots[i],{cx:px(px0),cy:px(y)});rows.push(v===null?'':`${s.name} ${fix(v,s.d??2)}${s.unit?' '+s.unit:''}`);});
   const shown=rows.filter(Boolean),width=Math.max(...shown.map(r=>[...r].reduce((n,c)=>n+(c>'\u2e80'?13:7.6),0)))*scale+16,left=px0+width+14>ax.x0+ax.w?px0-width-10:px0+10;

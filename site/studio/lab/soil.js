@@ -1,6 +1,6 @@
-import {computeRankineWall} from '../mechanics-models.js?v=0.72.0';
-import {computeConsolidation,computeMohr} from './models.js?v=0.72.0';
-import {C,TONE,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.72.0';
+import {computeRankineWall} from '../mechanics-models.js?v=0.73.0';
+import {computeConsolidation,computeMohr} from './models.js?v=0.73.0';
+import {C,TONE,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.73.0';
 
 const earth='#5a4526',earthLine='#b08a4c',waterFill='#1f5fae';
 const rankine={

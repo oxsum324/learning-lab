@@ -33,7 +33,7 @@ test('主參數由頭走到尾，可從目前位置接續播放',()=>{
  assert.equal(playValue('run',0,1,12),1);assert.ok(playValue('run',0,1,13.5)<.1);assert.ok(Math.abs(playValue('sweep',2,9,6.5)-9)<1e-9);
 });
 
-test('十五個實驗都能開啟並播放，讀值隨參數改變',()=>{
+test('所有實驗都能開啟並播放，讀值隨參數改變',()=>{
  saved.clear();const {root}=open();
  for(const [topic,name] of LAB_TOPICS){press(root.one('lab-topics'),name);
   for(const m of LAB_MODULES.filter(x=>x.topic===topic)){

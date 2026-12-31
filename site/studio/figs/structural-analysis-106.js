@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.73.0';
 
 const truss=(k,names=true)=>{
  const X=m=>120+30*m,Y=m=>204-20*m,A=[X(0),Y(0)],E=[X(6),Y(0)],B=[X(0),Y(4)],C=[X(0),Y(8)],D=[X(3),Y(4)];

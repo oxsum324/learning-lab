@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale} from '../step-parts.js?v=0.73.0';
 
 export const FIGURES={
 'past-structural-analysis-112-1':[

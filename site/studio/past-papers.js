@@ -1,10 +1,10 @@
 // All five subjects at once, for the tests and scripts. Pages load papers-<subject>.js on its own.
-import {years as analysis,extraPaper} from './papers-structural-analysis.js?v=0.72.0';
-import {years as concrete} from './papers-reinforced-concrete.js?v=0.72.0';
-import {years as steel} from './papers-steel-structures.js?v=0.72.0';
-import {years as dynamics} from './papers-structural-dynamics.js?v=0.72.0';
-import {years as soil} from './papers-soil-foundations.js?v=0.72.0';
-export {latestYear,paperKey} from './paper-format.js?v=0.72.0';
+import {years as analysis,extraPaper} from './papers-structural-analysis.js?v=0.73.0';
+import {years as concrete} from './papers-reinforced-concrete.js?v=0.73.0';
+import {years as steel} from './papers-steel-structures.js?v=0.73.0';
+import {years as dynamics} from './papers-structural-dynamics.js?v=0.73.0';
+import {years as soil} from './papers-soil-foundations.js?v=0.73.0';
+export {latestYear,paperKey} from './paper-format.js?v=0.73.0';
 export {extraPaper};
 
 export const fullPapers={

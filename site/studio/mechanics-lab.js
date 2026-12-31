@@ -1,15 +1,21 @@
 // Parameter experiments: a moving picture beside a chart, one main slider with a
 // play button, and the remaining parameters below.
-import {LAB_MODULES,LAB_TOPICS} from './lab/modules.js?v=0.72.0';
-import {TONE,textScale} from './lab/stage.js?v=0.72.0';
-import structural from './lab/structural.js?v=0.72.0';
-import concrete from './lab/concrete.js?v=0.72.0';
-import steel from './lab/steel.js?v=0.72.0';
-import dynamics from './lab/dynamics.js?v=0.72.0';
-import soil from './lab/soil.js?v=0.72.0';
-import {mathView} from './math-view.js?v=0.72.0';
+import {LAB_MODULES,LAB_TOPICS} from './lab/modules.js?v=0.73.0';
+import {TONE,textScale} from './lab/stage.js?v=0.73.0';
+import structural from './lab/structural.js?v=0.73.0';
+import concrete from './lab/concrete.js?v=0.73.0';
+import steel from './lab/steel.js?v=0.73.0';
+import dynamics from './lab/dynamics.js?v=0.73.0';
+import soil from './lab/soil.js?v=0.73.0';
+import examStructural from './lab/exam-structural.js?v=0.73.0';
+import examConcrete from './lab/exam-concrete.js?v=0.73.0';
+import examSteel from './lab/exam-steel.js?v=0.73.0';
+import examDynamics from './lab/exam-dynamics.js?v=0.73.0';
+import examSoil from './lab/exam-soil.js?v=0.73.0';
+import {examIndex} from './exam-index.js?v=0.73.0';
+import {mathView} from './math-view.js?v=0.73.0';
 
-export const LAB_VIEWS={...structural,...concrete,...steel,...dynamics,...soil};
+export const LAB_VIEWS={...structural,...concrete,...steel,...dynamics,...soil,...examStructural,...examConcrete,...examSteel,...examDynamics,...examSoil};
 const NS='http://www.w3.org/2000/svg',SWEEP=13,RUN=11,HOLD=1.8,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
 // Whether the reader last chose to play or to pause. Without a choice, follow the system.
@@ -58,7 +64,7 @@ export function mountMechanicsLab(root,{topicId,onNavigate}){
  fit();narrow?.addEventListener?.('change',()=>{fit();change();});
 
  const banner=el('header',undefined,'view-banner lab-banner');
- banner.append(el('p','參數實驗 · 五科各三個','eyebrow'),el('h1','結構力學互動參數實驗室'),el('p','左圖看構件怎麼動，右圖看數值落在曲線哪裡。拉動參數或按播放，觀察控制條件在哪一刻改變。'));
+ banner.append(el('p',`參數實驗 · 五科共 ${LAB_MODULES.length} 個`,'eyebrow'),el('h1','結構力學互動參數實驗室'),el('p','左圖看構件怎麼動，右圖看數值落在曲線哪裡。拉動參數或按播放，觀察控制條件在哪一刻改變。'));
  const topics=el('div',undefined,'lab-topics'),cards=el('div',undefined,'lab-cards'),stage=el('div',undefined,'lab-workbench'),topicButtons=new Map();
  topics.setAttribute('role','group');topics.setAttribute('aria-label','選擇科目');cards.setAttribute('role','group');cards.setAttribute('aria-label','選擇實驗');
  for(const [id,name] of LAB_TOPICS){const b=el('button',name,'lab-topic');b.onclick=()=>choose(LAB_MODULES.find(m=>m.topic===id));topics.append(b);topicButtons.set(id,b);}
@@ -71,7 +77,7 @@ export function mountMechanicsLab(root,{topicId,onNavigate}){
  function drawCards(){
   for(const [id,b] of topicButtons)b.setAttribute('aria-pressed',String(id===mod.topic));
   cards.replaceChildren(...LAB_MODULES.filter(m=>m.topic===mod.topic).map(m=>{
-   const b=el('button',undefined,'lab-card'),on=m===mod;b.setAttribute('aria-pressed',String(on));b.append(icon(m.icon),el('strong',m.short));b.onclick=()=>choose(m);return b;
+   const b=el('button',undefined,'lab-card'),on=m===mod;b.setAttribute('aria-pressed',String(on));const name=el('span',undefined,'lab-card-name');name.append(el('strong',m.short),el('small',`相關歷屆 ${m.exams.length} 題`));b.append(icon(m.icon),name);b.onclick=()=>choose(m);return b;
   }));
  }
  function control(c){
@@ -110,9 +116,10 @@ export function mountMechanicsLab(root,{topicId,onNavigate}){
   controls.append(el('h3','其他參數'));for(const x of all)if(x!==main)controls.append(x.wrap);
   const presets=el('div',undefined,'lab-presets');for(const p of [...mod.presets,{label:'回到預設值',values:mod.defaults}]){const b=el('button',p.label,'secondary');b.onclick=()=>move(p.values);presets.append(b);}
   const formulas=el('div',undefined,'lab-formulas');for(const f of mod.formulas)formulas.append(mathView(el,f,mod.topic));
+  const exams=el('div',undefined,'lab-exams');for(const q of mod.exams){const b=el('button',undefined,'secondary');b.append(el('b',`${q.year}-${q.no}`),el('span',examIndex[mod.topic][q.year][q.no-1].title));b.onclick=()=>onNavigate?.({topic:mod.topic,view:'trends',question:q.id,year:q.year});exams.append(b);}
   const links=el('div',undefined,'lab-links'),lesson=el('button',`對應課次 D${String(mod.relatedDay).padStart(2,'0')}`,'secondary'),library=el('button','本科公式','secondary');
   lesson.onclick=()=>onNavigate?.({topic:mod.topic,view:'practice',day:mod.relatedDay});library.onclick=()=>onNavigate?.({topic:mod.topic,view:'formulas'});links.append(lesson,library);
-  aside.append(el('h3','情境'),presets,el('h3','公式'),formulas,el('h3','計算條件'),el('p',mod.basis,'lab-basis'),links);lower.append(controls,aside);
+  aside.append(el('h3','情境'),presets,el('h3','歷屆相關題'),exams,el('h3','公式'),formulas,el('h3','計算條件'),el('p',mod.basis,'lab-basis'),links);lower.append(controls,aside);
   stage.replaceChildren(consoleBox,lower);
   parts={all,pill,slots,play,speed,note,kpis:null,kpiBox:kpis,box:consoleBox};watch(consoleBox);
   if(mod.play!=='time'){const [lo,hi]=rangeOf(mod,vals(),main.c);phase=playTime(mod.play,lo,hi,vals()[mod.main]);}

@@ -1,5 +1,5 @@
 // Calculation models for nine of the parameter experiments. No drawing here.
-import {STEEL_SECTIONS,beta1Code,rcPhi112} from '../mechanics-models.js?v=0.72.0';
+import {STEEL_SECTIONS,beta1Code,rcPhi112} from '../mechanics-models.js?v=0.73.0';
 
 const num=(v,fallback)=>Number(v??fallback),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const E_STEEL=2040,ES=2.04e6,G=981;

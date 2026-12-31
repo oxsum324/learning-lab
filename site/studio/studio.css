@@ -2316,10 +2316,13 @@ body:has(.exam-reader[open]){overflow:hidden}
 .lab-topic{flex:1 1 auto;background:#fff;color:#334155;border-color:var(--line);font-size:14.5px}
 .lab-topic:hover{background:#f0f9ff;border-color:#7dd3fc;filter:none}
 .lab-topic[aria-pressed=true]{background:#0b1730;color:#fff;border-color:#3987e5}
-.lab-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.lab-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .lab-card{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 14px;text-align:left;color:#0f172a;background:#fff;border-color:var(--line)}
 .lab-card:hover{background:#f0f9ff;border-color:#7dd3fc;filter:none}
-.lab-card strong{font-size:15px;line-height:1.4}
+.lab-card-name{min-width:0}
+.lab-card strong{display:block;font-size:15px;line-height:1.4}
+.lab-card small{display:block;font-size:13px;line-height:1.4;font-weight:500;color:#475569}
+.lab-card[aria-pressed=true] small{color:#a9bdd8}
 .lab-icon{flex:none;width:54px;height:36px;fill:none;stroke:#0369a1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .lab-card[aria-pressed=true]{color:#eaf2ff;border-color:#3987e5;background:linear-gradient(135deg,#0b1730,#17305a);box-shadow:0 6px 20px rgba(11,23,48,.24)}
 .lab-card[aria-pressed=true] .lab-icon{stroke:#7db8f5}
@@ -2398,6 +2401,9 @@ body:has(.exam-reader[open]){overflow:hidden}
 .lab-presets,.lab-links{display:flex;flex-wrap:wrap;gap:8px}
 .lab-presets button{font-size:14px}
 .lab-links{margin-top:16px}
+.lab-exams{display:grid;gap:6px}
+.lab-exams button{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;font-size:14px;font-weight:500}
+.lab-exams b{flex:none;font-variant-numeric:tabular-nums}
 .lab-formulas{display:grid;gap:6px;overflow-x:auto}
 .lab-aside .lab-basis{margin:0;font-size:14.5px;line-height:1.75;color:#334155}
 
@@ -2409,9 +2415,10 @@ body:has(.exam-reader[open]){overflow:hidden}
   .studio-nav{grid-template-columns:1fr}
   .nav-hub-wrap{display:grid;grid-template-columns:1fr 1fr;width:100%}
   .nav-hub-btn{width:100%;justify-content:center}
-  .lab-cards{gap:6px}
-  .lab-card{flex-direction:column;gap:4px;padding:8px 4px;text-align:center}
+  .lab-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .lab-card{gap:8px;min-height:56px;padding:7px 8px}
   .lab-card strong{font-size:13.5px}
+  .lab-icon{width:36px;height:24px}
   .lab-console{padding:14px 10px;border-radius:12px}
   .lab-console-head{flex-direction:column;gap:8px}
   .lab-console-head h2{font-size:19px}

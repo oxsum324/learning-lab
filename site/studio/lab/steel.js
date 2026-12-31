@@ -1,6 +1,6 @@
-import {computeSteelLtb} from '../mechanics-models.js?v=0.72.0';
-import {computeSteelColumn,computeBoltGroup} from './models.js?v=0.72.0';
-import {C,TONE,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.72.0';
+import {computeSteelLtb} from '../mechanics-models.js?v=0.73.0';
+import {computeSteelColumn,computeBoltGroup} from './models.js?v=0.73.0';
+import {C,TONE,board,axes,reader,samples,fix,niceMax,px,set,pathOf} from './stage.js?v=0.73.0';
 
 const ltb={
  compute:computeSteelLtb,
