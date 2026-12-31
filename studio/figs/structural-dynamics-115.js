@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,peach} from '../step-parts.js?v=0.71.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,peach} from '../step-parts.js?v=0.72.0';
 
 const u1=t=>-.5*Math.sin(t)+.51962*Math.sin(.57735*t)+.14142*Math.sin(1.41421*t),u2=t=>.34641*Math.sin(.57735*t)-.14142*Math.sin(1.41421*t);
 export const FIGURES={

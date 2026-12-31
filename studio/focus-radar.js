@@ -1,5 +1,5 @@
-import {orderedTopics,years,rateText,summaryText} from './exam-statistics.js?v=0.71.0';
-import {studyAdvice} from './focus-bank.js?v=0.71.0';
+import {orderedTopics,years,rateText,summaryText} from './exam-statistics.js?v=0.72.0';
+import {studyAdvice} from './focus-bank.js?v=0.72.0';
 
 export function buildRadar(root,topic,papers,jump,node){
  if(root.dataset.topic===topic)return;

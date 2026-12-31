@@ -1,5 +1,5 @@
-import {sheet} from '../step-figures.js?v=0.71.0';
-import {fig,ink,teal,rust,blue,grey,pale,sand} from '../step-parts.js?v=0.71.0';
+import {sheet} from '../step-figures.js?v=0.72.0';
+import {fig,ink,teal,rust,blue,grey,pale,sand} from '../step-parts.js?v=0.72.0';
 
 const wall=(k,X,Y)=>{
  k.area(`M${X(3)} ${Y(8)}H350V${Y(0)}H${X(5)}Z`,sand);

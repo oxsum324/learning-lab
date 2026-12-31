@@ -1,20 +1,20 @@
-import {specialtyFigure} from './exam-specialty.js?v=0.71.0';
-import {frameFigure} from './exam-diagrams.js?v=0.71.0';
-import {examReader} from './exam-reader.js?v=0.71.0';
-import {elimination} from './past-elimination.js?v=0.71.0';
-import {archivePlots} from './archive-plots.js?v=0.71.0';
-import {paperKey,latestYear} from './paper-format.js?v=0.71.0';
-import {examIndex} from './exam-index.js?v=0.71.0';
-import {examLink} from './advanced-trends.js?v=0.71.0';
-import {paperFigure,answerFigures} from './past-art.js?v=0.71.0';
-import {codeBasis} from './past-codes.js?v=0.71.0';
-import {readingCheck} from './past-reading.js?v=0.71.0';
-import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.71.0';
-import {seismicReference} from './seismic-table.js?v=0.71.0';
-import {loadPlain,loadDetail} from './plain-steps.js?v=0.71.0';
-import {loadFigures} from './step-figures.js?v=0.71.0';
-import {plainView} from './plain-view.js?v=0.71.0';
-import {detailView} from './detail-view.js?v=0.71.0';
+import {specialtyFigure} from './exam-specialty.js?v=0.72.0';
+import {frameFigure} from './exam-diagrams.js?v=0.72.0';
+import {examReader} from './exam-reader.js?v=0.72.0';
+import {elimination} from './past-elimination.js?v=0.72.0';
+import {archivePlots} from './archive-plots.js?v=0.72.0';
+import {paperKey,latestYear} from './paper-format.js?v=0.72.0';
+import {examIndex} from './exam-index.js?v=0.72.0';
+import {examLink} from './advanced-trends.js?v=0.72.0';
+import {paperFigure,answerFigures} from './past-art.js?v=0.72.0';
+import {codeBasis} from './past-codes.js?v=0.72.0';
+import {readingCheck} from './past-reading.js?v=0.72.0';
+import {spectrumFigure,spectrumReadings} from './spectrum-reading.js?v=0.72.0';
+import {seismicReference} from './seismic-table.js?v=0.72.0';
+import {loadPlain,loadDetail} from './plain-steps.js?v=0.72.0';
+import {loadFigures} from './step-figures.js?v=0.72.0';
+import {plainView} from './plain-view.js?v=0.72.0';
+import {detailView} from './detail-view.js?v=0.72.0';
 
 function reference(node,url,label){
  const a=node('a',label+' ↗');

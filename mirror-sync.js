@@ -1,11 +1,11 @@
 // Automatic, incremental copy of all five subjects to the private query database.
 // Local storage stays the source. Nothing is ever read back or merged from here.
-import {TOPICS,storageKey} from './topics.js?v=0.71.0';
-import {validateState} from './core.js?v=0.71.0';
-import {meaningfulDraft} from './learning-flow.js?v=0.71.0';
-import {normalizeNotes} from './practice-notes.js?v=0.71.0';
-import {focusKey,validateFocus} from './studio/focus-records.js?v=0.71.0';
-import {ATTEMPT_VERSION,fingerprint,recordNotes} from './attempt-model.js?v=0.71.0';
+import {TOPICS,storageKey} from './topics.js?v=0.72.0';
+import {validateState} from './core.js?v=0.72.0';
+import {meaningfulDraft} from './learning-flow.js?v=0.72.0';
+import {normalizeNotes} from './practice-notes.js?v=0.72.0';
+import {focusKey,validateFocus} from './studio/focus-records.js?v=0.72.0';
+import {ATTEMPT_VERSION,fingerprint,recordNotes} from './attempt-model.js?v=0.72.0';
 
 export const LEDGER_KEY='learning-lab:mirror-ledger:v1';
 const topicIds=Object.keys(TOPICS);
@@ -108,7 +108,7 @@ export function reconcile(ledger,status){
 
 // The seven-day rule lives with the past-paper bank, so load it only when it is needed.
 async function retestDates(book){
- const {reviewState}=await import('./studio/exam-plan.js?v=0.71.0');
+ const {reviewState}=await import('./studio/exam-plan.js?v=0.72.0');
  return Object.fromEntries(reviewState([book]).pending.map(item=>[item.q.id,item.next]));
 }
 

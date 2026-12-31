@@ -1,51 +1,51 @@
-import {practiceCourse} from './applied-practice.js?v=0.71.0';
-import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.71.0';
-import {hasWorkContent} from './state.js?v=0.71.0';
-import {columnReference} from './column-reference.js?v=0.71.0';
-import {resolveInitialStudioView,STUDIO_VIEWS} from './studio-views.js?v=0.71.0';
-import {loadPapers,loadExamCases,loadPastPanel,loadCardParts,loadDesignSets,loadGuides,loadFormulaDiagrams,loadDailyDeck,loadMechanicsLab,loadCloudHistory} from './page-files.js?v=0.71.0';
-import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.71.0';
-import {mountCorrections} from './correction-view.js?v=0.71.0';
-import {previousSteelDay} from '../steel-previous.js?v=0.71.0';
-import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.71.0';
-import {TOPICS,storageKey} from '../topics.js?v=0.71.0';
-import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.71.0';
-import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.71.0';
-import {emptyWorkspace} from '../drawing-model.js?v=0.71.0';
-import {lessonLayout} from '../drawing-layouts.js?v=0.71.0';
-import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview,setErrorType,errorTypeOf} from '../practice-notes.js?v=0.71.0';
-import {errorTypes,UNSET_ERROR} from '../attempt-model.js?v=0.71.0';
-import {readDeepLink,consumeLink,showLinkNotice,missingQuestion} from '../deep-link.js?v=0.71.0';
-import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.71.0';
-import {sessionKind} from '../session-phases.js?v=0.71.0';
-import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.71.0';
-import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.71.0';
-import {lessonInsight,caseDifficulty,sortLessons} from './insights.js?v=0.71.0';
-import {stepRow} from './step-row.js?v=0.71.0';
-import {exampleSteps,workedSteps} from './worked-steps.js?v=0.71.0';
-import {paperKey,latestYear} from './paper-format.js?v=0.71.0';
-import {examIndex} from './exam-index.js?v=0.71.0';
-import {examCoach} from './exam-coach.js?v=0.71.0';
-import {mountSyncCard} from './sync-card.js?v=0.71.0';
-import {noteSync} from './sync-record.js?v=0.71.0';
-import {seismicTables} from './seismic-table.js?v=0.71.0';
-import {focusStore,pendingParts,focusDays,snapshot,identity} from './focus-records.js?v=0.71.0';
-import {bindPart,renderFocusHistory,renderFocusQueue} from './focus-progress.js?v=0.71.0';
-import {focusCases,dayCase,studyAdvice} from './focus-bank.js?v=0.71.0';
-import {rateText,summaryText} from './exam-statistics.js?v=0.71.0';
-import {buildRadar} from './focus-radar.js?v=0.71.0';
-import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.71.0';
-import {readDiagram} from './read-diagram.js?v=0.71.0';
-import {examLink} from './advanced-trends.js?v=0.71.0';
-import {TREND_CASES,trendNumber} from './trends.js?v=0.71.0';
-import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.71.0';
-import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.71.0';
-import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.71.0';
-import {mergeLocalBackup} from './local-backup.js?v=0.71.0';
-import {mountFormulaDrill} from './formula-drill.js?v=0.71.0';
-import {problemDiagram} from './diagram.js?v=0.71.0';
-import {rcLegacyDay} from '../rc-units.js?v=0.71.0';
-import {steelLegacyDay} from '../steel-units.js?v=0.71.0';
+import {practiceCourse} from './applied-practice.js?v=0.72.0';
+import {barReference,relatedFormulas,formulaReview} from './formula-review.js?v=0.72.0';
+import {hasWorkContent} from './state.js?v=0.72.0';
+import {columnReference} from './column-reference.js?v=0.72.0';
+import {resolveInitialStudioView,STUDIO_VIEWS} from './studio-views.js?v=0.72.0';
+import {loadPapers,loadExamCases,loadPastPanel,loadCardParts,loadDesignSets,loadGuides,loadFormulaDiagrams,loadDailyDeck,loadMechanicsLab,loadCloudHistory} from './page-files.js?v=0.72.0';
+import {correctionCatalog,correctionSet,submittedKeys,revisedQuestion,protectedWork,classicVersions} from './corrections.js?v=0.72.0';
+import {mountCorrections} from './correction-view.js?v=0.72.0';
+import {previousSteelDay} from '../steel-previous.js?v=0.72.0';
+import {rcGradeDay,rcBarDay,rcDepthDay,rcStrengthDay,rcShearDay,rcCurrentDay,rcPreviousDay} from '../rc-units.js?v=0.72.0';
+import {TOPICS,storageKey} from '../topics.js?v=0.72.0';
+import {TOPIC_ID,SANDBOX,emptyState,validateState,safeSave,assess} from '../core.js?v=0.72.0';
+import {DrawingEditor,renderAnswerDrawing} from '../drawing.js?v=0.72.0';
+import {emptyWorkspace} from '../drawing-model.js?v=0.72.0';
+import {lessonLayout} from '../drawing-layouts.js?v=0.72.0';
+import {normalizeNotes,mergeNotes,notesMarkdown,reviewDate,pendingReview,setErrorType,errorTypeOf} from '../practice-notes.js?v=0.72.0';
+import {errorTypes,UNSET_ERROR} from '../attempt-model.js?v=0.72.0';
+import {readDeepLink,consumeLink,showLinkNotice,missingQuestion} from '../deep-link.js?v=0.72.0';
+import {normalizePrefs,practiceBudget,PHASES,RANGES,dayStatus,nextLesson,needsReview,coachSummary} from '../learning-flow.js?v=0.72.0';
+import {sessionKind} from '../session-phases.js?v=0.72.0';
+import {prepareStudio,prepareWork,recordWarmup,reveal,freezeInitial,resumeCase,revealDiagnostic,staleExercise,useCurrentExercise} from './state.js?v=0.72.0';
+import {formatValues,caseOptionLabel,dayVariantStats,filterLesson,filterRecord,warmupProgress,timerBudgetStatus,todayRotation,reviewDueState,initialStageForLesson} from './helpers.js?v=0.72.0';
+import {lessonInsight,caseDifficulty,sortLessons} from './insights.js?v=0.72.0';
+import {stepRow} from './step-row.js?v=0.72.0';
+import {exampleSteps,workedSteps} from './worked-steps.js?v=0.72.0';
+import {paperKey,latestYear} from './paper-format.js?v=0.72.0';
+import {examIndex} from './exam-index.js?v=0.72.0';
+import {examCoach} from './exam-coach.js?v=0.72.0';
+import {mountSyncCard} from './sync-card.js?v=0.72.0';
+import {noteSync} from './sync-record.js?v=0.72.0';
+import {seismicTables} from './seismic-table.js?v=0.72.0';
+import {focusStore,pendingParts,focusDays,snapshot,identity} from './focus-records.js?v=0.72.0';
+import {bindPart,renderFocusHistory,renderFocusQueue} from './focus-progress.js?v=0.72.0';
+import {focusCases,dayCase,studyAdvice} from './focus-bank.js?v=0.72.0';
+import {rateText,summaryText} from './exam-statistics.js?v=0.72.0';
+import {buildRadar} from './focus-radar.js?v=0.72.0';
+import {mountPrimer,stepList,retryList,openLab} from './coach.js?v=0.72.0';
+import {readDiagram} from './read-diagram.js?v=0.72.0';
+import {examLink} from './advanced-trends.js?v=0.72.0';
+import {TREND_CASES,trendNumber} from './trends.js?v=0.72.0';
+import {formulaNode,plainFormulaNotation,setFormulaText} from './formula-notation.js?v=0.72.0';
+import {allFormulaCards,RC_CODE_DIFFS} from './formulas.js?v=0.72.0';
+import {cardId,localDay,cardStatus,statusLabel,matchesMemoryFilter,memoryMarkdown,normalizeMemory,hasMemory} from './formula-memory.js?v=0.72.0';
+import {mergeLocalBackup} from './local-backup.js?v=0.72.0';
+import {mountFormulaDrill} from './formula-drill.js?v=0.72.0';
+import {problemDiagram} from './diagram.js?v=0.72.0';
+import {rcLegacyDay} from '../rc-units.js?v=0.72.0';
+import {steelLegacyDay} from '../steel-units.js?v=0.72.0';
 // Subjects whose current cases use Taiwan gravity units also display the preserved SI source lesson in those units.
 const legacyDay={'reinforced-concrete':rcLegacyDay,'steel-structures':steelLegacyDay}[TOPIC_ID];
 const $=id=>document.getElementById(id),node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -226,7 +226,7 @@ async function retryCheck(group,item,record){
  box.replaceChildren(loading);modal.showModal();
  try{
   const [{createPractice,selectQuestion},{renderGradedPractice}]=await Promise.all([
-   import('../graded-practice.js?v=0.71.0'),import('../graded-ui.js?v=0.71.0')
+   import('../graded-practice.js?v=0.72.0'),import('../graded-ui.js?v=0.72.0')
   ]);
   const question=await revisedQuestion(group,item,record);
   if(!modal.open||!loading.isConnected)return;
@@ -1158,7 +1158,7 @@ async function openLink(shown){
 }
 async function init(){applyPrefs();renderRotationBar();for(const[id,t]of Object.entries(TOPICS)){const o=node('option',t.name);o.value=id;$('topic').append(o);}$('topic').value=TOPIC_ID;$('topic').onchange=()=>{const target=$('topic').value;$('topic').value=TOPIC_ID;topicChange(target);};$('subject-name').textContent=TOPICS[TOPIC_ID].name+' · 30 天複習';const classic='../?topic='+TOPIC_ID+(SANDBOX?'&sandbox=1':'');$('classic-link').href=classic;$('old-backup').href=classic+'#backup';$('sandbox-notice').hidden=!SANDBOX;const artIndex=Object.keys(TOPICS).indexOf(TOPIC_ID);$('subject-picture').style.backgroundPosition=(artIndex*25)+'% 50%';
  if(matchMedia('(min-width:1151px)').matches)$('subject-picture').style.backgroundImage='url(../assets/studio-subjects-v1.jpg)';
- const [r,cases]=await Promise.all([fetch('content/'+TOPIC_ID+'.json?v=0.71.0'),loadExamCases(TOPIC_ID)]);examCases=cases;if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
+ const [r,cases]=await Promise.all([fetch('content/'+TOPIC_ID+'.json?v=0.72.0'),loadExamCases(TOPIC_ID)]);examCases=cases;if(!r.ok)throw Error('課程尚未載入，請重新整理；原有紀錄未刪除。');course=await r.json();if(course.topic!==TOPIC_ID||course.lessons.length!==30)throw Error('課程主題或課數不符。');
  course=practiceCourse(course);
  // An untouched workspace is pre-created on visit. Keep any actual work,
  // including submitted snapshots, with its own problem and grading key.

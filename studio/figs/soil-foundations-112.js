@@ -1,4 +1,4 @@
-import {fig,ink,teal,rust,blue,grey,pale,steel,peach,sand,mint} from '../step-parts.js?v=0.71.0';
+import {fig,ink,teal,rust,blue,grey,pale,steel,peach,sand,mint} from '../step-parts.js?v=0.72.0';
 
 // Excavation section, 6.6 px per metre: 24 m wall, 11.95 m dig.
 const pit=(k,toe=0)=>{const y=34,s=6.6,x=136,D=y+11.95*s,T=y+24*s;k.box(10,y,x-10,T-y+26,sand);k.box(x+8,D,346-x-8,T-D+26,sand);k.line([[10,y],[x,y]],ink,2.4);k.line([[x+8,D],[346,D]],ink,2.4);if(toe)k.flex([x+4,y],[x+4+toe,T],[0,120],[toe*2.6,120],ink,8);else k.box(x,y,8,T-y,'#59676f',ink);return {x,y,D,T,s};};
